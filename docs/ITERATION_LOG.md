@@ -1,0 +1,704 @@
+# Playtest Iteration Log
+
+## 2026-12-01 / Northern Range elevation
+
+- **Change:** Added a contoured foothill height field rising to a 16 m ridge, graded trail segments, and lifted the lookout deck, props, rails, lamps, binoculars, and scenic marker to match. On-foot support and jumps now follow the terrain; cars and shadows use terrain height, and aircraft landing checks reject the steep ridge.
+- **Playwright validation:** On the earlier v22 terrain build, sampled the west trail at `z=860,880,900,920,928,944`; avatar elevation tracked the 0.7–16 m height field, stopped against the rear rail at `z=935.25`, and jumped to `16.79 m` before landing at `16.00 m`. The binocular view opened at 23° and restored 54°; movement resumed after exit. On v24, the ridge rejects aircraft landing (`planeLandingSafe:false`) and fresh load produced 0 console errors/warnings. The car attempt collided downtown before reaching the hill, so car-on-slope and aircraft ridge-impact recovery remain unverified end to end.
+
+## 2026-12-01 / Harbor gulls
+
+- **Addition:** Added twelve small seabirds circling above the north harbor and coast. Their low-poly bodies, tapered wings, and beaks flap and bank along staggered looping paths; the silhouettes are placed high enough to stay clear of traffic and pedestrian routes.
+- **Playwright validation:** Reloaded version `harbor-gulls-26` at 390×844 and entered the city. All twelve birds were present; a sampled bird moved `(-190.04,24.33,-78.45)` to `(-190.14,24.61,-77.17)` over one second. Walked to Victoria Ríos, advanced her two-line conversation, saw the “OLD STREETCAR STOP” waypoint appear, then closed dialogue with Escape. At 1440×900, followed the 206 m waypoint through the street grid and reached `(-153.24,267.48)`, completing the activity at 43 m and incrementing the scenic-spot count to 1/11. A diagonal sprint partially slid along an unseen collision, then separate street-aligned legs reached the stop; record as a route observation for another collision-path pass. Ridge probe still reported a walkable 15.85 m crest. Current-page console errors/warnings: 0. Vehicle-on-terrain behavior remains unverified.
+
+## 2026-12-01 / Atlas and sedan recheck
+
+- **Playwright validation:** At 1440×900, M opened the city atlas at 742×675 CSS pixels and M closed it without losing the current activity state. On a fresh run, E entered the sedan at `(8,120)`, 1.8 seconds of W reached `(34.54,120)` at `28.8 km/h`, and E exited to the clear driver-side point `(34.81,123.8)` with the sedan stopped. A terrain probe still rejects ridge landings at `(-306,928)`. Current-page console errors/warnings: 0. This checks ordinary sedan enter/drive/exit but does not verify sedan climbing or aircraft recovery on the ridge.
+
+## 2026-12-01 / Wind in the palms
+
+- **Addition:** Palm groups now sway very slightly around their bases on offset, slow cycles. The trunks and fronds move together, giving the coast a light breeze without changing their collision footprints.
+- **Playwright validation:** Reloaded `palms-in-wind-27`, entered the city, and sampled the first two palm rotations across 1.2 seconds. Both changed gradually within the intended sub-degree range; the sample gull continued moving, the ridge remained walkable, and the city spawned 59 NPCs. Current-page console errors/warnings: 0.
+
+## 2026-12-01 / Rooftop mechanical detail
+
+- **Addition:** Added low-profile HVAC units and fan caps to downtown and port rooftops, occasional antenna masts to taller blocks, and water tanks to selected homes. These details sit above the roof surface; ground-level building bounds remain unchanged.
+- **Playwright validation:** Reloaded `rooftop-mechanical-28` at 1440×900 and entered the city. All 67 buildings spawned, NPC count remained 59 with zero NPC-building overlaps, the ridge probe remained walkable, and gull/palm probes stayed active. Browser errors/warnings: 0. The rooftops were not inspected from an aircraft-height camera in this pass.
+- **Mobile follow-up:** At 390×844, the city atlas fit with a 367×334 px map canvas, the close control stayed inside the viewport, and page horizontal overflow remained 0. The on-screen W control moved the player forward by 2.67 m over a 500 ms hold; the atlas reopened and closed cleanly. Browser errors/warnings remained 0.
+- **Performance spot check:** A 121-frame requestAnimationFrame sample measured 125.5 FPS at 390×844 and 109.6 FPS at 1440×900 in this Playwright environment, with reported JS heap around 175–179 MiB. This is a single local-browser sample, not a device performance guarantee.
+- **Weapon spot check:** Q reduced pulse ammunition from 8 to 7 and created one projectile; R restored 8/8, and the projectile cleared within 1.6 seconds. This tests the existing non-lethal pulse/recharge path only.
+
+## 2026-12-01 / Aircraft impact throttle lock
+
+- **Observation:** A runway takeoff reached 33 m, but a low-altitude water approach exposed repeated 25% damage. The impact path cleared W in game state, yet a still-held browser key could set it again on a repeated `keydown` before the user released it.
+- **Fix:** Plane damage now locks throttle until W/↑ keyup; the update loop also keeps throttle clear while the lock is active. Releasing the key removes the lock so the player can retry.
+- **Playwright validation:** On `plane-impact-lock-29`, drove into the airfield, exited near the runway, boarded the prop plane, and reached 32.7 m. Probes report runway `(510,742)` safe and ridge `(-306,928)` unsafe. Held W+X through a water impact: the plane recovered to safe land at `(510,-241.99)`, stopped at `0` speed, and stayed at 50% condition through the remaining 1.8 s hold instead of taking another repeated hit. A separate press after keyup did resume throttle, confirming the lock releases. Current-page browser errors/warnings: 0. This pass did not complete a deliberate runway landing or reach the 80 m air-mail objective.
+- **Service follow-up:** E exited at the recovered safe landing point; G serviced the nearby plane. Re-entering with E showed `100%` condition in both label and bar. Browser errors/warnings remained 0.
+
+## 2026-12-01 / Northern Range drive access
+
+- **Addition:** Added a narrow, segmented mountain access road from the north grid to a small turnout at `(-322,918)`. Road pieces and dashed center marks follow the terrain height field. The car’s north movement, boundary feedback, and exit search now extend to `z=940` inside the walkable foothill corridor; aircraft bounds remain unchanged.
+- **Observation:** The first town-to-road attempt missed the boulevard and struck the `x=-350` lot. A clean route needs to stay on the westbound avenue to `x≈-300`, then use the vertical street before the spur. The road’s six endpoints are walkable and rise from 0 m to 13.04 m, but a full car climb was not reached in this pass.
+- **Handling change:** Increased the sedan’s low-speed steering base from `0.32` to `0.45` rad/s and slightly reduced the speed contribution to keep high-speed steering near its former range.
+- **Playwright validation:** On `northern-range-drive-steering-31`, a stationary, braked A hold rotated the sedan `1.59 rad` in 3.5 seconds without moving it or causing damage; a westbound avenue run reached `x=-279.71` at full condition. The next steering correction overshot; a later attempt clipped a nearby lot near `(-270.74,152.45)` and lost 14% condition before reaching the vertical street, so mountain-road vehicle support remains pending. Road probes report all endpoints walkable; page reports 67 buildings, 59 NPCs, 14 traffic cars, and 0 NPC-building overlaps. Browser errors/warnings: 0.
+- **Wayfinding follow-up:** Added a double-sided `NORTH RANGE` sign at the spur junction so the entrance reads from both directions. Reloaded `north-range-sign-32`; the six road points still reported walkable, the crest sample remained at 13.04 m, and the scene loaded 67 buildings with 0 console errors/warnings. This sign was not visited in-world during the pass.
+
+## 2026-12-01 / Mountain parking and car boundary
+
+- **Observation:** The first full-height car attempt reached z=923 at 15.59 m, but it clipped the lookout deck rail and took 28% damage.
+- **Change:** Shortened the paved spur to z=900, moved the turnout to z=890, and set the car’s north movement/exit limit to z=910. The lookout’s final 20–30 m now remains a pedestrian approach.
+- **Playwright validation:** On `north-range-parking-33`, drove from spawn north to the cross avenue, followed a north-west route into the foothills, and observed car Y tracking terrain at `(-330.78,874.29)` = 2.95 m and `(-306.52,896.74)` = 9.92 m, with 100% condition. The car stopped at z=910 with Y=12.13 m, exited to `(-327.45,909.69)` on walkable ground, and remained at 100%. Ran to `(-310.78,935.25)`; avatar Y=15.636 m matched the terrain probe and remained walkable. Browser errors/warnings: 0; NPC-building overlaps: 0.
+
+## 2026-12-01 / Ridge binocular station
+
+- **Addition:** Added a brass binocular stand beside the ridge path. The existing camera control switches into a locked first-person panorama, points south toward the city, and zooms to a 23° field of view. Pressing the control again restores the previous camera settings.
+- **Interaction:** The stand is solid; its proximity prompt uses the existing mobile camera button. Movement inputs are suppressed while looking through the binoculars.
+- **Observation:** The first panorama screenshot aimed too far down, and the ordinary vehicle prompt later hid the binocular instruction. Raising the camera angle showed the skyline; moving the prompt override to the end of each frame keeps the CAM instructions visible.
+- **Bug found:** The camera snapshot stored `cameraYaw` and `cameraPitch`, but restore read `yaw` and `pitch`. Exiting binocular mode set camera yaw to `undefined`, which silently disabled movement.
+- **Fix:** Restore the exact saved property names and keep the standard 54° view and original first/third-person mode.
+- **Playwright validation:** On a fresh 390×844 run, approached the stand and activated CAM within range. The camera changed to 23°, faced south, and showed the city skyline; the “V to lower binoculars” prompt remained visible. W held the player position while viewing. CAM restored third-person, 54° FOV, and camera yaw `0`; W then moved north to the sign collision at `z=932.36`. Walking into the binocular stand stopped at `z=926.53`. Canvas and document fit 390×844 with no horizontal overflow. Current-page console errors/warnings: 0.
+
+## 2026-12-01 / Double-sided lookout sign
+
+- **Observation:** The trail approach screenshot showed the lookout sign mirrored from its back side while the player stood south of it.
+- **Change:** Added a second, correctly oriented sign face a few millimeters behind the south-facing face so the lettering reads from both sides without changing the collision footprint.
+- **Playwright validation:** Reloaded the new version and ran north along the west edge of the signed trail to `(-308.3,928.4)`. The sign now reads left-to-right from the trail side. CAM still opened the 23° south-facing skyline view with its prompt visible, and restored the 54° camera when lowered. At 390×844, the page had no horizontal overflow. Current-page console errors/warnings: 0.
+
+## 2026-12-01 / Vehicle exit at map boundaries
+
+- **Observation:** A Playwright car drive reached the east clamp at `x=600`; the exit rule checked only two forward/back offsets within `x<599`, so neither exit position qualified and **E** could not get the player out of the car.
+- **Change:** Car exits now search eight side, forward, backward, and cardinal offsets, just as the aircraft exit already does. The nearest clear walkable point is used.
+- **Playwright validation:** Drove straight to the exact east clamp, stopped at `(600,120)`, and pressed **E**. The player exited at `(596.2,120)`, the car remained parked, and the on-screen state returned to on foot.
+
+## 2026-12-01 / Timber ridge lookout
+
+- **Addition:** Built a timber deck at the end of the mountain trail with plank seams, three-sided rails and an open south entrance, a bench, a south-facing city-view sign, and two warm lanterns.
+- **Observation:** The first ridge screenshot showed the new 26-character sign label clipped at both ends by the fixed-width canvas font.
+- **Change:** Sign textures now measure their label and scale the type down only when needed to fit the 470 px inner width.
+- **Playwright validation:** Reloaded the versioned build and replayed Mark Bell’s activity from the airfield. It completed on the deck at `(-300.8,919.9)` with one scenic spot found. At night, the screenshot showed the full sign label, bench, planked deck, side and back rails, open south entrance, and warm lanterns connected to the trail. Console errors/warnings: 0.
+- **Observation:** A follow-up edge test walked through the back rail from `z=919.9` to `z=942.8`, nearly reaching the north world limit.
+- **Change:** Added matching walk collision bounds to the two sides and back of the overlook; the south trail entrance remains open.
+- **Playwright validation:** A fresh run reached the deck, completed the activity at `z=920.06`, then held north; movement stopped at `z=935.26` at the back rail. The screenshot then exposed camera clipping through the sign, so sign and bench bounds are added in the next change.
+
+## 2026-12-01 / Lookout sign and bench collision
+
+- **Observation:** After the guardrail stopped the player, the camera was inside the sign because the signboard and centered bench were visual-only.
+- **Change:** Moved the bench to the east side and added collision bounds for both props. The fresh run stopped the player at `z=932.35` in front of the sign, but the full-width board occupied the center of the entrance and filled the close camera view.
+- **Follow-up change:** Shifted the sign to the west side and narrowed its bounds to leave a centered walking lane onto the deck.
+- **Playwright validation:** On the refreshed build at 390×844, replayed the drive to the airfield, started Mark Bell’s activity, crossed the ridge trail, completed the waypoint, and walked through the center lane onto the deck. A three-second northward run stopped at `z=935.23` against the back rail. Walking toward the east bench stopped at `z=930.03`; the center approach at `(-300,932)` remained clear while the sign bounds registered on the west side. The canvas and document both measured 390×844 with no horizontal overflow. Current-page console errors/warnings: 0. This validates the tested route and prop bounds, not every collision or device.
+
+## 2026-12-01 / Mountain outlook trail completion point
+
+- **Observation:** A full Playwright run started Mark Bell’s Mountain Outlook activity at the airfield (waypoint 801 m, bearing 277°) and followed the direct route. It completed at `(-303.5,815.4)`, roughly 20 m before the signed trailhead at `(-300,835)`, even though the activity said to take the trail.
+- **Change:** Moved the objective to the last trail segment at `(-300,920)` and changed the prompt to explicitly follow the signed foothill trail.
+- **Playwright validation:** Replayed from the airfield. At the signed trailhead `(−304,836)`, the mission remained active with 84 m remaining. It completed only at `(−304,921)` on the final ridge segment and discovered one scenic spot.
+
+## 2026-12-01 / Clear the Northern Range trail corridor
+
+- **Observation:** After the corrected activity completed at `(-304,921)`, a third-person screenshot showed the player camera inside a large decorative cone. One distant peak was centered over the signed foothill path.
+- **Change:** Shifted the cone ridge 60 m east so the marked west-side approach runs through a gap between peaks; left the walkable trail and activity destination in place.
+- **Playwright validation:** Replayed the activity after moving the ridge. The objective stayed active at the trail sign `(−304,836)` with 84 m remaining and completed at `(−304,921)`; the scene reported one discovered scenic spot. This pass also found the ground mesh ended at `z=860`, leaving the upper walkable path visually unsupported; terrain coverage is being extended in the next entry.
+
+## 2026-12-01 / Northern Range upper trail ground coverage
+
+- **Observation:** At the trail destination, the player stood on coordinates accepted by `walkableLand`, but the main grass plane ended at `z=860`. The ridge screenshot showed a sharp ground edge and open background beneath the final trail segment.
+- **Change:** Extended the grass plane north to `z=1020` and adjusted texture repetition to preserve its scale, covering the full walkable foothill trail through `z=944`.
+- **Playwright validation:** Replayed Mark Bell’s activity from the airfield and reached `(-304,921)` on the current scene. The mission completed and the player stayed on rendered grass instead of the previous void edge. Visual inspection showed the 5 m trail strip ended just beside the player at the destination, so it is widened in the following entry.
+
+## 2026-12-01 / Ridge trail width and footing
+
+- **Observation:** At `(-304,921)`, the final 5 m trail segment was just east of the player’s foot position; the marker completed despite the character standing beside the strip.
+- **Change:** Widened the five signed foothill segments to 8 m while keeping the end marker at the final segment.
+- **Playwright validation:** Replayed the activity from the airfield; the waypoint stayed active at the sign and completed at `(-303.7,921.2)`. The ridge screenshot showed the player centered over the widened path with continuous ground beneath the route. Resized to 390×844: the canvas remained 390×844 with no document overflow. Console errors/warnings: 0.
+
+## 2026-12-01 / Northern Range atmospheric depth
+
+- **Observation:** At the city start view near dusk/night, the previous fog ended at 650 m (night) to 820 m (day) while the mountain ridge sits near 950 m. The ridge faded out and left isolated peak tips against the sky.
+- **Change:** Extended the time-of-day fog range to 900 m at night and 1,200 m by day, retaining a nearer haze band and gradual distance fade.
+- **Playwright validation:** Reloaded the versioned build in golden-hour lighting at 1280×800. The continuous mountain ridge was visible behind the city buildings where the prior 820 m daylight fog faded it out; the skyline remained readable and no page overflow appeared. At 390×844, the renderer canvas stayed exactly viewport-sized, the document stayed 390 px wide, and the scene probe showed 59 NPCs, 14 traffic vehicles, and 61 buildings. Console errors/warnings: 0.
+
+## 2026-12-01 / Buffered aircraft landing recovery
+
+- **Observation:** Repeated flight testing along the north coast showed that the plane could save a shoreline point as its latest landing spot. Attempting to depart from that edge immediately triggered another water recovery and another 25% condition loss, trapping the plane in a damage loop.
+- **Change:** A saved recovery point now needs an 18 m walkable buffer in all eight surrounding directions. The airfield remains the initial fallback. This prevents narrow shore and island-edge positions from replacing a reliable runway recovery point.
+- **Playwright validation:** Started in Palm Avenue, ran to San Amaro Airfield, boarded the plane, and took off with keyboard throttle/lift. At `(510,193)` and 93 m altitude, held throttle and descent while crossing the mainland coast; the plane recovered to `(510,724)`, condition 75%, and remained boardable. From that recovery point, emulated coarse-pointer touch and held **W + LIFT** for 6.5 s; the plane climbed to 62 m, traveled to `z=502`, and retained 75% condition. The new helper was confirmed in the cache-busted served source.
+- **Remaining coverage:** Recheck recovery from island and mountain edges, confirm the nearest safe landing is chosen if multiple airports are added, and repeat the touch flight flow in a fresh browser context.
+
+## 2026-12-01 / Mobile atlas close target
+
+- **Observation:** At a 390×844 coarse-pointer viewport, the city atlas opened with no horizontal page overflow, but its “PRESS M OR ESC TO RETURN” button measured only 10 px tall and was difficult to tap.
+- **Change:** Raised the atlas close button to a 40 px minimum height with 12 px horizontal padding and touch manipulation enabled.
+- **Playwright validation:** Reloaded the fresh stylesheet in a touch-emulated 390×844 browser. The close button measured 158×40 px, a CDP touch tap closed the atlas, and the document remained 390 px wide with no horizontal overflow.
+
+## 2026-12-01 / Mobile NPC dialogue close target
+
+- **Observation:** In the 390×844 dialogue view, the story panel fit above the touch controls, but the close “×” target measured only 26×26 px.
+- **Change:** Raised the close target to 40×40 px and enabled touch manipulation.
+- **Playwright validation:** Reloaded into the current stylesheet in a touch-emulated 390×844 browser, opened Victoria Ríos’s conversation, and tapped the centered close target (40×40 px). Dialogue closed, player position was unchanged, and the page had no horizontal overflow.
+- Also used the on-screen **TALK** button during the conversation: it advanced Victoria’s line, then closed the exchange after its final line without moving the player.
+
+## 2026-12-01 / Aircraft low-altitude water impact recovery
+
+- **Observation:** A powered flight could cross the southern bay edge at 0 m altitude and continue at nonzero speed over non-walkable water. The plane was controllable, but this looked like taxiing across the sea rather than an aircraft impact.
+- **Changes:** Track the plane's most recent walkable landing position. Below 2 m, contact with non-walkable terrain now stops the plane, applies 25% aircraft damage, and returns it to that safe point with an explicit recovery message. Flight over water above 2 m remains available.
+- **Playwright validation:** On `plane-water-recovery-2`, boarded at San Amaro Airfield and held throttle/lift to cross from `(510,742)` to `(510,-537.5)` at 95 m altitude; the water probe was false and condition stayed 100%. Descended at the southern edge; the plane returned to its last walkable runway position `(510,724.1)`, stopped at 0 m, and reported `WATER IMPACT · RECOVERED TO LAST SAFE LAND`. Condition fell to 75%; exiting and using the on-screen **SERVICE** control restored it to 100%. Console errors/warnings: 0.
+- **Open checks:** Test low-water recovery from different approach directions and from a later safe landing point; this pass covered one southbound bay route and the initial runway as the recovery point.
+
+## 2026-12-01 / Touch-enabled mobile entry and exit
+
+- **Observation:** The default Playwright browser context has no touch support, so `page.touchscreen.tap()` initially failed before sending an event. An isolated context can enable `hasTouch` and mobile emulation.
+- **Playwright validation:** Created a fresh context at 390×844 with `hasTouch:true` and `isMobile:true` (`maxTouchPoints=1`, coarse pointer). Tapped **Enter the city**, then tapped the on-screen **ENTER** control to board the starter car and again to exit. In the car, `#ammo` was hidden; on foot it returned. Held the on-screen forward pad for 800 ms; the player moved about 4.3 m, and position stayed fixed after touch release. Repeated with `touchCancel`; position also stayed fixed after cancellation. Document width stayed 390 px. A first fixed-coordinate exit tap missed because the touch deck shifted its button after entry; re-querying the button bounds made the entry/exit test pass.
+- **Open checks:** Use the touch-enabled context for plane and boat controls; this pass covered on-foot movement, touch cancellation, and car entry/exit.
+
+## 2026-12-01 / Northern Range vehicle boundary drive
+
+- **Observation:** An actual car route to the north side of the map also provides a practical way to approach the Palm Heights lamp and exercises the outer driving boundary.
+- **Playwright validation:** Entered the starter car at `(8,120)`, drove and steered to the Northern Range limit at `(293.4,835)`, and confirmed the HUD district changed to `NORTHERN RANGE`, the car stopped at the outer clamp, and one scenic spot was discovered. The boundary probe remained walkable. Continued west and south to `(191.5,731.4)`, about 12 m from the new lamp; the car remained controllable and its collision probe found no nearby building or traffic. Console errors/warnings: 0.
+- **Open checks:** Drive the car against other island edges and test aircraft/boat limits separately; this run covered the northern car boundary and the lamp approach.
+
+## 2026-12-01 / Aircraft and motorboat HUD loop on mobile layout
+
+- **Observation:** The pulse-counter fix should be checked in every vehicle mode because plane flight adds altitude and compass readouts, while the boat has its own braking and shore exit.
+- **Playwright validation:** At a 390×844 viewport, walked from the start across the northern blocks to San Amaro Airfield, boarded the plane, and confirmed ammo hidden with speed, condition, altitude, and heading visible. Throttle and lift moved the plane to 23 m altitude at 41 m/s. A later low-altitude pass struck Starfish Key structures, reduced plane condition to 0%, and showed the engine-stalled state; exiting on walkable ground and pressing the touch-deck **SERVICE** control restored condition to 100%. Walked to the causeway boarding spur, entered the boat, throttled and braked to a stop, then exited onto walkable shore with the `Back on the shore` toast. The boat HUD also hid ammo and retained speed/condition; page width stayed 390 px. Console errors/warnings: 0.
+- **Open checks:** Use actual touch-pointer inputs for plane and boat controls and test a sustained high-altitude bay crossing. The flight route also exposed a waterline edge case: the plane reached non-walkable water at `(510,-819)` with 0 m altitude and nonzero speed, then remained steerable back toward land. That waterline behavior now has a damage-and-recovery response documented above. This pass used keyboard inputs at a mobile viewport.
+
+## 2026-12-01 / Vehicle HUD pulse-counter overlap
+
+- **Observation:** In the driving screenshot, the on-foot pulse counter overlapped the vehicle-condition panel. Playwright measured the ammo element at `y=547.6..575.0` while vehicle condition occupied `y=568.8..590.0` at 1280×720.
+- **Changes:** Hide `#ammo` whenever `.speed.show` is active, using the same CSS `:has()` support already used to hide it during dialogue. This keeps the pulse count on foot and removes it from vehicle HUD layouts.
+- **Playwright validation:** Entered and exited the starter car at desktop size: in-car ammo display became `none`, then returned to `flex` on foot. Repeated at 390×844: ammo was hidden in the car, the centered condition panel remained visible, and document width stayed 390 px. Console errors/warnings: 0.
+- **Open checks:** Repeat the ammo hide/restore check with plane and boat touch controls; car entry/exit touch taps are covered in the touch-enabled check above.
+
+## 2026-12-01 / Palm Heights avenue night lighting
+
+- **Observation:** A nighttime route across the north edge was unusually dark and had no nearby lamp fixture. Playtesting caught three placement problems in sequence: an 8.6 m pole head cropped in the close follow view, a pole directly on the walking line, and an offset fixture placed beyond the road grid in open grass.
+- **Changes:** Added a 6.5 m warm streetlamp and a local point light on the grass-side verge at `(182,720)`, near the northern avenue and about 4 m off the walking line. The point light now follows the runway floodlight day/night curve at `nightLevel*120`; `window.__streetlampState()` exposes its live intensity and position for playtest inspection.
+- **Playwright validation:** Retraced the north/east route on `palm-heights-night-dimming-2` to `(186.2,708.1)` at 7:46 PM. The pole and bulb appeared ahead, with a visible warm pool on the verge. The light reported intensity `113.4`. Then drove the starter car to `(191.5,731.4)`, within about 12 m of the fixture, and stopped. Collision probes at the lamp `(182,720)`, foot route `(186,708)`, and car `(191.5,731.4)` all reported walkable ground with no nearby buildings or traffic. Console errors/warnings: 0.
+- **Open checks:** Check the fixture in rain and exercise the vehicle HUD in the plane and motorboat. The local spill is visible on the verge, while city-wide night exposure remains a broader art pass.
+
+## 2026-12-01 / Palm Heights west boundary
+
+- **Observation:** The Palm Heights HUD region is defined by both an east-side position and northern latitude. The map transition can be easy to miss while moving through Marina District.
+- **Playwright validation:** Entered the city and ran north, then east using the keyboard controls. At `(283.5, 719.8)` the HUD showed `PALM HEIGHTS`; after running west across the x≈210 seam to `(206.1, 719.8)`, it showed `MARINA DISTRICT`. Collision probes at `(209,719)` and `(211,719)` both reported walkable ground with no nearby building or traffic collision. Console errors/warnings: 0.
+- **Open checks:** Traverse Port Azure and the North Range/airfield edges. This pass validates the west edge of Palm Heights at northern latitude; it does not cover its southern edge.
+
+## 2026-12-01 / Palm Avenue start-point label
+
+- **Observation:** The plan places the starter car at the Palm Avenue crossing at `z=120`, but the HUD used a strict `<120` check and called the exact start coordinate Downtown.
+- **Changes:** Made the Palm Avenue label inclusive at `z=120`; the adjacent north-side street still transitions to Downtown.
+- **Playwright validation:** Reloaded the current module at the exact spawn `(4,120)` and observed `PALM AVENUE`. Walked north to `z=122.4` and observed `DOWNTOWN`, then walked south to `z=-52.6` (`PALM AVENUE`) and `z=-61.7` (`OCEAN DRIVE`). Every sampled tile was walkable; console errors/warnings: 0. The module query loaded as expected.
+- **Open checks:** Traverse the Port Azure/Palm Heights boundaries and the North Range/airfield edges; the Palm Avenue/Downtown and Palm Avenue/Ocean Drive transitions now have direct route coverage.
+
+## 2026-12-01 / Starter-car horn response
+
+- **Observation:** The starter-car horn had sound and keyboard/touch controls but no visible response from pedestrians.
+- **Changes:** Added a brief side-flinch, raised-arm pose, and collision-checked 0.65 m step away from the car for nearby pedestrians. The response clears in under one second, does not stun pedestrians, and uses the keyboard event path so the touch horn shares the same behavior.
+- **Playwright validation:** Entered the starter car at `(8, 120)`, honked with **H**, and saw Victoria Ríos become the single nearby horn reaction. At 0.4 s the reaction pose measured a 0.65 m step with both arms raised; after 1.05 s it had cleared and the stun count remained zero. Repeated the check with the contextual touch **HORN** button at 390×844, then viewed the reaction from on foot. Console errors/warnings: 0.
+- **Open checks:** Check the step response beside crowded sidewalks and at farther car distances; this pass covered the clear sidewalk beside the starter car.
+
+## 2026-12-01 / Signalized traffic approach
+
+- **Observation:** A wide-spaced sample showed the car past the intersection but could not establish whether it had stopped for red.
+- **Playwright validation:** Reloaded to a known traffic position and sampled the vehicle at `x=100` every 250 ms as it approached the `z=220` signal. It braked with the rear-light intensity raised, stopped at `z≈232.7` (about 2.7 m before the center stop line at `z=230`), waited, then accelerated after the phase changed. The car continued through the junction without stalling. Console errors/warnings: 0.
+- **Open checks:** Exercise other signal approaches, including cars moving along the east-west avenue and vehicles near pedestrians; this pass covered one southbound north-south approach only.
+
+## 2026-12-01 / Touch-control cache and duplicate-input audit
+
+- **Observation:** The touch deck's handlers live in the inline script in `index.html`, not in `src/main.js`. A first source-only audit missed them; an attempted second handler duplicated actions and a stale module URL made browser behavior confusing.
+- **Changes:** Removed the duplicate handler and bumped the main-module query in `index.html` so the browser loads the latest source after edits. The existing pointer handler remains the single path for on-screen controls.
+- **Playwright validation:** At 390×844, used the touch **E** button to enter and exit the starter car exactly once per tap. A **MAP** tap opened the atlas and its dedicated close button closed it. **PULSE** consumed one charge. Holding a touch-pointer **W** moved the player about 3 m; both pointer release and a simulated pointer-cancel stopped further movement. The page stayed within 390 px width. Console errors/warnings: 0.
+- **Open checks:** Verify the hold-to-move and pointer-cancel behavior on a real touchscreen browser; Playwright exercised touch pointer events and mobile layout here.
+
+## 2026-12-01 / Neon Mile district boundary
+
+- **Observation:** Completing Victoria's old streetcar stop at `(-150, 270)` left the HUD showing Downtown, even though the activity and landmark identify the location as Neon Mile. The neighborhood dialogue selector used the same narrow west-side boundary.
+- **Changes:** Extended the west-side Neon Mile range through `z < 360` in both the location HUD and pedestrian dialogue classification, preserving earlier checks for Ocean Drive, Palm Avenue, Port Azure, and Palm Heights.
+- **Playwright validation:** Replayed the walking route into the west side of the city and confirmed `NEON MILE` at `(-101, 303)` with walkable ground. Talked to Rafael Domínguez in that area and got his art-deco theater line. Completed Victoria's streetcar-stop activity at `(-151, 273)` before the fix to reproduce the HUD mismatch. Console errors/warnings after the fix: 0.
+- **Open checks:** Review district boundaries while traversing the east-side neighborhoods and outer shoreline; this pass specifically covered the Neon Mile boundary.
+
+## 2026-12-01 / Ocean Drive gull orbit and edge-flight recovery
+
+- **Observation:** The pier already had seven gulls, but their small oscillations kept them clustered in one patch. During aircraft playtesting, the plane reached the southern map edge at ground level; it stayed at taxi speed while clamped to the boundary, but steering back toward the island remained possible.
+- **Changes:** Expanded the existing flock into a looser orbit around the observation wheel, with a wider, staggered path and continued wing beats. An initial duplicate-flock experiment was removed after a source audit found the original birds. Added instanced plank seams and low timber rails to the long pier deck, with collision bounds along the rails. No automatic aircraft teleport was needed: a deliberate turn returned the plane to walkable ground before exiting.
+- **Playwright validation:** Reloaded the game after the duplicate removal and confirmed the city rendered with no console errors or warnings. Ran on foot from downtown along walkable streets to the Ocean Drive pier; a camera look-up showed the existing gull silhouettes above the wheel and skyline at night. In the revised route, the plank seams and rails rendered clearly; running sideways stopped at the rail collision boundary while the boardwalk remained walkable. Entered the starter car with **E**, accelerated with **W**, braked with **Space**, and exited beside it. Talked with Victoria, advanced her second line with **F**, then closed the dialogue with **Escape**. Fired the pulse at Victoria at close range and observed one stunned pedestrian; recharged to full ammo. Separately steered the grounded edge aircraft back inland, checked walkable terrain, and exited with **E** successfully. At 390×844 and 390×390, the page stayed 390 px wide without horizontal overflow; the short viewport hid the minimap container and kept the touch deck within the screen. Console errors/warnings: 0.
+- **Open checks:** Inspect flock spacing and contrast in daylight and from the full boardwalk approach; test longer flight-boundary turns at different headings. This pass covers the tested route and recovery state only.
+
+## 2026-12-01 / Coastal Air Mail flight activity
+
+- **Observation:** The airfield had pilots and a flyable aircraft, but no route that required flight. A first manual test showed that crossing downtown at 29 m altitude caused repeated building impacts and stalled the plane.
+- **Changes:** Added Asha Cole's aircraft-only air-mail activity to the Ocean Drive pier. The objective now requires a climb to 80 m before its delivery waypoint activates, matching the city's tallest recorded buildings (70 m).
+- **Playwright validation:** Talked with Asha, confirmed the on-foot gate says `AIRCRAFT REQUIRED`, and confirmed the plane HUD then showed the live climb gate. Reproduced low-altitude damage, exited the stalled aircraft, and used **G** to restore its condition while keeping the activity active. On the clean mission run, climbed above 80 m, flew across the city using a Playwright heading controller, and completed delivery near the pier with 100% condition. Console errors/warnings: 0.
+- **Open checks:** Replay the flight with unassisted keyboard steering and inspect waypoint readability at dusk; the first manual turn overshot the map edge before the controller corrected course.
+
+## 2026-12-01 / Waypoint compass bearing
+
+- **Observation:** Air Mail showed remaining distance, while its target sat off-screen; a manual turn overshot the island before the plane returned to the route.
+- **Changes:** Active activities now show a three-digit compass bearing beside waypoint distance, aligned to the same north/east convention as the vehicle heading HUD.
+- **Playwright validation:** Instantiated the updated mission module in the browser, started Coastal Air Mail, and checked the airport-to-Ocean Drive bearing: `WAYPOINT · 1015 M · BRG 210°`. This matches the south-west flight heading from San Amaro. At a 390×844 viewport, the objective panel and bearing stayed within the viewport with no horizontal overflow. The mission's full high-altitude route had already completed in the preceding Playwright run with 100% plane condition; browser console errors/warnings remain 0.
+- **Open checks:** Confirm the bearing stays readable on narrow touch layouts and follows a moving waypoint in a fresh full playthrough.
+
+## 2026-12-01 / Motorboat dock placement and hull pass
+
+- **Observation:** A playthrough showed the starter motorboat overlapping the causeway's black vehicle lane. Its rectangular hull and cabin also read as a floating block, and the boat looked stranded when approached on foot.
+- **Changes:** Shifted the boat and boarding spur to the east side of the causeway, joined the spur to the walkway, and gave the boat a tapered beveled hull, deck trim, cabin glazing, roof, handrails, seats, a spinning stern propeller, and a floating waterline. Added a subtle speed-linked V wake that disappears while stopped.
+- **Playwright validation:** Reloaded the game, ran from downtown to the causeway on foot, approached the pier at its walkable edge, boarded from the side spur, and steered into open water. The boat accelerated to about 35 km/h with the wake visible, then stopped at 0 km/h with the wake gone. Tested reverse throttle and braking; it moved without a shallow-water rollback or condition loss and stayed at 100%. Browser console errors/warnings: 0.
+- **Open checks:** Inspect the dock approach from a different camera angle and verify the boat's revised appearance in daylight. The overall vehicle and character art remains deliberately stylized and low-poly.
+
+## 2026-12-01 / Aircraft propeller animation
+
+- **Observation:** The flyable prop plane's two-blade propeller remained still while the aircraft accelerated and took off.
+- **Changes:** Spin the propeller while the player is piloting, with rotation rate increasing with airspeed; the blades stop when the plane is not being piloted.
+- **Playwright validation:** Drove from Downtown to San Amaro, left the car, ran to the parked aircraft, boarded, accelerated along the runway to about 24 m/s, then used lift. The aircraft reached about 15.8 m altitude at 33 m/s and retained 100% condition. A later flight reached the southern map boundary, showed the turn-around message, and responded to a broad turn back toward land without taking damage. After coasting across town and descending to ground level near `(310, 416)`, the pilot exited safely; the vehicle remained at 100%. Browser console errors/warnings: 0.
+- **Open checks:** Inspect the propeller and cockpit from first-person and daylight views and check landing at the runway threshold after a longer flight.
+
+## 2026-12-01 / Aircraft cockpit detail
+
+- **Observation:** From the runway the flyable plane had an exposed, empty upper fuselage, making it read as a toy model.
+- **Changes:** Added a translucent half-dome canopy, painted frame, dark seat, and a seated pilot silhouette.
+- **Playwright validation:** Reloaded, drove to San Amaro, ran to the plane, inspected the new canopy in the runway view, and boarded successfully. Condition remained at 100%; browser console errors/warnings: 0.
+- **Open checks:** Inspect pilot visibility from a closer side angle and in daylight; the pilot silhouette remains intentionally simple.
+
+## 2026-12-01 / Powered cruise, glide, and propeller control
+
+- **Observation:** After delivering Air Mail, releasing the throttle let the aircraft coast for a long time while holding altitude. A constant-time propeller assignment also overrode the intended speed-linked rotation.
+- **Changes:** Increased throttle-off drag, made the aircraft lose altitude gradually while gliding, and removed the constant propeller rotation override so spin follows piloting and airspeed.
+- **Playwright validation:** From the airfield, powered the plane to about 58 m/s and 70 m altitude. Four seconds without controls reduced speed to 41 m/s and altitude to 54 m with condition still at 100%; reapplying **W** restored speed while holding the then-current altitude. A second throttle sample showed altitude steady while speed climbed from 27 to 58 m/s. Browser console errors/warnings: 0.
+- **Open checks:** Recheck descent behavior with **X**, test a longer glide to a clear landing area, and visually compare propeller spin at idle and full throttle.
+
+## 2026-12-01 / Starfish Light visit activity
+
+- **Observation:** The lighthouse was a scenic discovery, but the island had no resident-led reason to visit it.
+- **Changes:** Mónica Cabrera now talks about the rotating beacon and offers a route to Starfish Light. Completing the visit marks the lighthouse as found and shows a return-to-harbor line.
+- **Playwright validation:** Started the activity by walking to Mónica on Starfish Key, crossed the causeway and island on foot, completed the objective at the lighthouse, and triggered the Starfish Light scenic discovery by walking to its marker. See the detailed route entry below.
+- **Open checks:** Verify the activity can start after completing either of the other two activities.
+
+## 2026-12-01 / Soft sun shadows and contextual touch actions
+
+- **Observation:** Buildings, trees, and vehicles had no cast shadows, and mobile players saw controls that do nothing in their current mode.
+- **Changes:** Enabled antialiasing and a 1024 px soft directional shadow map that follows the player. Touch buttons now show foot-only actions on foot, brake while driving/boating, and lift/descend actions in the plane.
+- **Playwright validation:** On a 320×640 viewport, entered the city, boarded the starter car with the on-screen Enter control, confirmed Space changed to BRAKE and the foot-only actions disappeared, then exited and confirmed those actions returned. Document width stayed at 320 px. A measured animation callback rate was about 167 fps at 1280×720 and 234 fps at 320×640 in this headless browser session; these are not physical-device benchmarks. At 8:32 p.m. during rain, checked the first-person downtown view and headlights at intensity 247; the wet road stayed readable without a bright flare. Browser errors/warnings: 0 after the new build.
+- **Open checks:** Inspect shadow quality at the beach and airfield and check performance on an actual low-end mobile device; the shadowed scene has some hard-edged building shadows in this stylized world.
+
+## 2026-12-01 / Signalized street crossings
+
+- **Observation:** Traffic signals marked six busy intersections, but the roads had no pedestrian crossing paint.
+- **Changes:** Added pale zebra markings across both crossing directions at those six signalized intersections. A screenshot review showed the original eleven-bar band was too wide, so each crossing was reduced to seven bars.
+- **Playwright validation:** Walked to Downtown at `(95.2, 211.2)` and visually inspected the crossing from street level after the proportions update. The seven stripes stay within the asphalt; browser errors/warnings: 0.
+- **Open checks:** Review the crossings from vehicle height and in rain; the current road markings use the same simplified materials as the rest of the prototype.
+
+## 2026-12-01 / Traffic obeys red signals
+
+- **Observation:** Signal lamps cycled through colors, but moving traffic ignored them.
+- **Changes:** North–south traffic now eases off speed near a red signal, waits with brake lamps lit, then accelerates when the signal changes.
+- **Playwright validation:** Watched all six vertical-lane cars over 40 seconds. On a half-second sampled follow-up, the x=100 car eased from 5.36 m/s at `z=236.62` through 3.50 and 1.64 m/s to a stop at `z=232.66`, held its brake lights, then accelerated after the signal changed. This replaces a discovered 20 m stop-line snap and finishes about 2.7 m beyond the stop line. Browser errors/warnings: 0.
+- **Open checks:** Signal compliance currently applies to vertical-lane traffic that aligns with the six signal locations; east–west boulevard traffic follows its existing loop.
+
+## 2026-12-01 / Traffic yields to pedestrians
+
+- **Observation:** Cars followed their lane and signals but did not react if someone stood in the road.
+- **Changes:** Traffic now brakes for the player on foot and for nearby pedestrians, lighting its brake lamps while yielding. Braking and restart use gradual speed changes.
+- **Playwright validation:** Walked to `(99.6, 202.0)` beside the x=100 lane. The approaching car slowed from `z=220` to `z=204.6`, stopped 2.6 m from the player, and held its brake lamps for six samples. After walking out of the lane to `x=81.3`, the car resumed and passed to `z=178.1`. Browser errors/warnings: 0.
+- **Open checks:** Confirm it does not stop for distant people on the sidewalk or freeze when the player enters a vehicle; inspect interactions between yielding and signal timing at a busy crossing.
+
+## 2026-12-01 / Pedestrian footpaths and idle objective state
+
+- **Observation:** NPC idle motion used a small sine path without checking building footprints, so a pedestrian could drift through a wall when positioned close to one. On a fresh load, the hidden empty activity panel also announced “ACTIVE ACTIVITY.”
+- **Changes:** Pedestrians now return to their authored sidewalk position whenever a wander sample intersects a building footprint or leaves walkable land. The idle objective label now says “NO ACTIVE ACTIVITY.”
+- **Playwright validation:** A cache-busted fresh load reported “NO ACTIVE ACTIVITY,” 0 building overlaps across all 58 pedestrians at load and six samples over 12 seconds, and no errors or warnings. Walked up to Victoria within 3.8 m and started the streetcar errand; the named objective and destination appeared. At 320×640, all 13 touch controls fit with document width still 320 px. Opened the atlas, pressed Q/Space/E, and confirmed ammo, projectile count, jump height, and vehicle state stayed unchanged; Escape closed the atlas. Console errors/warnings: 0.
+- **Open checks:** Pedestrians still use short idle loops rather than long pathfinding routes; observe crowd behavior around traffic and in tight beach paths.
+
+## 2026-12-01 / On-foot jump and contextual Space action
+
+- **Observation:** The mobile Space action was labeled BRAKE while walking, where it did nothing. On-foot movement also lacked a basic jump action.
+- **Changes:** Added a grounded jump arc and a contextual touch label: JUMP on foot, BRAKE in a car or boat, and LIFT in the plane. Documented Space controls.
+- **Playwright validation:** Desktop Space raised the avatar to 0.88 m and returned it to ground; entering the nearby car changed the touch action to BRAKE, acceleration reached 11.3 m/s, and braking reduced it to 2.4 m/s. Exiting restored JUMP. At 320×640, a touch press raised the avatar and it landed at 0 m; opening the atlas kept document width at 320 px. A second Space press while airborne produced a height within 0.008 m of the single-jump control at the same time point. The ground shadow shrank to 0.81 scale at 0.87 m jump height and returned to 1.0 on landing. Console errors/warnings: 0.
+- **Open checks:** Test jump clearance near building edges and test vehicle entry during a jump. Aircraft LIFT and boat BRAKE labeling still need a direct fresh-run check.
+
+## 2026-12-01 / NPC conversation and pulse recovery
+
+- **Observation:** A fresh route to Victoria Ríos provided a chance to verify conversation and the non-lethal pulse after adding the new keyboard action.
+- **Playwright validation:** Walked within 4.7 m, opened her dialogue, confirmed the named conversation and first line, then fired a pulse. Ammo changed from 8 to 7, the projectile cleared, and the NPC stun count rose to 1; after 3.2 s it returned to 0. Browser console errors/warnings: 0.
+- **Result:** Dialogue, pulse collision, and the temporary stun recovery remain functional after the movement update.
+
+## 2026-12-01 / First-person camera and spawn composition
+
+- **Observation:** Adding a first-person camera revealed that the starter car was directly in front of the player and filled most of the initial view. A dusk drive then showed it was also 8 m off the east–west road center, placing its wheels on the sidewalk.
+- **Changes:** Added a V/CAM first-person toggle for on-foot play and moved the starter car beside the spawn, then aligned both to the road center at `z=120`; the 4 m enter range remains active. The camera returns to first-person after exiting a vehicle if that view was selected before boarding.
+- **Playwright validation:** Desktop V hid the avatar in first-person and restored it in third-person. Entering the nearby car switched to the vehicle camera; exiting restored first-person, and a second V returned to third-person. At 320×640, the CAM touch button toggled both ways with no horizontal overflow; 13 touch actions fit. The corrected player/car spawn is at `(4, 120)` / `(8, 120)`, 4 m apart; an eastbound drive reached `x≈41.4` while staying at `z=120` on the road.
+- **Open checks:** Check jump clearance near buildings and test vehicle entry during a jump. Aircraft LIFT and boat BRAKE touch labels still need a direct fresh-run check.
+
+## 2026-12-01 / Dynamic car headlights
+
+- **Observation:** The car’s front lamps glowed at night, but the road ahead stayed dark because they emitted no forward light. The first beam ramp also reached intensity 175 in daylight.
+- **Changes:** Added two steering-aligned, warm SpotLights to the car. Their intensity now stays off during bright daylight, fades up at dusk, and reaches full power at night.
+- **Playwright validation:** At 4:44 p.m., beam intensity was 0; at 7:09 p.m. it had risen smoothly to 247. At 8:51 p.m. during coastal rain, the wet road showed a warm light pool without visible glare; steering changed the beam target with the car’s yaw. Console errors/warnings: 0.
+- **Result:** The beams remain dim enough for visibility in rain while lighting the roadway at night.
+
+## 2026-12-01 / Car map-edge stop
+
+- **Observation:** A long eastbound airfield route reached the map clamp with the car still reporting speed while held against the boundary.
+- **Changes:** The car now stops and clears held throttle/reverse input when its movement points out of the map. The HUD toast asks the player to turn around.
+- **Playwright validation:** Drove east from spawn to `x=600`; the car stopped at speed 0 and displayed “End of the road · turn around.” Turned in place and drove west to `x≈577.98`, confirming the edge no longer traps the car. Browser errors/warnings: 0.
+- **Additional validation:** Drove north to `z=835`; the car stopped at speed 0 and showed the same prompt. Turned south and returned to `z≈820.23`, confirming the north edge also releases cleanly. Console errors/warnings: 0.
+- **Changes:** Applied the same outward-velocity stop to the aircraft and motorboat map bounds.
+- **Open checks:** Validate the aircraft and boat stops at their bounds, and test the north/south car boundary.
+
+## 2026-12-01 / Aircraft edge stop and flight controls
+
+- **Observation:** The aircraft also clamped to the map rectangle while keeping its speed; the plane’s touch Space action needed a fresh check after the camera and edge changes.
+- **Changes:** Aircraft outward movement at a map edge now clears throttle and stops with a flight-boundary prompt.
+- **Playwright validation:** Ran along the road grid to the airfield, boarded within 4.4 m, and confirmed touch Space showed LIFT. W+Space reached 12.8 m altitude and 27.4 m/s. Flying east stopped at `x=594` with speed 0 and “Flight boundary · turn around.” Turning and taking off again moved west to `x≈550` at 14.2 m altitude. Console errors/warnings: 0.
+- **Playwright validation:** After turning around at the east edge, idle flight reached the west edge at `x=−594` and again stopped at speed 0 with the same prompt. Browser errors/warnings after both boundaries: 0.
+- **Open checks:** Validate the motorboat outer edge and north/south car boundary; retest aircraft landing exit around airport buildings.
+
+## 2026-12-01 / Atlas input isolation
+
+- **Observation:** With the atlas open, pressing Q still fired a pulse and pressing Space jumped behind the map overlay.
+- **Changes:** The atlas now clears pending jump input and suppresses movement, vehicle, talk, pulse, reload, jump, and camera hotkeys until it closes. Dragging the atlas no longer adjusts the game camera.
+- **Playwright validation:** On a fresh page, opened the atlas and pressed Q, Space, E, V, and W. Ammo stayed at 8, projectiles at 0, vehicle state stayed on foot, avatar stayed visible, and jump height stayed 0. Closing with Escape restored Q; ammo then changed to 7 and one projectile spawned. At 320×640, the atlas close button worked; after closing, touch Pulse and Jump worked, the player boarded the nearby car, and the contextual touch action switched to BRAKE. Document width remained 320 px. Console errors/warnings: 0.
+- **Result:** The atlas no longer triggers world actions in the background.
+
+## 2026-12-01 / Downtown traffic density
+
+- **Observation:** The city grid had only three cars on its north–south lanes, leaving many downtown streets quiet.
+- **Changes:** Added three additional moving cars on separate vertical lanes with varied speeds and paint colors, increasing traffic from 11 to 14.
+- **Playwright validation:** Fresh desktop state reports 14 moving traffic cars and 58 pedestrians with the normal on-foot spawn and enter prompt. At 320×640, the same counts load, the atlas opens, document width remains 320 px, and all 13 touch buttons fit. Console errors/warnings: 0.
+
+## 2026-12-01 / Procedural vehicle audio
+
+- **Observation:** The city had no vehicle sound, so driving, flying, and boating lacked a basic feedback cue.
+- **Changes:** Added low-volume original engine tones for the car, plane, and motorboat. Pitch follows vehicle speed; sound activates only while operating a vehicle and fades out on foot. AudioContext creation is deferred until the start click to satisfy browser autoplay rules.
+- **Playwright validation:** Desktop and 320 px mobile runs started with audio context suspended/not created, resumed on the start gesture, showed the car voice active after entering, and returned to no active voice after exiting. Touch entry worked with page width 320 px. Browser errors/warnings: 0 after the lazy initialization fix.
+- **Open checks:** Listen to aircraft and motorboat tones on real speakers and adjust their levels by ear if needed.
+
+## 2026-12-01 / Neon Mile streetcar errand
+
+- **Observation:** Victoria’s existing dialogue mentioned the old streetcar, but it did not lead to an activity or visible place.
+- **Changes:** Added a replayable streetcar-stop errand from Victoria to Neon Mile, linked its objective marker to the existing landmark, and built a small shelter, bench, route sign, and rail segment there.
+- **Playwright validation:** Talked with Victoria at 3.6 m, confirmed the OLD STREETCAR STOP objective, ran toward Neon Mile, and completed at `(−143.89, 267.91)`, 6.46 m from the marker. The objective changed to STREETCAR STOP FOUND. Shelter rendering and its bench/rail proportions need a fresh screenshot check. Browser errors/warnings: 0 at mission completion before the new prop.
+- **Open checks:** Reload with the new shelter, inspect it from street level, confirm the marker and completion still work, and verify a completed activity can be followed by Harper’s coast survey.
+
+## 2026-12-01 / Motorboat shoreline collision
+
+- **Observation:** Reviewing the boat updater showed it only used the outer map rectangle, so the boat could potentially continue onto the mainland and island.
+- **Changes:** Added water checks for the mainland, pier, and Starfish Key. When the boat reaches land, it returns to its last safe water position, stops, and tells the player to turn back. The causeway bridge channel stays open.
+- **Playwright validation:** Ran from the city along the causeway to the launch, boarded, and held throttle toward Ocean Drive. The boat stopped at `z≈−277.88` before the pier, set speed to 0, and displayed the shallow-water message. Exiting placed the avatar at `(184, −277.88)` on walkable causeway; walking moved another 2.65 m. Browser errors/warnings: 0.
+- **Playwright validation:** Reboarded, rotated toward Starfish Key, and accelerated south. The boat stopped at `z≈−461.29` at the island’s north shore with speed 0. Exiting placed the avatar at `(193.24, −461.29)` on walkable beach; a southward step moved 1.90 m into the island. Browser errors/warnings: 0.
+- **Open checks:** Check a turn-around on each side of the pier, and inspect whether the boat can become trapped in the causeway channel when turning at low speed.
+
+## 2026-12-01 / Motorboat outer boundary
+
+- **Observation:** The outer-bay stop existed but had not been driven through in a Playwright session.
+- **Playwright validation:** Boarded at the causeway dock, steered around Starfish Key into open water, and drove south to `z=-790`. The boat stopped at speed 0 and showed “Outer bay · turn around.” Turned north and accelerated to `z=-740.7`, confirming the boundary releases. Browser errors/warnings: 0.
+- **Open checks:** Repeat the test at the east, west, and north bay edges and inspect slow-speed turns near the causeway channel.
+
+## 2026-12-01 / Causeway motorboat
+
+- **Observation:** The original west-shore boat location was blocked from foot access by building footprints. The causeway offers a clear route from the city and a natural water launch.
+- **Changes:** Added a timber launch spur and controllable motorboat with throttle, reverse, steering, braking, boating HUD state, and map marker. Boat exits search for walkable dock or shoreline positions and refuse unsafe offshore exits. Added mobile touch support and updated the README.
+- **Playwright validation:** Walked from Palm Avenue to the causeway launch, boarded, accelerated into the bay, steered, and reversed. Offshore exit was refused with a prompt; returning to the dock allowed a safe exit. On a 390 px touch viewport, steering/throttle, atlas open/close, and layout fit worked without horizontal overflow. Browser errors and warnings: 0.
+- **Open checks:** Drive a longer boat route along both islands, check shoreline exits at multiple beaches, and test boat bounds and traffic interactions.
+
+## 2026-11-30 / Baseline gameplay
+
+- **Observation:** Enter, walk, drive, and exit worked. The car moved opposite its modeled front; coasting was too abrupt; the minimap inherited the full-screen canvas styles.
+- **Changes:** Aligned forward motion, tuned coasting, separated minimap layout, added building collision, and switched the HUD between walking and driving controls.
+- **Playwright validation:** Walked to and entered the car, accelerated, steered, braked, exited, checked a building collision, and checked mobile and desktop layouts. No JavaScript errors in the final pass.
+
+## 2026-11-30 / Island expansion
+
+- **Observation:** The first play area had a short avenue and a small cluster of blocks. It lacked district identity and a way to orient across a larger city.
+- **Changes:** Extended the island and road grid, generated additional art-deco and downtown blocks, added port warehouses, freight, cranes, residential homes, parks, streetlights, 44 pedestrians, cross-street traffic, six scenic viewpoints, and an M-key city atlas.
+- **Playwright validation:** The prototype loaded without page errors; the atlas opened and closed with keyboard controls; the expanded scene reports 57 buildings, 44 pedestrians, and 11 traffic cars. The atlas fit desktop and mobile viewports. Ocean Drive discovery updated the counter to 1/6.
+
+## 2026-11-30 / Connector and performance pass
+
+- **Observation:** A northbound car turn clipped two inherited low-rise blocks at the old/new city seam. A detailed scene with dynamic shadow maps also fell to about 1–2 frames per second in the Playwright browser.
+- **Changes:** Replaced the blocking parcels with fountain plazas, instanced the street markings, disabled the expensive dynamic shadow pass, reduced the render pixel ratio, added soft contact shadows, filled the beach with amenities, and added the pier wheel and boats. Added cross-street traffic, a traffic-impact stop, and an in-game clock.
+- **Playwright validation:** A foot route passed the plaza into Downtown; a car route reached Downtown and could brake, exit, and open the atlas. Ocean Drive discovery worked. Mobile atlas and HUD fit at 390×844 with no page overflow. No JavaScript errors appeared. The current browser runner delivered over 200 animation-frame callbacks per second; this is a runner measurement, not a device benchmark.
+
+## 2026-12-01 / Conversations, pulse tool, textures, and airfield
+
+- **Observation:** Pedestrians were scenery only, coast roads and water were flat materials, and the north edge ended abruptly. The HUD overflowed at narrower layouts. Initial pulse shots missed close targets due to aim geometry; the first flight direction pointed at the map boundary.
+- **Changes:** Added named pedestrians with short conversations, a non-lethal pulse tool with nearby-target aim assist, temporary dazing and recovery, and split the pulse logic into `src/systems/pulse.js`. Integrated original asphalt, water, and Art Deco facade textures; extended the ground and road grid north; added San Amaro Airfield, a marked runway, a small plane with takeoff/landing/exit controls, an altitude readout, and distant mountain silhouettes. Reflowed controls for mobile and added the airfield to the atlas. Added a clock-linked sky and light cycle, glowing building windows, and timed traffic signals; the weather label changes with the time of day.
+- **Playwright validation:** Confirmed conversation open/advance/close, pulse charge decrement and recharge, atlas open/close, and a nearby pulse hit followed by NPC recovery after three seconds. At 390×844, the page remained 390×844 with the HUD inside the viewport. Walked to the airfield and entered through its proximity prompt. The corrected flight reached 18 m altitude, updated the altitude HUD, refused E while airborne, then descended with X while braking to a full stop and exited on the ground. The map edge and a building corner required normal route adjustment. At 7:38 PM the screenshot showed the city night lighting and window glow. Fresh reloads load all three textures with no console warnings/errors. This is a successful Playwright pass, not full coverage of every route/device.
+- **Creative extension:** Grew the map into two islands by adding Starfish Key south of the pier, a lamp-lined causeway, resort motel and pool, cabins, palms, a side dock, ten local pedestrians, a beach kiosk, and a seventh scenic discovery. Added grass texture and beach paths, then expanded the atlas and local map to show the island. Added night-reactive headlamp and taillamp meshes to the player car and traffic.
+- **Playwright validation:** Ran the southern causeway on foot in both directions, entering Starfish Key from the beach side and returning to Ocean Drive; the Pier Lights discovery fired on the return. The Starfish Key viewpoint incremented the counter and changed the district label. Walked into talk range with Nico Flores on the island; the dialogue panel opened. The home car still entered, accelerated, braked, and exited. Desktop and mobile atlas bounds remained inside the viewport. The latest scene reports 62 buildings, 54 pedestrians, and 11 traffic cars; reloads have no console errors or warnings. A three-second runner sample measured 216 animation-frame callbacks/sec (not a hardware benchmark). The island scene stays intentionally stylized, with a follow-up pass needed for more varied terrain and denser landmarks.
+
+## 2026-12-01 — Atmospheric motion and fresh-launch pass
+
+- Added a procedural atmospheric sky dome using Three.js Sky, linked its sun position and exposure to the accelerated city clock, and kept the existing fog and weather label synchronized with the dusk/night transition.
+- Added gentle independent bob and yaw drift to the anchored harbor boats plus a wind-driven airport windsock. The movement is intentionally restrained so scenery reads as alive without distracting from the route.
+- **Playwright validation:** Reloaded the cache-busted game URL and confirmed the city mounted three canvases with no page errors. Started the session, toggled the atlas, walked forward with W, and verified the local map coordinate changed from `(4, 8)` to `(4, 13)`. Confirmed the accelerated clock advanced from late afternoon into clear night. Earlier in this same iteration, dialogue, pulse recovery, vehicle entry/exit, plane taxi/takeoff/landing, the causeway, and mobile atlas bounds were exercised. The current check does not establish complete bug-free behavior or photorealism; the scene remains an original stylized prototype.
+- **Open observations:** The start button is visually present in the DOM after play begins, although its overlay state makes it non-blocking; verify its visibility/keyboard behavior on another session. The mountain skyline is intentionally low-poly and reads as sharp at the horizon. Continue visual tuning and route checks.
+- **Follow-up from screenshot review:** The first night screenshot showed the street and avatar too dark against the ocean. Raised the minimum hemisphere fill and exposure modestly to retain night colors and silhouette readability while leaving emissive windows and lamps as the dominant night lights. Recheck day/night balance on a fresh run.
+- **Second Playwright pass:** On a fresh session at clear night, entered the nearby car, accelerated to 60 km/h, braked to 3 km/h, and exited safely. Walked to Lola Reyes, opened her dialogue, advanced to her second line, and verified WASD movement remained locked during the conversation before Escape closed it. The scene remained mounted and page-error count stayed at zero. A dusk/night capture after the lighting change is more readable, though the art direction remains deliberately low-poly.
+- **Water pass:** Gently scroll the repeating bay texture to give the ocean continuous motion beneath the anchored, independently bobbing boats. Fresh-load validation mounted all three canvases, started the game, toggled the atlas, and returned to play with zero page errors. Texture motion is incremental and bounded with modulo wrapping.
+- **Vehicle detail pass:** Added side-window panels, mirror blocks, bright handles, dark door trim, and front/rear bumper accents to the player car. Playwright started a fresh session and entered the car successfully; the HUD showed 000 km/h at rest, the car close-up rendered with no page errors, and the late-afternoon fill remained legible. The vehicles are still low-poly; further refinement should preserve readable proportions and avoid unnecessary mesh cost.
+- **Responsive atlas check:** At 390×844, opened the atlas and measured 390 px document/body scroll width with the world map canvas bounded inside the viewport; Escape closed it and desktop sizing restored. Console report remained at zero errors and warnings.
+- **NPC/pulse pass:** Used the live snapshot to approach Mia Santos, opened her conversation, then used Q near her after closing it. Ammo dropped 8→7 and one nearby NPC entered the dazed state; after 3.4 seconds the NPC recovered, and R restored ammo to eight. The actual dialogue panel opened with Mia’s name, and no browser errors occurred.
+- **Pier wheel placement fix:** Walking to Pier Lights initially placed the player inside the Ferris wheel at `(180, -260)`, which filled the camera with wheel spokes. Moved the wheel onto a compact side branch north of the viewpoint and connected it to the pier with a short walkway. Replayed the full on-foot route to `(184, -255)`: the viewpoint triggered (1/7), the avatar stayed clear of the wheel, and the screenshot shows the wheel off to the side instead of cutting through the player. Fresh route had zero failed network responses and no page errors.
+- **Final wheel pass:** The first branch read too broad, so it is now a compact pad about 50 m north of the viewpoint with a short connector. Cabins counter-rotate against the wheel so they stay level as it turns. Replayed the same route after the cabin change; Pier Lights still triggered and the camera remained clear at the viewpoint. The screenshot shows the nearest cabin upright. Console errors: 0.
+- **Waterfront ambience:** Added seven small seagull silhouettes with independent slow circling and wing flaps. The first placement was behind the default view and too high; after moving the flock in front of the wheel and lowering it, a fresh Playwright route to the pier showed gulls crossing the open sky, the wheel/camera still clear, and Pier Lights at 1/7. No failed network requests or page errors.
+- **Resort dialogue and shore boundary:** Island pedestrians now draw from a resort-specific dialogue set; Carmen’s previous Port Azure crane-worker lines are replaced with beach/lifeguard lines. Added land checks for on-foot and car movement, preserving the mainland, pier, wheel branch, causeway, and Starfish Key beach ellipse. Playwright tested walking south to the mainland shoreline (stopped at `z ≈ -260`), driving to the same edge (stopped at `z ≈ -260` with a “Follow the road or causeway” toast), then walking east to the pier and south over the causeway onto Starfish Key. The Starfish Key discovery registered (3/7 overall) and Carmen’s two new lines opened, advanced, and closed correctly. A fresh load reports 54 NPCs, 11 traffic cars, 62 buildings, and no page errors. A malformed apostrophe in a draft resort line caused one failed launch during implementation; corrected it before the successful route pass.
+- **Airfield locals:** Reassigned city conversation lines so the port-worker dialogue appears in Port Azure, kept resort lines on Starfish Key, and added four named pilots/ground staff at the runway with flight-specific dialogue. The current population is 58. Playwright walked from Palm Avenue up the northbound grid and across the airport grounds to Harper Mills at `(482, 691)`, opened her conversation, advanced to the second line, and closed it. The interaction said the runway was clear and gave a taxi/takeoff tip; the page had no errors. The other three pilots were added with distinct fuel, crosswind, and coast-view lines.
+- **Aircraft shore exit guard:** A coast flight exposed that an aircraft could reach altitude zero above open water and E would still let the player exit. Added a capture-phase E guard using the same land regions as foot/car movement. On a fresh build, entered the prop plane, accelerated and lifted off, flew south over the bay, descended to the water boundary, and pressed E; the player remained in the plane and received “Find solid ground before leaving the aircraft.” The flight controls are highly sensitive in the Playwright runner, so the route overshot the intended island landing during recovery. A later runway route rechecked the guarded action at `(510, 742)` and confirmed a grounded exit still works.
+- **Runway lighting:** Added low-profile edge markers down both sides of the San Amaro runway plus a short center approach row. Their emissive intensity follows the city night cycle. A night screenshot shows the markers along the pavement; they read as small points from the player camera, so a closer lighting pass may improve their legibility. Fresh scene counts were 58 pedestrians, 11 traffic cars, and 62 buildings; no page or console errors.
+
+## 2026-12-01 / Aircraft exit clearance
+
+- **Observation:** A night runway screenshot after exiting showed the avatar overlapping the prop plane’s right wing. The old fixed four-unit exit offset landed within the wing’s roughly 8.4-unit span.
+- **Changes:** Moved the exit point to the plane’s local right side, 5.25 units from its center, accounting for aircraft yaw. The capture-phase exit handler now checks the destination for walkable land before allowing the transition and briefly offsets the aircraft to preserve the standard exit path.
+- **Playwright validation:** Reloaded the updated build, ran from Palm Avenue to San Amaro, entered the plane, and exited while parked. The avatar spawned at `(515.25, 742)`, 5.25 units clear of the plane center, with the `AIRCRAFT PARKED` toast; the screenshot shows a visible gap between the avatar and wing. Console errors and warnings: 0. Water-edge refusal remains in place.
+
+- **Mobile HUD overlap:** A 390 × 844 mobile screenshot showed the map covering the end of the location banner. Narrowed and truncated the location field responsively so it stays between the left edge and the map/status overlays.
+- **Playwright validation:** Reloaded the game and checked the 390 px and 320 px layouts. At 390 px the location box ends at x=246, before the corner text at x=249 and minimap at x=260; at 320 px it ends at x=176 before the corresponding x=179 and x=190 overlays. Document width matched the viewport at both sizes. Opened and closed the full atlas with M; fresh console errors and warnings: 0.
+- **Conversation body language:** Addressing a nearby pedestrian now turns the player toward them, and the active local turns toward the player while the conversation is open. On a 390 × 844 Playwright route, walked to Mia Santos, opened her cross-street warning dialogue, and confirmed the panel remained clear of the bottom controls. Advanced and dismissed the conversation; the nearby talk prompt returned. Screenshot showed the local facing the player. Fresh route console errors and warnings: 0.
+- **Car exit clearance:** A fresh Palm Avenue drive showed the fixed car exit offset placed the avatar on the vehicle’s rear corner. The exit now uses the car’s yaw and offsets 2.85 units along its length, checking walkable ground and nearby building bounds before completing. Replayed entry and exit in Playwright; the player spawned at `(10.85, 2)` beside the car with a visible gap and `BACK ON THE STREET`. Fresh console errors and warnings: 0.
+- **Steering and brake follow-up:** Entered the car again, accelerated through a left turn for three seconds, and used Space to slow from about 122 km/h to a near-stop. E exited cleanly with the new yaw-aware placement. No errors or warnings during the route.
+- **Aircraft heading check:** Review of the car exit patch revealed that the earlier plane offset only matched the correct side at yaw zero. Updated its temporary alignment to the full local wing-side vector. Reached the runway, rotated the parked plane to yaw `0.441`, and exited; the player appeared at `(514.75, 739.76)`, 5.25 units from the plane center, on the expected side. The normal park toast appeared and no errors or warnings were logged.
+- **Small-phone header check:** At 320 × 740, verified that brand and simulation meta, location banner, corner status, minimap, and controls do not overlap; the page also remains exactly 320 px wide.
+- **Coast survey activity:** Added a small activity offered by Harper Mills at San Amaro: visit the Palm Heights lookout. The first Playwright route revealed the scenic marker was inside the `(250, 570)` house lot, making the objective unreachable on foot. Moved the lookout to the open street at `(286, 620)` and aligned the full atlas label. The route then reached the objective and registered the scenic discovery. A final full replay confirmed the HUD changes to `ACTIVITY COMPLETE`, the toast reads `COAST SURVEY COMPLETE · PALM HEIGHTS`, and the map count increments to 1/7. The objective card fits beside the local map on a phone-sized viewport; fresh console errors and warnings: 0.
+- **Port dialogue revisit:** Walked into Port Azure and spoke with Valentina Ruiz at `(−294, 410)`. She gave the crane-shift lines; the survey stayed inactive, confirming that its trigger is specific to Harper Mills.
+- **Evening rain:** Added 280 lightweight animated rain streaks centered on the active player/vehicle/plane and an evening weather label. The first reload caught a temporal-dead-zone error because the rain loop ran before `rainy` was initialized; moved the flag into shared simulation state and reloaded cleanly. Played from Palm Avenue down to the Ocean Drive boundary, crossed the pier causeway, and watched the clock change to `COASTAL RAIN · 21°C` at night. A screenshot shows rain over the lit waterfront; the updated route has zero console errors and warnings.
+- **Starfish Key southern edge:** Walking the island exposed a gap between the island land ellipse (to about z=−829) and the foot/plane clamps (−780). Extended both clamps to −825. A fresh route crossed the causeway, navigated around the motel and cabins, advanced beyond the former stop to `(278, −813.6)`, and then stopped at the land ellipse with open water visible beyond the shoreline. Console errors and warnings: 0.
+- **Survey map cue:** While the activity is active, the Palm Heights lookout now uses a larger mint marker with a white outline on the local map and atlas; other undiscovered viewpoints stay pink. Reached Harper again and opened the atlas; Playwright sampled the target marker’s center as RGB `(200, 255, 112)`, matching the objective mint. Activity state and HUD label were active; console errors and warnings: 0.
+- **Distinct pedestrian names:** Expanded the city/resort roster from 12 reused names to 54 unique locals, keeping the four airfield staff as their own names. A fresh Playwright load reports 58 pedestrians and 58 unique names, with 11 traffic cars and 62 buildings; console errors: 0.
+- **Dialogue variety:** Added 14 extra city conversation pairs about transit, parks, the market, the marina, and city landmarks. A fresh route approached Elena Costa, opened her streetcar story, advanced to the matching second line, and closed it; the talk prompt returned. The new 58-name census remains intact and the route had no console errors or warnings.
+- **Starfish Key lighthouse:** Added a 13 m low-poly tower, lantern room, warm windows, and a rotating emissive beacon at `(385, −620)`, with building collision and an atlas label. A fresh Playwright scene reports 63 building bounds and no errors. The first close screenshot made the shaft read too wide, so it was narrowed from a 6 m diameter to about 2.2 m. Replayed the island route and reached the tower’s collision edge at `(383, −619.5)` without entering the structure; no console errors or warnings.
+- **Lighthouse landmark detail:** A later close approach showed the plain shaft lacked a clear coastal-light silhouette from ground level. Added three muted red bands, a lantern balcony rim and rail posts, and brighter panes around the lantern. Reloaded the Three.js scene and checked the browser console: the scene initialized, with zero console errors or warnings. A fresh ground-level screenshot of the revised model is still needed.
+- **Rotating lighthouse beam:** Added two soft translucent cone meshes to the rotating lantern assembly. A fresh page initialized the scene and entered play with zero console errors and warnings. The beam still needs a night screenshot from the island and a performance check at the full city view.
+- **Starfish Light discovery:** Added the lighthouse as an eighth scenic discovery, with a ground ring instead of the usual vertical marker beam. A fresh Playwright load shows `CITY SPOTS 0 / 8`; the full atlas displays the lighthouse label with a larger pale-gold outlined marker. The scene initialized with zero console errors or warnings.
+- **Wet street pass:** Reduced puddle patches after the first rainy screenshot showed an oversized oval swallowing too much of the lane. At the Palm Avenue intersection, the revised patches stayed below the lane marking during `COASTAL RAIN · 21°C`, then disappeared when the display returned to `CLEAR NIGHT · 23°C`. The same location remained walkable; console errors and warnings: 0.
+- **Neighborhood dialogue:** Playtesting at Downtown found an unrelated boardwalk line in a local conversation. Reassigned city pedestrians using the HUD's district boundaries and added a small Palm Heights home-neighborhood set. A fresh route to `(77, 221)` opened Esteban Cruz's Downtown streetcar/courthouse line; the dialogue opened and closed correctly. The 58-NPC census remained intact, and the scene had zero console errors.
+- **Vehicle detail:** Added rolling tire and hub rotation, front-wheel steering, and brighter brake lamps while braking. A fresh Playwright start entered the Palm Avenue car immediately, drove east to `(77, 116)`, and braked; the speed HUD, driving controls, and scene all remained active with zero console errors or warnings. A screenshot shows the updated wheels; further daytime and turning views remain useful.
+- **Aircraft bounds and landing:** A flight edge attempt showed the aircraft could stop beyond the foot-world clamp and exiting could snap the player inward. Tightened the aircraft movement limits to leave a 6 m exit margin and added land/bounds checks to car and plane exit handling. Replayed a fresh airfield departure, flew north to Ocean Drive, descended with **X**, braked to zero, and exited at `(515, −221)` on foot. The landed state was `y=0`, speed `0`; HUD changed back to `ON FOOT` and offered `E · FLY PROP PLANE`. Console errors and warnings: 0.
+
+## 2026-12-01 / Starter route and coastal landmark pass
+
+- **Observation:** The starter car sat in a landscaped block instead of the street. Driving east along the first road hit a building that extended into the roadway. The map uses a 16 m road width, but four starter buildings at `z≈112` overlapped that road.
+- **Changes:** Moved the player and parked car to the Palm Avenue crossing, removed the four overlapping roadside buildings, and rotated the car to face along the road. Reduced steering response at speed so a turn takes longer to develop.
+- **Playwright validation:** On a fresh page, the player began at `(4, 112)` and the car at `(4, 116)`; `E` entered immediately. Driving east ran from `x=4` to `x=313` over 10 seconds without a collision or console errors. A further run reached `x=416`; manual high-speed steering then cut across a lot edge, so the airport turn still needs a controlled replay and handling review. The revised scene reports 59 building bounds (four fewer) and zero console errors or warnings.
+- **Open check:** Revisit the revised lighthouse from ground level, visit and discover Starfish Light, inspect the remaining intersections in the starter route, and land on Starfish Key. One older flight reached `(407, −638)` over Starfish Key, but a long brake input carried the plane off the northern map edge; the attempt does not count as a successful island landing.
+
+## 2026-12-01 / Mobile atlas and touch controls
+
+- **Observation:** At 320 px, the atlas labels were too small to read and its title wrapped. At 390 px, the game showed keyboard prompts but offered no touch movement or action input, so mobile players could look around but could not walk, enter a vehicle, or open the map.
+- **Changes:** Added a compact atlas label mode for narrow screens, kept the title on one line, and introduced a touch movement pad plus Enter, Talk, Pulse, Reload, Brake, and Map buttons. The touch buttons send the same inputs as the keyboard controls, hold movement while pressed, and release on pointer cancellation or window blur. Bumped the stylesheet URL so the browser fetches the layout changes instead of reusing its cached copy.
+- **Follow-up:** The first touch pass also showed the atlas had no tappable close action and aircraft descent was missing from the touch HUD. Added a map return button and a Descend control. A walk-up Talk test then showed the dialogue only explained keyboard Escape for closing, so added a visible close button and raised prompts above the touch controls.
+- **Playwright validation:** At 320 px, the atlas fit within the viewport (`scrollWidth=320`), displayed six major district/island labels, and kept the title on one line. At 390 px, the touch HUD displayed its movement pad and seven action buttons without horizontal overflow; holding Forward moved the player from `z=112` to `z≈116.8`, Enter got into the starter car, holding Forward drove it from `x≈4` to `x≈25`, and Map opened the atlas. Walk+Talk reached Victoria and showed the Downtown line; the dialogue close button dismissed it, Pulse fired (ammo `8→7`), Reload restored ammo to 8, and no touch buttons remained held. The map return button closed the atlas; browser console errors and warnings were 0.
+- **Open check:** Verify the touch controls on a real touch device and review the mobile HUD over a few different vehicle/camera states. The browser validation uses synthetic pointer events, and does not cover device-specific touch behavior.
+
+## 2026-12-01 / Park foliage and multi-touch camera
+
+- **Observation:** Park canopies were single smooth spheres, which read as oversized balls beside the block-built streets. A phone-style movement-plus-look attempt could also pick up the first active touch (the movement pad) instead of the finger dragging the camera.
+- **Changes:** Rebuilt each park crown from five small low-poly foliage clumps in varied greens. Updated the canvas look handler to track the identifier of the touch that began on the canvas and clear it on end/cancel. Versioned the JavaScript module URL after the earlier Playwright view showed that the browser kept serving a cached version even after the source file changed.
+- **Playwright validation:** Reloaded with the versioned module and inspected the Palm Avenue intersection; clustered crowns appeared with no scene startup errors or console warnings. A synthetic second-touch test kept the camera drag attached to the canvas finger while a movement-pad touch was first in the active-touch list; the view turned and simultaneous movement responded, then all control buttons released cleanly. This is a simulated multi-touch check, not a device test.
+
+## 2026-12-01 / Airport route and touch flight pass
+
+- **Observation:** A drive that turned north just after 10 seconds stopped at `(352, 149)` with zero speed. On replay, keeping eastbound along Palm Avenue for about one second longer before turning avoided that block and stayed on the avenue toward the airfield.
+- **Playwright validation:** Entered the starter car, drove east, turned north later, and crossed the airport route to `(425, 599)` without getting stuck. Steered across the runway to `(515, 736)`, braked to zero, exited beside the parked plane, walked within 4 m, and entered it. At 390 px, touch throttle raised the aircraft to 26.5 m/s; touch Space climbed to 10.4 m, touch Descend lowered it to 2.2 m, and touch reverse/brake brought it to `(510, 0, 655)` at zero speed. Touch Enter exited on foot at `(514, 655)`. Console errors and warnings: 0.
+- **Open check:** The airport and mainland landing are covered. Still inspect a landing on Starfish Key, the Starfish Light discovery from foot level, routes through the remaining intersections, and the outer walking boundaries.
+
+## 2026-12-01 / Coast survey and level cruise
+
+- **Observation:** The first full survey flight demonstrated that aircraft altitude kept increasing at 2 m/s whenever speed exceeded 20 m/s, even when neither climb nor descend was pressed. The aircraft therefore could not hold a steady cruise altitude.
+- **Changes:** Removed the automatic high-speed climb. Space now raises altitude above takeoff speed, X lowers altitude, cruise holds the current height, and low airspeed still brings the plane down.
+- **Playwright validation:** Reached Harper Mills at `(483, 686)`, opened his flight dialogue, and started Coast Survey. Flew to `(281, 613)`, triggered the Palm Heights scenic discovery, and observed `COAST SURVEY COMPLETE`. On a fresh flight, touch throttle and Space raised the plane to 9.25 m; a 1.1 s cruise wait held exactly 9.25 m; touch X lowered it to 3.78 m; touch S+X brought it to zero altitude/speed; and Enter exited on foot. Browser errors and warnings: 0.
+- **Open check:** Test a landing on Starfish Key, discover Starfish Light from foot level, and continue checking cross streets and outer foot boundaries.
+
+## 2026-12-01 / Starfish Key landing, safe exit, and landmark discovery
+
+- **Observation:** A high-speed coast flight reached the island center and landed at `(178, −639)`, but that point sits inside the Starfish motel bounds. The prior exit test moved the avatar into the motel wall and left it unable to walk in any direction. The route was adjusted to land on the open east beach near the Starfish Key marker.
+- **Changes:** Aircraft exit now tests nearby ground positions around the plane and chooses one that is on walkable land, within foot bounds, and outside building footprints. If no safe exit point exists, it asks the player to move the aircraft before exiting.
+- **Playwright validation:** Flew from the northern airfield to the Starfish Key marker. The plane reached `(303.7, −696.2)` at altitude/speed zero, the Starfish Key discovery counter advanced, aircraft exit put the avatar at `(308.9, −696.9)`, and a forward walk moved 4.75 m. Ran across the island to the lighthouse; at `(382.9, −617.9)`, the Starfish Light discovery advanced the counter to `2 / 8`. A ground-level night screenshot showed the beacon tower, lantern, and rotating beam; browser errors and warnings: 0.
+- **Boundary check:** At the northeast beach edge (`x≈414, z≈−593`), an 8 s run stopped at the sand boundary. Another 1.8 s toward the water moved only 0.13 m, confirming the foot clamp blocked the shoreline crossing in this location.
+- **Open check:** Continue checking other island foot routes and landmarks, the mainland outer walking bounds, and collision behavior around more airport/city intersections. The island motel footprint remains a no-exit landing area; the exit guard safely refuses to place the player inside it.
+## 2026-12-01 / Starfish Light activity route and discovery
+
+- **Observation:** The lighthouse activity began correctly after speaking with Mónica Cabrera on Starfish Key. A cabin blocked the direct eastbound path at the first approach, so the route needed a northward jog around its footprint. Reaching the activity radius completed the objective, but the landmark discovery counter had not yet advanced.
+- **Changes:** No gameplay code change was needed after the route test. The existing landmark radius is smaller than the activity radius, so I continued on foot to the beacon itself; the discovery then registered. Updated the README's mission module description to include all three activities.
+- **Playwright validation:** Started the activity by walking to Mónica, traversed the causeway and island on foot, routed around the cabin, and reached `(375.3, −611.2)`, completing `BEACON IN VIEW`. Walked closer to `(380.1, −615.9)` and saw `POINT DISCOVERED · STARFISH LIGHT`; the counter advanced from `1 / 8` to `2 / 8`. The hidden dialogue panel had no visible rectangle and did not block movement. Initial city diagnostics: 58 unique NPCs, 0 building overlaps, 14 traffic cars. No failed resource requests were observed.
+- **Open check:** Drive the mainland cross-streets and repeat aircraft/boat boundary sweeps; inspect vehicle response around intersections and test a complete lighthouse return route.
+
+## 2026-12-01 / Live activity waypoint distance
+
+- **Observation:** The atlas highlighted an activity destination, but the activity card showed no travel distance. Players had to estimate progress from the map.
+- **Changes:** Added a live straight-line waypoint distance to the activity card for the coast survey, streetcar stop, and lighthouse visit. It updates from the active player/vehicle position each frame and clears on completion or when a new activity starts.
+- **Playwright validation:** On a fresh load, spoke with Victoria Ríos to start `OLD STREETCAR STOP`. The card showed `WAYPOINT · 198 M`; after closing the conversation and running toward Neon Mile it updated to `WAYPOINT · 170 M`. The mission system module loaded with the new cache version, the conversation closed, and browser errors/warnings were 0.
+- **Playwright follow-up:** Continued the physical route across the downtown grid: `198 M → 170 M → 196 M` while first circling a block, then `172 M → 163 M → 105 M → 52 M`. Reached `(−144.3, 261.0)`, triggered streetcar-stop completion, and confirmed the waypoint line cleared. Mission state became completed; browser errors and warnings remained 0.
+- **Open check:** Test waypoint readout in a vehicle and on a narrow viewport; continue vehicle route and boundary coverage.
+
+## 2026-12-01 / Contextual car horn
+
+- **Observation:** Cars had speed-responsive engine audio and lights but no low-effort signal for traffic or pedestrians.
+- **Changes:** Added a locally synthesized, short twin-tone horn on **H**, with a matching touch action and contextual visibility while driving. A short cooldown prevents the horn from being retriggered rapidly.
+- **Playwright validation:** Fresh-loaded the game, started audio from the start-screen click, and entered the starter car. The audio context reported `running`, the horn was ready, and **H** incremented its trigger count once. At 390×844, the contextual HORN button was visible in the car, tapping it incremented the count again, and exiting hid it. The horn hint followed the same mode switch; document width remained 390 px. Browser errors and warnings: 0.
+- **Open check:** Continue driving and collision checks around intersections; test longer vehicle journeys on foot-to-car transitions and inspect remaining islands and airport routes.
+
+## 2026-12-01 / Downtown boulevard drive and east boundary
+
+- **Observation:** The east-west avenue from the starter-car location offers a clear continuous drive toward the city edge, making it a useful long-route and boundary check.
+- **Playwright validation:** Entered the car at `(8, 120)` and drove east through the Downtown cross-streets. Speed ramped from 0 to 34 m/s, and the car moved continuously from x=8 to x=592 before the edge clamp set it to x=600 and speed 0. The HUD showed `END OF THE ROAD · TURN AROUND` and held at the boundary while W remained pressed. No console errors/warnings.
+- **Open check:** Turn around from the east edge, drive back through the district grid, and inspect the vehicle's side-street collision response; test airplane taxi/takeoff and boat-to-shore return again.
+
+## 2026-12-01 / Coastal water animation audit
+
+- **Observation:** A second incremental texture drift was added near the start of the update loop, but the same update already set the water offset from elapsed time later on. The earlier write was redundant and its measured effect was overwritten every frame.
+- **Changes:** Removed the redundant offset write and kept the existing smooth two-axis drift. README and City Plan now describe the visible water motion.
+- **Playwright validation:** Fresh-loaded the corrected cache version and started the game. Over 3 seconds, the existing water texture offset advanced from `[0.0121, 0.0242]` to `[0.0211, 0.0423]`; the player remained stable, all 58 pedestrians and 14 traffic cars remained active, and NPC/building overlaps stayed at 0. Browser errors and warnings: 0.
+- **Open check:** Inspect the water at the pier and Starfish Key at several times of day; tune drift if it looks like the surface is sliding instead of rippling.
+
+## 2026-12-01 / Airfield and mountain foothill discoveries
+
+- **Observation:** The runway and mountain range were prominent on the atlas but were not part of the eight-point discovery loop. After adding them, the empty-state HUD still showed its old static `0 / 8` label until the first discovery.
+- **Changes:** Added `San Amaro Airfield` and `Northern Range` as marked scenic discoveries, bringing the list to ten; initialize the HUD total from the list so the empty state is accurate. Also clamp tiny residual car/boat speeds to zero to keep stationary steering from inheriting reverse steering after braking.
+- **Playwright validation:** A fresh load initialized the HUD at `0 / 10`. Ran on foot from the west district to the airfield using the east boulevard and northbound avenue, triggering `San Amaro Airfield` and changing the HUD to `1 / 10`. Along the route, all 58 pedestrians remained unique and NPC/building overlaps stayed at 0. The marker is visible on the minimap. A full on-foot arrival and the Northern Range trigger are confirmed; the exact summit/foothill approach remains open.
+- **Additional interaction check:** At the airfield, walked to Mark Bell and pressed F twice. His conversation opened at 3.3 m and advanced to the next line when requested; the HUD continued reporting 58 unique NPCs and zero NPC/building overlaps.
+- **Playwright follow-up:** Reached the Northern Range on foot from the west edge after a fresh build. The marker changed the counter to `1 / 10`. A first pass exposed that the rendered foothill trail extended beyond the walkable land and player clamp; after aligning the land corridor and clamp, the player walked from z=820 through z=930 at x≈-294 with no buildings or traffic blocking the corridor. NPC count stayed at 58 with 0 NPC/building overlaps.
+- **Open check:** Reach the mountain summit (currently scenery only) and verify the trail at daylight; the foothill corridor currently ends at z=944.
+
+## 2026-12-01 / Runway floodlighting
+
+- **Observation:** A nighttime airfield screenshot at 3:30 a.m. showed a dark, hard-to-read runway with only small edge lamps visible.
+- **Changes:** Added six raised floodlight masts with cross arms and point lights. Their intensity follows the night level and fades to zero in daylight. Added a low night-only emissive contribution to the runway surface after the first visual pass showed that the mast bulbs were visible while the tarmac remained too dark.
+- **Playwright validation:** Fresh loads show zero console errors, six active airport lamps, and working day-to-night intensity updates. Replayed the full boulevard-to-airfield run on foot and confirmed `1 / 10` discovery. At 10:45 p.m., the `.92` emissive screenshot was nearly white; a later `.16` build screenshot showed readable dark gray-green tarmac and a visible center stripe without washing out the sky. Browser console errors and warnings: 0. The visible lighting is better balanced, though the side edges still read as a broad uniform surface in this camera view.
+- **Open check:** Compare the runway surface at daylight, inspect the runway from a plane approach, and check performance under the additional lights.
+
+## 2026-12-01 / Starter car low-speed stall reproduction
+
+- **Observation:** On a fresh load, the starter car entered normally but repeatedly stopped after moving less than one meter under continuous throttle. The same attempt was repeated at the spawn boulevard; the car's collision probe showed walkable land and no nearby traffic or registered building bounds at the tested coordinates. Exiting the car and running along the same route moved normally.
+- **Playwright validation:** Reproduced with two separate W holds (2.2 seconds, then 5 seconds): the car remained near x=8.69 with speed 0. NPC/building overlaps remained 0, and the browser console showed no errors. Earlier iteration-log testing recorded a successful eastbound drive from x=8 to x=600, so this appears intermittent or dependent on spawn conditions; the exact blocker is unresolved.
+- **Status:** Resolved. A later controlled fresh-load test isolated the cause and verified throttle build-up; see the `Starter car and boat throttle cleanup` entry below.
+
+## 2026-12-01 / Starter car and boat throttle cleanup
+
+- **Observation:** The low-speed cleanup reset vehicle speed before the first acceleration increment each frame. From rest, the starter car could only reach the cleanup threshold, then was reset again; this explained the sub-meter stalls despite clear collision probes. The same ordering affected boat acceleration.
+- **Changes:** Apply the near-zero cleanup only while neither forward nor reverse input is held, allowing throttle speed to accumulate. Added a walkable, signed northern trailhead, low-poly foothill mounds, and a narrow trail. Aligned the character clamp with the foothill land corridor after a Playwright walk exposed the old z=835 clamp.
+- **Playwright validation:** Fresh-loaded the throttle fix and held W for 2.5 seconds after entering the starter car. It accelerated from rest to x≈57.9 with speed≈33.8 m/s. Braking brought it back to speed 0 and steering changed yaw. Fresh-loaded the foothill scene, walked to the Northern Range, triggered `1 / 10`, then walked beyond the previous north boundary through z≈930; `walkableLand` stayed true and no nearby buildings or traffic blocked the corridor. A separate clean route stopped at z=835, revealing the still-old avatar clamp; after extending the clamp, a fresh route passed z=835 and reached z≈842. Console errors/warnings: 0. Reached the boat dock on foot, entered the boat, and held W for 2.5 seconds; speed reached≈17.5 and the boat moved from z=-442 to z≈-420. Space braking reduced speed from≈17.5 to 0; S produced reverse speed≈-4 and moved the boat back toward the causeway. A+W changed yaw from 3.142 to 3.435 while accelerating. Pressing E on the causeway returned the player to shore with the `BACK ON THE SHORE` prompt. On a westbound prop-plane run, the west airspace boundary at x=-594 stopped outward movement, displayed `FLIGHT BOUNDARY · TURN AROUND`, and preserved altitude 24.6 with speed 16. D steering turned the plane back inward to x=-592.4 while it held altitude. Console errors/warnings: 0.
+- **Visual note:** The signed `NORTH TRAIL` marker and foothill ridge are visible from the approach. The corridor remains walkable to z=930. Night rain makes the mountain slopes and grass look very dark and stylized; a daylight pass is still needed.
+- **Open check:** Test the other aircraft boundaries and the mountain trail in daylight; continue improving terrain and surface detail.
+
+## 2026-12-01 / Airfield paint and boat exit positioning
+
+- **Observation:** The runway centerline was one solid strip and threshold markings occupied only two small end points. The boat’s valid shore exit could select the outside edge of the causeway, where the player looked like they were standing above the water.
+- **Changes:** Replaced the runway stripe with spaced center dashes, added two long edge guides and rows of threshold bars. Reordered boat-exit candidates to prefer the causeway’s western, more central side before the eastern edge; existing land and building checks remain in place.
+- **Playwright validation:** Fresh-loaded the runway scene and walked along Palm Avenue to San Amaro. The North/South runway markings are visible at dusk/night, and the airfield discovery updates to `1 / 10`. Fresh-loaded the causeway route, drove/walked to the dock, used W, Space, and S, then exited with E; the player appeared at x≈176 on the causeway deck instead of the outer edge, with `BACK ON THE SHORE`. Browser errors/warnings: 0.
+- **Open check:** Inspect runway paint in a daytime approach view and in flight; compare the exit position on Starfish Key and the mainland shore.
+
+## 2026-12-01 / Live aircraft compass heading
+
+- **Observation:** The flight HUD showed airspeed and altitude but did not make it obvious which way the aircraft was pointed, especially while learning to turn near the map edge.
+- **Changes:** Added a compact heading instrument beside altitude. It converts aircraft yaw to a compass bearing, shows only while piloting, and uses a versioned stylesheet URL so the new HUD style is loaded on refresh.
+- **Playwright validation:** On foot, the heading stayed hidden. At the airfield, entered the plane and confirmed the instrument showed `180` at yaw 0 (southbound). Holding A for one second changed yaw to 0.222 and the display to `193`; leaving the aircraft returns the heading instrument to hidden. At 390×844, heading, altitude, speed, and touch controls fit without overlapping after shifting the speed card up 8 px. Loaded `styles.css?v=flight-hud-2` in the live plane page and confirmed the speed card ends exactly where the touch action row begins. A simulated touch press on the mobile A button changed yaw from 0.222 to 0.38 and heading from 193 to 202. Console errors/warnings: 0.
+- **Open check:** Validate the compass at cardinal headings and exercise the updated HUD through a fresh mobile page load.
+
+## 2026-12-01 / Mark Bell's mountain outlook activity
+
+- **Observation:** Mark Bell already mentions that the mountain line turns pink at dawn, while the signed Northern Range trail had only a scenic discovery and no matching activity.
+- **Changes:** Added Mark Bell's `MOUNTAIN OUTLOOK` activity, with the signed Northern Range trailhead as its waypoint and a ridgeline completion message. Updated the activity count to four in the README and City Plan.
+- **Playwright validation:** Fresh-loaded the game, walked to Mark Bell at San Amaro Airfield, pressed F, and confirmed the activity started with a `799 m` live waypoint. Followed the route on foot, watched the distance count down, then reached the marker at approximately `(-293, 813)`. The activity changed to `RIDGELINE REACHED`; the scenic count advanced from `1 / 10` to `2 / 10`. Console errors/warnings: 0.
+- **Open check:** Retest after completing another activity to verify completed-state reactivation and check the mobile objective panel with map open.
+
+## 2026-12-01 / Low-altitude aircraft building impacts
+
+- **Observation:** Aircraft could pass through city towers and the lighthouse at rooftop height. Building footprints already existed for pedestrian avoidance, but their heights were not retained for flight checks.
+- **Changes:** Kept each procedural building's height in its collision record and added a low-altitude aircraft impact check. On contact, the plane returns to its previous position, loses speed, and shows `AIRCRAFT IMPACT · CLIMB OR BANK AWAY`; aircraft above the recorded roof clearance can pass overhead. The lighthouse footprint and height are included too.
+- **Playwright validation:** Fresh-loaded the game, reached the airfield on foot, entered the aircraft, accelerated, and made a low pass toward the Marina District. At approximately `(364, 391)` and 5 m altitude, the aircraft stopped at the building edge, speed dropped to zero, and the impact toast appeared. Steering sideways let the plane roll out of the footprint and accelerate again. Later, with touch controls at 844×320, lifted to 59 m and flew through the `x=350, z=170` building footprint (37×39 m, recorded height 39 m): the path crossed near `(350,166)` above the 41 m clearance threshold, and no impact toast appeared. Console errors/warnings: 0.
+- **Limit:** The check covers generated building boxes and the lighthouse only. It does not yet model aircraft damage, terrain/tree/prop collision, roof geometry, or wind.
+- **Next:** Repeat the flight route with a controlled approach to confirm it crosses the same building above its recorded 46 m roof, then inspect daylight lighting and remaining map edges.
+
+## 2026-12-01 / Aircraft map-edge feedback
+
+- **Observation:** Reviewing the live flight branch found that its current source clamped the plane at the map edge but did not show the previously documented boundary toast or release outward throttle.
+- **Changes:** Added a rate-limited `FLIGHT BOUNDARY · TURN AROUND` toast, reset outward W/Up input at the edge, and kept the 16 m/s recovery speed only when a building impact is not taking precedence.
+- **Playwright validation:** Fresh-loaded the game, drove to San Amaro, entered the plane, and flew south along the east coast. At z=-819 the plane stayed within bounds at 16 m/s and displayed `FLIGHT BOUNDARY · TURN AROUND`. Holding A steered the plane back inward to approximately `(423, -769)` with yaw 3.275. Console errors/warnings: 0.
+- **Next:** Aircraft damage, prop/terrain contact, and flight coverage at the remaining corners are open; repeat the clearance path after any later flight-physics changes.
+
+## 2026-12-01 / Mobile dialogue and ammo overlap
+
+- **Observation:** A 390×844 Playwright screenshot showed the pulse ammo readout sitting over the **TALK** touch button; after shifting it upward, it appeared dimly beneath the open conversation card.
+- **Changes:** Raised the ammo readout above the touch action row on narrow screens and hide it while an NPC dialogue is open, since pulse input is unavailable during conversation. Bumped the stylesheet cache key.
+- **Playwright validation:** At 390×844, started Victoria Ríos's streetcar-stop conversation. With dialogue open, the ammo readout has `display:none`; after Escape closes dialogue, it returns at y=632–659, above the touch row beginning at y=675. All visible touch buttons remain within the viewport. Errors/warnings: 0.
+- **Next:** Recheck at narrow landscape and very short viewports, where the fixed mobile touch layout may need a compact arrangement.
+
+## 2026-12-01 / Touch-first landscape controls
+
+- **Observation:** An 844×390 viewport with coarse-pointer emulation showed the keyboard legend and no touch controls. In a short landscape layout, the flight instruments also occupied the action-button column and the minimap covered heading space.
+- **Changes:** Applied the compact layout to coarse-pointer screens up to 1000 px wide, shifted touch actions left of the right-side instrument column on short screens, and hid the local minimap there while keeping the full atlas available from **MAP**. The ammo card remains clear of the touch row and hides during conversations.
+- **Playwright validation:** At 844×390 with Chromium touch emulation, touch controls became visible, desktop hints hid, all buttons stayed within the viewport, and simulated flight instruments overlapped no action buttons. A touch-style pointer hold on **▲** moved the player from z=120 to z=123.7. At 844×320, the first objective-card placement went off-screen; increased selector specificity to center it. The final card fits at x=308–536 with no overlap against the movement pad or action buttons, the dialogue ends above the touch row, and **▲** moved the player (z=129.9→133.6). At 844×320, used **▶/▼** to approach the starter car, **ENTER** to board, **▲** to accelerate to 19.4 m/s, and **BRAKE** to stop at 0. Then used touch **▲ + LIFT** to take off, reached 59 m altitude, changed heading with the touch steering pad, and cleared the recorded 39 m roof at `(350,170)`. At 390×320 portrait, the objective card fits at x=81–309, y=72–114 with no touch-button overlap; the **F TALK** prompt was also hidden after it overlapped the card, since the touch deck already has a **TALK** button. Console errors/warnings: 0.
+- **Next:** Test boat controls through touch and inspect more vehicle HUD combinations at short heights.
+
+## 2026-12-01 / Touch motorboat controls
+
+- **Observation:** The mobile action deck labels throttle, lift, and reverse differently by vehicle; the boat's touch throttle, steering, and shore exit needed an actual ride check.
+- **Playwright validation:** At 390×320 with coarse-pointer emulation, drove to the causeway, entered the boat with **ENTER**, and throttled with **▲** from z=-442 to z=-430 at 12.7 m/s. **BRAKE** reduced speed to 0. **▶** changed heading from 3.142 to 2.872; another throttle press moved the boat to approximately `(178,-367)` at 10.6 m/s. **ENTER** returned the player to walkable shore at about `(165,-320)`. Console errors/warnings: 0.
+- **Next:** Check touch horn/reload actions, boat reverse, and remaining shoreline routes; add vehicle damage and repair behavior after collision coverage improves.
+
+### Vehicle condition and roadside service
+- Added separate condition values for the street car, prop plane, and motorboat, with a compact bar while operating one. Building/traffic contact lowers car condition; low aircraft impact lowers plane condition; hitting land at speed lowers boat condition and rolls it back to its last valid water position. A cooldown prevents rapid frame-by-frame damage while pressed against an obstacle.
+- Added a walk-up repair action: press **G** beside a damaged vehicle, or use the touch **SERVICE** button. The nearby-vehicle prompt shows the keyboard action; exiting the car remains a safe on-foot position.
+- Added a smoke cue at car condition below 55%; it follows the car only while driving and disappears after a repair.
+- **Playwright validation:** Started at the west-district spawn, entered the street car, steered toward the building at approximately `(-50,170)`, and drove into its collision edge. The car stopped at `(-31.1,149.0)` and condition fell from 100% to 86%, with `CAR DAMAGE · 86% CONDITION`. Three more deliberate impacts reduced it to 44%; five smoke puffs appeared while reversing away and disappeared after exiting and pressing **G**. Confirmed `CAR SERVICED · 100% CONDITION` and that the vehicle HUD hid on foot. In an isolated 844×390 touch-enabled context, repeated an impact and tapped **SERVICE**; condition returned from 86% to 100%.
+- **Separate interaction check:** Walked up to Victoria Ríos at about 3.3 m, pressed **F**, and confirmed the named dialogue panel opened with a local line. Console errors/warnings after reload: 0.
+- **Boat edge follow-up:** The first play-through revealed that holding throttle at the mainland edge repeatedly retried the boundary and replaced the damage toast with a shallow-water prompt. The impact now releases forward throttle and keeps the rollback in valid water. Replayed the full foot route to the causeway, boarded the boat, and held throttle into the shoreline for 15 seconds. Boat condition fell once from 100% to 88%, it stopped at z≈-278 in valid water, and `BOAT DAMAGE · 88% CONDITION` remained visible. Exited at x=176 on the causeway and pressed **G**; condition returned to 100%. Console errors/warnings: 0.
+- **Boat stall and rollback buffer:** Repeated throttling showed the first rollback point was too close to shore for the next attempt to reach damage speed. Moved the safety point 4 m farther into open water. From the causeway, eight paced impacts now reduce boat condition from 100% to 0% in 12-point steps; the motor stalls at z≈-282 and keeps the player within a safe shore exit. **E** returned the player to x=176 on the causeway, then **G** restored the boat to 100%. Console errors/warnings: 0.
+- **Aircraft condition check:** Used the airfield prompt, flew at ground level toward the West District, and hit a low-rise block. The first impact exposed a too-small proximity check: collision rollback left the plane just outside the damage box. Widened the check to account for the rollback, then reloaded and reached the airport for another flight. The aircraft condition HUD reached 0% with the aircraft impact message; exited while grounded and pressed **G**, restoring the plane to 100%. This pass verified the low-condition display and repair flow, though the long coasting flight means the exact number of impacts was not isolated. Console errors/warnings: 0.
+- **Plane engine stall:** After the smoke pass, entered the grounded plane at a city block edge and held forward throttle. The impact sequence reached 0%; the plane stopped at `(351.3,248.9)` and showed `ENGINE STALLED · EXIT AND SERVICE`. Exited on safe ground and pressed **G**; condition returned to 100%. This confirms the engine-stall behavior works for both the car and plane.
+- **Engine and direction follow-up:** Added a stall at 0% condition that clears forward throttle and asks the player to exit and service the vehicle; coasting and braking remain available. On the car, repeated building contact reached 0%, showed `ENGINE STALLED · EXIT AND SERVICE`, and stopped the car. Exiting, pressing **G**, reentering, and reversing restored movement. The same car test found and fixed a false damage trigger while reversing away from a wall: damage now requires attempted movement to close the gap to a building or traffic. Replayed the hit and reverse; condition stayed at 86% while the car backed away from `(-31,149)` to `(-26,145)`. Console errors/warnings: 0.
+- **Pedestrian yielding:** Added a soft stop when the player car's next position would close to within 2.7 m of a walking NPC. Reached Victoria Ríos from the spawn by car; the vehicle stopped at about `(-7.0,129.8)` with roughly 2.75 m separation, showed `Pedestrian crossing · yield`, and retained 100% condition. Holding throttle after she walked clear let the car continue; the next collision was with a building and correctly lowered car condition to 86%. Console errors/warnings: 0.
+- **Port Azure harbor activity:** Added a fifth activity from Felipe Navarro, with a live objective to deliver the freight slip to a clear west-pier point at `(-300,340)`. Talked to Felipe at 1.7 m, confirmed `HARBOR DELIVERY` and the live waypoint, then followed a collision-map route to the dock. At `(-300.3,336.0)`, the activity completed as `HARBOR DELIVERY COMPLETE` and the toast read `Freight delivered · Port Azure`. Console errors/warnings: 0.
+- Added a floating green 3D beacon at the active activity destination. The Harbor Delivery Playwright pass confirmed the marker at `[-300,0,340]` after Felipe's conversation, then hidden it when the activity completed near `(-296.7,337.0)`. The first load emitted two unsupported-material warnings; replacing the marker ring's basic material with a standard emissive material removed them. Final console errors/warnings: 0.
+- **Causeway Channel Run:** Added Rafael Torres as the 59th unique pedestrian and a motorboat-only activity to the East Channel Buoy at `(430,-620)`, with a new scenic marker. On foot, the activity reported `BOAT ROUTE REQUIRED`; aboard the causeway boat, it showed a 307 m waypoint. Steered east outside Starfish Key, then south along its eastern edge. At `(434.4,-614.8)`, the activity completed, the waypoint beacon disappeared, and scenic discoveries increased to `2 / 11`. Boat condition stayed at 100%. Pressing **E** at the buoy selected a walkable island-edge exit at `(421.6,-626.3)`. Console errors/warnings: 0.
+- **Regression check:** After adding pedestrian yielding and speed-based impact direction, repeated the same approach. The player car stopped for the NPC at 100%, then reached the building and dropped to 58% after sustained throttle. Reversing from the wall moved from about `(-31.4,149.1)` to `(-26.5,145.5)` with condition unchanged at 58%.
+- **Touch condition layout:** Centered the condition bar above touch controls. At 844×390 and 390×320 in an isolated touch-enabled browser, entered the car and checked each visible action button against the bar bounds; both layouts had zero overlap.
+- Added the matching low-condition smoke cue to the prop plane. **Playwright validation:** flew from the airfield toward a West District building with a closed-loop steering pass. At the low-rise impact, condition fell from 100% to 34%; five puffs appeared while the plane moved away and cleared when it stopped. Exited on the ground, pressed **G**, and confirmed plane condition returned to 100% with no visible smoke. Parked-plane smoke stayed off. Console errors/warnings: 0.
+- **Next:** Add boat impact rules and repair interaction; verify the touch service button on a coarse-pointer browser and continue exploring district routes.
+
+## 2026-12-01 / Ridge lookout discovery
+
+- **Addition:** Added the Ridge Lookout to the city-wide scenic discovery set, increasing the map's destination count to 12. Its marker is kept low at the binocular stand so it does not obscure the panorama.
+- **Playwright validation:** Loaded build `ridge-lookout-discovery-34`; drove north on the open avenue, turned west before the foothill boundary, parked, then ran up the trail. At `(−304.2,930.8)`, scenic discovery advanced from `0 / 12` to `1 / 12`. At `(−304.2,928.3)`, the binocular prompt appeared; V opened the city panorama at 23° FOV, ignored movement, and restored the previous 54° view when lowered. The binocular screenshot showed the city grid and lit skyline from the ridge. Console errors/warnings: 0.
+- **Observation:** The rear lookout sign has a narrow but passable side gap between its post and the rail; the open north end provides the clearest approach. Current landmark discovery uses the same 11 m proximity rule as other scenic spots.
+
+## 2026-12-01 / Palm Royale advertising blimp
+
+- **Addition:** Added a slow-moving airship over the central city with a shaped envelope, tail fins, lit gondola windows, a two-sided `PALM ROYALE · LIVE TONIGHT` sign, and a pulsing red navigation beacon. Its long orbit keeps the skyline from feeling entirely static.
+- **Detail pass:** Added independently colored port/starboard navigation lights and emissive cabin windows so the airship reads at night.
+- **Playwright validation:** Fresh build `palm-royale-blimp-35` loaded with the blimp at `(245.8,112.4,220.6)`. After 2.2 s its position advanced to `(243.6,112.8,222.0)`, its beacon intensity pulsed, and sampled gull positions also changed. The 90-frame desktop sample reported a median 8.4 ms RAF interval (~119 FPS in this browser), 67 buildings, and 0 NPC/building overlaps. On `palm-royale-navlights-36`, port and starboard lights plus beacon intensities changed between samples; all 12 gulls remained present. Console errors/warnings: 0.
+- **Observation:** The moving airship adds a high silhouette and warm cabin details to the skyline; its full landmark read from the ridge needs another visual pass as the orbit carries it across the city.
+- **Regression pass:** Spoke with Victoria Ríos at 2.7 m; the streetcar activity started with a 200 m waypoint to Neon Mile. Advancing all dialogue lines closed the conversation while preserving the active activity and marker. NPC/building overlap count stayed 0.
+
+## 2026-12-01 / Aircraft landing clearance
+
+- **Bug found:** During the coastal air-mail flight, a low-speed recovery put the plane at `(372.6,363.9)` beside a building footprint. `planeLandingSafe()` returned true there although the collision margin blocked taxiing back out, so it could become the last-safe recovery point.
+- **Fix:** Require five metres of horizontal clearance from every building footprint before accepting a plane landing, in addition to the existing terrain and walkability checks.
+- **Playwright validation:** Fresh build `plane-clearance-37` accepted the airfield runway at `(510,742)`, rejected the ridge at `(−300,920)`, and rejected the building-adjacent point at `(372.6,363.9)`. The page loaded with 59 unique NPCs, 67 buildings, and 0 NPC/building overlaps; console errors/warnings: 0.
+
+## 2026-12-01 / Port Azure bay ferry
+
+- **Addition:** Added a small commuter ferry with a two-deck cabin, lit windows, a `BAY LINE · PORT AZURE` sign, red/green nav lights, and a looping harbor route north of Starfish Key.
+- **Playwright validation:** On `port-azure-ferry-38`, the ferry moved from `(−124.9,−307.6)` to `(−128.2,−317.9)` over 2.4 s. All 17 sampled points around its loop remained in navigable water. At a 390×844 viewport, document and body widths stayed at 390 px and the 90-frame median was 8.4 ms (~119 FPS in this browser). The 59-NPC/67-building scene retained 0 NPC/building overlaps; console errors/warnings: 0.
+
+## 2026-12-01 / Port Azure ferry landing
+
+- **Addition:** Built a timber passenger pier connecting the north bay shore to the ferry berth, with plank seams, bollards, paired lamps, benches, and a double-sided terminal sign. Extended walkability along its short ramp, added a `Port Azure Bay Line` scenic discovery, and placed dock attendant Noah Bennett with route dialogue.
+- **Playtest:** On build `port-azure-bay-pier-39`, drove to the bay edge, walked onto the pier, and reached Noah at 0.5 m; F opened his Bay Line dialogue. Walking to `(−121.0,−270.4)` advanced scenic discoveries from `1 / 13` to `2 / 13`. Deck, approach, dock attendant, and ferry-side water probes all returned walkable/water-safe; all 17 ferry route samples were in water. The screenshot caught reversed terminal lettering and a lamp post crossing it, which prompted the sign correction below.
+- **Visual fix:** Reversed the two sign faces for their approach sides, moved the lamps to paired side posts, and raised the mooring bollards above the planks. On `port-azure-sign-pass-40`, the screenshot now shows readable `PORT AZURE · BAY LINE` text with clear lettering. Revisited Noah's dialogue and the pier marker; discovery advanced to `2 / 13`, the dock agent and approach stayed walkable, and the ferry remained on water. Console errors/warnings: 0.
+
+## 2026-12-01 / Port Azure crane cycle
+
+- **Addition:** Rebuilt both static gantry cranes as grouped structures with slowly traversing trolleys and suspended containers that rise and lower on a short cable.
+- **Playwright validation:** Fresh build `port-azure-crane-cycle-41` moved both trolleys and hoists over 2.3 s (`x=18.66→20.16`, `loadY=−5.00→−4.86`; second crane `x=19.85→18.27`, `loadY=−5.81→−7.01`). The game loaded with 60 unique NPCs, 67 buildings, and 0 NPC/building overlaps. On a 390×844 viewport there was no horizontal overflow and median RAF interval was 8.4 ms (~119 FPS in this browser). Ferry stayed on water; console errors/warnings: 0.
+- **Mobile controls regression:** Opened and closed the atlas at 390×844; the world map fit within the viewport (canvas 367×334 px). Holding the on-screen W pointer control moved the player 2.91 m over 550 ms; page width stayed 390 px.
+
+## 2026-12-01 / Bay ferry wake
+
+- **Addition:** Added two soft, widening wake ribbons behind the commuter ferry, oriented from its live heading so turns redirect the wake.
+- **Playwright validation:** On `bay-ferry-wake-42`, sampled the ferry at `(−124.8,−307.4)` and again at `(−128.0,−316.7)`; the wake vertices followed behind and widened as its heading changed from `0.435` to `0.235` radians. All route samples remained in water. Median RAF interval was 8.5 ms (~118 FPS) at the 390 px viewport; console errors/warnings: 0.
+
+## 2026-12-01 / Saved scenic discoveries
+
+- **Addition:** Scenic landmark discoveries are now stored in browser local storage and restored on the next game load. Unknown/stale landmark names are ignored; storage access and malformed data are handled without breaking startup.
+- **Validation:** Pending build `scenic-save-43`; preload one landmark, verify the count and marker state restore, then clear storage and verify a clean new session.
+

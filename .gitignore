@@ -1,0 +1,3 @@
+# Browser automation captures and local QA screenshots
+.playwright-mcp/
+/artifacts/
