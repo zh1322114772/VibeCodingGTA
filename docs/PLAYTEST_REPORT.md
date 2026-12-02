@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 067 — Starfish Light route continuation
+
+- Resumed the production preview from the Cycle 066 route state and used actual Playwright W/A/D/Space keyboard events with GPS turn guidance. At GPS 1.2 km, T relocated the stopped vehicle from `(2142.15,-1692.67)` to `(2148.15,-1692.67)`, exactly 6 m. It drove onward, stopped again at `(2255.79,-1828.26)`, and T moved it to `(2261.79,-1828.26)`, also 6 m.
+- Continued to the destination through Ocean Drive / Pier Lights and Starfish Key. The HUD changed from `FOLLOW ROAD · 0.1 KM` to `ARRIVED · Starfish Light` at `0.0 KM`. Three recovery events were used over the obstruction-heavy segment; recovery enabled progress but the recurring collisions remain a defect.
+- Elapsed time and a single audited end-to-end distance from a clean normal spawn were not recorded, so W04 remains partial. No screenshot or console audit was captured in this continuation.
+
 ## Cycle 066 — Move vehicle recovery off the blocked spot
 
 - Finding: the clear-road recovery could select the car's current coordinates. In the route replay the car remained blocked while the recovery toast claimed success.

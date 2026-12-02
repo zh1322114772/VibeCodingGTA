@@ -1382,3 +1382,11 @@
 - Validation: `npm test` passes 33/33, including a clear-origin displacement regression. `npm run build` passes (32 modules). Production E/T smoke moved the car 12 m from normal spawn to a clear road. A real-input normal-spawn route follower reached GPS 1.1 km from Starfish Light after about 3.3 km progress and crossed from Downtown through Neon Mile into Ocean Drive / Pier Lights. The car then stopped at an obstruction near `(2185,-1751)`. This route predates the new recovery change and the updated T behavior has not yet been replayed at that exact obstacle.
 - Limits/next: resume the route after exercising updated T at the obstruction, then continue over the causeway and record elapsed time, distance and region transitions. W04 remains partial. Bundle is 716.41 kB against Vite's 500 kB advisory.
 - Git: verified feature/evidence checkpoints will be pushed automatically under the delivery rule in `docs/spec/06-delivery-and-evaluation.md`.
+
+## Cycle 067 — Complete the Starfish Light route and replay stuck recovery
+
+- **Base SHA:** `85ba7b71adddd84ec2bbe13363da4f720c53d6d6`.
+- **Requirements:** W04, P04, V07, E01, E02.
+- **Validation:** Continued the production-preview replay with real Playwright keyboard events. At `(2142.15,-1692.67)` and `(2255.79,-1828.26)`, T moved the car exactly 6 m and displayed “Vehicle recovered to a clear road.” The car resumed route progress after each stop. The route passed through Ocean Drive / Pier Lights into Starfish Key and the HUD reached `ARRIVED · Starfish Light` at GPS 0.0 km. Three recovery events were used on this obstruction-heavy segment. No code changed in this cycle.
+- **Limits/next:** This completes a destination arrival, but W04 remains partial because elapsed time and a single audited total-distance measurement from a reproducibly clean normal spawn were not recorded. The repeated collision stops show route reliability still needs work; recovery restores progress but does not remove the underlying obstructions. No screenshot or console/error audit was captured for this continuation. Bundle size advisory and the remaining acceptance gates are unchanged.
+- **Git:** Documentation checkpoint will be pushed to `origin/master` and API-confirmed under the automatic publishing requirement in `docs/spec/01-mission-and-workflow.md`.
