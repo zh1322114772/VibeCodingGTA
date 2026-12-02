@@ -285,9 +285,9 @@ export function getNextRouteInstruction(route, heading = null) {
     ? route.points[1]
     : route.points[0];
 
-  // Treat a vehicle within one lane-centering correction of the road as joined.
-  // A tighter point tolerance makes small lateral drift produce a 90° join cue.
-  if (route.originAccessMeters > 3) {
+  // Local road meshes extend 4.4 m from the centerline; keep vehicles on that
+  // surface in road-heading guidance instead of turning toward the exact line.
+  if (route.originAccessMeters > 4.5) {
     const turn = alignment(route.origin, accessPoint);
     const accessIndex = accessPoint === route.points[0] ? 0 : 1;
     const nextRoadPoint = route.points[accessIndex + 1];
