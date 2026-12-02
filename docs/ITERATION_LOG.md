@@ -859,4 +859,4 @@
 - **Visual review:** The close Westbrook view shows the smaller, uneven foliage clumps instead of a single round ball. The 20 staged scenes exposed steep hillside and water-edge views where terrain can occlude the camera; their screenshots still need systematic density/grounding scores, and that camera/terrain issue was not changed in this cycle.
 - **Limits:** One representative region has a fresh visual review; the remaining 19 sites were staged and captured but not all scored. The frame timings are a single browser sample, not a hardware benchmark or soak. Shrub archetypes still share one compact geometry; distinct species forms and richer tree bark/branches remain.
 - **Next:** Complete visual scoring of all 20 sites and investigate steep-slope camera/terrain occlusion; then continue parcel foundations and street dressing.
-- **Git:** feature checkpoint pending; publish automatically after final diff review and verification, then record the verified remote SHA.
+- **Git:** `dd893ce94cea06fb2e4d82e6ce3765a3e5a5b009` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

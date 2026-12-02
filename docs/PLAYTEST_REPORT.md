@@ -171,4 +171,4 @@
 - Errors: fresh reload reported 0 console errors and 0 warnings. Earlier retained browser messages came from other server sessions and are excluded.
 - Visual review: `artifacts/playtests/cycle-015-westbrook-understory-v1.png`. Only this representative scene received close review; the other staged sites still need density/grounding scores. Several steep hill/water-edge compositions show terrain occluding the view and need a separate camera/terrain review.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
-- Git: feature checkpoint pending final review and automatic push.
+- Git: checkpoint `dd893ce94cea06fb2e4d82e6ce3765a3e5a5b009` pushed to `origin/master` and verified by remote head lookup.
