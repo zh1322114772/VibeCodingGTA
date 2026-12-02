@@ -1,6 +1,6 @@
 # VibeCodingGTA progress
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Current state
 
@@ -29,6 +29,7 @@ Last updated: 2026-12-01
 - Cycle 022 animates the expanded ocean with a subtle two-axis texture scroll; the dev environment diagnostic confirms the offset advances. Fresh Playwright: 0 errors/warnings. Screenshot: `artifacts/playtests/cycle-022-animated-ocean.png`. Wake-on-expanded-water and foam remain unverified. Checkpoint `1f83b97a2b3e7020d8d73a5d636a462159420d21` is verified on `origin/master`.
 - Cycle 023 raises city counts to 80 vehicles and 120 pedestrians using 66 instanced low-detail cars and 60 moving pedestrian silhouettes alongside existing actors. Traffic moved over a 5-second check with 9.53 m minimum measured same-lane gap; real W input moved 10.49 m. Screenshot: `artifacts/playtests/cycle-023-city-population.png`. City frame was 16.7/17.0/33.3 ms median/p95/p99 with 2,083 calls; density distribution, presets, signals/merges and the 600-call target remain open. Checkpoint `6bec289f7b45fd204cb467f55abd6bc048f2e5f5` is verified on `origin/master`.
 - Cycle 024 doubles the moving sidewalk walkers to 120; with existing actors the city count is now 180 pedestrians and 80 vehicles. Same-view screenshots show visibility improving from one to two walkers, but the 20-site density audit remains open. Frame sample: 16.7 ms median, 33.3 ms p95, 33.6 ms p99, 2,082 calls. Screenshot: `artifacts/playtests/cycle-024-population-review.png`. Checkpoint `8c6414840903d1a9102256541ea33c6bb7398d30` is verified on `origin/master`.
+- Cycle 025 samples a third-person camera arm against terrain and retracts it where the ray from the player's eye would cross the ground; public interiors are exempt. On an approximately 27-degree Northern Range slope, real mouse orbit plus W movement kept the camera ray 0.430 m above terrain after 5.26 m of travel (0.42 m target). Screenshot pair: `artifacts/playtests/cycle-025-slope-before.png` and `artifacts/playtests/cycle-025-slope-after.png`. P02 is partial; walls, other slopes and vehicle/interior cameras remain open. Feature is verified locally; push status is pending.
 - Seventeen Node tests cover address stability, transform, sampled land area, region placement, graph reachability, >=180 km unique centerline length, land-only local grids, traversability, elevation, parcel exclusions/non-overlap, 60 road-accessible destinations, routes to every destination, 25 all-region landmark placements/clearances, developed-area sampling, 35k/60k/180k seeded vegetation counts/variants/exclusions, 20 facade/40 roof variants, all eight building kits and kit-specific height ranges. Gameplay streaming is only partially verified in the browser; high-speed seam travel, long-term memory and full-world flight remain untested.
 - `npm test` passes all 17 checks. The generic `node --test` runner previously could not spawn its worker in this environment (`EPERM`), so the script invokes the test module directly.
 
@@ -40,7 +41,7 @@ The original city has been retained inside the larger map. The road graph and 3,
 
 ## Next work
 
-1. Recheck terrain continuity around the legacy-core and shore transition with safe interior samples; finish visual scoring of the 20 sites, then address steep-slope camera/terrain occlusion and close tree forms.
+1. Recheck terrain continuity around the legacy-core and shore transition with safe interior samples; finish visual scoring of the 20 sites and close tree forms. Continue P02 with wall/object collision and more slope/camera-mode routes.
 2. Add foundations, storefront/service details and accessible edges to the parcel kits; review facade and roof combinations across all hubs.
 3. Validate collisions and terrain seams under vehicle speed; measure streamed resource bounds in a longer drive/flight soak.
 4. Review visual traffic/pedestrian density, test signals and merges, smoke-test legacy missions/transports, then do real cross-map driving and flight routes.

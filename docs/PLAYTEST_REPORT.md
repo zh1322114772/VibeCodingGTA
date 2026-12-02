@@ -253,3 +253,12 @@
 - Fresh load: 0 errors/warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - 120-frame sample: 16.7 ms median, 33.3 ms p95, 33.6 ms p99, 2,082 calls, 383,389 triangles, 364 geometries, 18 textures. One browser sample; dense-scene frame-time target remains open.
 - Git checkpoint `8c6414840903d1a9102256541ea33c6bb7398d30` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 025 — Terrain-aware third-person camera
+
+- A live terrain scan located an approximately 27-degree Northern Range slope near local (-2350, 3770). Before the change, the uphill-facing camera line came within 0.38 m of terrain.
+- After adding terrain sampling and arm retraction, real mouse orbit reached yaw 3.72 rad; real W input moved 5.26 m. The sampled camera ray stayed 0.430 m above terrain after movement, above the 0.42 m clearance target.
+- Before/after screenshots: `artifacts/playtests/cycle-025-slope-before.png`, `artifacts/playtests/cycle-025-slope-after.png`. The after view retains the player and surrounding terrain in frame at the steep setup.
+- Fresh page: 0 errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. The 120-frame script stalled in the browser tool; frame performance was not recorded.
+- Terrain clearance is tested on one outdoor slope only. Wall/object collision, other orbit angles/slopes, interiors and vehicle cameras remain open; P02 is partial.
+- Git checkpoint: pending.

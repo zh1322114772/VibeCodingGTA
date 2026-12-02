@@ -28,7 +28,7 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | A11 | Partial | Existing textures appear project-local; no complete provenance/license manifest existed before this cycle. |
 | A12 | Not run | Ambient/surface audio and mute not tested. |
 | P01 | Partial | On-foot walk input moved the player; jump, landing and animation gates not tested. |
-| P02 | Not run | Camera collision/orbit/slope gate not tested. |
+| P02 | Partial | Cycle 025 added a terrain clearance sample to the third-person camera arm. On one approximately 27-degree Northern Range slope, real mouse orbit plus W movement kept the camera ray 0.430 m above terrain against a 0.42 m target. Wall/object obstruction, multiple slopes/orbit angles, camera toggle and interior/vehicle regressions remain unverified. Evidence: `artifacts/playtests/cycle-025-slope-before.png`, `artifacts/playtests/cycle-025-slope-after.png`. |
 | P03 | Not run | Blur, pause and stuck-key behavior not tested. |
 | P04 | Partial | Interior entry and exit points were checked across all 10 rooms; stuck-terrain recovery and water escape remain untested. |
 | P05 | Not run | Touch/mobile gate not tested in this cycle. |
@@ -60,5 +60,5 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | T03 | Not run | Five-minute drive and mixed soak not run. |
 | T04 | Not run | No streaming eviction/return cycle. |
 | T05 | Not run | Quality presets not tested. |
-| E01 | Partial | Cycles 000–014 document incremental implementation, passing tests, live Playwright input, screenshots and visual review. Full spec gates and repeated remote gameplay routes remain. |
-| E02 | Partial | Cycle 018 checkpoint `f6e68a920adf246fe23edb49028456e99634366c` was pushed and confirmed as `origin/master`; continue publishing future milestones and record final evidence. |
+| E01 | Partial | Cycles 000–025 document incremental implementation, tests, live Playwright input and screenshots; several cycles record visual review. Full spec gates and repeated remote gameplay routes remain. |
+| E02 | Partial | Cycles 018–024 were pushed and confirmed as `origin/master`. Cycle 025 is undergoing checkpoint review; continue automatic verified milestone publishing and record the final remote SHA. |

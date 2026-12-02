@@ -956,3 +956,13 @@
 - Runtime: 120 frames measured 16.7 ms median, 33.3 ms p95 and 33.6 ms p99; 2,082 calls, 383,389 triangles, 364 geometries and 18 textures. Single browser sample; the dense-scene tail is too slow to call accepted.
 - Remaining: visual score across blocks/regions, high/medium population presets, traffic signal/merge and pedestrian avoidance checks, and draw-call reduction.
 - Git: checkpoint `8c6414840903d1a9102256541ea33c6bb7398d30` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 025 — Terrain-aware third-person camera
+
+- Date: 2026-12-02 (America/New_York); base SHA `351e5be797a6f9e49e7ba2c5b1b4cf9aa563dca8`.
+- Requirement: P02. A 20 m terrain scan found an inland Northern Range slope of about 27 degrees near local (-2350, 3770); before the fix, an uphill-facing orbit put the eye-to-camera ray within 0.38 m of terrain.
+- Change: sample the third-person camera arm against terrain and retract it before terrain intersects the view ray, retaining the existing spring follow. Skip terrain clipping in public interiors.
+- Playwright: entered the city, teleported for setup to (-2350, 3770), orbited with real mouse input to yaw 3.72 rad, then used real W input for about one second. The player moved 5.26 m; after the move the sampled camera ray's minimum terrain clearance was 0.430 m against a 0.42 m target. Fresh page reported 0 console errors and 0 warnings. Evidence: `artifacts/playtests/cycle-025-slope-before.png` and `artifacts/playtests/cycle-025-slope-after.png`.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. A 120-frame performance script stalled in the browser tool and was stopped; no new frame-time claim is recorded.
+- Remaining: wall/object obstruction, camera view toggle and orbit range on additional slopes, and indoor/vehicle camera regressions are not fully tested. P02 stays partial.
+- Git: pending verified checkpoint and push.
