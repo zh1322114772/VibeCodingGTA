@@ -1103,3 +1103,13 @@
 - Limits: The location setup used the debug teleport to stage the scenic spot and entrance; this does not verify a full route from spawn. Currency, owned/last-used vehicles and sparse world changes remain outside the save. T05 still needs performance and same-gameplay comparisons across quality presets and devices. U04 still lacks remappable controls and reduced motion.
 - Next: Continue T05 comparisons and the highest-impact world traversal/visual gates; add reduced-motion behavior if it can be implemented without changing gameplay.
 - Git: feature checkpoint `dba366eec9e26be4193a7481252ce4d935d8ee7e` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 039 - Reduced decorative motion
+
+- Base SHA: `3160686cdbc627732749b9b855f806dad6d62ffb`.
+- Requirements: U03, U04, T01, E01.
+- Change: Added a persisted Reduce decorative motion checkbox. When enabled, shader-driven tree wind and ambient bird flight/wing animation stop. Player movement, traffic, objective logic and world coordinates continue unchanged.
+- Validation: `npm test` passes 23/23, including strict boolean normalization for the new preference. `node --check src/main.js`, `node --check src/systems/save.mjs`, and `git diff --check` passed. Playwright confirmed the checkbox persists across reload and tree wind time stays at 0; real W input still moved 4.29 m in 0.8 s. Browser reported 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-039-reduced-motion.png`.
+- Limits: Rain, water, traffic and landmark motion remain animated; this is a partial reduced-motion treatment. User preference honors the OS setting only after manual selection; automatic `prefers-reduced-motion` detection is open.
+- Next: Continue same-world quality comparisons, remappable controls and world traversal/visual gates.
+- Git: implementation is local pending final review and push.
