@@ -152,6 +152,19 @@ class MinHeap {
 
 const DEFAULT_GRAPH = buildRoadGraph(ROAD_EDGES);
 
+/** Straight-line guidance for transport modes that do not use the road network. */
+export function planDirectRoute(origin, destination) {
+  if (!origin || !Number.isFinite(origin.x) || !Number.isFinite(origin.z) || !destination?.center || !Number.isFinite(destination.center[0]) || !Number.isFinite(destination.center[1])) return null;
+  const target = [destination.center[0], destination.center[1]];
+  return Object.freeze({
+    destinationRegion: destination.regionId,
+    edgeIds: Object.freeze([]),
+    distanceMeters: Math.hypot(target[0] - origin.x, target[1] - origin.z),
+    guidanceMode: 'direct',
+    points: Object.freeze([[origin.x, origin.z], target].map(point => Object.freeze(point))),
+  });
+}
+
 /** Snap both endpoints to the shared road geometry and return the shortest path along connected road centerlines. */
 export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regions = REGIONS) {
   if (!origin || !Number.isFinite(origin.x) || !Number.isFinite(origin.z) || !destination?.center || !regions.some(region => region.id === destination.regionId)) return null;
@@ -252,6 +265,7 @@ export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regio
 export function getNextRouteInstruction(route) {
   if (!route?.points?.length || !Number.isFinite(route.distanceMeters)) return null;
   if (route.distanceMeters <= 30) return { type: 'arrive', distanceMeters: route.distanceMeters };
+  if (route.guidanceMode === 'direct') return { type: 'direct', distanceMeters: route.distanceMeters };
   if (route.originAccessMeters > 8) return { type: 'join-road', distanceMeters: route.originAccessMeters };
 
   const points = route.points;

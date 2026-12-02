@@ -7,7 +7,7 @@ import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
 import { BUILDING_PARCELS, generateBuildingParcels, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
-import { getNextRouteInstruction, planRegionalRoute } from '../src/world/routing.mjs';
+import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
 import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from '../src/world/interiors.mjs';
 import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
@@ -216,6 +216,15 @@ test('GPS next-step guidance reports road access, left/right turns and arrival',
   assert.deepEqual(getNextRouteInstruction({ ...base, points: [[0, 0], [0, 100], [100, 100], [100, 300]] }), { type: 'right', distanceMeters: 100, turnDegrees: 90 });
   assert.deepEqual(getNextRouteInstruction({ ...base, distanceMeters: 20, points: [[0, 0], [0, 20]] }), { type: 'arrive', distanceMeters: 20 });
   assert.deepEqual(getNextRouteInstruction({ ...base, points: [[0, 0], [0, 100], [0, 300]] }), { type: 'continue', distanceMeters: 1000 });
+});
+
+test('air and boat navigation use direct-line distance instead of the road graph', () => {
+  const route = planDirectRoute({ x: 0, z: 0 }, { regionId: 'west-cape', center: [3000, 4000] });
+  assert.equal(route.distanceMeters, 5000);
+  assert.deepEqual(route.edgeIds, []);
+  assert.equal(route.guidanceMode, 'direct');
+  assert.deepEqual(route.points, [[0, 0], [3000, 4000]]);
+  assert.deepEqual(getNextRouteInstruction(route), { type: 'direct', distanceMeters: 5000 });
 });
 
 test('authored regional landmarks are unique, all-region, road-clear and parcel-clear', () => {
