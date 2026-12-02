@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 098 — Give the farmstand a storefront
+
+- **Base SHA:** `2430389` (Cycle 097 documentation confirmation).
+- **Change:** Replaced the Golden Valley Farmstand's tower-style rendering with a lower storefront, door, windows, canopy and posts. The market interaction point is now two meters outside the centered eastern door; its interior ID and first-aid service are unchanged.
+- **Evidence:** From a setup teleport 10 m outside the entrance, actual W moved 5.18 m and displayed the market prompt; actual E entered Farmstand Market. Screenshot `artifacts/playtests/cycle-098-farmstand-exterior.png` was visually reviewed. The test suite, production build, syntax and diff checks pass; browser console: 0 errors/warnings.
+- **Limits:** The storefront remains simple, with no readable sign, authored access path or landscaping. H purchase at the newly moved point, exit, reload, full normal travel and collision/terrain alignment remain unverified; collision bounds remain conservatively sized to the original landmark.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 097 — Align school interior and first-aid shop
 
 - **Base SHA:** `1aabde5` (Cycle 096 documentation confirmation).

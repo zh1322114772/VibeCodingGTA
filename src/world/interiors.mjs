@@ -7,6 +7,13 @@ const PUBLIC_INTERIOR_NAMES = Object.freeze([
 ]);
 
 function makeEntrance(landmark, index) {
+  if (landmark.regionId === 'golden-valley') {
+    // The farmstand facade has its storefront on the eastern side.
+    const direction = [1, 0];
+    const entrance = [landmark.center[0] + landmark.width / 2 + 2, landmark.center[1]];
+    if (isWorldLand(...entrance) && !isWorldRoad(...entrance, 1.5)) return { entrance, direction };
+    throw new Error('Golden Valley Farmstand entrance is not safely accessible');
+  }
   if (landmark.regionId === 'westbrook') {
     // The school facade has a centered doorway on each Z-facing side.
     const direction = [0, -1];

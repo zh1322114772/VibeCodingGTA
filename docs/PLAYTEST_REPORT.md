@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 098 — Golden Valley farmstand storefront
+
+- Replaced the farmstand tower-style model with a lower storefront and moved its interaction point to the centered eastern door. From a setup position 10 m away, actual W moved 5.18 m to the prompt and actual E entered Farmstand Market. Screenshot `artifacts/playtests/cycle-098-farmstand-exterior.png` visually reviewed; tests/build/syntax/diff pass; browser console 0 errors/warnings.
+- **Limits:** H purchase at the moved point, exit, reload and full normal travel remain unverified. The facade, sign, access path and landscaping remain basic; collision bounds retain the original landmark dimensions.
+
 ## Cycle 097 — School and first-aid interaction
 
 - The Westbrook school interior now has the correct name and a centered facade interaction point; Golden Valley Farmstand now provides first aid. Existing interior IDs remain unchanged. With setup teleport, actual E entered Westbrook School Hall; an actual H purchase at the Golden Valley entrance restored 62%/$100 to 100%/$40 and saved both values. Screenshot `artifacts/playtests/cycle-097-farmstand-service.png` was visually reviewed. Test suite/build/syntax/diff pass; console 0 errors/warnings.

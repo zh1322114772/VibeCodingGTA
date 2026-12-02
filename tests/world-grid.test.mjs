@@ -572,6 +572,10 @@ test('Westbrook school door and Golden Valley first-aid service match their land
   assert.equal(shops[0].regionId, 'golden-valley');
   assert.equal(shops[0].name, 'Farmstand Market');
   assert.equal(shops[0].landmarkName, 'Golden Valley Farmstand');
+  const farmstand = LANDMARKS.find(item => item.id === shops[0].landmarkId);
+  assert.deepEqual(shops[0].direction, [1, 0]);
+  assert.equal(shops[0].entrance[0], farmstand.center[0] + farmstand.width / 2 + 2);
+  assert.equal(shops[0].entrance[1], farmstand.center[1]);
 });
 
 test('regional parcels provide forty deterministic facade and roof combinations', () => {
