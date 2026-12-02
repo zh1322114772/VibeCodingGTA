@@ -6,7 +6,7 @@
 - **Change:** Replaced box-shaped parked wheels with round cylinder instances; added visible hubs on both sides of the player car's tires and increased tire radial segments to 24.
 - **Evidence:** The player sedan shows round tires and visible hubs in the reviewed screenshot `artifacts/playtests/cycle-090-round-wheels.png`. Actual E entered the sedan and 1.4 seconds of W changed all four recorded wheel rotations from 0 to -52.58 radians. Browser console: 0 errors/warnings. Production build and diff checks pass.
 - **Limits:** Parked wheels have not been visually checked close-up and moving wheel shape, steering and tire-ground contact across classes require further review. A prototype that simply warped Westbrook's grid still looked like a square grid in the atlas and was discarded; the authored street and parcel redesign remains open.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `c06ea75dd78099548415bf90c1fa6c9212cdc863` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 089 — Tune on-foot movement speed
 
