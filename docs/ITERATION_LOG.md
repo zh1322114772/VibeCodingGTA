@@ -1196,3 +1196,13 @@
 - Result and limits: W04 remains partial. The normal-spawn route did not reach the opposite side, and the current atlas route does not provide enough turn-by-turn road guidance for this manual drive. The collision sequence is a real driving obstacle, not evidence of successful road traversal. The first navigation on a clean load briefly failed to fetch `on-foot-movement.mjs`; a subsequent navigation loaded it with HTTP 200 and the playable session continued. This run does not isolate whether the initial transient was app or local-server startup behavior.
 - Next: Re-run the route by centering on mapped roads and following the atlas graph junctions; inspect vehicle recovery/collision behavior and the minimap/route presentation. Continue broader visual and terrain seam gates.
 - Git: Documentation/evidence checkpoint `5581fb3a1a1d3bde4ed89bd22bcf02e22a3945de` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## 2026-12-02 / Cycle 048 - Live GPS route on the local map
+
+- Base SHA: `92c4d7c5ddd0219cbced1dcb18fdbdbc4e723aee`.
+- Requirements: U02, W04, E01, E02.
+- Change: The local minimap now draws nearby shared regional-road centerlines and overlays the active route. It recalculates the route from the active player/vehicle position on every map update, including while the atlas is closed. The map header shows the current GPS distance and exposes the destination name as its title.
+- Validation: `npm test` passes 24/24; `node --check src/main.js` and `git diff --check` passed. In a fresh Playwright context, selected West Cape Fishing Village through the atlas, closed the atlas, then drove 143 m from the normal spawn with real E/W input. The GPS display changed from 5.4 km to 5.5 km and the route origin/line shifted while the atlas remained closed. Screenshots: `artifacts/playtests/cycle-048-gps-minimap.png`, `artifacts/playtests/cycle-048-gps-minimap-reroute.png`. Browser console: 0 errors, 0 warnings.
+- Limits: The sample shows automatic route refresh, not successful travel toward the destination. The underlying graph still lacks complete local-street turn guidance; pan/zoom and broader route acceptance remain open. U02 remains partial and W04 remains partial.
+- Next: Use the live minimap route while following streets from the normal spawn; fix any route or vehicle obstacles found. Continue open visual, seam, and traffic acceptance gates.
+- Git: Feature/evidence checkpoint pending automatic publication.
