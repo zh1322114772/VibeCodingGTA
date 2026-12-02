@@ -210,7 +210,8 @@
 - Before image at local (0, 1025) showed open water across the north edge: `artifacts/playtests/cycle-019-north-edge-before.png`. The mask excluded regional terrain through z=1030, but the legacy ground plane stopped at z=1020.
 - Extended the ground plane by 10 m to meet the mask. The after image at z=1025 shows continuous legacy ground: `artifacts/playtests/cycle-019-north-edge-after.png`.
 - Real W input continued across the edge to z=1043.29; player height rose smoothly from 0 to 0.53 m. Fresh page reported 0 errors and 0 warnings.
-- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Other boundaries, shorelines, high-speed crossings, and soak remain unverified.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Git checkpoint `1263804cbe0f2e3eea764e0f8b853e0d72443741` was pushed to `origin/master` and confirmed by remote head lookup. Other boundaries, shorelines, high-speed crossings, and soak remain unverified.
 - Git checkpoint `7f76679f30e2c82cc2429ee5716d75df3677f6df` was pushed to `origin/master` and confirmed by remote head lookup.
 
 ## Cycle 020 — World-aligned terrain surface detail
@@ -219,3 +220,4 @@
 - Screenshot: `artifacts/playtests/cycle-020-pinewood-detail.png`. This view is rainy night; daylight texture scale/readability and biome-specific grass, soil, sand and rock blending remain open.
 - No console errors or warnings. 120-frame sample: 16.7 ms median, 16.9 ms p95, 17.0 ms p99, 994 calls, 278,564 triangles, 420 active chunks, 13 textures. The browser was near 60 Hz; single sample only.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Git checkpoint `1263804cbe0f2e3eea764e0f8b853e0d72443741` was pushed to `origin/master` and confirmed by remote head lookup.

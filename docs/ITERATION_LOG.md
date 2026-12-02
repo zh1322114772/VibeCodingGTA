@@ -913,3 +913,4 @@
 - Visual review: `artifacts/playtests/cycle-020-pinewood-detail.png`. The staged scene was rainy night; fine detail is subtle there, so daytime readability and additional biome materials still need review.
 - Runtime: 120 frames measured 16.7 ms median, 16.9 ms p95, 17.0 ms p99; 994 calls, 278,564 triangles, 420 active chunks, 13 textures. Browser was running at approximately 60 Hz; this is one sample, not a hardware benchmark or soak.
 - Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Git: checkpoint `1263804cbe0f2e3eea764e0f8b853e0d72443741` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
