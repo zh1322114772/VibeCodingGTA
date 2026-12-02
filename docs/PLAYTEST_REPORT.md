@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 074 — Roadside parked-vehicle fleet
+
+- Production preview initialized exactly 150 generated slots across 13 regions. The nearest site was a Pickup at `(10.192,40.769)`; screenshot `artifacts/playtests/cycle-074-parked-fleet.png` shows the instantiated vehicle grounded beside the road and the in-range `E GET IN PICKUP` prompt.
+- After setup teleporting within 3 m of that site, actual E input entered it (`mode: car`, `PICKUP ACQUIRED`). A second E input exited to on-foot at `(7.641,40.040)`, 2.65 m from the site. The existing starter sedan also still entered and exited with E. Browser console: 0 errors and 0 warnings.
+- `npm test` passed 39/39; syntax checks, production build and `git diff --check` passed. Main JS bundle is 726.87 kB; Vite reports its existing 500 kB advisory.
+- **Result/limits:** V01 advances for population and interaction, but remains Partial because Starfish Key has no non-bridge road sites, and fully unique bodies and NPC ownership/transfer are unfinished. The generator test verifies deterministic count, spacing, road/land exclusions, valid classes and broad region distribution.
+
 ## Cycle 073 — Road vehicle save and restore
 
 - In a fresh production-preview context, started on foot at `(8,120)`, selected Sports car with C, entered with E and opened Pause with Escape to save while driving. The stored record contained a safe return point `(8,117.4494)` and a vehicle `{x:8,z:120,yaw:-1.571,classId:"sports",condition:100}`.

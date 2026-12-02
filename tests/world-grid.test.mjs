@@ -15,6 +15,30 @@ import { AIRCRAFT_FLIGHT, stepAircraftAltitude } from '../src/systems/aircraft-f
 import { ON_FOOT_SPEEDS, getOnFootSpeed } from '../src/gameplay/on-foot-movement.mjs';
 import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
 import { getVehicleClass, nextVehicleClass, stepRoadVehicle, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
+import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
+
+test('parked vehicle fleet contains 150 spaced, off-road sites across the region graph', () => {
+  const sites = generateParkedVehicleSites({
+    regions: REGIONS,
+    roads: ROAD_EDGES,
+    worldToLocal: worldToLegacy,
+    isLand: (x, z) => {
+      const local = worldToLegacy(x, z), core = local.x >= -620 && local.x <= 620 && local.z >= -260 && local.z <= 860;
+      return core || isWorldLand(x, z);
+    },
+    isRoad: isWorldRoad,
+  });
+  assert.equal(sites.length, 150);
+  assert.equal(new Set(sites.map(site => site.id)).size, 150);
+  assert.ok(new Set(sites.map(site => site.regionId)).size >= 12);
+  for (const site of sites) {
+    const world = legacyToWorld(site.x, site.z);
+    assert.ok(isWorldLand(world.x, world.z) || (site.x >= -620 && site.x <= 620 && site.z >= -260 && site.z <= 860));
+    assert.equal(isWorldRoad(world.x, world.z), false);
+    assert.ok(VEHICLE_CLASSES.some(vehicle => vehicle.id === site.classId));
+  }
+  assert.ok(sites.every((site, i) => sites.slice(0, i).every(other => Math.hypot(site.x - other.x, site.z - other.z) >= 24)));
+});
 
 test('road vehicle roster defines six distinct visual and handling classes', () => {
   assert.deepEqual(VEHICLE_CLASSES.map(vehicle => vehicle.id), ['compact', 'sedan', 'sports', 'suv', 'pickup', 'delivery-van']);

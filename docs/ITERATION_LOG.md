@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 074 — Populate roadsides with accessible parked vehicles
+
+- **Base SHA:** `7224e91` (Cycle 073 GitHub confirmation note).
+- **Requirements:** V01, V03, T01, E01, E02.
+- **Change:** Added deterministic placement for 150 parked-vehicle sites along non-bridge roads, spaced at least 24 m apart and distributed among 13 regions. Nearby parked cars render as instanced vehicles; E acquires one into the existing drivable vehicle system, and safe E exit returns the player beside it. Static parked sites participate in on-foot and road-vehicle collision checks.
+- **Validation:** `npm test` passes 39/39; `node --check` and `git diff --check` pass; `npm run build` succeeds (726.87 kB main bundle, Vite's existing >500 kB advisory). Production-preview diagnostics report 150 sites over 13 regions. After a setup teleport to the nearest roadside slot `(10.192,40.769)`, actual E input entered the Pickup and showed `PICKUP ACQUIRED`; a second E exited at `(7.641,40.040)`, 2.65 m from the parked center. The starter-car enter/exit still worked in the same run. Console: 0 errors and 0 warnings. Screenshot `artifacts/playtests/cycle-074-parked-fleet.png` was visually reviewed; the pickup is grounded on the roadside verge with a clear prompt.
+- **Limits/next:** V01 remains Partial: no vehicle site was assigned to Starfish Key because its only road is a bridge, and complete unique vehicle body geometry and NPC ownership/transfer are still open. V03's damaged-condition persistence and stopped NPC entry also remain unverified. The test teleport was setup only; entry and exit used actual E input.
+- **Git:** Verified feature checkpoint to be pushed and API-confirmed under the automatic publishing rule in `docs/spec/01-mission-and-workflow.md`.
+
 ## Cycle 073 — Persist the last used road vehicle
 
 - **Base SHA:** `e0cdaa9` (Cycle 072 GitHub confirmation note).
