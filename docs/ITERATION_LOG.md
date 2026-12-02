@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 094 — Clear road markings at junctions
+
+- **Base SHA:** `c77b855` (Cycle 093 documentation confirmation).
+- **Change:** Suppressed regional center dashes within 14 m of another same-grade road. A different-grade bridge does not suppress markings below it. The shared clearance helper is covered by a crossing/bridge unit test.
+- **Evidence:** `npm test`, production build, syntax and diff checks pass. The setup preview at the Westbrook junction no longer shows the overlapping center dashes; screenshot `artifacts/playtests/cycle-094-clear-junction.png` was visually reviewed. Browser console: 0 errors/warnings.
+- **Limits:** This does not add stop lines, crosswalks, proper lane layout or traffic rules; close parallel roads may also suppress dashes and other junctions need inspection. The screenshot shows an unexplained dark overhead surface, which requires investigation. Startup/performance impact and normal-input driving remain unmeasured.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 093 — Add Westbrook entrances
 
 - **Base SHA:** `f52298a` (Cycle 092 documentation confirmation).

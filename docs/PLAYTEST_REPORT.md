@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 094 — Junction markings
+
+- Regional road center dashes are omitted near another road at the same grade. Automated checks cover same-road, crossing and bridge separation. In a setup view at the Westbrook crossing, the previously overlapping center dashes are absent. Screenshot `artifacts/playtests/cycle-094-clear-junction.png` was visually reviewed. `npm test`, build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Other junctions, nearby parallel roads, driving and startup performance remain unverified. The screenshot also shows an unexplained dark surface overhead; the junction still lacks crosswalks, stop lines and traffic design.
+
 ## Cycle 093 — Westbrook entry detail
 
 - Added doors, platforms, canopies and posts to street-facing Westbrook parcels and expanded their conservative collision bounds. The setup preview shows the entry features; screenshot `artifacts/playtests/cycle-093-westbrook-entries.png` was visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
