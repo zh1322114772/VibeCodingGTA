@@ -183,4 +183,4 @@
 - Visual review: `artifacts/playtests/cycle-016-ocean-edge-terrain-clip.png` and `artifacts/playtests/cycle-016-port-azure-terrain-clip.png`. The selected scenes show continuous ground at those points; the Downtown setup 0.4 m from the legacy-core boundary still straddles the transition and is not a pass.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
 - Remaining: safe offset samples at the legacy core and coast, steep-slope camera collision, 20-site density scoring, and high-speed terrain seam routes remain unverified.
-- Git: feature checkpoint pending review and automatic push.
+- Git: checkpoint `9e74e5633b10a9b2fcb0dacab0b78f98375ceb98` pushed to `origin/master` and verified by remote head lookup.

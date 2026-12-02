@@ -870,4 +870,4 @@
 - **Visual review:** `artifacts/playtests/cycle-016-ocean-edge-terrain-clip.png` and `artifacts/playtests/cycle-016-port-azure-terrain-clip.png` show stable ground at the selected coastal/urban-edge setups. A Downtown point only 0.4 m outside the legacy-core boundary remains ambiguous at player scale; do not count that edge as an acceptance pass.
 - **Limits:** This is a local terrain geometry fix, not a shore traversal, high-speed seam, camera collision or all-region terrain acceptance route. The timing sample is a single browser run; increased active terrain geometries at 420 chunks need continued bounded-streaming checks.
 - **Next:** Re-test core/coast continuity at safe interior offsets and complete the 20-site vegetation scoring; then inspect steep slope camera behavior and continue hub foundations.
-- **Git:** feature checkpoint pending final diff review and automatic push.
+- **Git:** `9e74e5633b10a9b2fcb0dacab0b78f98375ceb98` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
