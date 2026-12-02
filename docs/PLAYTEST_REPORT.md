@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 085 — Repeatable foot, car and boat trials
+
+- Added the Neon Mile foot dash, Palm Heights road sprint and East Channel boat circuit. Their clocks start only in the matching movement mode; results are timed and reward cash. Trials can restart after completion, and mission save normalization accepts each new kind.
+- Production preview: actual F started the Neon Mile dash with Nico Flores. Setup teleport placed the on-foot player at the finish; the game reported 3.2 seconds, awarded $100 and saved the completed result. Reload + Continue restored the trial result and cash. `npm test` runs all 51 tests; syntax, diff and production build pass (737.17 kB with Vite's existing advisory). Browser console: 0 errors/warnings. Screenshot `artifacts/playtests/cycle-085-repeatable-foot-trial.png` was visually reviewed.
+- **Result/limits:** G06 advances with three repeatable trial definitions and 27 discoverables. Full normal-input route checks and live car/boat challenge starts/finishes remain; G06 stays Partial.
+
 ## Cycle 084 — Regional scenic discoveries
 
 - Added 14 named discoveries at accessible, tested land-road destinations, one per region. With the existing 13, the game reports 27 total. The production preview loaded without console errors; setup teleport placed the player at Civic Plaza Steps, and the existing proximity trigger changed the HUD from `0 / 27` to `1 / 27` and persisted the discovery name. Screenshot `artifacts/playtests/cycle-084-regional-discovery.png` was visually reviewed.

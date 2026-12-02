@@ -9,7 +9,7 @@ export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensiti
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;
 const MAX_CASH = 99_999_999;
-const MISSION_KINDS = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail']);
+const MISSION_KINDS = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail', 'footTrial', 'carTrial', 'boatTrial']);
 const CONTROL_ACTIONS = Object.keys(DEFAULT_CONTROLS);
 const CONTROL_CODE = /^(?:Key[A-Z]|Arrow(?:Up|Down|Left|Right))$/;
 const RESERVED_CONTROL_CODES = new Set(['KeyC','KeyE','KeyF','KeyG','KeyH','KeyM','KeyQ','KeyR','KeyT','KeyV','KeyX']);
@@ -37,6 +37,7 @@ function cleanMission(value) {
     title: text('title'),
     detail: text('detail'),
     state: text('state'),
+    elapsedSeconds: Number.isFinite(value.elapsedSeconds) ? Math.max(0, Math.min(86400, value.elapsedSeconds)) : 0,
   };
 }
 

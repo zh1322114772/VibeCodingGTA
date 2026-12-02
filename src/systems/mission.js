@@ -9,6 +9,9 @@ export class MissionSystem {
     this.onComplete = onComplete;
     this.started = false;
     this.completed = false;
+    this.elapsedSeconds = 0;
+    this.challengeStarted = false;
+    this.challengeClockStart = 0;
     if (this.distance) this.distance.textContent = '';
     this.destination = { x: 286, z: 620 };
     this.objectiveName = 'Palm Heights';
@@ -17,6 +20,8 @@ export class MissionSystem {
 
   onTalk(npc) {
     if (this.started && !this.completed) return;
+    this.elapsedSeconds = 0;
+    this.challengeStarted = false;
     if (npc?.name === 'Harper Mills') {
       this.kind = 'coast';
       this.destination = { x: 286, z: 620 };
@@ -73,6 +78,30 @@ export class MissionSystem {
       this.title.textContent = 'COASTAL AIR MAIL';
       this.detail.textContent = 'Climb to 80 m, then fly the lost postbag to Ocean Drive';
       this.onToast?.('Air-mail run started · board the prop plane');
+    } else if (npc?.name === 'Nico Flores') {
+      this.kind = 'footTrial';
+      this.destination = { x: -150, z: 270 };
+      this.objectiveName = 'Neon Mile';
+      this.state.textContent = 'TRIAL READY';
+      this.title.textContent = 'NEON MILE DASH';
+      this.detail.textContent = 'Reach Neon Mile on foot as quickly as you can';
+      this.onToast?.('Foot trial ready · reach Neon Mile');
+    } else if (npc?.name === 'Marta Ibáñez') {
+      this.kind = 'carTrial';
+      this.destination = { x: 286, z: 620 };
+      this.objectiveName = 'Palm Heights';
+      this.state.textContent = 'TRIAL READY';
+      this.title.textContent = 'PALM HEIGHTS SPRINT';
+      this.detail.textContent = 'Drive to Palm Heights · enter a car to start the clock';
+      this.onToast?.('Road trial ready · board a car to start');
+    } else if (npc?.name === 'Laura Escobar') {
+      this.kind = 'boatTrial';
+      this.destination = { x: 430, z: -620 };
+      this.objectiveName = 'East Channel Buoy';
+      this.state.textContent = 'TRIAL READY';
+      this.title.textContent = 'EAST CHANNEL CIRCUIT';
+      this.detail.textContent = 'Reach the East Channel Buoy by boat';
+      this.onToast?.('Boat trial ready · board a boat to start');
     } else return;
     this.started = true;
     this.completed = false;
@@ -90,12 +119,13 @@ export class MissionSystem {
       title: this.title.textContent,
       detail: this.detail.textContent,
       state: this.state.textContent,
+      elapsedSeconds: this.elapsedSeconds,
     };
   }
 
   restore(saved) {
     if (!saved || !saved.started || !saved.destination) return false;
-    const kinds = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail']);
+    const kinds = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail', 'footTrial', 'carTrial', 'boatTrial']);
     if (!kinds.has(saved.kind) || !Number.isFinite(saved.destination.x) || !Number.isFinite(saved.destination.z)) return false;
     this.kind = saved.kind;
     this.started = true;
@@ -105,12 +135,14 @@ export class MissionSystem {
     this.title.textContent = typeof saved.title === 'string' ? saved.title.slice(0, 160) : 'SAVED ACTIVITY';
     this.detail.textContent = typeof saved.detail === 'string' ? saved.detail.slice(0, 160) : '';
     this.state.textContent = typeof saved.state === 'string' ? saved.state.slice(0, 160) : this.completed ? 'ACTIVITY COMPLETE' : 'ACTIVE ACTIVITY';
+    this.elapsedSeconds = Number.isFinite(saved.elapsedSeconds) ? Math.max(0, Math.min(86400, saved.elapsedSeconds)) : 0;
+    this.challengeStarted = false;
     if (this.distance) this.distance.textContent = '';
     this.element.classList.add('show');
     return true;
   }
 
-  update(position, { inBoat = false, inPlane = false } = {}) {
+  update(position, { inBoat = false, inPlane = false, inCar = false, now = performance.now() / 1000 } = {}) {
     if (!this.started || this.completed) return;
     if (this.kind === 'boatRun' && !inBoat) {
       if (this.distance) this.distance.textContent = 'BOAT ROUTE REQUIRED';
@@ -124,15 +156,41 @@ export class MissionSystem {
       if (this.distance) this.distance.textContent = `CLIMB TO 80 M · NOW ${Math.max(0, Math.floor(position.y))} M`;
       return;
     }
+    const challengeModes = { footTrial: !inBoat && !inPlane && !inCar, carTrial: inCar, boatTrial: inBoat };
+    const challengeMode = Object.hasOwn(challengeModes, this.kind);
+    if (challengeMode && !challengeModes[this.kind]) {
+      if (this.distance) this.distance.textContent = this.kind === 'carTrial' ? 'ENTER A CAR TO START' : this.kind === 'boatTrial' ? 'BOARD A BOAT TO START' : 'ON FOOT TRIAL';
+      return;
+    }
+    if (challengeMode && !this.challengeStarted) {
+      this.challengeStarted = true;
+      this.challengeClockStart = now;
+      this.state.textContent = 'TRIAL IN PROGRESS';
+    }
     const remaining = Math.hypot(position.x - this.destination.x, position.z - this.destination.z);
     const bearing = (Math.atan2(this.destination.x - position.x, this.destination.z - position.z) * 180 / Math.PI + 360) % 360;
-    if (this.distance) this.distance.textContent = `WAYPOINT · ${Math.max(0, Math.round(remaining))} M · BRG ${String(Math.round(bearing) % 360).padStart(3, '0')}°`;
+    const elapsed = this.elapsedSeconds + (challengeMode ? Math.max(0, now - this.challengeClockStart) : 0);
+    if (challengeMode) {
+      this.elapsedSeconds = elapsed;
+      this.challengeClockStart = now;
+    }
+    if (this.distance) this.distance.textContent = challengeMode
+      ? `${Math.max(0, Math.round(remaining))} M · ${elapsed.toFixed(1)} S`
+      : `WAYPOINT · ${Math.max(0, Math.round(remaining))} M · BRG ${String(Math.round(bearing) % 360).padStart(3, '0')}°`;
     if (remaining > 16) return;
     this.completed = true;
-    const rewards = { coast: 120, streetcar: 90, lighthouse: 150, harbor: 180, boatRun: 220, range: 130, airMail: 200 };
-    this.onComplete?.({ kind: this.kind, amount: rewards[this.kind] ?? 100 });
+    if (challengeMode) this.elapsedSeconds = elapsed;
+    const rewards = { coast: 120, streetcar: 90, lighthouse: 150, harbor: 180, boatRun: 220, range: 130, airMail: 200, footTrial: 100, carTrial: 180, boatTrial: 220 };
+    const reward = { kind: this.kind, amount: rewards[this.kind] ?? 100 };
+    if (challengeMode) reward.elapsedSeconds = this.elapsedSeconds;
     if (this.distance) this.distance.textContent = '';
     this.state.textContent = 'ACTIVITY COMPLETE';
+    if (challengeMode) {
+      this.detail.textContent = `Completed in ${this.elapsedSeconds.toFixed(1)} seconds · repeatable trial`;
+      this.onToast?.(`${this.title.textContent} · ${this.elapsedSeconds.toFixed(1)} seconds`);
+      this.onComplete?.(reward);
+      return;
+    }
     if (this.kind === 'streetcar') {
       this.title.textContent = 'STREETCAR STOP FOUND';
       this.detail.textContent = 'Neon Mile · Victoria will want to know';
@@ -162,5 +220,6 @@ export class MissionSystem {
       this.detail.textContent = 'Palm Heights · return to the city';
       setTimeout(() => this.onToast?.('Coast survey complete · Palm Heights'), 650);
     }
+    this.onComplete?.(reward);
   }
 }

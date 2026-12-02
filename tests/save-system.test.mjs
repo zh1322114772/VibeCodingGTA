@@ -85,6 +85,13 @@ test('cash is rounded, bounded and defaults safely for legacy data', () => {
   assert.equal(save.load(context).save.cash, 99_999_999);
 });
 
+test('repeatable trial kind and elapsed time survive save normalization', () => {
+  const storage = new MemoryStorage(), save = new SaveSystem({ storage });
+  save.write({ ...state, mission: { ...state.mission, kind: 'boatTrial', elapsedSeconds: 43.7 } });
+  assert.equal(save.load(context).save.mission.kind, 'boatTrial');
+  assert.equal(save.load(context).save.mission.elapsedSeconds, 43.7);
+});
+
 test('vehicle state is bounded and malformed or unknown classes are discarded safely', () => {
   const storage = new MemoryStorage(), writer = new SaveSystem({ storage });
   writer.write({ ...state, vehicle: { ...state.vehicle, classId: 'hovercraft', condition: 300 } });
