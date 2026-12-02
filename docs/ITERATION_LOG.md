@@ -6,7 +6,7 @@
 - **Change:** Replaced Westbrook's uniform local grid with 14 authored collector, loop and branch centerlines. The existing shared road source feeds terrain rendering, road queries and GPS; collector connections were separated after a ground view exposed a six-way junction.
 - **Evidence:** Automated routing finds a regional route from a point on each authored street; the full test suite, build and diff checks pass (741.18 kB bundle, existing Vite advisory). The final atlas screenshot `artifacts/playtests/cycle-091-westbrook-final-atlas.png` was visually reviewed and shows irregular Westbrook streets instead of the square street grid. A ground-level setup view still showed overlapping lane markings and boxy buildings. Browser console: 0 errors/warnings.
 - **Limits:** This is an initial topology, not a finished neighborhood. Buildings still follow the old lattice, junction markings and sidewalks need design, actual driving and intersection behavior have not been checked, and other districts retain grids. Road changes regenerate nearby parked-fleet and parcel placements; continuity of saved fleet identifiers and destinations needs audit before considering migration safe.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `3f96326b92400e286f9ab18c7ef593b5677ecb2a` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 090 — Round parked tires and expose player hubs
 
