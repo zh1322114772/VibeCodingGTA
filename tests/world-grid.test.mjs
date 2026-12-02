@@ -13,6 +13,7 @@ import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInterio
 import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
 import { AIRCRAFT_FLIGHT, stepAircraftAltitude } from '../src/systems/aircraft-flight.mjs';
 import { ON_FOOT_SPEEDS, getOnFootSpeed } from '../src/gameplay/on-foot-movement.mjs';
+import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
 
 test('on-foot walk, run and sprint use separate spec speeds with sprint priority', () => {
   assert.deepEqual(ON_FOOT_SPEEDS, { walk: 2, run: 4.5, sprint: 6.5 });
@@ -42,6 +43,36 @@ test('camera arm retracts before crossing terrain or a nearby building', () => {
   assert.equal(hill.hit, 'terrain');
   assert.ok(hill.fraction > 0 && hill.fraction < 1);
   assert.ok(hill.y >= hill.z * 0.6 + 0.42);
+});
+
+test('vehicle recovery selects the nearest clear road point with vehicle-sized clearance', () => {
+  const road = (x, z) => Math.abs(z - 10) < 2;
+  const blocked = [{ x: 0, z: 10, w: 5, d: 5 }];
+  const point = findSafeVehiclePosition(0, 0, {
+    isWalkable: () => true,
+    isOnRoad: road,
+    buildings: blocked,
+  });
+  assert.ok(point);
+  assert.ok(Math.abs(point.z - 10) < 2);
+  assert.ok(Math.abs(point.x) >= 4.9 || Math.abs(point.z - 10) >= 6.5);
+  assert.ok(Math.hypot(point.x, point.z) < 15);
+});
+
+test('vehicle recovery rejects unsafe roads and traffic-blocked candidates', () => {
+  const noRoad = findSafeVehiclePosition(0, 0, {
+    isWalkable: () => true,
+    isOnRoad: () => false,
+  });
+  assert.equal(noRoad, null);
+
+  const trafficBlocked = findSafeVehiclePosition(0, 0, {
+    isWalkable: () => true,
+    isOnRoad: (x, z) => Math.abs(z) < 1,
+    traffic: [{ x: 0, z: 0 }],
+    searchRadius: 2,
+  });
+  assert.equal(trafficBlocked, null);
 });
 
 test('world grid target is a 40 by 40 array of 250 metre chunks', () => {
