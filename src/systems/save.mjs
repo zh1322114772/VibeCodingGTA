@@ -1,3 +1,5 @@
+import { VEHICLE_CLASSES } from '../gameplay/vehicle-classes.mjs';
+
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'vibecodinggta-save';
 export const SETTINGS_KEY = 'vibecodinggta-settings-v1';
@@ -10,6 +12,7 @@ const MISSION_KINDS = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'bo
 const CONTROL_ACTIONS = Object.keys(DEFAULT_CONTROLS);
 const CONTROL_CODE = /^(?:Key[A-Z]|Arrow(?:Up|Down|Left|Right))$/;
 const RESERVED_CONTROL_CODES = new Set(['KeyC','KeyE','KeyF','KeyG','KeyH','KeyM','KeyQ','KeyR','KeyT','KeyV','KeyX']);
+const VEHICLE_CLASS_IDS = new Set(VEHICLE_CLASSES.map(vehicle => vehicle.id));
 
 function cleanNames(value) {
   if (!Array.isArray(value)) return [];
@@ -33,6 +36,15 @@ function cleanMission(value) {
     detail: text('detail'),
     state: text('state'),
   };
+}
+
+function cleanVehicle(value, bounds) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || !Number.isFinite(value.x) || !Number.isFinite(value.z) || !Number.isFinite(value.yaw)
+    || !VEHICLE_CLASS_IDS.has(value.classId)) return null;
+  if (bounds && (value.x < bounds.minX || value.x > bounds.maxX || value.z < bounds.minZ || value.z > bounds.maxZ)) return null;
+  const condition = Number.isFinite(value.condition) ? Math.round(Math.max(0, Math.min(100, value.condition))) : 100;
+  return { x: value.x, z: value.z, yaw: value.yaw, classId: value.classId, condition };
 }
 
 export function normalizeSettings(value) {
@@ -74,6 +86,7 @@ export function normalizeSave(value, expected = {}) {
       worldSeed: value.worldSeed,
       savedAt: Number.isFinite(value.savedAt) ? value.savedAt : 0,
       player: { x: player.x, z: player.z },
+      vehicle: cleanVehicle(value.vehicle, bounds),
       discoveries: cleanNames(value.discoveries),
       visitedInteriors: cleanNames(value.visitedInteriors),
       mission: cleanMission(value.mission),
@@ -117,6 +130,7 @@ export class SaveSystem {
       worldSeed: state.worldSeed,
       savedAt: this.now(),
       player: state.player,
+      vehicle: state.vehicle,
       discoveries: state.discoveries,
       visitedInteriors: state.visitedInteriors,
       mission: state.mission,

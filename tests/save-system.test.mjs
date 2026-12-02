@@ -14,6 +14,7 @@ const state = {
   worldId: context.worldId,
   worldSeed: context.worldSeed,
   player: { x: 12, z: -34 },
+  vehicle: { x: 45, z: 67, yaw: 1.25, classId: 'sports', condition: 63 },
   discoveries: ['Pier Lights', 'Pier Lights'],
   visitedInteriors: ['hotel'],
   mission: { kind: 'coast', started: true, completed: false, destination: { x: 20, z: 30 }, objectiveName: 'Palm Heights' },
@@ -30,6 +31,7 @@ test('versioned save round-trips safe location and progress', () => {
   const loaded = new SaveSystem({ storage }).load(context);
   assert.equal(loaded.issue, null);
   assert.deepEqual(loaded.save.player, state.player);
+  assert.deepEqual(loaded.save.vehicle, state.vehicle);
   assert.deepEqual(loaded.save.discoveries, ['Pier Lights']);
   assert.equal(loaded.save.mission.kind, 'coast');
   assert.deepEqual(loaded.save.settings, state.settings);
@@ -38,13 +40,24 @@ test('versioned save round-trips safe location and progress', () => {
 
 test('legacy saves receive safe settings defaults and malformed settings are normalized', () => {
   const storage = new MemoryStorage();
-  new SaveSystem({ storage }).write({ ...state, settings: undefined });
+  new SaveSystem({ storage }).write({ ...state, vehicle: undefined, settings: undefined });
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, DEFAULT_SETTINGS);
-  new SaveSystem({ storage }).write({ ...state, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra', reduceMotion: 'yes', controls: { forward: 'KeyI', back: 'KeyI', left: 'KeyJ', right: 'KeyL' } } });
+  new SaveSystem({ storage }).write({ ...state, vehicle: undefined, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra', reduceMotion: 'yes', controls: { forward: 'KeyI', back: 'KeyI', left: 'KeyJ', right: 'KeyL' } } });
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, cameraSensitivity: 200, quality: 'medium', reduceMotion: false, reduceMotionAuto: false, controls: DEFAULT_CONTROLS });
   assert.deepEqual(normalizeSettings({ ...DEFAULT_SETTINGS, controls: { forward: 'KeyE', back: 'KeyS', left: 'KeyA', right: 'KeyD' } }).controls, DEFAULT_CONTROLS);
   assert.equal(normalizeSettings({}).reduceMotionAuto, true);
   assert.equal(normalizeSettings({ reduceMotion: false }).reduceMotionAuto, false);
+  assert.equal(new SaveSystem({ storage }).load(context).save.vehicle, null);
+});
+
+test('vehicle state is bounded and malformed or unknown classes are discarded safely', () => {
+  const storage = new MemoryStorage(), writer = new SaveSystem({ storage });
+  writer.write({ ...state, vehicle: { ...state.vehicle, classId: 'hovercraft', condition: 300 } });
+  assert.equal(new SaveSystem({ storage }).load(context).save.vehicle, null);
+  writer.write({ ...state, vehicle: { ...state.vehicle, x: 120 } });
+  assert.equal(new SaveSystem({ storage }).load(context).save.vehicle, null);
+  writer.write({ ...state, vehicle: { ...state.vehicle, condition: 130 } });
+  assert.equal(new SaveSystem({ storage }).load(context).save.vehicle.condition, 100);
 });
 
 test('save rejects a different world or out-of-bounds location without deleting the record', () => {

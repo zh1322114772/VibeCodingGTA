@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 073 — Road vehicle save and restore
+
+- In a fresh production-preview context, started on foot at `(8,120)`, selected Sports car with C, entered with E and opened Pause with Escape to save while driving. The stored record contained a safe return point `(8,117.4494)` and a vehicle `{x:8,z:120,yaw:-1.571,classId:"sports",condition:100}`.
+- Reloaded and selected Continue. The player restored on foot at the saved exit point and the vehicle probe retained its Sports class, position, yaw, dimensions and engine profile. Browser console: 0 errors and 0 warnings.
+- Save tests verify vehicle round-trip, invalid class and out-of-bounds rejection, condition clamping, and compatibility with saves that lack a vehicle property. `npm test` passed 38/38; production build and `git diff --check` passed. Main JS bundle is 722.60 kB; Vite reports its 500 kB advisory. Screenshot: `artifacts/playtests/cycle-073-persisted-sports-car.png`.
+- **Result/limits:** V03 advances to Partial. Runtime saving of a non-default damaged condition and entry into stopped NPC vehicles remain unverified.
+
 ## Cycle 072 — Road vehicle classes and safe van exit
 
 - In the production preview, used C near the starter vehicle to cycle through compact, sedan, sports car, SUV, pickup and delivery van. Class probes showed distinct scale, paint, wheelbase, mass, handling limits and audio parameters. Actual E/W sports-car input reached approximately 23–25.5 m/s.
