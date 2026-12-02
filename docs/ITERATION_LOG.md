@@ -1133,3 +1133,13 @@
 - Limits: Other decorative effects beyond the existing trees and birds remain animated; physical touch-device checks remain open. U04 remains partial.
 - Next: Extend reduced-motion treatment to rain, water and landmark effects, then continue the open world visual and traversal gates.
 - Git: feature checkpoint `21999bee7fd6c89f5aafeec9dd6422f477725e5d` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 042 - Reduced-motion world effects
+
+- Base SHA: `e008a24d3642f4fccf47ad5fceff980a86517e05`.
+- Requirements: U04, T01, E01, E02.
+- Change: Reduced-motion mode now suppresses rain streaks, water-texture drift, scenic marker ring/beam motion and mission marker pulse. The ferry continues along its route with a steady light; boat wake, player input, traffic and other gameplay remain active. Added development-only effect diagnostics and a weather override to stage the rain case.
+- Validation: `npm test` passes 23/23; syntax checks and `git diff --check` passed. Playwright held rainy weather true in an isolated context: reduced mode hid rain, and automatic no-preference showed it. Over a 900 ms sample, reduced mode held wind at 0, both water offsets, the scenic ring rotation and beam height constant; disabling reduced motion advanced water and marker values. Real W input moved 4.24 m during reduced mode. Browser reported 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-042-reduced-motion-world.png`.
+- Limits: Active-mission marker animation was not staged through the normal mission flow; ferry, traffic and boat wakes continue moving. U04 remains partial.
+- Next: Continue cross-region visual and traversal gates, including same-world quality comparisons and remaining accessibility checks.
+- Git: feature checkpoint `3950f434c890d83148789f29b0d176338de3369c` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
