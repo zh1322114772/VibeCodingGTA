@@ -1062,3 +1062,14 @@
 - Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
 - Remaining: the game does not reproduce a player wedged inside terrain geometry; that narrower stuck-terrain scenario remains unverified, so P04 stays partial.
 - Git: checkpoint 7bdd3758efb7abc88303c130ff6241bbf255e623 pushed to origin/master and confirmed with `git ls-remote`.
+
+
+## Cycle 035 - Jump, fall and landing pose
+
+- Date: 2026-12-02 (America/New_York); base SHA `9f2890973b754bf50fe8a3456953ac6074f7312e`.
+- Requirements: P01, E01. Real Space input already produced a near-1 m jump and floor landing, but the body kept its neutral pose in the air. Add distinct takeoff/descent and brief touchdown poses.
+- Change: airborne pose bends both legs and moves both arms; descent uses a deeper pose, and touchdown holds a short recovery bend. Grounded walking animation remains driven by actual movement.
+- Playwright: at spawn (4,0,120), real Space input peaked at 0.987 m and returned to y=0 within the observed interval. A second sample peaked at 0.987 m and landed at baseline (within 0.02 m). Screenshot at the jump apex: `artifacts/playtests/cycle-035-jump-apex.png`; visually checked. Fresh page had 0 console errors and 0 warnings.
+- Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
+- Remaining: slope/step routes, blocked locomotion, and distinct walk/run/landing transitions need more playtesting; P01 remains partial.
+- Git: checkpoint e3e4ad39d30336c97db580698ca6e3307d279536 pushed to origin/master and confirmed with `git ls-remote`.
