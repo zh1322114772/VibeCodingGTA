@@ -1255,4 +1255,4 @@
 - Validation: From `z=-3700`, flew to `z=6300` (10.05 km) and back to `z=-3700` (10.22 km), covering 20.27 km boundary-to-boundary and return. Maximum altitude was about 1,100 m; minimum at the southern edge was 904.9 m. The Northern Range crossing produced no terrain recovery. The console had 0 errors/warnings. Reviewed edge screenshots; the ground and skyline remained rendered without major holes. Evidence: `artifacts/playtests/cycle-053-northern-boundary.png`, `artifacts/playtests/cycle-053-southern-boundary.png`, `artifacts/playtests/cycle-053-north-return.png`.
 - Limits: This validates the north-south flight path at the Low quality preset. Other weather/quality combinations and east-west flight remain untested. W05 passes for the required full-map out-and-back route.
 - Next: Complete the normal-spawn east-west road drive, then continue terrain seam, vehicle stability and soak checks.
-- Git: Evidence and documentation checkpoint to be published and verified.
+- Git: Evidence checkpoint `a6d61d2f44cfe19e1146f9dd3baa5bfd8258069d` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
