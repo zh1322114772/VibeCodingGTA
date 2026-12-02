@@ -252,3 +252,4 @@
 - After screenshot `artifacts/playtests/cycle-024-population-review.png` shows two pedestrians in the same view. Density remains partial; the 20-site visual audit has not been completed.
 - Fresh load: 0 errors/warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - 120-frame sample: 16.7 ms median, 33.3 ms p95, 33.6 ms p99, 2,082 calls, 383,389 triangles, 364 geometries, 18 textures. One browser sample; dense-scene frame-time target remains open.
+- Git checkpoint `8c6414840903d1a9102256541ea33c6bb7398d30` was pushed to `origin/master` and confirmed by remote head lookup.

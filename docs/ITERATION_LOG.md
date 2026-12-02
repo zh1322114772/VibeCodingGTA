@@ -955,3 +955,4 @@
 - Fresh browser: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Runtime: 120 frames measured 16.7 ms median, 33.3 ms p95 and 33.6 ms p99; 2,082 calls, 383,389 triangles, 364 geometries and 18 textures. Single browser sample; the dense-scene tail is too slow to call accepted.
 - Remaining: visual score across blocks/regions, high/medium population presets, traffic signal/merge and pedestrian avoidance checks, and draw-call reduction.
+- Git: checkpoint `8c6414840903d1a9102256541ea33c6bb7398d30` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
