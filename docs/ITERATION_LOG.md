@@ -6,7 +6,7 @@
 - **Changes:** Corrected camera-relative left/right movement and circular cross sections for the player car's wheels. Raised gabled roof panels and rooftop equipment, and subdivided regional roads at up to 8 m intervals, sampling road edges against terrain. Corrected player collision damage to use speed before the collision stops the car.
 - **Evidence:** At camera yaw zero, actual A input moved from x=4 to x=5.46, which is screen-left. The production preview at a setup teleport to Westbrook intersection shows the road meeting the ground at that location and lane markings visible; screenshot `artifacts/playtests/cycle-087-westbrook-road.png` visually reviewed. Browser console had zero errors/warnings. `npm test` passed 65 test executions (save suite is also included within the world suite, so some are duplicates); build, syntax and diff checks pass. Bundle is 739.16 kB with Vite's existing chunk advisory.
 - **Limits:** One intersection does not prove road contact elsewhere, bridge transitions, driving, or performance. The viewed buildings remain boxy, and an open gable remains visible. Wheels need a close driving review; movement speed, live crash injury, broader regional roofs and city design remain open.
-- **Git:** Feature/evidence checkpoint will be pushed and its SHA recorded after GitHub API confirmation.
+- **Git:** Combined Cycle 086–087 feature/evidence checkpoint `b5a86169d255343ce0779ac5cf89f64aacd10beb` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 086 — Add player health and first-aid recovery
 
@@ -15,7 +15,7 @@
 - **Change:** Added bounded player health, health HUD and health persistence. High-speed vehicle impacts damage the driver. Farmstand Market sells a $60 first-aid kit; H restores health to 100% and saves the purchase with the new cash balance.
 - **Validation:** `npm test` passes all 65 tests; `node --check src/main.js`, `git diff --check` and production build pass (738.85 kB JS bundle; Vite emits its existing >500 kB advisory). In production preview, a setup save loaded at 62% health/$100; debug teleport placed the player at Farmstand Market, and actual H restored health to 100%, charged $60 and saved health/cash. Reload + Continue restored 100%/$40. HUD and stored values agree; browser console had 0 errors/warnings. Screenshot `artifacts/playtests/cycle-086-health-kit-purchase.png` visually reviewed.
 - **Limits/next:** G05 remains Partial: high-speed crash damage is covered by the gameplay hook but was not exercised live; one first-aid shop and existing vehicle service are present, while broader health/shop/garage purchases and economy balance need work.
-- **Git:** Feature/evidence checkpoint will be pushed after review, with its SHA recorded after GitHub API confirmation.
+- **Git:** Combined Cycle 086–087 feature/evidence checkpoint `b5a86169d255343ce0779ac5cf89f64aacd10beb` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 085 — Add repeatable timed challenges
 
