@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 099 — Farmstand purchase, exit and reload
+
+- A setup save at 62%/$100 and setup teleport to the moved entrance were followed by actual H, E, Shift+W and E. The purchase saved 100%/$40; the player entered the market, reached its exit and returned outside. Reload + Continue restored 100%/$40 and the outside position. Console: 0 errors/warnings.
+- Added missing dollar signs to first-aid feedback; build, syntax and diff checks pass after the text change. Full normal travel and a fresh runtime check of that feedback remain open.
+
 ## Cycle 098 — Golden Valley farmstand storefront
 
 - Replaced the farmstand tower-style model with a lower storefront and moved its interaction point to the centered eastern door. From a setup position 10 m away, actual W moved 5.18 m to the prompt and actual E entered Farmstand Market. Screenshot `artifacts/playtests/cycle-098-farmstand-exterior.png` visually reviewed; tests/build/syntax/diff pass; browser console 0 errors/warnings.
