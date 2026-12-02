@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 077 — Persist taken-over vehicle ownership across reload
+
+- Continued from a fresh production-preview context, used setup teleport to place the player ahead of a detailed Sports traffic car, and allowed normal traffic simulation to stop it. Actual E input took over `npc-traffic-8`; actual second E exited and saved the player beside the car.
+- The save stored `{x:-300,z:504.5576,yaw:3.1416,classId:"sports",condition:100,owner:"npc-traffic",sourceId:"npc-traffic-8"}`. Reloading retained the saved position/class/owner/source ID and filtered the same NPC ID from the traffic pool (13 detailed cars). Actual Continue restored the player on foot at the safe exit point `(-297.4494,504.5576)` beside the Sports car. Browser console: 0 errors and 0 warnings. Screenshot `artifacts/playtests/cycle-077-persisted-npc-vehicle.png` was visually reviewed.
+- `npm test` passes 42/42; syntax checks, production build and `git diff --check` pass. The main JS bundle is 731.00 kB with Vite's existing >500 kB advisory.
+- **Result/limits:** V03 advances: NPC car class, location, yaw, ownership and source identity survive reload. Damage-condition runtime persistence remains unverified. Older saves without ownership fields still normalize to the prior saved-player-vehicle behavior.
+
 ## Cycle 076 — Take over stopped NPC traffic vehicles
 
 - A fresh production-preview run found detailed NPC vehicle `npc-traffic-8` (Sports) moving at 5 m/s near `(-300,223.75)`. A setup-only teleport placed the player within interaction range; normal traffic simulation yielded and stopped the car at `(-300,224.7)`. The HUD then displayed `E TAKE OVER SPORTS CAR` and `STOPPED NPC VEHICLE`.

@@ -13,6 +13,7 @@ const CONTROL_ACTIONS = Object.keys(DEFAULT_CONTROLS);
 const CONTROL_CODE = /^(?:Key[A-Z]|Arrow(?:Up|Down|Left|Right))$/;
 const RESERVED_CONTROL_CODES = new Set(['KeyC','KeyE','KeyF','KeyG','KeyH','KeyM','KeyQ','KeyR','KeyT','KeyV','KeyX']);
 const VEHICLE_CLASS_IDS = new Set(VEHICLE_CLASSES.map(vehicle => vehicle.id));
+const VEHICLE_OWNERS = new Set(['starter', 'player-starter', 'parked-fleet', 'npc-traffic', 'saved-player-vehicle']);
 
 function cleanNames(value) {
   if (!Array.isArray(value)) return [];
@@ -44,7 +45,14 @@ function cleanVehicle(value, bounds) {
     || !VEHICLE_CLASS_IDS.has(value.classId)) return null;
   if (bounds && (value.x < bounds.minX || value.x > bounds.maxX || value.z < bounds.minZ || value.z > bounds.maxZ)) return null;
   const condition = Number.isFinite(value.condition) ? Math.round(Math.max(0, Math.min(100, value.condition))) : 100;
-  return { x: value.x, z: value.z, yaw: value.yaw, classId: value.classId, condition };
+  const vehicle = { x: value.x, z: value.z, yaw: value.yaw, classId: value.classId, condition };
+  if (VEHICLE_OWNERS.has(value.owner)) vehicle.owner = value.owner;
+  const sourcePattern = value.owner === 'npc-traffic' ? /^npc-traffic-\d+$/
+    : value.owner === 'parked-fleet' ? /^parked-\d{3}$/ : null;
+  if (sourcePattern && typeof value.sourceId === 'string' && value.sourceId.length <= 80
+    && sourcePattern.test(value.sourceId)) vehicle.sourceId = value.sourceId;
+  if (sourcePattern && !vehicle.sourceId) vehicle.owner = 'saved-player-vehicle';
+  return vehicle;
 }
 
 export function normalizeSettings(value) {

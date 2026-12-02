@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 077 — Keep vehicle ownership through save and reload
+
+- **Base SHA:** `8d5f114` (Cycle 076 documentation confirmation checkpoint).
+- **Requirements:** V03, U03, T01, E01, E02.
+- **Change:** Version-1 vehicle records now optionally preserve an owner and validated fleet/NPC source ID, retaining compatibility with saves that lack either field. Continue restores ownership metadata; an NPC car previously taken over is removed from the recreated traffic pool, and a parked fleet source is excluded from a duplicate parked instance.
+- **Validation:** `npm test` passes 42/42; syntax checks, production build and `git diff --check` pass. Production preview used actual E to take over a stopped Sports NPC and exit, then confirmed the save contained `owner:"npc-traffic"` and `sourceId:"npc-traffic-8"`. After reload, the Sports class and pose at `(-300,504.5576)` were restored, the source NPC was absent (13 detailed traffic vehicles), and actual Continue restored the on-foot point `(-297.4494,504.5576)`. Browser console: 0 errors and 0 warnings. Screenshot `artifacts/playtests/cycle-077-persisted-npc-vehicle.png` was visually reviewed. Main JS bundle: 731.00 kB, existing Vite >500 kB advisory.
+- **Limits/next:** V03 remains Partial pending runtime verification of non-default vehicle condition after reload. The change keeps one last-used road vehicle rather than a multi-car garage inventory.
+- **Git:** Checkpoint will be published and API-confirmed under the automatic verified publishing rule.
+
 ## Cycle 076 — Transfer a stopped NPC car to the player
 
 - **Base SHA:** `9905f51` (Cycle 075 GitHub confirmation checkpoint).

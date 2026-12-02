@@ -60,6 +60,18 @@ test('vehicle state is bounded and malformed or unknown classes are discarded sa
   assert.equal(new SaveSystem({ storage }).load(context).save.vehicle.condition, 100);
 });
 
+test('vehicle ownership survives save normalization with source IDs validated by owner', () => {
+  const storage = new MemoryStorage(), save = new SaveSystem({ storage });
+  save.write({ ...state, vehicle: { ...state.vehicle, owner: 'npc-traffic', sourceId: 'npc-traffic-8' } });
+  assert.equal(save.load(context).save.vehicle.owner, 'npc-traffic');
+  assert.equal(save.load(context).save.vehicle.sourceId, 'npc-traffic-8');
+  save.write({ ...state, vehicle: { ...state.vehicle, owner: 'parked-fleet', sourceId: 'parked-001' } });
+  assert.equal(save.load(context).save.vehicle.sourceId, 'parked-001');
+  save.write({ ...state, vehicle: { ...state.vehicle, owner: 'npc-traffic', sourceId: 'parked-001' } });
+  assert.equal(save.load(context).save.vehicle.owner, 'saved-player-vehicle');
+  assert.equal('sourceId' in save.load(context).save.vehicle, false);
+});
+
 test('save rejects a different world or out-of-bounds location without deleting the record', () => {
   const storage = new MemoryStorage();
   new SaveSystem({ storage }).write(state);
