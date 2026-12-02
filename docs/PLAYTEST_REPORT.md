@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 093 — Westbrook entry detail
+
+- Added doors, platforms, canopies and posts to street-facing Westbrook parcels and expanded their conservative collision bounds. The setup preview shows the entry features; screenshot `artifacts/playtests/cycle-093-westbrook-entries.png` was visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
+- **Limits:** Repetition, simple building massing, missing sidewalks and landscaping remain. Entry-adjacent movement and collision were not tested with actual input.
+
 ## Cycle 092 — Westbrook street-facing parcels
 
 - Generated 362 Westbrook parcels from street segments, replacing 1,004 grid-lattice parcels; 4,245 regional parcels remain. Buildings use road-oriented rotation and collision bounds account for rotation. Screenshot `artifacts/playtests/cycle-092-westbrook-roadfront.png` was visually reviewed: streets are less grid-like but buildings remain boxy and detail is sparse.

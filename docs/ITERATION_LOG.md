@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 093 — Add Westbrook entrances
+
+- **Base SHA:** `f52298a` (Cycle 092 documentation confirmation).
+- **Change:** Added instanced dark doors, raised entry platforms, small canopies and supports to street-facing Westbrook parcels. Expanded conservative rotated collision bounds to include the projecting entry features.
+- **Evidence:** Production preview at the Cycle 092 setup viewpoint shows visible entrances on road-facing buildings. Screenshot `artifacts/playtests/cycle-093-westbrook-entries.png` visually reviewed; browser console: 0 errors/warnings. Production build, syntax and diff checks pass.
+- **Limits:** These repeated simple entries do not meet the high-quality architecture gate. Massing, storefronts, sidewalks, landscaping, more variants, actual-input approach and collision checks remain open; conservative bounds may make entry-adjacent space too restrictive.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 092 — Place Westbrook buildings along streets
 
 - **Base SHA:** `c56085d` (Cycle 091 documentation confirmation).
