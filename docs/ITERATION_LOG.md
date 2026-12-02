@@ -893,3 +893,13 @@
 - Visual review: `artifacts/playtests/cycle-018-core-seam-fixed.png`.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
 - Git: checkpoint `f6e68a920adf246fe23edb49028456e99634366c` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 019 — Legacy north-edge ground continuity
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=terrain-variation-v1&cycle=019-north-edge-fix`.
+- Finding: the legacy mask extended to local z=1030, but the ground plane ended at z=1020. Staging at z=1025 showed open water where the legacy core excluded regional terrain.
+- Change: extend the legacy ground plane north edge by 10 m to align with the terrain mask; the Cycle 018 edge elevation blend covers the regional side.
+- Evidence: before `artifacts/playtests/cycle-019-north-edge-before.png`; after `artifacts/playtests/cycle-019-north-edge-after.png`. Real W input walked from z=1025 to z=1043.29; reported height eased from 0 to 0.53 m.
+- Fresh browser load: 0 console errors and 0 warnings. Automated checks: `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Remaining: other legacy edges, shoreline transitions, full 20-site visual scoring, high-speed seam routes, and soak remain open.

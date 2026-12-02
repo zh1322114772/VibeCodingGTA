@@ -204,3 +204,10 @@
 - Fresh reload: 0 console errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-018-core-seam-fixed.png`.
 - `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed. This validates the west-edge crossing only; other legacy boundaries, shoreline transitions, high-speed seams and soak remain open.
 - Git checkpoint `f6e68a920adf246fe23edb49028456e99634366c` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 019 — Legacy north-edge ground continuity
+
+- Before image at local (0, 1025) showed open water across the north edge: `artifacts/playtests/cycle-019-north-edge-before.png`. The mask excluded regional terrain through z=1030, but the legacy ground plane stopped at z=1020.
+- Extended the ground plane by 10 m to meet the mask. The after image at z=1025 shows continuous legacy ground: `artifacts/playtests/cycle-019-north-edge-after.png`.
+- Real W input continued across the edge to z=1043.29; player height rose smoothly from 0 to 0.53 m. Fresh page reported 0 errors and 0 warnings.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Other boundaries, shorelines, high-speed crossings, and soak remain unverified.

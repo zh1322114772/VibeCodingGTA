@@ -38,7 +38,7 @@ import { VehicleAudioSystem } from './systems/vehicle-audio.js?v=twin-tone-horn-
     const decoTexture=textureLoader.load('./assets/textures/art-deco-facade.png',loaded=>{loaded.colorSpace=THREE.SRGBColorSpace;loaded.needsUpdate=true;});decoTexture.wrapS=THREE.RepeatWrapping;decoTexture.wrapT=THREE.RepeatWrapping;
     const grassCanvas=document.createElement('canvas');grassCanvas.width=grassCanvas.height=256;const grassCtx=grassCanvas.getContext('2d');grassCtx.fillStyle='#748868';grassCtx.fillRect(0,0,256,256);for(let i=0;i<10000;i++){const x=(i*73)%256,y=(i*151)%256,shade=(i*29)%42,alpha=.12+(i%5)*.035;grassCtx.fillStyle=`rgba(${78+shade},${103+shade},${62+shade},${alpha})`;grassCtx.fillRect(x,y,1+(i%3),1+(i%2));}const grassTexture=new THREE.CanvasTexture(grassCanvas);grassTexture.colorSpace=THREE.SRGBColorSpace;grassTexture.wrapS=grassTexture.wrapT=THREE.RepeatWrapping;grassTexture.repeat.set(80,64);const grassMaterial=new THREE.MeshStandardMaterial({color:'#b7c2a0',map:grassTexture,roughness:1});
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1620,1280),grassMaterial); ground.rotation.x=-Math.PI/2; ground.position.set(0,-.12,380); ground.receiveShadow=true; scene.add(ground);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1620,1290),grassMaterial); ground.rotation.x=-Math.PI/2; ground.position.set(0,-.12,385); ground.receiveShadow=true; scene.add(ground);
     const waterMaterial=new THREE.MeshStandardMaterial({color:'#9bd0ca',map:waterTexture,roughness:.34,metalness:.04});
     const ocean = block(scene,box,waterMaterial,[0,-.24,-560],[1320,.12,850],false);
     // City streets: a broad avenue cuts across the walkable blocks.
