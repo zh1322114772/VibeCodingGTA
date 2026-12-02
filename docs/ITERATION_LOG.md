@@ -1162,4 +1162,4 @@
 - Validation: Sampled an 81-point local terrain grid; the steepest neighbor in the sample was 25.5% grade (~14.3°) across 5 m. From (989, 4069), real D input moved 5.76 m downhill while terrain height fell 1.40 m. Real A input climbed 5.85 m uphill while height rose 1.49 m. The third-person camera followed to the new elevation. `npm test` passes 23/23, syntax checks and `git diff --check` passed, and Playwright reported 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-044-northern-slope.png`.
 - Observation: This route did not reveal a slope traversal or camera failure. It samples one moderate hillside and does not cover steps, steep faces, walls, collisions, run/jump transitions or vehicle cameras.
 - Next: Continue cross-region traversal and visual scoring; return to steeper-slope, steps and wall-intersection checks.
-- Git: evidence and acceptance update checkpoint pending publication.
+- Git: checkpoint `929bfe38d6c43ff7fd3cb04fae43e7a52a80b7ae` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
