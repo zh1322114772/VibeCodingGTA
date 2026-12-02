@@ -287,13 +287,28 @@ export function getNextRouteInstruction(route, heading = null) {
 
   if (route.originAccessMeters > 2) {
     const turn = alignment(route.origin, accessPoint);
-    return { type: 'join-road', distanceMeters: route.originAccessMeters, ...turn };
+    const accessIndex = accessPoint === route.points[0] ? 0 : 1;
+    const nextRoadPoint = route.points[accessIndex + 1];
+    const turnPreview = {};
+    if (route.origin && nextRoadPoint) {
+      const connectorX = accessPoint[0] - route.origin[0];
+      const connectorZ = accessPoint[1] - route.origin[1];
+      const roadX = nextRoadPoint[0] - accessPoint[0];
+      const roadZ = nextRoadPoint[1] - accessPoint[1];
+      const joinAngle = Math.atan2(cross(connectorX, connectorZ, roadX, roadZ), connectorX * roadX + connectorZ * roadZ);
+      if (Math.abs(joinAngle) >= Math.PI / 5) {
+        turnPreview.nextTurnType = joinAngle > 0 ? 'left' : 'right';
+        turnPreview.nextTurnDistanceMeters = route.originAccessMeters;
+      }
+    }
+    return { type: 'join-road', distanceMeters: route.originAccessMeters, ...turn, ...turnPreview };
   }
 
   const points = route.points;
   if (points.length > 1) {
-    const from = route.originAccessMeters > 0.5 && points.length > 2 ? points[1] : points[0];
-    const to = route.originAccessMeters > 0.5 && points.length > 2 ? points[2] : points[1];
+    const hasRoadAccessConnector = route.originAccessMeters > 0.01 && points.length > 2;
+    const from = hasRoadAccessConnector ? points[1] : points[0];
+    const to = hasRoadAccessConnector ? points[2] : points[1];
     const turn = alignment(from, to);
     if (turn) return { type: 'align', distanceMeters: 0, ...turn };
   }
