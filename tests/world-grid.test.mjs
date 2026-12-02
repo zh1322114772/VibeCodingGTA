@@ -75,6 +75,18 @@ test('vehicle recovery rejects unsafe roads and traffic-blocked candidates', () 
   assert.equal(trafficBlocked, null);
 });
 
+test('vehicle recovery moves off a clear but obstructive current position', () => {
+  const point = findSafeVehiclePosition(0, 0, {
+    isWalkable: () => true,
+    isOnRoad: () => true,
+    minDistanceMeters: 6,
+    searchRadius: 10,
+  });
+  assert.ok(point);
+  assert.ok(Math.hypot(point.x, point.z) >= 6);
+  assert.ok(Math.hypot(point.x, point.z) <= 8);
+});
+
 test('world grid target is a 40 by 40 array of 250 metre chunks', () => {
   assert.equal(WORLD_GRID.columns, 40);
   assert.equal(WORLD_GRID.rows, 40);
