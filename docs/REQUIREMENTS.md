@@ -29,7 +29,7 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | A12 | Not run | Ambient/surface audio and mute not tested. |
 | P01 | Partial | On-foot walk input moved the player; jump, landing and animation gates not tested. |
 | P02 | Partial | Cycles 025–026 add terrain clearance and nearby building-bound clipping to the third-person camera arm. On one approximately 27-degree Northern Range slope, the ray retained 0.430 m clearance against a 0.42 m target; at Civic Plaza, a wall-directed orbit shortened the arm from 8.4 m to 6.13 m. Cycle 028 verified the V toggle in both directions. More slopes/wall types/orbit angles and interior/vehicle regressions remain. Evidence: `artifacts/playtests/cycle-025-slope-after.png`, `artifacts/playtests/cycle-026-camera-wall.png`. |
-| P03 | Partial | Cycle 029 adds Escape and button pause/resume. Movement keys are cleared and ignored while paused; simulation and wind time freeze, vehicle audio suspends, and map Escape only closes the map. Fresh Playwright confirmed pause/resume and zero console errors. Window blur and broader stuck-key regression coverage remain. Evidence: `artifacts/playtests/cycle-029-pause-open.png`. |
+| P03 | Partial | Cycle 029 adds Escape and button pause/resume. Movement keys are cleared and ignored while paused; simulation and wind time freeze, vehicle audio suspends, and map Escape only closes the map. Cycle 030 centralizes input release for pause, atlas opening, window blur and hidden documents. Playwright tested held W through blur, map-open freeze/resume, mouse hold release, and a touch hold cleared on blur. Actual tab-visibility and scroll behavior remain untested. Evidence: `artifacts/playtests/cycle-029-pause-open.png`, `artifacts/playtests/cycle-030-map-controls.png`. |
 | P04 | Partial | Interior entry and exit points were checked across all 10 rooms; stuck-terrain recovery and water escape remain untested. |
 | P05 | Not run | Touch/mobile gate not tested in this cycle. |
 | V01 | Fail (baseline) | Snapshot has one player car, one prop plane and one boat system; six road vehicle classes are absent. |
@@ -60,5 +60,5 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | T03 | Not run | Five-minute drive and mixed soak not run. |
 | T04 | Not run | No streaming eviction/return cycle. |
 | T05 | Not run | Quality presets not tested. |
-| E01 | Partial | Cycles 000–029 document incremental implementation, tests, live Playwright input and screenshots; several cycles record visual review. Full spec gates and repeated remote gameplay routes remain. |
-| E02 | Partial | Cycles 018–029 were pushed and confirmed as `origin/master`; Cycle 029 remote SHA is `4f4f98425c205da5924e1a80dba7205d712aa506`. Continue automatic verified milestone publishing and record the final remote SHA. |
+| E01 | Partial | Cycles 000–030 document incremental implementation, tests, live Playwright input and screenshots; several cycles record visual review. Full spec gates and repeated remote gameplay routes remain. |
+| E02 | Partial | Cycles 018–029 were pushed and confirmed as `origin/master`; Cycle 030 checkpoint is pending publication. Continue automatic verified milestone publishing and record the final remote SHA. |

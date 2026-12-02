@@ -296,3 +296,10 @@
 - `node --check src/main.js`, `node --check src/systems/vehicle-audio.js`, `npm test` (18/18), and `git diff --check` passed. Blur/visibility behavior and save/new-game/settings remain open; P03 and U04 are partial.
 
 - Git checkpoint 4f4f98425c205da5924e1a80dba7205d712aa506 was pushed to origin/master and confirmed by remote head lookup.
+
+## Cycle 030 — Centralized input release
+
+- Added one release function for keyboard state, plane input lock, queued jump, walking speed, mouse hold, touch-look coordinates and held touch buttons. It runs when the atlas or pause dialog opens and when the window blurs or document becomes hidden.
+- Playwright held W through window blur: the player moved from z=128.458 to z=128.572 in the in-flight frame, then remained fixed for 600 ms. A later mouse drag did not change yaw. Opening the map during W held position at z=123.105 over 450 ms; Escape closed the map without pausing. W input resumed after the map. Synthetic touch W was canceled on blur; player position remained fixed afterwards.
+- Inspected `artifacts/playtests/cycle-030-map-controls.png`; atlas remains legible and its destination/road layout is unchanged. Fresh page: 0 console errors and 0 warnings.
+- `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. Actual tab-visibility and scrolling behavior remain open; P03 is partial.

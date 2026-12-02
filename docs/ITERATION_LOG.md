@@ -1008,3 +1008,13 @@
 - Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `node --check src/systems/vehicle-audio.js`, `npm test` (18/18), and `git diff --check` passed.
 - Remaining: blur/visibility-change input behavior, corrupt-save handling, new-game confirmation and audio/quality settings are not fully checked. P03 and U04 remain partial.
 - Git: checkpoint `4f4f98425c205da5924e1a80dba7205d712aa506` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 030 — Centralized input release
+
+- Date: 2026-12-02 (America/New_York); base SHA `9f5d9a28ba9d29e48d153ff5e0180a23331e92c6`.
+- Requirements: P03, E01. Pause cleared held inputs, but atlas and focus-loss handling used separate partial cleanup and did not clear mouse/touch look state. Hypothesis: a shared release path will prevent stuck keyboard, mouse, touch and plane inputs across overlays and focus changes.
+- Change: add `releaseInputs()` to clear keys, plane lock, queued jump, on-foot speed, mouse hold and touch-look identifiers; cancel held touch buttons. Use it when the atlas opens, pause opens, the window blurs, or the document becomes hidden.
+- Playwright: real W movement, synthetic window blur, then release; the player moved from z=128.458 to z=128.572 in the in-flight frame and remained at z=128.572 for a further 600 ms. A mouse drag after blur left camera yaw at 0. Opening the atlas while holding W froze the player at z=123.105 for 450 ms; Escape closed the map without pausing, and W moved again to z=125.593. A held touch movement button was cleared on blur and the player stayed at the same position through the following 250 ms. Screenshot: `artifacts/playtests/cycle-030-map-controls.png`.
+- Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18) and `git diff --check` passed.
+- Remaining: actual browser tab-visibility transition and scrolling behavior are not automated here; P03 remains partial.
+- Git: checkpoint pending review and automatic push.
