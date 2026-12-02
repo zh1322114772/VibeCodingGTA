@@ -160,3 +160,15 @@
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
 - Git: checkpoint `2ae72bab1953e1d2d3ee30af2a4a46e1719a64bc` pushed to `origin/master` and verified by remote head lookup.
 - Git: no commit or push.
+
+## Cycle 015 — Close ground-cover silhouettes
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=groundcover-silhouette-v1`.
+- Scenarios: enter the city; stage 20 on-foot sites (14 regional tree samples plus six contrasting extras); confirm tree LOD chunk counts; inspect a first-person Westbrook understory sample.
+- Observed: all 20 setup teleports succeeded and each reported active high-, mid- and far-detail chunks. The previous repeated shrub balls were replaced with a smaller, irregular five-lobe instanced shrub. The representative Westbrook screenshot shows the new silhouette at player scale.
+- Runtime: 120-frame Westbrook sample measured 12.1 ms median, 15.9 ms p95 and 22.6 ms p99; 1,228 calls, 732,296 triangles, 472 geometries and 13 textures. Single browser sample, not a soak.
+- Errors: fresh reload reported 0 console errors and 0 warnings. Earlier retained browser messages came from other server sessions and are excluded.
+- Visual review: `artifacts/playtests/cycle-015-westbrook-understory-v1.png`. Only this representative scene received close review; the other staged sites still need density/grounding scores. Several steep hill/water-edge compositions show terrain occluding the view and need a separate camera/terrain review.
+- Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
+- Git: feature checkpoint pending final review and automatic push.

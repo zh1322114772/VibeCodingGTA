@@ -849,3 +849,14 @@
 - **Limits:** Only Pinewood, Westbrook, Golden Valley and Downtown LOD counts were staged; this is not the required 20-site density/grounding audit. Wind compiles and advances in WebGL; its subtle motion was not measured in a long visual capture. Frame sample is one browser run with no hardware metadata or soak.
 - **Next:** Audit vegetation spacing and ground contact at 20 representative sites; fix worst tree/ground-cover scenes, then add foundations and street dressing to parcel kits.
 - **Git:** `2ae72bab1953e1d2d3ee30af2a4a46e1719a64bc` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-01 / Cycle 015 — Close ground-cover silhouettes
+
+- **Base SHA:** `6ead7f8850b543bc595e7bc649c799cb46f97ea6`.
+- **Requirements:** A02, A04, T01, T02, E01, E02.
+- **Change:** Began the 20-site ground vegetation audit: one tree setup in each of 14 regions plus six secondary sites. Replaced the single repeated shrub sphere with a compact irregular five-lobe silhouette (100 triangles per instance) and reduced the instance scale so shrubs read as understory. Shrubs remain in one instanced batch per chunk.
+- **Validation:** `node --check src/main.js`, `npm test` (17/17) and `git diff --check` pass. All 20 debug on-foot site setups succeeded; snapshots at each location showed high-, mid- and far-detail tree chunks active. Fresh Playwright at Westbrook captured the revised shrub with 0 console errors/warnings. A 120-frame sample measured 12.1 ms median, 15.9 ms p95 and 22.6 ms p99, with 1,228 calls, 732,296 triangles, 472 geometries and 13 textures. Screenshot: `artifacts/playtests/cycle-015-westbrook-understory-v1.png`.
+- **Visual review:** The close Westbrook view shows the smaller, uneven foliage clumps instead of a single round ball. The 20 staged scenes exposed steep hillside and water-edge views where terrain can occlude the camera; their screenshots still need systematic density/grounding scores, and that camera/terrain issue was not changed in this cycle.
+- **Limits:** One representative region has a fresh visual review; the remaining 19 sites were staged and captured but not all scored. The frame timings are a single browser sample, not a hardware benchmark or soak. Shrub archetypes still share one compact geometry; distinct species forms and richer tree bark/branches remain.
+- **Next:** Complete visual scoring of all 20 sites and investigate steep-slope camera/terrain occlusion; then continue parcel foundations and street dressing.
+- **Git:** feature checkpoint pending; publish automatically after final diff review and verification, then record the verified remote SHA.
