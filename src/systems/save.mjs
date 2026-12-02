@@ -2,7 +2,7 @@ export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'vibecodinggta-save';
 export const SETTINGS_KEY = 'vibecodinggta-settings-v1';
 export const DEFAULT_CONTROLS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' });
-export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensitivity: 100, quality: 'medium', reduceMotion: false, controls: DEFAULT_CONTROLS });
+export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensitivity: 100, quality: 'medium', reduceMotion: false, reduceMotionAuto: true, controls: DEFAULT_CONTROLS });
 
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;
@@ -50,7 +50,9 @@ export function normalizeSettings(value) {
     if (codes.every(code => typeof code === 'string' && CONTROL_CODE.test(code) && !RESERVED_CONTROL_CODES.has(code))
       && new Set(codes).size === CONTROL_ACTIONS.length) controls = candidate;
   }
-  return { vehicleVolume, cameraSensitivity, quality, reduceMotion: value?.reduceMotion === true, controls };
+  const reduceMotion = value?.reduceMotion === true;
+  const reduceMotionAuto = typeof value?.reduceMotionAuto === 'boolean' ? value.reduceMotionAuto : !Object.hasOwn(value ?? {}, 'reduceMotion');
+  return { vehicleVolume, cameraSensitivity, quality, reduceMotion, reduceMotionAuto, controls };
 }
 
 export function normalizeSave(value, expected = {}) {
