@@ -294,3 +294,5 @@
 - Playwright used real W input before, during and after pause. Player position moved from z=120.95 to z=124.42 during active intervals, remained fixed during pause, and ignored W while paused. Wind time also remained fixed. Audio state changed running -> suspended -> running. Escape closed an open map without entering pause.
 - Inspected `artifacts/playtests/cycle-029-pause-open.png`; the dialog is centered above the game, legible and clickable. Fresh browser: 0 console errors and 0 warnings.
 - `node --check src/main.js`, `node --check src/systems/vehicle-audio.js`, `npm test` (18/18), and `git diff --check` passed. Blur/visibility behavior and save/new-game/settings remain open; P03 and U04 are partial.
+
+- Git checkpoint 4f4f98425c205da5924e1a80dba7205d712aa506 was pushed to origin/master and confirmed by remote head lookup.

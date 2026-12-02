@@ -1007,4 +1007,4 @@
 - Playwright: normal start, real W movement to z=120.95, then Escape paused the world. During a 700 ms paused interval the player and wind time stayed unchanged, and another W hold was ignored. Vehicle audio changed running -> suspended -> running. Escape resumed, W moved the player to z=124.42, M opened the atlas, Escape closed it without pausing, and the Resume button returned to gameplay. Screenshot: `artifacts/playtests/cycle-029-pause-open.png`.
 - Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `node --check src/systems/vehicle-audio.js`, `npm test` (18/18), and `git diff --check` passed.
 - Remaining: blur/visibility-change input behavior, corrupt-save handling, new-game confirmation and audio/quality settings are not fully checked. P03 and U04 remain partial.
-- Git: checkpoint pending review and automatic push.
+- Git: checkpoint `4f4f98425c205da5924e1a80dba7205d712aa506` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
