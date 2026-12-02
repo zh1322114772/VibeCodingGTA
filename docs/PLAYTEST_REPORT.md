@@ -195,3 +195,11 @@
 - Visual review: `artifacts/playtests/cycle-017-pinewood-ground-variation.png`. This is vertex-color variation only; ground-level detail textures and smooth biome blending remain absent.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
 - Git: checkpoint `a394ff6907de8bb959bb701c9708124eb25159a1` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 018 — Legacy-city terrain seam repair
+
+- Fresh browser load at `http://127.0.0.1:4176/?debug=terrain-variation-v1&cycle=018-core-seam-fix`.
+- The previous terrain mask excluded expanded terrain to local x=-810, while the old ground plane began at x=-800. This left a 10 m strip with no ground; the Cycle 016 point checks had not caught it.
+- After extending the plane to the mask edge and easing regional elevation over 180 m, real D input walked from x=-830 through x=-793.43 without a fall. Player y changed from 0.38 m at setup to the legacy floor at 0 m.
+- Fresh reload: 0 console errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-018-core-seam-fixed.png`.
+- `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed. This validates the west-edge crossing only; other legacy boundaries, shoreline transitions, high-speed seams and soak remain open.

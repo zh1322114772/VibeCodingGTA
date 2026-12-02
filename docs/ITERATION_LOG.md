@@ -882,3 +882,13 @@
 - **Limits:** One representative frame set and one browser performance sample; no night/rain gallery or cross-biome texture review. Frame timings are not a hardware benchmark or soak.
 - **Next:** Continue terrain/vegetation quality work and foundations/storefront details; finish the 20-site visual score and test boundary continuity at safe offsets.
 - **Git:** `a394ff6907de8bb959bb701c9708124eb25159a1` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 018 — Legacy-city terrain seam repair
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=terrain-variation-v1&cycle=018-core-seam-fix`.
+- Finding: the regional terrain mask extended 10 m beyond the legacy ground plane, leaving a gap at its west edge. A real walk crossed the gap and dropped; the earlier Cycle 016 continuity claim did not cover this seam.
+- Change: extend the legacy ground plane to the existing mask edge and blend regional terrain elevation over 180 m outside the legacy boundary. The same blended elevation now feeds the player/vehicle terrain query and clipped terrain vertices.
+- Retest: teleport setup at local (-830, 0) reported y=0.38 m; real D input moved through the boundary to (-806.51, 0) and then (-793.43, 0) without dropping. Fresh reload reported 0 console errors and 0 warnings.
+- Visual review: `artifacts/playtests/cycle-018-core-seam-fixed.png`.
+- Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
