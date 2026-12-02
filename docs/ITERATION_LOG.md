@@ -7,7 +7,7 @@
 - **Change:** Vehicle service now costs $1.25 per missing condition point, displays the quote in the touch action, rejects insufficient balances and deducts the price only when repair succeeds. The cash and repaired vehicle state are saved immediately.
 - **Validation:** Service tests cover healthy, 0-condition, sufficient-funds and insufficient-funds cases; `npm test` runs 47 tests successfully. Syntax, diff and production build pass (734.03 kB bundle; existing Vite >500 kB advisory). In the production preview, actual W/D input damaged the boat to 82%; the nearby service action showed `$23`. Actual G restored condition to 100%, reduced cash from $150 to $127 and wrote the repaired state and balance to localStorage. Screenshot `artifacts/playtests/cycle-083-priced-boat-service.png` was visually reviewed; browser console: 0 errors/warnings.
 - **Limits/next:** G05 remains Partial while player health and vehicle purchases/shop UI are absent; prices have not had a balance pass. U03 remains Partial for owned garage inventory and sparse world changes.
-- **Git:** Feature/evidence checkpoint will be pushed after review, with its SHA recorded after API confirmation.
+- **Git:** Feature/evidence checkpoint `e086e748f4d902b843bcce09d0c21d90b9d45d57` is pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 082 — Persist cash rewards from completed activities
 
