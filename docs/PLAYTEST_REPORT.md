@@ -1,5 +1,16 @@
 # Playtest report
 
+## Cycle 062 — Starfish Light route arrival
+
+- Date: 2026-12-02 (America/New_York)
+- Base SHA: `ea54002fd2be6eceb0872b681d8fb48a0ca73aa2`.
+- Browser route: `http://localhost:4176/`, continued from the saved normal-play car position at x≈1,418 m, with the selected destination Starfish Light and GPS 2.2 km.
+- Route: Real W/A/S/D and Space input followed the live road guidance, crossed the causeway and reached the selected destination. The HUD displayed `FOLLOW ROAD` during the causeway drive and `GPS 0.0 KM · ARRIVED · STARFISH LIGHT` at arrival; location showed `STARFISH KEY`. A roadside tree collision required T recovery and G service, both normal in-game controls. No developer teleport was used.
+- Screenshot: `artifacts/playtests/cycle-062-starfish-route-arrival.png`, captured after arrival while exploring on foot. Visually reviewed; the screenshot shows the Starfish Key landscape, avatar, nearby roadway, and GPS 0.0 km. At the arrival-area camera angle, a large dark overhead surface obscured much of the scene; rotating the camera improved the framing but left this as a visual defect to investigate.
+- Browser console: 0 errors and 0 warnings.
+- Validation: `npm test` passed 29/29; `node --check src/main.js`, `node --check src/world/routing.mjs`, and `git diff --check` passed. `npm run build` was attempted but failed because `package.json` defines no `build` script; a pinned local runtime/build setup remains required by the spec.
+- Limits: This is a continuation of the persisted normal-play route rather than a freshly timed spawn-to-opposite-side run. Total elapsed time, accumulated distance and region transitions were not recorded. W04 remains partial.
+
 ## Cycle 000 — Baseline and state instrumentation
 
 - Date: 2026-12-01 (America/New_York)

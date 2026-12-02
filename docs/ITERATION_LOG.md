@@ -1336,3 +1336,14 @@
 - Limits: No end-to-end route arrival; current car position remains well short of Starfish Light. Rendered HUD confirmation after a fresh load remains open; W04 and U02 remain partial.
 - Next: Reload the app with the current build, verify that the HUD stays in route guidance while on the arterial, then complete the branch and continue toward the destination with normal input.
 - Git: Feature checkpoint `8890df16c477cc9e6f223d52efe818cf2cd364e2` was pushed to `origin/master` and confirmed through the GitHub API.
+
+## Cycle 062 — Complete a real-input road route to Starfish Light
+
+- Base SHA: `ea54002fd2be6eceb0872b681d8fb48a0ca73aa2`.
+- Requirements: U02, W04, T01, E01, E02.
+- Goal: Confirm the current route UI in the live app and continue the existing normal-play drive across the causeway to its selected destination.
+- Validation: `npm test` passes 29/29; `node --check src/main.js`, routing-module syntax, and `git diff --check` pass. Browser console: 0 errors and 0 warnings. A real-input Playwright continuation started from the saved car position near x=1,418 m with 2.2 km on the GPS; W/A/S/D and Space drove the car through the Starfish causeway, with the rendered HUD advancing through `FOLLOW ROAD` and reaching `GPS 0.0 KM · ARRIVED · STARFISH LIGHT`. The current-location label changed to `STARFISH KEY`. No developer teleport or debug-state mutation was used. A roadside tree collision was recovered using the in-game T and G controls. Screenshot `artifacts/playtests/cycle-062-starfish-route-arrival.png` was visually inspected after arrival; it shows the Starfish Key ground scene and 0.0 km GPS state.
+- Visual observation: the selected landmark/causeway view had a large overhead dark surface that occluded much of the camera at the arrival area. Rotating the camera away from the landmark improved the view but did not resolve the obstruction; investigate the landmark geometry and camera clearance before treating the destination presentation as visually accepted.
+- Limits: This completes the saved continuation and records the arrival cue, but not a freshly timed, uninterrupted normal-spawn-to-opposite-side replay with total distance/time and region transitions. W04 remains partial. Route-access misses still require careful steering, and the landmark camera obstruction remains open. `npm run build` is unavailable because `package.json` has no build script; add the spec's pinned local runtime/build path next.
+- Next: Add a reproducible pinned local Three.js/Vite build and clean launch path, then rerun W04 from normal spawn while recording elapsed time, route distance, region transitions and arrival evidence. Investigate the Starfish Light overhead surface and inspect remaining route/collision cases.
+- Git: This verified documentation/evidence checkpoint is to be automatically committed and pushed to `origin/master` under the delivery workflow.
