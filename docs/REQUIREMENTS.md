@@ -1,0 +1,64 @@
+# Acceptance requirement traceability
+
+Statuses describe evidence from the current workspace, not source-code intent. The baseline cycle used `master` at `06e94e3` plus uncommitted edits documented in `PROGRESS.md`. `Not run` means no acceptance claim is made.
+
+| ID | Status | Evidence / remaining work |
+|---|---|---|
+| B01 | Partial | Local Python HTTP server launched the app and critical modules loaded; fresh clone, pinned install, production build and dependency-free runtime not checked. |
+| B02 | Partial | Real keyboard movement and atlas toggle observed. Missions, vehicle transitions, aircraft, boat and touch features not replayed in this cycle. |
+| W01 | Partial | Manifest and movement clamps span 10 x 10 km; a 100 m point sample reports 85.78 km² land. Pure model checks pass; continuous gameplay traversal is not demonstrated. |
+| W02 | Partial | Fourteen named regions and walkable entries are in the model. Five settlement zones sample to 17.98375 km² of land at 25 m resolution; a conservative 4.5 m half-width road allowance is 0.1275 km², leaving 17.85625 km² non-road land. The >=12 km² model area clears the target, but continuous gameplay access across all 14 regions has not been demonstrated. |
+| W03 | Pass (world model) | 105 unique connected centerlines measure 214.3 km. Graph reachability covers all 14 regions; 88 generated local roads are sampled on land and meet the shared grid at their region hub. Atlas screenshot and 7/7 model tests document this revision; full driving remains W04. |
+| W04 | Not run | West Cape was reached through dev-only setup and real W input; a continuous spawn-to-opposite-side drive remains untested. |
+| W05 | Not run | Macro terrain and world bounds are integrated; full-map flight has not been run. |
+| W06 | Pass (world model) | Seeded parcels create 4,871 non-overlapping regional building footprints across five hubs, plus 67 retained legacy bounds (4,938 total), with deterministic IDs and tests for parcel/road/water/legacy-core exclusions. Sixty unique named destination points cover all 14 regions, lie on the shared traversable road graph and appear in the atlas. Landmark-scale quality remains W07/A05 rather than a W06 count gate. |
+| W07 | Partial | Exactly 25 named, region-spanning landmarks now have unique styles, deterministic land placements, tested road/parcel clearance, chunk streaming and collision bounds. Ten public interiors and player entry/visit checks remain absent. |
+| W08 | Not run | Bridge, tunnel, interchange and slope acceptance routes not audited. |
+| W09 | Partial | Terrain chunks activate/evict around the player. A real W hold crossed one 250 m row; setup teleports between regions evicted/loaded terrain and repeated cycles stayed around 455–528 renderer geometries. The >=20 seam high-speed/reverse/return stress route is not run. |
+| A01 | Pass (placement model) | Seeded dataset contains exactly 35,000 trees, 12 named archetypes and all four variants per archetype. Tests compare repeated generation, check alternate-seed variation, and audit land, roads, parcels, legacy core and 12 m spacing. Visual archetype quality remains A04. |
+| A02 | Partial | Seeded data contains 60,000 shrubs and 180,000 flower clusters across eight named shrub and eight flower archetypes. Placement tests check land, roads, parcels and legacy-core exclusions; 20-site ground-level density/quality review remains. |
+| A03 | Partial | Tree, shrub and flower placements exclude water, road corridors, the original city core and building parcels. Dedicated runway, interior and mission-zone masks are not implemented or audited. |
+| A04 | Partial | Cycles 007–009 reviewed in Pinewood. Species-specific palm, layered conifer, willow, orchard, Joshua-tree and broadleaf forms now render with shaded foliage lobes; the forms remain low-poly, and authored bark detail, wind, LOD transitions and a 20-site visual pass remain absent. |
+| A05 | Partial | Eight landmark structure kits add civic, Art Deco, hangar, marina, lookout, barn, lighthouse and arena forms; the remaining parcel buildings still use simple box bodies/roofs, and 40 facade/roof combinations are not present. |
+| A06 | Partial | Streets and some crossings/signals exist; every-district detail gate not sampled. |
+| A07 | Partial | Macro coast/lake/mountain landforms and low-resolution region color zones render; remote terrain remains plain and the material/biome transition gallery is absent. |
+| A08 | Not run | Baseline screenshot is not a water/wake/shore acceptance test. |
+| A09 | Not run | Day, night, rain and fog gates not sampled. |
+| A10 | Not run | No per-region screenshot gallery or scoring pass. |
+| A11 | Partial | Existing textures appear project-local; no complete provenance/license manifest existed before this cycle. |
+| A12 | Not run | Ambient/surface audio and mute not tested. |
+| P01 | Partial | On-foot walk input moved the player; jump, landing and animation gates not tested. |
+| P02 | Not run | Camera collision/orbit/slope gate not tested. |
+| P03 | Not run | Blur, pause and stuck-key behavior not tested. |
+| P04 | Not run | Recovery and water escape not tested. |
+| P05 | Not run | Touch/mobile gate not tested in this cycle. |
+| V01 | Fail (baseline) | Snapshot has one player car, one prop plane and one boat system; six road vehicle classes are absent. |
+| V02 | Not run | Handling acceptance route not tested. |
+| V03 | Not run | Entry/exit and persistence not tested in this cycle. |
+| V04 | Not run | Lights, wheels, horn and audio not tested. |
+| V05 | Not run | Takeoff/flight/landing not tested in this cycle. |
+| V06 | Not run | Boat route/dock acceptance not tested in this cycle. |
+| V07 | Not run | All vehicle damage/repair cases not tested. |
+| V08 | Not run | Five-minute routes by transport type not run. |
+| S01 | Fail (baseline) | Snapshot counts 14 traffic and 60 pedestrians, below 80/120 high-density targets. |
+| S02 | Not run | Signal/yield/merge behavior not observed in this cycle. |
+| S03 | Not run | Pedestrian pathing/dialogue acceptance not run. |
+| S04 | Not run | Population by region/time not checked. |
+| S05 | Partial | Existing named NPCs and scenic characters are present in source; original dialogue/wildlife/events acceptance not replayed. |
+| G01 | Not run | Pulse charge, stun and recovery not replayed. |
+| G02 | Fail (baseline) | No alert/pursuit system observed. |
+| G03 | Partial | Existing seven activities are documented; none were completed in this cycle. |
+| G04 | Not run | Checkpoint/retry/idempotency not tested. |
+| G05 | Fail (baseline) | Currency, health and shop economy target not present. |
+| G06 | Fail (baseline) | 13 scenic spots are below 25; repeatable challenge target not met. |
+| U01 | Partial | Existing HUD rendered; state accuracy/context combinations not audited. |
+| U02 | Partial | Regional atlas now selects nearby destination markers and draws a route over the connected regional road graph. Pan/zoom, turn-by-turn guidance, full local-road routing and broader navigation acceptance remain absent. |
+| U03 | Partial | Scenic discoveries are stored in localStorage per existing log; reload validation was pending at baseline and full save is absent. |
+| U04 | Not run | Corrupt-save, pause, new-game and settings gates not tested. |
+| T01 | Partial | `npm test` passes 14 tests for grid addresses, world transform, sampled land area, region placement, road connectivity, unique >=180 km centerlines, land-only local grids, elevation, parcel exclusions/non-overlap, 60 road-accessible destinations, routes to every destination, 25 all-region landmark placements/clearances, developed-area sampling and 35k/60k/180k seeded vegetation counts/exclusions. Browser vehicle, mission and save tests are absent. The generic `node --test` runner is blocked by worker subprocess `EPERM` in this environment. |
+| T02 | Partial | 120-frame Playwright samples: Westbrook local view 9 / 10.3 / 12.1 ms median/p95/p99; destination atlas 11.5 / 12.4 / 13.2 ms; Pinewood with vegetation 9.1 / 10 / 10.3 ms. Browser/GPU/hardware details and repeated representative timings are not recorded. |
+| T03 | Not run | Five-minute drive and mixed soak not run. |
+| T04 | Not run | No streaming eviction/return cycle. |
+| T05 | Not run | Quality presets not tested. |
+| E01 | Partial | Cycles 000–010 document incremental implementation, passing tests, live Playwright input, screenshots and visual review. Full spec gates and repeated remote gameplay routes remain. |
+| E02 | Not run | No commit or push for this cycle. |

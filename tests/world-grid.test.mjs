@@ -1,0 +1,252 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
+import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
+import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
+import { BUILDING_PARCELS, generateBuildingParcels, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
+import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
+import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
+import { planRegionalRoute } from '../src/world/routing.mjs';
+import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
+
+test('world grid target is a 40 by 40 array of 250 metre chunks', () => {
+  assert.equal(WORLD_GRID.columns, 40);
+  assert.equal(WORLD_GRID.rows, 40);
+  assert.equal(WORLD_GRID.chunkSize, 250);
+  assert.equal(WORLD_GRID.columns * WORLD_GRID.chunkSize, WORLD_GRID.maxX - WORLD_GRID.minX);
+  assert.equal(WORLD_GRID.rows * WORLD_GRID.chunkSize, WORLD_GRID.maxZ - WORLD_GRID.minZ);
+});
+
+test('chunk addresses cover the full envelope, including maximum edges', () => {
+  assert.deepEqual(
+    [chunkAddress(-5000, -5000).column, chunkAddress(-5000, -5000).row],
+    [0, 0],
+  );
+  assert.deepEqual(
+    [chunkAddress(5000, 5000).column, chunkAddress(5000, 5000).row],
+    [39, 39],
+  );
+  assert.deepEqual(
+    [chunkAddress(0, 0).column, chunkAddress(0, 0).row],
+    [20, 20],
+  );
+  assert.equal(chunkAddress(-5000.01, 0), null);
+  assert.equal(chunkAddress(0, 5000.01), null);
+  assert.equal(chunkAddress(Number.NaN, 0), null);
+});
+
+test('chunk identity and generation seed remain stable for the same world cell', () => {
+  assert.deepEqual(chunkAddress(1375, -2125), chunkAddress(1375, -2125));
+  assert.notEqual(chunkAddress(1375, -2125).id, chunkAddress(1375, -1875).id);
+  assert.notEqual(chunkAddress(1375, -2125, 1).seed, chunkAddress(1375, -2125, 2).seed);
+});
+
+test('world origin transform preserves local metre scale and round-trips old coordinates', () => {
+  assert.deepEqual(legacyToWorld(0, 0), { x: 1000, z: 1300 });
+  for (const [x, z] of [[-620, -260], [4, 120], [510, 742], [-300, 925]]) {
+    const roundTrip = worldToLegacy(...Object.values(legacyToWorld(x, z)));
+    assert.ok(Math.abs(roundTrip.x - x) < 1e-9);
+    assert.ok(Math.abs(roundTrip.z - z) < 1e-9);
+  }
+  assert.equal(WORLD_MANIFEST.envelope.maxX - WORLD_MANIFEST.envelope.minX, 10_000);
+  assert.deepEqual(LEGACY_WORLD_BOUNDS, { minX: -6000, maxX: 4000, minZ: -3700, maxZ: 6300 });
+});
+
+test('all fourteen regional entries are on land and the sampled land target clears 60 km2', () => {
+  assert.equal(REGIONS.length, 14);
+  assert.ok(REGIONS.every(({ entry: [x, z] }) => isWorldLand(x, z)));
+  assert.equal(sampledLandAreaKm2(100), 85.78);
+});
+
+test('regional road graph connects every region and its centerlines are physically traversable', () => {
+  assert.equal(connectedRegionIds().size, REGIONS.length);
+  assert.ok(roadLengthMeters() >= 180_000);
+  const centerlineKey = points => {
+    const forward = points.map(([x, z]) => `${x},${z}`).join(';');
+    const reverse = points.slice().reverse().map(([x, z]) => `${x},${z}`).join(';');
+    return forward < reverse ? forward : reverse;
+  };
+  assert.equal(new Set(ROAD_EDGES.map(({ id }) => id)).size, ROAD_EDGES.length);
+  assert.equal(new Set(ROAD_EDGES.map(({ points }) => centerlineKey(points))).size, ROAD_EDGES.length);
+  for (const regionId of new Set(ROAD_EDGES.filter(edge => edge.kind === 'local').map(edge => edge.from))) {
+    const hub = REGIONS.find(region => region.id === regionId);
+    assert.ok(hub && isWorldRoad(...hub.center), `${regionId} local grid must join at its regional center`);
+  }
+  for (const edge of ROAD_EDGES) {
+    for (let segment = 1; segment < edge.points.length; segment += 1) {
+      const [ax, az] = edge.points[segment - 1];
+      const [bx, bz] = edge.points[segment];
+      const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 50);
+      for (let i = 0; i <= steps; i += 1) {
+        const t = i / steps;
+        const x = ax + (bx - ax) * t;
+        const z = az + (bz - az) * t;
+        if (edge.kind === 'local') assert.ok(isWorldLand(x, z), `${edge.id} must remain on land`);
+        assert.ok(isWorldLand(x, z) || isWorldRoad(x, z), `${edge.id} crosses impassable water near sample ${i}/${steps}`);
+      }
+    }
+  }
+});
+
+test('Northern Range elevation rises above 850 metres', () => {
+  assert.ok(worldElevation(120, -3500) >= 850);
+});
+
+test('seeded regional building parcels exceed the footprint target and avoid roads and water', () => {
+  assert.ok(BUILDING_PARCELS.length >= 3000);
+  assert.equal(new Set(BUILDING_PARCELS.map(({ id }) => id)).size, BUILDING_PARCELS.length);
+  assert.deepEqual(generateBuildingParcels(), BUILDING_PARCELS);
+  assert.ok(BUILDING_PARCELS.every(parcel => {
+    const [x, z] = parcel.center;
+    return isWorldLand(x, z) && !isWorldRoad(x, z, Math.max(parcel.width, parcel.depth) / 2 + 8);
+  }));
+  const occupiedCells = new Map();
+  for (const parcel of BUILDING_PARCELS) {
+    const [x, z] = parcel.center;
+    const cellX = Math.floor(x / 50);
+    const cellZ = Math.floor(z / 50);
+    const radius = Math.hypot(parcel.width, parcel.depth) / 2;
+    for (let dz = -1; dz <= 1; dz += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const neighbors = occupiedCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+        assert.ok(neighbors.every(other => Math.hypot(x - other.x, z - other.z) >= radius + other.radius), `${parcel.id} overlaps another parcel`);
+      }
+    }
+    const key = `${cellX},${cellZ}`;
+    const cell = occupiedCells.get(key) ?? [];
+    cell.push({ x, z, radius });
+    occupiedCells.set(key, cell);
+  }
+});
+
+test('named regional destinations use unique land coordinates on the shared road graph', () => {
+  assert.equal(DESTINATIONS.length, 60);
+  assert.deepEqual(generateDestinations(), DESTINATIONS);
+  assert.equal(new Set(DESTINATIONS.map(destination => destination.id)).size, DESTINATIONS.length);
+  assert.equal(new Set(DESTINATIONS.map(destination => destination.name)).size, DESTINATIONS.length);
+  assert.equal(new Set(DESTINATIONS.map(destination => destination.regionId)).size, REGIONS.length);
+  for (const destination of DESTINATIONS) {
+    const [x, z] = destination.center;
+    assert.ok(isWorldLand(x, z), `${destination.name} must be on land`);
+    assert.ok(isWorldRoad(x, z, 2), `${destination.name} must touch a traversable road`);
+  }
+});
+
+test('regional route planner connects the player region to every named destination', () => {
+  const roadIds = new Set(ROAD_EDGES.map(edge => edge.id));
+  for (const destination of DESTINATIONS) {
+    const route = planRegionalRoute({ x: 1000, z: 1300 }, destination);
+    assert.ok(route, `${destination.name} must have a route from Downtown`);
+    assert.equal(route.destinationRegion, destination.regionId);
+    assert.ok(route.distanceMeters >= 0);
+    assert.ok(route.points.length >= 1);
+    assert.ok(route.edgeIds.every(id => roadIds.has(id)));
+  }
+});
+
+test('authored regional landmarks are unique, all-region, road-clear and parcel-clear', () => {
+  assert.equal(LANDMARKS.length, 25);
+  assert.equal(new Set(LANDMARKS.map(landmark => landmark.id)).size, 25);
+  assert.equal(new Set(LANDMARKS.map(landmark => landmark.name)).size, 25);
+  assert.equal(new Set(LANDMARKS.map(landmark => landmark.regionId)).size, REGIONS.length);
+  assert.ok(LANDMARKS.every(landmark => LANDMARK_STYLES.includes(landmark.style)));
+  for (let i = 0; i < LANDMARKS.length; i += 1) {
+    const landmark = LANDMARKS[i];
+    const [x, z] = landmark.center;
+    assert.ok(isWorldLand(x, z), `${landmark.name} must be on land`);
+    assert.ok(!isWorldRoad(x, z, Math.hypot(landmark.width, landmark.depth) / 2 + 8), `${landmark.name} must clear roads`);
+    assert.ok(BUILDING_PARCELS.every(parcel => Math.abs(x - parcel.center[0]) >= (landmark.width + parcel.width) / 2 + 4 || Math.abs(z - parcel.center[1]) >= (landmark.depth + parcel.depth) / 2 + 4), `${landmark.name} must clear building parcels`);
+    assert.ok(LANDMARKS.slice(i + 1).every(other => Math.abs(x - other.center[0]) >= (landmark.width + other.width) / 2 + 8 || Math.abs(z - other.center[1]) >= (landmark.depth + other.depth) / 2 + 8), `${landmark.name} must not overlap another landmark`);
+  }
+});
+
+test('developed hub land clears the 12 square kilometre target after a road-area allowance', () => {
+  const area = sampleDevelopedAreaKm2(25);
+  assert.equal(area.samplingStepMeters, 25);
+  assert.ok(area.developedLandKm2 >= 12);
+  assert.ok(area.routableRoadKm2 > 0);
+  assert.ok(area.nonRoadLandKm2 >= 12);
+  assert.ok(area.nonRoadLandKm2 <= area.developedLandKm2);
+});
+
+test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
+  assert.equal(TREES.length, 35_000);
+  assert.equal(TREE_ARCHETYPES.length, 12);
+  assert.deepEqual(generateTrees(WORLD_MANIFEST.seed, 100), TREES.slice(0, 100));
+  assert.notDeepEqual(generateTrees(WORLD_MANIFEST.seed + 1, 100), TREES.slice(0, 100));
+  for (const archetype of TREE_ARCHETYPES) {
+    const species = TREES.filter(tree => tree.species === archetype.id);
+    assert.ok(species.length > 0, `${archetype.id} must be placed`);
+    assert.equal(new Set(species.map(tree => tree.variant)).size, 4, `${archetype.id} must use four variants`);
+  }
+  const treeCells = new Map();
+  const parcelCells = new Map();
+  for (const parcel of BUILDING_PARCELS) {
+    const [x, z] = parcel.center;
+    const key = `${Math.floor(x / 50)},${Math.floor(z / 50)}`;
+    const cell = parcelCells.get(key) ?? [];
+    cell.push(parcel);
+    parcelCells.set(key, cell);
+  }
+  for (const tree of TREES) {
+    const [x, z] = tree.center;
+    assert.ok(isWorldLand(x, z), `${tree.id} must be on land`);
+    assert.ok(!isWorldRoad(x, z, 12), `${tree.id} must avoid road corridors`);
+    const local = worldToLegacy(x, z);
+    assert.ok(!(local.x >= -810 && local.x <= 810 && local.z >= -1000 && local.z <= 1030), `${tree.id} must avoid the legacy city core`);
+    const parcelCellX = Math.floor(x / 50);
+    const parcelCellZ = Math.floor(z / 50);
+    for (let dz = -1; dz <= 1; dz += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const nearbyParcels = parcelCells.get(`${parcelCellX + dx},${parcelCellZ + dz}`) ?? [];
+        assert.ok(nearbyParcels.every(parcel => Math.abs(x - parcel.center[0]) >= Math.max(parcel.width, parcel.depth) / 2 + 7 || Math.abs(z - parcel.center[1]) >= Math.max(parcel.width, parcel.depth) / 2 + 7), `${tree.id} overlaps a building parcel`);
+      }
+    }
+    const cellX = Math.floor(x / 20);
+    const cellZ = Math.floor(z / 20);
+    for (let dz = -1; dz <= 1; dz += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const neighbors = treeCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+        assert.ok(neighbors.every(other => Math.hypot(x - other.x, z - other.z) >= 12), `${tree.id} overlaps another tree`);
+      }
+    }
+    const key = `${cellX},${cellZ}`;
+    const cell = treeCells.get(key) ?? [];
+    cell.push({ x, z });
+    treeCells.set(key, cell);
+  }
+});
+
+test('ground cover meets shrub and flower-cluster targets with eight archetypes and exclusion masks', () => {
+  assert.equal(SHRUBS.length, 60_000);
+  assert.equal(FLOWER_CLUSTERS.length, 180_000);
+  assert.equal(SHRUB_ARCHETYPES.length, 8);
+  assert.equal(FLOWER_ARCHETYPES.length, 8);
+  assert.equal(new Set(SHRUBS.map(plant => plant.id)).size, SHRUBS.length);
+  assert.equal(new Set(FLOWER_CLUSTERS.map(plant => plant.id)).size, FLOWER_CLUSTERS.length);
+  assert.deepEqual(new Set(SHRUBS.map(plant => plant.archetype)), new Set(SHRUB_ARCHETYPES));
+  assert.deepEqual(new Set(FLOWER_CLUSTERS.map(plant => plant.archetype)), new Set(FLOWER_ARCHETYPES));
+  const parcelCells = new Map();
+  for (const parcel of BUILDING_PARCELS) {
+    const [x, z] = parcel.center;
+    const key = `${Math.floor(x / 50)},${Math.floor(z / 50)}`;
+    const cell = parcelCells.get(key) ?? [];
+    cell.push(parcel);
+    parcelCells.set(key, cell);
+  }
+  for (const plant of [...SHRUBS, ...FLOWER_CLUSTERS]) {
+    const [x, z] = plant.center;
+    assert.ok(isWorldLand(x, z), `${plant.id} must be on land`);
+    assert.ok(!isWorldRoad(x, z, plant.type === 'shrub' ? 10 : 7), `${plant.id} must avoid roads`);
+    const local = worldToLegacy(x, z);
+    assert.ok(!(local.x >= -810 && local.x <= 810 && local.z >= -1000 && local.z <= 1030), `${plant.id} must avoid the legacy city core`);
+    const cellX = Math.floor(x / 50);
+    const cellZ = Math.floor(z / 50);
+    for (let dz = -1; dz <= 1; dz += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const nearby = parcelCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+        assert.ok(nearby.every(parcel => Math.abs(x - parcel.center[0]) >= Math.max(parcel.width, parcel.depth) / 2 + 4 || Math.abs(z - parcel.center[1]) >= Math.max(parcel.width, parcel.depth) / 2 + 4), `${plant.id} overlaps a building`);
+      }
+    }
+  }
+});

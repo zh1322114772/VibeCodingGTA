@@ -1,4 +1,4 @@
-# Neon Coast
+# VibeCodingGTA
 
 A small Three.js third-person city sandbox. It uses original, low-poly city assets and mechanics inspired by open-world driving games.
 
@@ -11,6 +11,8 @@ python -m http.server 4173
 ```
 
 Three.js is loaded from jsDelivr, so the browser needs an internet connection.
+
+Run the deterministic world-grid checks with `npm test`.
 
 ## Controls
 
@@ -44,5 +46,6 @@ Vehicles use quiet, original procedural engine tones that fade in while driving,
 - `src/systems/mission.js` manages the coast survey, streetcar stop, lighthouse visit, mountain outlook, Port Azure harbor delivery, East Channel boat run, and Coastal Air Mail activities.
 - `assets/textures/` contains the original asphalt, water, and Art Deco facade textures.
 - `docs/` contains the map plan and the dated playtest log.
+- `docs/spec/INDEX.md` is the entry point for the project specification, split into linked topic files.
 
 See [docs/CITY_PLAN.md](docs/CITY_PLAN.md) for the district layout and roadmap, and [docs/ITERATION_LOG.md](docs/ITERATION_LOG.md) for Playwright observations and fixes.

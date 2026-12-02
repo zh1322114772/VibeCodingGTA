@@ -1,0 +1,113 @@
+import { WORLD_MANIFEST, isWorldLand, isWorldRoad, worldToLegacy } from './manifest.mjs';
+
+export const BUILDING_HUBS = Object.freeze([
+  Object.freeze({ id: 'westbrook', center: [-1600, 1000], style: 'suburban' }),
+  Object.freeze({ id: 'palm-heights', center: [1300, 200], style: 'suburban' }),
+  Object.freeze({ id: 'golden-valley', center: [-3000, -400], style: 'farm' }),
+  Object.freeze({ id: 'redstone', center: [-3400, -2600], style: 'desert' }),
+  Object.freeze({ id: 'san-amaro-airfield', center: [2400, -900], style: 'industrial' }),
+]);
+
+function seededRandom(seed) {
+  let state = seed >>> 0 || 1;
+  return () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 0x1_0000_0000;
+  };
+}
+
+function stableSeed(seed, text) {
+  let hash = seed >>> 0;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+function inLegacyCore(x, z) {
+  const local = worldToLegacy(x, z);
+  return local.x >= -850 && local.x <= 850 && local.z >= -1100 && local.z <= 1100;
+}
+
+export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
+  const parcels = [];
+  const occupiedCells = new Map();
+  const spacing = 50;
+  const cellSize = spacing;
+  const extent = 975;
+
+  for (const hub of BUILDING_HUBS) {
+    const random = seededRandom(stableSeed(seed, hub.id));
+    let lotIndex = 0;
+    for (let iz = 0; iz < 40; iz += 1) {
+      for (let ix = 0; ix < 40; ix += 1) {
+        if (random() > 0.72) continue;
+        const x = hub.center[0] - extent + ix * spacing + (random() - 0.5) * 8;
+        const z = hub.center[1] - extent + iz * spacing + (random() - 0.5) * 8;
+        const width = 17 + random() * 9;
+        const depth = 17 + random() * 9;
+        const exclusionRadius = Math.max(width, depth) / 2 + 8;
+        if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius) || inLegacyCore(x, z)) continue;
+        const cellX = Math.floor(x / cellSize);
+        const cellZ = Math.floor(z / cellSize);
+        const radius = Math.hypot(width, depth) / 2;
+        let overlapsParcel = false;
+        for (let dz = -1; dz <= 1 && !overlapsParcel; dz += 1) {
+          for (let dx = -1; dx <= 1 && !overlapsParcel; dx += 1) {
+            const neighbors = occupiedCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+            overlapsParcel = neighbors.some(other => Math.hypot(x - other.x, z - other.z) < radius + other.radius);
+          }
+        }
+        if (overlapsParcel) continue;
+        const heightBase = hub.style === 'industrial' ? 9 : hub.style === 'farm' ? 5 : 4;
+        const heightRange = hub.style === 'industrial' ? 20 : hub.style === 'suburban' ? 10 : 8;
+        parcels.push(Object.freeze({
+          id: `parcel-v1-${hub.id}-${lotIndex++}`,
+          hub: hub.id,
+          style: hub.style,
+          center: Object.freeze([x, z]),
+          width,
+          depth,
+          height: heightBase + random() * heightRange,
+          rotation: (random() - 0.5) * 0.12,
+          palette: Math.floor(random() * 5),
+        }));
+        const key = `${cellX},${cellZ}`;
+        const cell = occupiedCells.get(key) ?? [];
+        cell.push({ x, z, radius });
+        occupiedCells.set(key, cell);
+      }
+    }
+  }
+  return Object.freeze(parcels);
+}
+
+export function sampleDevelopedAreaKm2(step = 25) {
+  if (!Number.isFinite(step) || step <= 0) throw new RangeError('Sampling step must be positive');
+  const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
+  let developedLandSamples = 0;
+  let conservativeRoadSamples = 0;
+  for (let z = minZ + step / 2; z < maxZ; z += step) {
+    for (let x = minX + step / 2; x < maxX; x += step) {
+      const zoned = BUILDING_HUBS.some(hub => Math.abs(x - hub.center[0]) < 975 && Math.abs(z - hub.center[1]) < 975);
+      if (!zoned || !isWorldLand(x, z)) continue;
+      developedLandSamples += 1;
+      if (isWorldRoad(x, z, 4.5)) conservativeRoadSamples += 1;
+    }
+  }
+  const cellAreaKm2 = step * step / 1_000_000;
+  const developedLandKm2 = developedLandSamples * cellAreaKm2;
+  const routableRoadKm2 = conservativeRoadSamples * cellAreaKm2;
+  return Object.freeze({
+    samplingStepMeters: step,
+    developedLandKm2,
+    routableRoadKm2,
+    nonRoadLandKm2: developedLandKm2 - routableRoadKm2,
+  });
+}
+
+export const BUILDING_PARCELS = generateBuildingParcels();
+export const DEVELOPED_AREA = sampleDevelopedAreaKm2(25);

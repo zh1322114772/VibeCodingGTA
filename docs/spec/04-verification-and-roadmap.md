@@ -1,0 +1,42 @@
+# Verification and roadmap
+
+> Source: VibeCodingGTA_SPEC.md, Version 2.0.
+
+## 13. Playwright verification harness
+
+Use Playwright throughout, via installed tool or local `@playwright/test`. Add npm scripts for dev/build/test/test:e2e (or equivalent documented commands). Use a local HTTP server, wait for a game-ready condition, attach console/pageerror/requestfailed listeners before navigation, use actual `page.keyboard.down/up`, `page.mouse`, pointer/touch events and DOM controls. Release keys in finally blocks, keep focus, record screenshots after state stabilizes. Automated input must be state-aware; use bounded poll conditions, not unbounded waits. Add a development-only read-only diagnostic interface (e.g. `window.__VIBE_DEBUG__.snapshot()`), exposing world seed, player position, mode, velocity, camera, mission, weather, collision counts, active chunks, frame metrics and map manifest summary. Test setup may use explicit debug teleport/time setters to sample distant regions or prepare scenarios, but all acceptance routes claiming gameplay completion must use real input after setup; at least one continuous cross-map journey must start at normal spawn without teleport. Never make normal game dependent on debug hooks. Do not use telemetry alone for visual assessment. Read actual screenshot images using available vision tooling and make concrete observations. If the environment cannot inspect images, record that visual gate as unverified.
+
+Sample cycle log:
+
+```markdown
+### Cycle 024 — Pinewood forest vegetation
+Base SHA: <sha>
+Requirements: W-05, A-01, A-02, T-03
+Hypothesis: forest silhouettes are repetitive and the transition from highway is abrupt.
+Implemented: seeded tree variants, biome edge mask, instanced understory.
+Playwright route: spawn at Pinewood trailhead (test setup), walk 200 m, drive highway exit.
+Evidence: artifacts/playtests/024/{before,after,road,trail}.png
+Observed: trunks grounded; distant cards too bright; p95 frame time 28 ms on recorded hardware.
+Alignment: density pass; visual criterion 2/4; performance target not yet met.
+Next changes: darken impostor palette and batch shadow casters.
+Tests: <commands and actual results>
+Git: <sha and push result, or reason deferred>
+```
+
+## 14. Implementation roadmap and gates
+
+Do not implement everything in one giant change. Use milestones as a dependency order, not a reason to stop Goal mode. Every milestone must contain multiple implement/play/observe/fix iterations when necessary.
+
+| Gate | Work | Exit evidence |
+|---|---|---|
+| M0 | Repo audit, baseline play, progress and requirements files | Existing controls/mission smoke tests, baseline SHA, screenshots and metrics |
+| M1 | Extract world/data boundaries and establish build/test tooling | Existing city still works, pinned dependencies, stable seed, no regression |
+| M2 | Macro terrain, coast, biome layout, global arterial graph | 100 km² envelope and 60 km² land measured, 14 regions visible, connected routes |
+| M3 | Streaming, collision, LOD and navigation | Seamless long drive/flight, stable IDs, bounded resource usage |
+| M4 | Detailed urban and suburban parcels, streets and buildings | 3,000 footprints, road length, varied facades, accessible landmarks |
+| M5 | Nature, terrain material, trees, flowers, gardens and forest | Placement counts, density audit, ground-level before/after screenshots |
+| M6 | Lighting, weather, water and regional atmosphere | Day/night/rain scenes, coherent shadows, shoreline and audio checks |
+| M7 | Player/vehicle improvements and traffic/pedestrian scaling | Regression and new vehicle tests, intersections, flight/boat routes |
+| M8 | Missions, economy, alert, GPS, save and UI | Existing and new missions pass, reload, map navigation, touch UI |
+| M9 | Full-world QA and optimization | All mandatory IDs tested, visual gate, soak and performance report |
+| M10 | Final independent replay by same agent from clean checkout | Fresh build, full smoke suite, documented remaining issues, final pushed SHA |

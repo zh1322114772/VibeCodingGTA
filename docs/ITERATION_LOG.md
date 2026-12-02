@@ -702,3 +702,106 @@
 - **Addition:** Scenic landmark discoveries are now stored in browser local storage and restored on the next game load. Unknown/stale landmark names are ignored; storage access and malformed data are handled without breaking startup.
 - **Validation:** Pending build `scenic-save-43`; preload one landmark, verify the count and marker state restore, then clear storage and verify a clean new session.
 
+## 2026-12-01 / Cycle 000 — Baseline and diagnostics
+
+- **Base:** `master` at `06e94e3`. Work began with a pre-existing README spec-link edit and untracked `docs/spec/`; both were preserved. The requested project name was applied to the README heading and browser/UI title.
+- **Baseline:** Local app launched with `python -m http.server 4174` after port 4173 returned an empty response. On-foot start at `(4,0,120)`; real W input moved about 5.3 m in one second; M opened the city atlas. Browser console: 0 errors/warnings.
+- **Measured:** 67 building bounds, 60 NPCs, 14 traffic cars, 13 scenic spots; one sampled frame reported 1,484 draw calls, 180,034 triangles, 84 geometries, 11 textures. This Playwright browser sample is not a hardware benchmark. The current atlas and movement bounds cover the small coastal prototype, not the target regional map.
+- **Visual observation:** Current box-based city reads as a compact prototype, with repeated simple building massing and no visible farmland, desert, lake, forest or western cape. See `docs/PLAYTEST_REPORT.md` for the screenshot review and limitations.
+- **Change:** Added the development-only, read-only `window.__VIBE_DEBUG__.snapshot()` plus project title/brand correction. Added initial progress, requirements, architecture, playtest and asset provenance records.
+- **Evidence:** `artifacts/playtests/baseline-spawn.png`, `artifacts/playtests/baseline-city.png`, `artifacts/playtests/baseline-after-input.png`.
+- **Next:** Extract a seeded world manifest and documented coordinate transform; add connected macro terrain and roads without breaking the original city, its seven activities, car, plane, boat or atlas controls.
+- **Validation:** Playwright launch, on-foot key input, atlas toggle, state snapshot, screenshot visual inspection; 0 console errors/warnings. No automated tests/build harness yet. No commit/push.
+- **Mobile follow-up:** At 390×844 the new brand initially collided with the live clock. Reduced mobile header type/gap and removed the redundant region suffix. Rechecked after starting the city: brand and clock boxes do not overlap, document width is 390 px, touch controls are visible, and console remains clean. Touch movement was not tested. Evidence: `artifacts/playtests/cycle-000-mobile.png`.
+
+## 2026-12-01 / Cycle 001 — Deterministic chunk address contract
+
+- **Goal:** Establish a testable first data boundary for the required 250 m world grid without implying that the current game streams it.
+- **Change:** Added `src/world/grid.mjs` with a 40×40 target envelope, bounds-safe coordinate lookup, stable chunk IDs and a per-cell unsigned seed.
+- **Validation:** `npm test` passed 3 tests (grid dimensions, inclusive outer edges/out-of-bounds rejection, stable IDs/seeds). `node --test tests/world-grid.test.mjs` could not spawn the test worker (`EPERM`); direct `node:test` mode runs through `npm test`. A fresh live browser smoke after the source changes moved the player 3.81 m over 700 ms with debug velocity `5.17 m/s`, opened the atlas, and reported 0 console errors/warnings. The pure data module is not imported by gameplay yet. Screenshot: `artifacts/playtests/cycle-001-atlas.png`.
+- **Tooling:** Added a dependency-free npm manifest/lock with `npm test` for the pure module. The live debug hook is limited to localhost or an explicit `?debug` query.
+- **Limit:** No terrain, roads, origin transform, chunk activation or streaming was added. The 10 km grid is a target contract only.
+- **Next:** Define the shared world manifest and carefully map current Neon Coast landmarks into it before generating connected terrain and road segments.
+
+## 2026-12-01 / Cycle 002 — Macro world and regional atlas
+
+- **Change:** Added a versioned 10×10 km world manifest and the legacy-to-world coordinate transform, macro land/water/elevation model, 14 regional entries and a 17-edge connected road graph. Gameplay now renders the expanded terrain and regional road ribbons, uses the expanded bounds for movement, and draws a world atlas. Fog distance now accommodates long sightlines. Development diagnostics report manifest measurements and expose a guarded setup teleport.
+- **Model evidence:** `npm test` passed 7/7. Land sample at 100 m: 85.78 km²; all region centers satisfy the land mask; road graph is connected; centerline length is 38.3 km; maximum Northern Range elevation exceeds 850 m.
+- **Playwright evidence:** App started at normal spawn with 0 page errors. After dev setup teleport to West Cape `(-4300, -1500)`, the collision probe reported walkable ground/no building or traffic overlap. Real W input for 700 ms moved 3.74 m. M opened the regional atlas. Two Three.js texture warnings remain.
+- **Visual review:** Atlas displays the full land silhouette, lake, all region labels and connected route sketch; the legacy urban core remains visible as a dense cluster. Ground-level West Cape shows terrain and a road, but remote terrain is visually plain and the road ribbon has a broad angular look. Screenshots: `artifacts/playtests/cycle-002-{city,west-cape,atlas}.png`.
+- **Limits:** Road length is below the required 180 km, urban/suburban coverage is not measured, macro region assets are sparse, and chunk streaming is not implemented. No full-map drive/flight or transport regression is claimed.
+- **Next:** Build chunk activation/eviction and seed-controlled regional detail; extend unique connected roads toward the target before cross-map vehicle acceptance.
+
+## 2026-12-01 / Cycle 003 — Stream nearby terrain chunks
+
+- **Change:** Split macro terrain into 250 m meshes and activate a 21×21 window around the current transport/player. Evicted chunks are removed and their geometry disposed; deterministic grid IDs are visible in dev diagnostics. The render fog range was aligned with the loaded window.
+- **Playwright validation:** At normal spawn there were 383 active land meshes; dev setup points in West Cape and Westbrook reported 295 and 417. A real 1.9 s W hold at a 250 m row boundary moved 10 m and loaded 15 adjacent-row meshes. Teleport setup between regions evicted 100 old chunks and loaded 207; three cycles held the geometry count in a stable range of 455–528 rather than increasing each trip. This is only a short bounded-memory spot check.
+- **Visual/performance:** Spawn still shows the existing detailed street. Westbrook terrain is continuous but visually plain, with a broad road surface. At Westbrook in rain, 119 RAF intervals measured 8.3 ms median, 8.6 ms p95 and 12.5 ms p99 in Playwright. Browser errors: 0; Three.js texture warnings: 2. Screenshots: `artifacts/playtests/cycle-003-streamed-spawn.png`, `artifacts/playtests/cycle-003-westbrook-streaming.png`.
+- **Tests:** `npm test` 7/7 passed; `node --check src/main.js` passed.
+- **Follow-up fix:** Replaced an early clone of the asynchronously loaded water texture (which emitted two empty-image warnings) with a separately loader-backed texture. Fresh streamed-world reload now reports 0 browser errors and 0 warnings.
+- **Limits:** Streamed meshes are terrain only at one 50 m resolution. Roads, atlas data, static city population and collision masks stay global; there is no long drive/soak or high-speed 20-seam validation.
+- **Next:** Add seed-controlled streamed nature/settlement data and far terrain LOD, then expand the connected road graph and run long transport routes.
+
+## 2026-12-01 / Cycle 004 — Extend the connected road network
+
+- **Change:** Generated five land-checked 2×2 km local street grids at inland region hubs. Grid lines are sampled at 25 m and excluded if any sample crosses water; local road ribbons use narrower surfaces. The shared network now contains 105 unique centerlines totaling 214.3239 km.
+- **Model validation:** `npm test` passed 7/7. Tests require >=180 km, unique centerline geometry, reachability across all 14 regions, local-grid land samples and connection at each grid hub.
+- **Playwright:** At spawn, the atlas displayed five local grids; setup at Westbrook plus real W input moved 9.95 m along the grid alignment. Fresh page had 0 errors/warnings. At 119 RAF intervals with map open: median 8.4 ms, p95 12.6 ms, p99 12.7 ms in Playwright.
+- **Visual review:** Grid placement is clear in the regional atlas. Westbrook remains undeveloped terrain around a road; building/vegetation detail is the next major work. Evidence: `artifacts/playtests/cycle-004-road-grid-atlas.png`, `artifacts/playtests/cycle-004-westbrook-ground.png`.
+- **Limit:** This verifies the graph model length/connectivity, not continuous vehicle routing. W02, W04, W05 and high-speed seam routes remain unverified.
+- **Next:** Add deterministic parcels, buildings and destinations to the developed hubs, then measure urban/suburban footprint and test roads with vehicles.
+
+## 2026-12-01 / Cycle 005 — Seeded regional building parcels
+
+- **Change:** Added deterministic parcels and five regional building hubs at Westbrook, Palm Heights, Golden Valley, Redstone and San Amaro Airfield. Parcels exclude water, road corridors, the original city core and overlapping lot footprints. The final seeded layout contains 4,871 regional parcels; each parcel is attached to its 250 m terrain group as instanced body/roof meshes, counted in world diagnostics and rendered on the regional atlas. Collision, aircraft impact, landing, pedestrian and exit probes now query nearby streamed parcels.
+- **Validation:** `npm test` passes 8/8, including deterministic generation, >=3,000 regional parcel count, land/road exclusions and non-overlap checks. `node --check src/main.js` passes. Playwright starts a fresh page with 0 errors/warnings; a probe on `parcel-v1-westbrook-0` returns a collision hit. Real W input for 1.2 s moved 6.32 m at Westbrook from `(-2600,300)` to `(-2600,306.32)`. With the local view, a 120-frame sample measured 9 ms median, 10.3 ms p95 and 12.1 ms p99 with 417 active chunks and 2,406 active parcels; 961 calls, 72,328 triangles, 457 geometries and 13 textures. With the regional atlas open, a second sample measured 11.6 ms median, 14.6 ms p95 and 17.5 ms p99. Batching the atlas parcel rectangles into one canvas fill reduced its frame cost.
+- **Visual review:** `artifacts/playtests/cycle-005-westbrook-buildings.png` shows repeated one-to-two-story massing on both sides of a local road; the district is recognizable as a settlement but remains basic block geometry and lacks street-level objects/vegetation. `artifacts/playtests/cycle-005-regional-atlas.png` shows parcels and road grids for all five hubs.
+- **Limits:** This adds more than 3,000 footprints, not 60 authored named destinations. Urban/suburban area is not measured; no high-speed collision, vehicle route, long soak, LOD or remote-hub art review has been done. The frame sample is browser-specific and not a hardware benchmark.
+- **Next:** Add authored destinations/landmarks and district detail, measure urban/suburban area, and run remote hub and vehicle collision routes.
+- **Git:** no commit or push.
+
+## 2026-12-01 / Cycle 006 — Named destination graph
+
+- **Change:** Added 60 uniquely named destination records across all 14 regions. Destination coordinates are sampled from shared road centerlines, checked against the land mask, assigned stable IDs, exposed in game diagnostics and drawn separately from scenic-spot markers in the regional atlas. Added a destination legend entry. Atlas building marks are batched into one canvas path. Added a 25 m developed-zone sampler that separately reports land, conservative routable-road area and non-road land.
+- **Validation:** `npm test` passes 10/10, including destination uniqueness, all-region coverage, road contact, land access and developed-area measurement. Five developed hubs sample to 17.98375 km² land, 0.1275 km² conservative road area and 17.85625 km² non-road land at 25 m resolution. Playwright fresh page reports 60 destinations and 0 console errors/warnings. Regional atlas opened through M and showed all five developed street grids plus destination markers. A 120-frame atlas sample measured 11.5 ms median, 12.4 ms p95, 13.2 ms p99.
+- **Visual review:** `artifacts/playtests/cycle-006-destinations-atlas.png` shows 60 named destinations distributed along the road graph. At full-world scale markers are deliberately small; selecting/routing to a destination is not implemented.
+- **Limits:** Destination data closes W06's counts at world-model level; named points do not yet have 25 distinct landmark structures or 10 walkable interiors. The W02 area gate clears by model sampling, but 14-region continuous access is unverified. No map pan/zoom, destination selection or GPS route is provided.
+- **Next:** Build landmark/interior prototypes from the destination graph, verify settlement traversal and extend the navigation UI.
+- **Git:** no commit or push.
+
+## 2026-12-01 / Cycle 007 — Seeded regional vegetation
+
+- **Change:** Added 35,000 seeded trees across 12 named archetypes with four variants each, 60,000 shrubs across eight archetypes and 180,000 flower clusters across eight archetypes. Stable IDs and 250 m chunk addresses are assigned. Placement avoids water, macro roads, building footprints and the original city core; tree points also maintain 12 m spacing. Tree meshes are instanced per species/chunk, ground cover per chunk, and vegetation meshes are hidden outside a 1,050 m near-field ring. Large tree trunks are included in foot, vehicle, plane-impact and landing collision checks.
+- **Validation:** `npm test` passes 12/12. Tests check species/variant coverage, seed repeatability and variation, exact counts, land/road/lot/core exclusions and spacing. `node --check src/main.js` passes. Fresh Playwright page reports 0 errors/warnings and diagnostics report 35k/60k/180k placements; at one seed tree point the collision probe finds a 1.75 m trunk bound, and real D input stops about 1.4 m from the tree center.
+- **Runtime sample:** At Pinewood with 420 active chunks, 11,041 trees, 18,757 shrubs and 56,750 flower clusters were attached to active chunks. A 120-frame sample measured 9.1 ms median, 10 ms p95 and 10.3 ms p99; 908 calls, 256,258 triangles, 485 geometries and 12 textures. Browser-specific only, no soak.
+- **Visual review:** `artifacts/playtests/cycle-007-pinewood-groundcover.png` shows conifer silhouettes, small colored ground-cover clusters and plain terrain. `artifacts/playtests/cycle-007-west-cape-trees.png` shows the coastal tree population. Close tree crowns remain too simplified/large, ground-cover colors are sparse, and wind/LOD are absent.
+- **Limits:** Count and placement gates clear in the data model; A02's 20-site visual audit and A04 silhouette/LOD/wind checks remain. No shrub/flower roadside exclusion for interior props or mission areas beyond current roads/parcels/core. Full-map traversal and long performance soak remain open.
+- **Next:** Refine tree silhouettes/materials, measure close ground-cover density at 20 sites, add LOD/wind, then continue landmark structures/interiors and cross-map vehicle routes.
+- **Git:** no commit or push.
+
+## 2026-12-01 / Cycle 008 — Atlas waypoint routing
+
+- **Change:** Added a deterministic shortest-distance route planner over the connected regional road graph. Players can click a named atlas destination to set a waypoint; the atlas highlights the road-graph route and marks its destination. Debug diagnostics expose selected destination, route distance and regional edge count.
+- **Validation:** `npm test` passes 13/13, including route planning from Downtown to all 60 destinations and verifying that route edges belong to the shared graph. `node --check` passes for the game entry point, atlas renderer and route planner; `git diff --check` passes. In Playwright, opened the map and selected Sunset Cinema; diagnostics reported a 2.4 km route using one graph edge.
+- **Limits:** The route uses the regional graph and draws a straight connection from the nearest regional entry onto the destination center. It does not compute turn-by-turn directions or exact local-road paths; click target accessibility, pan/zoom and route-following guidance are unverified.
+- **Next:** Add closer local-road pathing or route guidance, then resume landmark/interior prototypes and representative gameplay routes.
+- **Git:** no commit or push.
+
+## 2026-12-01 / Cycle 009 — Regional tree silhouettes
+
+- **Change:** Reworked the shared low-poly tree meshes into visibly distinct regional forms: fan and crown palms, narrow cypress, tiered pine/fir, branching willow, compact orchard, Joshua tree and varied broadleaf crowns. Foliage lobes use per-vertex color variation; the lower-detail lobe geometry keeps the instanced forest within the prior triangle budget.
+- **Validation:** `npm test` passes 13/13; `node --check src/main.js` and `git diff --check` pass. Fresh Playwright startup and Pinewood setup report zero errors/warnings. The Pinewood frame sample has 420 active chunks and 11,041 active trees; 120 frames measured 9.1 ms median, 9.9 ms p95 and 10.3 ms p99, with 908 draw calls and 239,842 triangles (prior recorded sample: 256,258 triangles at the same active counts). Geometry/memory counters: 486 geometries and 12 textures.
+- **Visual review:** `artifacts/playtests/cycle-009-pinewood-tree-forms.png` shows stepped conifer tiers, tree trunks and a mixed forest silhouette. Species remain intentionally stylized and low-poly; this is a shape distinction pass, not a high-detail tree asset set.
+- **Limits:** This visual check covers Pinewood only. A02's 20-site density audit, A04 wind/LOD and full regional review remain open; performance timings are a single browser sample, not a soak.
+- **Next:** Review silhouettes/density across coastal, desert, farmland and city regions, then continue landmark and interior work.
+- **Git:** no commit or push.
+
+## 2026-12-01 / Cycle 010 — Destination landmark structures
+
+- **Change:** Added 25 distinct named landmark records spread across all 14 regions, each placed on land clear of road corridors, building parcels and other landmarks. Eight geometry kits cover civic tower, Art Deco, hangar, marina, lookout, barn, lighthouse and arena silhouettes. Structures stream with their 250 m chunk, appear in the atlas/building count and contribute collision bounds.
+- **Validation:** `npm test` passes 14/14, including landmark count, unique names/IDs, all-region coverage, style membership, road/parcel clearance and non-overlap. `node --check` passes for `src/main.js` and `src/world/landmarks.mjs`. Playwright fresh startup reports no console errors/warnings; the Civic Plaza collision probe returns its landmark bound. A 120-frame downtown sample measured 13.6 ms median, 16 ms p95 and 19 ms p99, with 1,784 calls, 260,090 triangles, 393 geometries and 13 textures.
+- **Visual review:** `artifacts/playtests/cycle-010-civic-landmark.png` shows the Downtown surroundings; `artifacts/playtests/cycle-010-atlas-landmarks.png` shows the regional atlas with landmark footprints included. Structure kits are stylized massing and do not yet have detailed facades/interiors.
+- **Limits:** Ten walkable public interiors and player entry/visit acceptance remain unimplemented. Landmark screenshots do not establish close-up architectural quality; high-density blocks, nighttime lighting, long soak and all-region art review remain open.
+- **Next:** Build a reusable walkable interior and interaction flow, then add remaining interiors and review landmark close-ups across the map.
+- **Git:** no commit or push.
+
