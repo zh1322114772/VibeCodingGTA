@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 082 — Persist cash rewards from completed activities
+
+- **Base SHA:** `b06b81a` (Cycle 081 documentation confirmation checkpoint).
+- **Requirements:** G03, G05, U03, T01, E01, E02.
+- **Change:** The seven existing activities now pay a reward upon first completion of each active run. Cash is shown in the HUD and saved as a bounded integer; older saves default to $0. Reward payout immediately writes completed mission state and balance together.
+- **Validation:** Save tests cover round-trip, legacy default, rounding and 0–99,999,999 bounds. `npm test` runs all 46 tests successfully; syntax, diff and production build pass (733.54 kB bundle; existing Vite >500 kB advisory). In the production preview, actual F started the Lighthouse activity with Mónica Cabrera; setup teleport placed the player at its objective. The completed activity paid $150, wrote cash and completed mission state, and reload + Continue restored $150. Screenshot `artifacts/playtests/cycle-082-cash-earned-and-restored.png` was visually reviewed; browser console: 0 errors/warnings.
+- **Limits/next:** U03 advances but remains Partial: no multi-vehicle owned garage or sparse world changes. G05 remains Partial because health, shop purchases and service pricing are not implemented. Activity payout balance and save behavior are verified; a full activity completed solely by normal movement is not re-run here.
+- **Git:** Feature/evidence checkpoint will be pushed after review, with its SHA recorded after API confirmation.
+
 ## Cycle 081 — Persist aircraft and boat state across Continue
 
 - **Base SHA:** `4c4bf1b` (Cycle 080 documentation confirmation checkpoint).

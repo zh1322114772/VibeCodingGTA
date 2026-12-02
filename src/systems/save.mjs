@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensiti
 
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;
+const MAX_CASH = 99_999_999;
 const MISSION_KINDS = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail']);
 const CONTROL_ACTIONS = Object.keys(DEFAULT_CONTROLS);
 const CONTROL_CODE = /^(?:Key[A-Z]|Arrow(?:Up|Down|Left|Right))$/;
@@ -115,6 +116,7 @@ export function normalizeSave(value, expected = {}) {
       player: { x: player.x, z: player.z },
       vehicle: cleanVehicle(value.vehicle, bounds),
       transports: cleanTransports(value.transports, bounds),
+      cash: Number.isFinite(value.cash) ? Math.round(Math.max(0, Math.min(MAX_CASH, value.cash))) : 0,
       discoveries: cleanNames(value.discoveries),
       visitedInteriors: cleanNames(value.visitedInteriors),
       mission: cleanMission(value.mission),
@@ -160,6 +162,7 @@ export class SaveSystem {
       player: state.player,
       vehicle: state.vehicle,
       transports: state.transports,
+      cash: state.cash,
       discoveries: state.discoveries,
       visitedInteriors: state.visitedInteriors,
       mission: state.mission,

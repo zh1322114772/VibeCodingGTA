@@ -1,11 +1,12 @@
 export class MissionSystem {
-  constructor({ element, state, title, detail, distance, onToast }) {
+  constructor({ element, state, title, detail, distance, onToast, onComplete }) {
     this.element = element;
     this.state = state;
     this.title = title;
     this.detail = detail;
     this.distance = distance;
     this.onToast = onToast;
+    this.onComplete = onComplete;
     this.started = false;
     this.completed = false;
     if (this.distance) this.distance.textContent = '';
@@ -128,6 +129,8 @@ export class MissionSystem {
     if (this.distance) this.distance.textContent = `WAYPOINT · ${Math.max(0, Math.round(remaining))} M · BRG ${String(Math.round(bearing) % 360).padStart(3, '0')}°`;
     if (remaining > 16) return;
     this.completed = true;
+    const rewards = { coast: 120, streetcar: 90, lighthouse: 150, harbor: 180, boatRun: 220, range: 130, airMail: 200 };
+    this.onComplete?.({ kind: this.kind, amount: rewards[this.kind] ?? 100 });
     if (this.distance) this.distance.textContent = '';
     this.state.textContent = 'ACTIVITY COMPLETE';
     if (this.kind === 'streetcar') {

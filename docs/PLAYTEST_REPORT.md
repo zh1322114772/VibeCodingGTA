@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 082 — Activity cash reward persists across reload
+
+- In the production preview, actual F interacted with Mónica Cabrera and started the Lighthouse activity. Setup teleport placed the on-foot player at the existing objective point; the active game loop marked it complete and paid $150. The HUD showed `$150`; localStorage stored `cash: 150` and `mission.completed: true` in one write. After page reload, Continue displayed `$150` and restored the completed activity.
+- Save tests cover cash round-trip, old-save default `$0`, rounding and clamping. `npm test` runs all 46 tests successfully. Syntax and diff checks pass; production build is 733.54 kB with Vite's existing chunk advisory. Browser console: 0 errors/warnings. Screenshot `artifacts/playtests/cycle-082-cash-earned-and-restored.png` was visually reviewed.
+- **Result/limits:** U03 adds saved earned cash; G03 has a live activity completion/reward example. G05 remains Partial until health, shop purchases and service pricing exist. The objective was reached using setup teleport, so this is not evidence of a full normal-input Lighthouse route.
+
 ## Cycle 081 — Aircraft and boat state survive reload
 
 - Setup teleport placed the player at the airfield plane; actual E/W drove it to a water-impact recovery at the checked safe land point `(510,-241.7577)`, condition 75%. Actual E exited and wrote plane `{x:510,z:-241.7577,yaw:0,condition:75}` to `transports`. Page reload, actual Continue and actual E restored the same aircraft point and 75% condition; plane performance remained 0.8375 acceleration / 0.9 top speed.

@@ -19,6 +19,7 @@ const state = {
     plane: { x: -35, z: 70, yaw: -0.4, condition: 42 },
     boat: { x: 18, z: -82, yaw: 2.4, condition: 77 },
   },
+  cash: 4321,
   discoveries: ['Pier Lights', 'Pier Lights'],
   visitedInteriors: ['hotel'],
   mission: { kind: 'coast', started: true, completed: false, destination: { x: 20, z: 30 }, objectiveName: 'Palm Heights' },
@@ -37,6 +38,7 @@ test('versioned save round-trips safe location and progress', () => {
   assert.deepEqual(loaded.save.player, state.player);
   assert.deepEqual(loaded.save.vehicle, state.vehicle);
   assert.deepEqual(loaded.save.transports, state.transports);
+  assert.equal(loaded.save.cash, 4321);
   assert.deepEqual(loaded.save.discoveries, ['Pier Lights']);
   assert.equal(loaded.save.mission.kind, 'coast');
   assert.deepEqual(loaded.save.settings, state.settings);
@@ -45,10 +47,11 @@ test('versioned save round-trips safe location and progress', () => {
 
 test('legacy saves receive safe settings defaults and malformed settings are normalized', () => {
   const storage = new MemoryStorage();
-  new SaveSystem({ storage }).write({ ...state, vehicle: undefined, transports: undefined, settings: undefined });
+  new SaveSystem({ storage }).write({ ...state, vehicle: undefined, transports: undefined, cash: undefined, settings: undefined });
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, DEFAULT_SETTINGS);
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.transports, { plane: null, boat: null });
-  new SaveSystem({ storage }).write({ ...state, vehicle: undefined, transports: undefined, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra', reduceMotion: 'yes', controls: { forward: 'KeyI', back: 'KeyI', left: 'KeyJ', right: 'KeyL' } } });
+  assert.equal(new SaveSystem({ storage }).load(context).save.cash, 0);
+  new SaveSystem({ storage }).write({ ...state, vehicle: undefined, transports: undefined, cash: undefined, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra', reduceMotion: 'yes', controls: { forward: 'KeyI', back: 'KeyI', left: 'KeyJ', right: 'KeyL' } } });
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, cameraSensitivity: 200, quality: 'medium', reduceMotion: false, reduceMotionAuto: false, controls: DEFAULT_CONTROLS });
   assert.deepEqual(normalizeSettings({ ...DEFAULT_SETTINGS, controls: { forward: 'KeyE', back: 'KeyS', left: 'KeyA', right: 'KeyD' } }).controls, DEFAULT_CONTROLS);
   assert.equal(normalizeSettings({}).reduceMotionAuto, true);
@@ -70,6 +73,16 @@ test('aircraft and boat state normalize bounds, headings and condition safely', 
   } });
   assert.equal(save.load(context).save.transports.plane, null);
   assert.equal(save.load(context).save.transports.boat.condition, 0);
+});
+
+test('cash is rounded, bounded and defaults safely for legacy data', () => {
+  const storage = new MemoryStorage(), save = new SaveSystem({ storage });
+  save.write({ ...state, cash: 123.7 });
+  assert.equal(save.load(context).save.cash, 124);
+  save.write({ ...state, cash: -50 });
+  assert.equal(save.load(context).save.cash, 0);
+  save.write({ ...state, cash: 1_000_000_000 });
+  assert.equal(save.load(context).save.cash, 99_999_999);
 });
 
 test('vehicle state is bounded and malformed or unknown classes are discarded safely', () => {

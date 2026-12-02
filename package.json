@@ -10,7 +10,7 @@
     "dev": "vite --host 127.0.0.1 --port 4177 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4178 --strictPort",
-    "test": "node tests/world-grid.test.mjs"
+    "test": "node tests/world-grid.test.mjs && node tests/mission-rewards.test.mjs"
   },
   "dependencies": {
     "@fontsource/dm-mono": "5.3.0",

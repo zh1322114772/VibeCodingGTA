@@ -8,6 +8,7 @@
     .brand-mark { width:31px; height:31px; border:1px solid var(--mint); color:var(--mint); display:grid; place-items:center; font-size:16px; transform:rotate(45deg) }
     .brand-mark span { transform:rotate(-45deg) }
     .topmeta { display:flex; gap:28px; align-items:center; font:10px 'DM Mono',monospace; letter-spacing:.12em; color:#e7eeea; text-transform:uppercase }
+    .cash-balance { color:var(--mint); white-space:nowrap }
     .live { display:flex; align-items:center; gap:8px }.live i { display:block; width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint) }
     .left { z-index:2; position:fixed; left:34px; top:22%; pointer-events:none }
     .eyebrow { font:10px 'DM Mono',monospace; letter-spacing:.21em; text-transform:uppercase; color:var(--mint); display:flex;align-items:center;gap:10px }
