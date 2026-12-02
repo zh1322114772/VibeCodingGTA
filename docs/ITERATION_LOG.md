@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 070 — Complete five-minute aircraft and boat route evidence
+
+- **Base SHA:** `bd01ced` (Cycle 069 documentation checkpoint).
+- **Requirements:** V08, E01, E02.
+- **Validation:** Production-preview actual-input aircraft flight was sampled every 100 ms for 308.4 s and integrated to 17,878 m; altitude remained at 229.3 m, mode stayed aircraft, and no recovery occurred. A separate boat W+A route from approximately `(365,-397)` ran for 350.2 s and integrated to 6,013.6 m; mode stayed boat and no T recovery was recorded. The boat had sustained damage during route setup, before the timed segment, and ended near `(421,-510)` at about 1 km/h after input release. Combined with Cycle 069's 541.3 s / 4,297.8 m car route, the three V08 duration categories are covered without an unrecoverable state.
+- **Result/limits:** V08 moves to Pass. These are route-duration checks, not aircraft landing, boat docking, or comprehensive handling acceptance. The boat route's setup damage and low terminal speed are documented; no screenshot was saved.
+- **Git:** Documentation checkpoint will be committed and pushed to `origin/master`, then API-confirmed under the automatic publishing rule in `docs/spec/01-mission-and-workflow.md`.
+
 ## 2026-12-01 / Northern Range elevation
 
 - **Change:** Added a contoured foothill height field rising to a 16 m ridge, graded trail segments, and lifted the lookout deck, props, rails, lamps, binoculars, and scenic marker to match. On-foot support and jumps now follow the terrain; cars and shadows use terrain height, and aircraft landing checks reject the steep ridge.

@@ -1,10 +1,16 @@
 # Playtest report
 
+## Cycle 070 — Aircraft and boat duration routes
+
+- **Aircraft:** In the production preview, boarded the plane and used actual W/Space input to take off. Held a continuous W+A flight route while sampling position, altitude, mode and recovery toast every 100 ms. Over 308.4 seconds, integrated distance was 17,878 m; altitude stayed between 229.3 m and 229.3 m, the player remained in aircraft mode, and no recovery occurred. This verifies V08's five-minute aircraft category; it does not assess landing quality.
+- **Boat:** After setup steering and recovery attempts, began a fresh timed segment at `(365,-397)` with actual W+A input and 100 ms position/mode sampling. The timed sweep lasted 350.2 seconds and integrated to 6,013.6 m. The player remained in boat mode and the sampler logged zero T recovery events. The boat had taken damage during setup before the timed segment; it remained controllable during the measured route. The route ended near `(421,-510)` at approximately 1 km/h after throttle release.
+- **Result/limits:** Together with Cycle 069's 541.3-second car route, all three vehicle categories pass the V08 duration gate without an unrecoverable state. The boat's setup impacts and low speed at the end are disclosed; separate landing, docking, and broader vehicle-handling checks remain open. No screenshot was saved.
+
 ## Cycle 069 — Timed normal-spawn route
 
 - Started the production preview at normal car spawn `(8,120)`, entered the starter car, selected Starfish Light in the atlas and drove using actual W/A/D/Space keyboard events. Initial GPS distance was 4.317 km. The HUD reached `ARRIVED · Starfish Light` at 0.0 km.
 - Integrated successive car positions sampled every 100 ms: **4,297.8 m** traveled. Wall-clock time from timer initialization immediately before the first control batch to arrival: **541.3 seconds (9:01.3)**, including Playwright tool/batch delays; inputs were released during those pauses. Nearest region entry tracking recorded **Downtown → Neon Mile → Ocean Drive / Pier Lights → Starfish Key**. The revised causeway guidance crossed all three former obstruction points without a stop or recovery.
-- W04 passes on this measured route. This also supplies V08's five-minute car-category route evidence; aircraft and boat duration checks remain open, so V08 is partial. No screenshot was saved; the region transitions use nearest manifest entry points as the region classification method.
+- W04 passes on this measured route. This supplies V08's five-minute car-category evidence; Cycles 070 also verify the aircraft and boat categories. No screenshot was saved; the region transitions use nearest manifest entry points as the region classification method.
 
 ## Cycle 068 — Causeway route regression
 
