@@ -148,4 +148,15 @@
 - Visual review: `artifacts/playtests/cycle-013-golden-valley-kits.png` shows pitched rural/house roof shapes; `artifacts/playtests/cycle-013-airfield-kit.png` shows a taller office family. Remaining parcel massing and surrounding street/ground art still read as basic placeholders.
 - Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17) and `git diff --check` passed.
 - Git: checkpoint `8d86f1e50a9158c2a1b4f85f887b371b0d4b23f8` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 014 — Tree LOD and canopy wind
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=vegetation-lod-wind-v4`.
+- Scenarios: enter the city; stage at Downtown, Westbrook, Golden Valley and Pinewood; inspect high/mid/far LOD chunk counts and renderer metrics; hold W for one second after Westbrook setup.
+- Observed: all three LOD bands appeared across sampled locations; Pinewood reported 12 high, 51 mid and 326 far-impostor chunks. `windActive` was true and `windSeconds` advanced. Westbrook W input moved 5.43 m. Fresh page reported 0 console errors and 0 warnings.
+- Runtime: Pinewood 120-frame sample measured 12.5 ms median, 13 ms p95 and 21.2 ms p99, with 995 calls and 269,754 triangles. This is one browser sample, not a soak.
+- Visual review: `artifacts/playtests/cycle-014-pinewood-lod.png`. Distant silhouettes persist outside the full-detail ring. The scene remains dark and rough, and understory density/grounding still need the required 20-site review.
+- Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
+- Git: checkpoint push pending.
 - Git: no commit or push.

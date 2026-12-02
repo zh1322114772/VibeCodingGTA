@@ -838,3 +838,14 @@
 - **Limits:** Browser kit sampling confirms the eight families instantiate and render, not that every facade/roof combination is visually distinct or polished. No full-map drive, collision/edge walk audit, 20-site vegetation survey or performance soak was run.
 - **Next:** Implement wind and multi-distance vegetation forms; then add foundations/service details to parcel kits and sample street quality across all hubs.
 - **Git:** `8d86f1e50a9158c2a1b4f85f887b371b0d4b23f8` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-01 / Cycle 014 — Tree LOD and canopy wind
+
+- **Base SHA:** `68b3730898cb9b08a8d65487e3f424c9b6eb5108`.
+- **Requirements:** A04, P01, T01, T02, E01, E02.
+- **Change:** Regional trees now use full species meshes near the player, simplified 3D shapes at mid distance and crossed species-shaped billboard silhouettes at far distance. A 100 m overlap between levels reduces hard gaps. Shape-based mid/far batching reduces repeated species draw calls. A custom instanced vertex shader applies a subtle world-position/time phase only above the trunk region; stems and trunk bases remain stable. Debug snapshots expose active LOD chunk counts and wind time.
+- **Validation:** `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed. Fresh Playwright loaded all LODs with 0 console errors/warnings. At Pinewood the snapshot showed 12 high-, 51 mid- and 326 far-detail chunks with the wind uniform advancing. A 120-frame Pinewood sample measured 12.5 ms median, 13.0 ms p95 and 21.2 ms p99, with 995 calls and 269,754 triangles. After debug setup in Westbrook, real W input moved 5.43 m. Screenshot: `artifacts/playtests/cycle-014-pinewood-lod.png`.
+- **Visual review:** Pinewood retains distant tree silhouettes outside the high-detail ring, and full geometry appears near the player. The screenshot also shows the existing rough, sloped terrain and sparse understory; the tree LOD is a stability/detail pass, not a completed vegetation art review.
+- **Limits:** Only Pinewood, Westbrook, Golden Valley and Downtown LOD counts were staged; this is not the required 20-site density/grounding audit. Wind compiles and advances in WebGL; its subtle motion was not measured in a long visual capture. Frame sample is one browser run with no hardware metadata or soak.
+- **Next:** Audit vegetation spacing and ground contact at 20 representative sites; fix worst tree/ground-cover scenes, then add foundations and street dressing to parcel kits.
+- **Git:** Cycle 014 checkpoint pending commit/push.
