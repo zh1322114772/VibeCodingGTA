@@ -904,3 +904,12 @@
 - Fresh browser load: 0 console errors and 0 warnings. Automated checks: `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Remaining: other legacy edges, shoreline transitions, full 20-site visual scoring, high-speed seam routes, and soak remain open.
 - Git: checkpoint `7f76679f30e2c82cc2429ee5716d75df3677f6df` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 020 — World-aligned terrain surface detail
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=terrain-variation-v1&cycle=020-terrain-detail-final`; staged in Pinewood at local (955, 4045).
+- Change: add a seamless, procedural 256 px grayscale detail tile, mapped in world coordinates at 96 m per repeat. Chunk and clipped boundary vertices receive interpolated world UVs so the pattern stays aligned across terrain chunks and coast/core clipping.
+- Visual review: `artifacts/playtests/cycle-020-pinewood-detail.png`. The staged scene was rainy night; fine detail is subtle there, so daytime readability and additional biome materials still need review.
+- Runtime: 120 frames measured 16.7 ms median, 16.9 ms p95, 17.0 ms p99; 994 calls, 278,564 triangles, 420 active chunks, 13 textures. Browser was running at approximately 60 Hz; this is one sample, not a hardware benchmark or soak.
+- Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.

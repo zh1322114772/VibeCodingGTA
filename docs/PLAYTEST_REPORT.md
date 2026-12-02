@@ -212,3 +212,10 @@
 - Real W input continued across the edge to z=1043.29; player height rose smoothly from 0 to 0.53 m. Fresh page reported 0 errors and 0 warnings.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Other boundaries, shorelines, high-speed crossings, and soak remain unverified.
 - Git checkpoint `7f76679f30e2c82cc2429ee5716d75df3677f6df` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 020 — World-aligned terrain surface detail
+
+- Fresh browser loaded Pinewood at local (955, 4045). A procedural 256 px grayscale texture now adds subtle ground detail, mapped in global world coordinates to remain continuous across streamed chunks and clipped land edges.
+- Screenshot: `artifacts/playtests/cycle-020-pinewood-detail.png`. This view is rainy night; daylight texture scale/readability and biome-specific grass, soil, sand and rock blending remain open.
+- No console errors or warnings. 120-frame sample: 16.7 ms median, 16.9 ms p95, 17.0 ms p99, 994 calls, 278,564 triangles, 420 active chunks, 13 textures. The browser was near 60 Hz; single sample only.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
