@@ -7,7 +7,7 @@
 - **Change:** Position regional landmark instances at their terrain elevation. Development teleport now moves the camera with the player and applies camera obstruction handling, reducing misleading cross-world camera transitions during setup.
 - **Evidence:** The school no longer appears as a dark overhead underside at the same setup position; a large plain wall now meets the ground in `artifacts/playtests/cycle-095-grounded-school.png`, visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
 - **Limits:** The school facade remains a placeholder and other landmarks, sloped foundations, interior alignment and normal-input approaches require visual and collision checks. The previous dark-surface screenshot captured a real floating landmark; camera lag alone did not explain it.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `0a5f66e971004df6468c9253983646edf4620a9e` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 094 — Clear road markings at junctions
 
