@@ -1040,3 +1040,14 @@
 - Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
 - Remaining: foot-in-water and stuck-terrain recovery edge cases remain; P04 is partial.
 - Git: checkpoint fe4f71123c9e2a03060893661d67805b6a9fc64b pushed to origin/master and confirmed with `git ls-remote`.
+
+
+## Cycle 033 - Legacy shoreline collision
+
+- Date: 2026-12-02 (America/New_York); base SHA `f20525c6b6c5bfb89d86a5774bd768c149f9c927`.
+- Requirements: P01, P04, E01. Regional land sampling extended across part of the legacy ocean, allowing on-foot movement into visible water with no feedback. Hypothesis: the authored legacy coastline should override the regional mask inside the legacy ocean, with a clear stop message.
+- Change: walkability now treats authored legacy land/pier shapes as land and the surrounding legacy ocean as water. Blocked foot movement displays a throttled water prompt and clears walk speed when neither axis advances. Boat water checks use the same shoreline shapes; the pier boundary and boat exit were fixed in Cycle 032.
+- Playwright: at the pier, real W input moved from z=-446 to z=-445.07, stopped at the water edge, displayed "Water ahead - board a boat or turn back", and remained fixed with zero reported velocity for another 600 ms. Screenshot: `artifacts/playtests/cycle-033-water-edge.png`. Fresh browser had 0 console errors and 0 warnings; screenshot visually checked.
+- Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
+- Remaining: P04 recovery from a genuinely trapped on-foot setup still needs direct playtesting.
+- Git: checkpoint f910e2d8f6363a5db318815ee288a5d65453781a pushed to origin/master and confirmed with `git ls-remote`.
