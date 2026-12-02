@@ -16,13 +16,26 @@ export function nextVehicleClass(id) {
   return VEHICLE_CLASSES[(index + 1 + VEHICLE_CLASSES.length) % VEHICLE_CLASSES.length];
 }
 
-export function stepRoadVehicle(speed, inputs, dt, vehicle = getVehicleClass('sedan')) {
+export function roadVehiclePerformance(condition = 100) {
+  const health = Number.isFinite(condition) ? Math.max(0, Math.min(100, condition)) : 100;
+  return { acceleration: .45 + .55 * health / 100, topSpeed: .6 + .4 * health / 100 };
+}
+
+export function vehicleHalfExtents(vehicle, yaw = 0, padding = .2) {
+  const sin = Math.abs(Math.sin(yaw)), cos = Math.abs(Math.cos(yaw));
+  const halfWidth = 1.025 * vehicle.widthScale, halfLength = 2.05 * vehicle.lengthScale;
+  return { x: halfWidth * cos + halfLength * sin + padding, z: halfWidth * sin + halfLength * cos + padding };
+}
+
+export function stepRoadVehicle(speed, inputs, dt, vehicle = getVehicleClass('sedan'), condition = 100) {
   const accelerating = Boolean(inputs.accelerating), reversing = Boolean(inputs.reverse);
+  const performance = roadVehiclePerformance(condition);
   const massFactor = 1450 / vehicle.massKg;
-  let nextSpeed = accelerating ? speed + vehicle.acceleration * massFactor * dt : reversing ? speed - vehicle.reverseAcceleration * massFactor * dt : speed * Math.pow(.62, dt);
+  let nextSpeed = accelerating ? speed + vehicle.acceleration * performance.acceleration * massFactor * dt : reversing ? speed - vehicle.reverseAcceleration * performance.acceleration * massFactor * dt : speed * Math.pow(.62, dt);
   if (inputs.braking) nextSpeed *= Math.pow(vehicle.brakeMultiplier, dt);
-  nextSpeed = Math.max(-vehicle.reverseSpeed, Math.min(vehicle.topSpeed, nextSpeed));
+  const topSpeed = vehicle.topSpeed * performance.topSpeed;
+  nextSpeed = Math.max(-vehicle.reverseSpeed * performance.topSpeed, Math.min(topSpeed, nextSpeed));
   const direction = nextSpeed < 0 ? -1 : 1;
-  const yawDelta = (inputs.steer || 0) * dt * vehicle.steeringGain * (2.6 / vehicle.wheelbase) * (1 + Math.min(Math.abs(nextSpeed), vehicle.topSpeed) * .02) * direction;
+  const yawDelta = (inputs.steer || 0) * dt * vehicle.steeringGain * (2.6 / vehicle.wheelbase) * (1 + Math.min(Math.abs(nextSpeed), topSpeed) * .02) * direction;
   return { speed: nextSpeed, yawDelta };
 }

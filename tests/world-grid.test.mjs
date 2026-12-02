@@ -14,7 +14,7 @@ import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
 import { AIRCRAFT_FLIGHT, stepAircraftAltitude } from '../src/systems/aircraft-flight.mjs';
 import { ON_FOOT_SPEEDS, getOnFootSpeed } from '../src/gameplay/on-foot-movement.mjs';
 import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
-import { getVehicleClass, nextVehicleClass, stepRoadVehicle, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
+import { getVehicleClass, nextVehicleClass, roadVehiclePerformance, stepRoadVehicle, vehicleHalfExtents, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
 import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
 import { getVehicleBodyStyle, VEHICLE_BODY_STYLES } from '../src/gameplay/vehicle-body-styles.mjs';
 import { findNearestStoppedTrafficVehicle, transferStoppedTrafficVehicle } from '../src/gameplay/vehicle-ownership.mjs';
@@ -84,6 +84,11 @@ test('vehicle class profiles produce distinct acceleration, braking, steering an
   assert.ok(stepRoadVehicle(12, { braking: true }, .5, sports).speed < stepRoadVehicle(12, { braking: true }, .5, van).speed);
   assert.ok(stepRoadVehicle(20, { steer: 1 }, 1, sports).yawDelta > stepRoadVehicle(20, { steer: 1 }, 1, van).yawDelta);
   assert.ok(stepRoadVehicle(60, { accelerating: true }, 1, sports).speed <= sports.topSpeed);
+  assert.deepEqual(roadVehiclePerformance(100), { acceleration: 1, topSpeed: 1 });
+  assert.ok(roadVehiclePerformance(50).acceleration < roadVehiclePerformance(100).acceleration);
+  assert.ok(roadVehiclePerformance(50).topSpeed < roadVehiclePerformance(100).topSpeed);
+  assert.ok(stepRoadVehicle(0, { accelerating: true }, 1, sports, 50).speed < stepRoadVehicle(0, { accelerating: true }, 1, sports, 100).speed);
+  assert.ok(vehicleHalfExtents(sports, Math.PI / 4).x > vehicleHalfExtents(sports, 0).x);
 });
 
 test('on-foot walk, run and sprint use separate spec speeds with sprint priority', () => {

@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 078 — Persist vehicle condition and keep angled cars clear of walls
+
+- In a fresh production-preview context, actual E entered the sedan at `(8,120)`. Actual W input moved along the street; an angled W/D approach to a building then produced real car damage and reduced the condition. On a replay at the wall, the sedan stopped before the facade; after reversing away, the reviewed view showed clear space between body and wall. Screenshot `artifacts/playtests/cycle-078-damaged-clearance.png`.
+- Exited safely with condition 86%; the save held the sedan pose and `condition:86`. Reload and actual Continue restored that pose and condition. Actual E re-entry showed 86% condition and road performance factors 0.923 acceleration / 0.944 top speed. The restored-HUD screenshot `artifacts/playtests/cycle-078-condition-restored.png` was visually reviewed. Browser console: 0 errors and 0 warnings.
+- Actual G repair reset the car to 100%, restored both performance factors to 1, and immediately wrote `condition:100` to localStorage. A second damaged run reached 72%; after reversing from the wall, save/reload restored the damaged state, and G again persisted 100%.
+- Road-car handling now scales acceleration and speed limits by condition; unit assertions verify 100% baseline and reduced performance at 50%. Rotation-aware half-extents now drive both collision checks and save-restoration clearance so a diagonal sedan's body is accounted for.
+- `npm test` passes 42/42; `node --check`, production build and `git diff --check` pass. Main JS bundle: 731.39 kB with Vite's existing >500 kB advisory.
+- **Result/limits:** V03 passes its parked/stopped entry, collision-condition persistence and safe exit gates. V07 advances for car damage/repair. Aircraft/boat damage/repair, failed-condition recovery, and broader rotated-collision shapes/sites remain open.
+
 ## Cycle 077 — Persist taken-over vehicle ownership across reload
 
 - Continued from a fresh production-preview context, used setup teleport to place the player ahead of a detailed Sports traffic car, and allowed normal traffic simulation to stop it. Actual E input took over `npc-traffic-8`; actual second E exited and saved the player beside the car.
