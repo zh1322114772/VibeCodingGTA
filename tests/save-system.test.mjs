@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS, SAVE_KEY, SAVE_VERSION, SaveSystem } from '../src/systems/save.mjs';
+import { DEFAULT_CONTROLS, DEFAULT_SETTINGS, normalizeSettings, SAVE_KEY, SAVE_VERSION, SaveSystem } from '../src/systems/save.mjs';
 
 class MemoryStorage {
   values = new Map();
@@ -17,7 +17,7 @@ const state = {
   discoveries: ['Pier Lights', 'Pier Lights'],
   visitedInteriors: ['hotel'],
   mission: { kind: 'coast', started: true, completed: false, destination: { x: 20, z: 30 }, objectiveName: 'Palm Heights' },
-  settings: { vehicleVolume: 35, cameraSensitivity: 130, quality: 'high', reduceMotion: true },
+  settings: { vehicleVolume: 35, cameraSensitivity: 130, quality: 'high', reduceMotion: true, controls: { forward: 'KeyI', back: 'KeyK', left: 'KeyJ', right: 'KeyL' } },
 };
 
 test('versioned save round-trips safe location and progress', () => {
@@ -40,8 +40,9 @@ test('legacy saves receive safe settings defaults and malformed settings are nor
   const storage = new MemoryStorage();
   new SaveSystem({ storage }).write({ ...state, settings: undefined });
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, DEFAULT_SETTINGS);
-  new SaveSystem({ storage }).write({ ...state, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra', reduceMotion: 'yes' } });
-  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, cameraSensitivity: 200, quality: 'medium', reduceMotion: false });
+  new SaveSystem({ storage }).write({ ...state, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra', reduceMotion: 'yes', controls: { forward: 'KeyI', back: 'KeyI', left: 'KeyJ', right: 'KeyL' } } });
+  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, cameraSensitivity: 200, quality: 'medium', reduceMotion: false, controls: DEFAULT_CONTROLS });
+  assert.deepEqual(normalizeSettings({ ...DEFAULT_SETTINGS, controls: { forward: 'KeyE', back: 'KeyS', left: 'KeyA', right: 'KeyD' } }).controls, DEFAULT_CONTROLS);
 });
 
 test('save rejects a different world or out-of-bounds location without deleting the record', () => {

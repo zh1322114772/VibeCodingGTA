@@ -1113,3 +1113,13 @@
 - Limits: Rain, water, traffic and landmark motion remain animated; this is a partial reduced-motion treatment. User preference honors the OS setting only after manual selection; automatic `prefers-reduced-motion` detection is open.
 - Next: Continue same-world quality comparisons, remappable controls and world traversal/visual gates.
 - Git: feature checkpoint `267d0bfb66ef1474a0cc98543e26e06be6496ab2` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 040 - Remappable movement controls
+
+- Base SHA: `fe595801dc013a048e408842f2b82af9965e4ce2`.
+- Requirements: U04, T01, E01, E02.
+- Change: Added persisted Forward/Back/Left/Right key bindings for letters and arrow keys. Reserved gameplay keys and duplicate bindings are rejected. Keyboard movement hints and touch-button key codes update with the new mapping.
+- Validation: `npm test` passes 23/23, including rejection of a reserved action key. `node --check src/main.js`, `node --check src/systems/save.mjs`, and `git diff --check` passed. Playwright bound Forward to I, confirmed the setting and touch code persisted after reload, measured 4.27 m of movement from I and 0 m from the old W binding, and confirmed reserved E did not replace the binding. At a 390x844 viewport, the remapped touch button sent I, moved 3.70 m and released cleanly. Browser reported 0 errors and 0 warnings. Screenshots: `artifacts/playtests/cycle-040-remap-controls.png` and `artifacts/playtests/cycle-040-mobile-touch.png`.
+- Limits: Touch input was simulated at a mobile viewport, not exercised on a physical device; non-English keyboard layouts and broader OS reduced-motion behavior remain open. U04 remains partial.
+- Next: Continue same-world quality comparisons, automatic OS reduced-motion preference detection, broader reduced-motion coverage and world traversal/visual gates.
+- Git: feature checkpoint SHA pending publication; the verified publishing protocol will be followed.

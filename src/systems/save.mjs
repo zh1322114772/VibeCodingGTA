@@ -1,11 +1,15 @@
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'vibecodinggta-save';
 export const SETTINGS_KEY = 'vibecodinggta-settings-v1';
-export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensitivity: 100, quality: 'medium', reduceMotion: false });
+export const DEFAULT_CONTROLS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' });
+export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensitivity: 100, quality: 'medium', reduceMotion: false, controls: DEFAULT_CONTROLS });
 
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;
 const MISSION_KINDS = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail']);
+const CONTROL_ACTIONS = Object.keys(DEFAULT_CONTROLS);
+const CONTROL_CODE = /^(?:Key[A-Z]|Arrow(?:Up|Down|Left|Right))$/;
+const RESERVED_CONTROL_CODES = new Set(['KeyC','KeyE','KeyF','KeyG','KeyH','KeyM','KeyQ','KeyR','KeyT','KeyV','KeyX']);
 
 function cleanNames(value) {
   if (!Array.isArray(value)) return [];
@@ -39,7 +43,14 @@ export function normalizeSettings(value) {
     ? Math.round(Math.max(25, Math.min(200, value.cameraSensitivity)))
     : DEFAULT_SETTINGS.cameraSensitivity;
   const quality = ['low', 'medium', 'high'].includes(value?.quality) ? value.quality : DEFAULT_SETTINGS.quality;
-  return { vehicleVolume, cameraSensitivity, quality, reduceMotion: value?.reduceMotion === true };
+  let controls = { ...DEFAULT_CONTROLS };
+  if (value?.controls && typeof value.controls === 'object' && !Array.isArray(value.controls)) {
+    const candidate = Object.fromEntries(CONTROL_ACTIONS.map(action => [action, value.controls[action]]));
+    const codes = Object.values(candidate);
+    if (codes.every(code => typeof code === 'string' && CONTROL_CODE.test(code) && !RESERVED_CONTROL_CODES.has(code))
+      && new Set(codes).size === CONTROL_ACTIONS.length) controls = candidate;
+  }
+  return { vehicleVolume, cameraSensitivity, quality, reduceMotion: value?.reduceMotion === true, controls };
 }
 
 export function normalizeSave(value, expected = {}) {
