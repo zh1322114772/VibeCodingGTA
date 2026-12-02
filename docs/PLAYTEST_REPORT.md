@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 091 — Initial authored Westbrook roads
+
+- Replaced the Westbrook square street grid with 14 authored collectors, loops and branches. Automated routing finds a regional route from a point on each new street; tests/build/diff pass. Final atlas screenshot `artifacts/playtests/cycle-091-westbrook-final-atlas.png` was visually reviewed. Console: 0 errors/warnings.
+- **Limits:** A ground-level setup view shows overlapping junction markings and repetitive lattice buildings. No normal-input driving, traffic-intersection or save/fleet migration verification was performed. The new network is an initial slice, not a finished neighborhood.
+
 ## Cycle 090 — Round wheels
 
 - Replaced parked vehicle box wheels with cylinder instances and made the player sedan's hubs visible. The player sedan screenshot `artifacts/playtests/cycle-090-round-wheels.png` was visually reviewed; actual E entered it and W changed the four wheel rotation values from 0 to -52.58 radians. Browser console: 0 errors/warnings; build and diff checks pass.

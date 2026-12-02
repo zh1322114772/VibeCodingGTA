@@ -1,4 +1,5 @@
 import { WORLD_GRID } from './grid.mjs';
+import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 
 export const WORLD_MANIFEST = Object.freeze({
   id: 'neon-coast-expanded',
@@ -102,7 +103,6 @@ export function isWorldLand(x, z) {
 }
 
 const LOCAL_ROAD_GRIDS = Object.freeze([
-  Object.freeze({ id: 'westbrook', center: [-1600, 1000], region: 'westbrook' }),
   Object.freeze({ id: 'palm-heights', center: [1300, 200], region: 'palm-heights' }),
   Object.freeze({ id: 'golden-valley', center: [-3000, -400], region: 'golden-valley' }),
   Object.freeze({ id: 'redstone', center: [-3400, -2600], region: 'redstone' }),
@@ -150,6 +150,7 @@ function localRoadGrid({ id, center: [cx, cz], region: regionId, extent = 1000, 
 
 export const ROAD_EDGES = Object.freeze([
   ...ARTERIAL_ROADS,
+  ...WESTBROOK_STREETS,
   ...LOCAL_ROAD_GRIDS.flatMap(localRoadGrid),
 ]);
 

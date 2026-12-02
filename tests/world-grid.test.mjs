@@ -349,7 +349,13 @@ test('regional GPS route follows connected arterial and local road centerlines',
   const origin = legacyToWorld(4, 120);
   const route = planRegionalRoute(origin, destination);
   assert.ok(route);
-  assert.ok(route.edgeIds.some(id => id.startsWith('local-')), 'the route should use a local street grid');
+  const westbrookStreets = ROAD_EDGES.filter(edge => edge.id.startsWith('local-westbrook-'));
+  assert.ok(westbrookStreets.length > 0);
+  for (const street of westbrookStreets) {
+    const [x, z] = street.points[1];
+    const streetRoute = planRegionalRoute({ x, z }, destination);
+    assert.ok(streetRoute && streetRoute.originAccessMeters < 1, `${street.id} must connect to regional routes`);
+  }
   assert.ok(route.offRoadMeters < 25, 'only a short connector should lead from the spawn to the road');
   const roadPoints = route.points.slice(1, -1);
   for (let i = 1; i < roadPoints.length; i += 1) {
