@@ -1256,3 +1256,13 @@
 - Limits: This validates the north-south flight path at the Low quality preset. Other weather/quality combinations and east-west flight remain untested. W05 passes for the required full-map out-and-back route.
 - Next: Complete the normal-spawn east-west road drive, then continue terrain seam, vehicle stability and soak checks.
 - Git: Evidence checkpoint `a6d61d2f44cfe19e1146f9dd3baa5bfd8258069d` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 054 — Heading-aware vehicle GPS guidance
+
+- Base SHA: `a6d61d2f44cfe19e1146f9dd3baa5bfd8258069d`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Vehicle guidance now considers the car's current yaw when choosing how to join the road and align with the first route segment. Left/right road-turn labels account for the world-Z reflection used by the legacy vehicle controls.
+- Validation: `npm test` passes 29/29; `node --check src/main.js`, `node --check src/world/routing.mjs`, and `git diff --check` pass. A live Playwright run showed a direction-aware `JOIN RIGHT` cue and accepted real D/W input. The car left the road and contacted a building (condition 86%); visual review confirms the drive did not complete and W04 remains partial. Screenshot: `artifacts/playtests/cycle-054-heading-aware-driving.png`.
+- Limits: This improves steering cues but does not establish reliable road following or destination arrival. W04 and U02 remain partial.
+- Next: Retest from a clean normal-spawn state and complete the cross-map road route; investigate the road-access/obstacle behavior seen in this drive.
+- Git: Feature/evidence checkpoint `d7a28022d725bb0a2f7a59f0737267060d1601c4` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
