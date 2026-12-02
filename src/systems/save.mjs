@@ -55,6 +55,25 @@ function cleanVehicle(value, bounds) {
   return vehicle;
 }
 
+function cleanTransport(value, bounds) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || !Number.isFinite(value.x) || !Number.isFinite(value.z) || !Number.isFinite(value.yaw)) return null;
+  if (bounds && (value.x < bounds.minX || value.x > bounds.maxX || value.z < bounds.minZ || value.z > bounds.maxZ)) return null;
+  return {
+    x: value.x,
+    z: value.z,
+    yaw: value.yaw,
+    condition: Number.isFinite(value.condition) ? Math.round(Math.max(0, Math.min(100, value.condition))) : 100,
+  };
+}
+
+function cleanTransports(value, bounds) {
+  return {
+    plane: cleanTransport(value?.plane, bounds),
+    boat: cleanTransport(value?.boat, bounds),
+  };
+}
+
 export function normalizeSettings(value) {
   const vehicleVolume = Number.isFinite(value?.vehicleVolume)
     ? Math.round(Math.max(0, Math.min(100, value.vehicleVolume)))
@@ -95,6 +114,7 @@ export function normalizeSave(value, expected = {}) {
       savedAt: Number.isFinite(value.savedAt) ? value.savedAt : 0,
       player: { x: player.x, z: player.z },
       vehicle: cleanVehicle(value.vehicle, bounds),
+      transports: cleanTransports(value.transports, bounds),
       discoveries: cleanNames(value.discoveries),
       visitedInteriors: cleanNames(value.visitedInteriors),
       mission: cleanMission(value.mission),
@@ -139,6 +159,7 @@ export class SaveSystem {
       savedAt: this.now(),
       player: state.player,
       vehicle: state.vehicle,
+      transports: state.transports,
       discoveries: state.discoveries,
       visitedInteriors: state.visitedInteriors,
       mission: state.mission,

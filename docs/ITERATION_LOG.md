@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 081 — Persist aircraft and boat state across Continue
+
+- **Base SHA:** `4c4bf1b` (Cycle 080 documentation confirmation checkpoint).
+- **Requirements:** V03, U03, T01, E01, E02.
+- **Change:** Version-1 saves now optionally include validated plane and boat position, heading and condition records while retaining old car-only save compatibility. Continue restores aircraft only at a checked safe landing point and restores boats only at a water position; exiting either vehicle writes the current transport states.
+- **Validation:** Added save round-trip, old-save default, condition clamp and invalid/out-of-bounds transport tests. `npm test` passes 44/44; `node --check`, `git diff --check` and `npm run build` pass (733.03 kB bundle; existing Vite >500 kB advisory). Actual-input production play damaged the plane to 75%, exited at its checked landing point and saved `{x:510,z:-241.7577,yaw:0,condition:75}`; damaged the boat to 82%, exited at shore and saved `{x:195.0001,z:-383.0096,yaw:2.6247,condition:82}`. Reload and actual Continue restored both poses and conditions. Actual E re-entry showed plane output factors 0.8375/0.9 and boat factors 0.892/0.937. Screenshots `artifacts/playtests/cycle-081-restored-plane-condition.png` and `artifacts/playtests/cycle-081-restored-boat-condition.png` were visually reviewed. Browser console: 0 errors/warnings.
+- **Limits/next:** V03 now verifies damage-condition persistence for car, plane and boat. U03 remains Partial because currency and other owned-vehicle state are still missing. Plane/boat records save only when on safe ground/water after exit; airborne save and broader save migration coverage remain open.
+- **Git:** Feature/evidence checkpoint will be pushed to `origin/master` after review.
+
 ## Cycle 080 — Verify vehicle repair and failed-engine recovery
 
 - **Base SHA:** `a189152` (Cycle 079 documentation confirmation checkpoint).

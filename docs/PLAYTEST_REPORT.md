@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 081 — Aircraft and boat state survive reload
+
+- Setup teleport placed the player at the airfield plane; actual E/W drove it to a water-impact recovery at the checked safe land point `(510,-241.7577)`, condition 75%. Actual E exited and wrote plane `{x:510,z:-241.7577,yaw:0,condition:75}` to `transports`. Page reload, actual Continue and actual E restored the same aircraft point and 75% condition; plane performance remained 0.8375 acceleration / 0.9 top speed.
+- Setup teleport then placed the on-foot player at the causeway dock; actual E/W/D drove the boat into the shoreline, reducing condition to 82%. Actual E exited onto shore and saved `{x:195.0001,z:-383.0096,yaw:2.6247,condition:82}`. Reload, Continue and actual E restored the boat point, condition and reduced factors (0.892 / 0.937). Screenshots `artifacts/playtests/cycle-081-restored-plane-condition.png` and `artifacts/playtests/cycle-081-restored-boat-condition.png` were visually reviewed.
+- Save tests verify plane/boat records round-trip, absent records in older saves default safely, condition clamps to 0–100, and invalid headings/out-of-bounds coordinates are discarded. `npm test` passes 44/44; syntax, diff and production-build checks pass. Main JS bundle: 733.03 kB with the existing Vite advisory. Browser console: 0 errors and 0 warnings.
+- **Result/limits:** V03 passes for vehicle damage-condition persistence across all three vehicle types. U03 remains Partial for currency and owned-vehicle state. Plane and boat states are saved after safe exit; airborne saves and wider migration coverage remain unverified.
+
 ## Cycle 080 — Aircraft and boat repair; failed-engine recovery
 
 - In the production preview, actual E entered the prop plane at the airfield. Actual W carried it into the water edge; the plane took damage and returned to its last safe land point. Condition dropped from 100% to 75%, and plane performance factors were 0.8375 acceleration / 0.9 top speed. Repeated actual W presses, released between impacts to reset the crash input lock, reduced condition to 0%; the HUD probe reported `ENGINE STALLED · EXIT AND SERVICE`. Actual E exited to land, and actual G restored plane condition and both performance factors to 100% / 1.0. The screenshot `artifacts/playtests/cycle-080-aircraft-engine-stalled.png` shows the plane at 0% condition and was visually reviewed.
