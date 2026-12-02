@@ -137,5 +137,5 @@
 - Errors: fresh page reported 0 console errors and 0 warnings. Earlier console output contained stale messages from other server sessions and was excluded.
 - Visual review: `artifacts/playtests/cycle-012-westbrook-street.png`. Parcel detail is visible at street scale; this is one representative view and does not satisfy the broad all-region/landmark close-up review.
 - Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17), and `git diff --check` passed.
-- Git: checkpoint push pending.
+- Git: checkpoint `4234235b553449a91019f09e81ba33fde18a9281` pushed to `origin/master` and verified by remote head lookup.
 - Git: no commit or push.
