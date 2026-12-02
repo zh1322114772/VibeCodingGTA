@@ -903,3 +903,4 @@
 - Evidence: before `artifacts/playtests/cycle-019-north-edge-before.png`; after `artifacts/playtests/cycle-019-north-edge-after.png`. Real W input walked from z=1025 to z=1043.29; reported height eased from 0 to 0.53 m.
 - Fresh browser load: 0 console errors and 0 warnings. Automated checks: `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Remaining: other legacy edges, shoreline transitions, full 20-site visual scoring, high-speed seam routes, and soak remain open.
+- Git: checkpoint `7f76679f30e2c82cc2429ee5716d75df3677f6df` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
