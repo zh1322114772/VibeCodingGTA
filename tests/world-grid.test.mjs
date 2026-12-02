@@ -11,6 +11,7 @@ import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
 import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from '../src/world/interiors.mjs';
 import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
+import { AIRCRAFT_FLIGHT, stepAircraftAltitude } from '../src/systems/aircraft-flight.mjs';
 import { ON_FOOT_SPEEDS, getOnFootSpeed } from '../src/gameplay/on-foot-movement.mjs';
 
 test('on-foot walk, run and sprint use separate spec speeds with sprint priority', () => {
@@ -124,6 +125,16 @@ test('regional road graph connects every region and its centerlines are physical
 
 test('Northern Range elevation rises above 850 metres', () => {
   assert.ok(worldElevation(120, -3500) >= 850);
+});
+
+test('aircraft flight envelope clears sampled regional terrain with margin', () => {
+  const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
+  let maximumTerrain = 0;
+  for (let z = minZ; z <= maxZ; z += 200) for (let x = minX; x <= maxX; x += 200) maximumTerrain = Math.max(maximumTerrain, worldElevation(x, z));
+  assert.ok(AIRCRAFT_FLIGHT.maximumAltitudeMeters >= maximumTerrain + 100, `aircraft ceiling ${AIRCRAFT_FLIGHT.maximumAltitudeMeters} m must clear sampled peak ${maximumTerrain} m`);
+  assert.equal(stepAircraftAltitude(1095, 1, { lifting: true, descending: false, throttle: true, braking: false, speed: 30 }), AIRCRAFT_FLIGHT.maximumAltitudeMeters);
+  assert.equal(stepAircraftAltitude(0, 1, { lifting: true, descending: false, throttle: true, braking: false, speed: 20 }), AIRCRAFT_FLIGHT.climbRateMetersPerSecond);
+  assert.equal(stepAircraftAltitude(20, 1, { lifting: false, descending: true, throttle: true, braking: false, speed: 20 }), 11);
 });
 
 test('seeded regional building parcels exceed the footprint target and avoid roads and water', () => {
