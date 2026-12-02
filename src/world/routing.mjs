@@ -28,6 +28,7 @@ function buildRoadGraph(roads) {
       sourceSegments.push({
         roadId: edge.id,
         bridge: Boolean(edge.bridge),
+        accessToleranceMeters: (edge.bridge ? 9 : edge.kind ? 4.4 : 7.5) + 0.1,
         x1, z1, x2, z2,
         minX: Math.min(x1, x2), maxX: Math.max(x1, x2),
         minZ: Math.min(z1, z2), maxZ: Math.max(z1, z2),
@@ -83,7 +84,7 @@ function buildRoadGraph(roads) {
       const from = nodeAt(segment.x1 + dx * fromT, segment.z1 + dz * fromT);
       const to = nodeAt(segment.x1 + dx * toT, segment.z1 + dz * toT);
       const pieceLength = length * (toT - fromT);
-      const roadSegment = { from, to, roadId: segment.roadId, length: pieceLength };
+      const roadSegment = { from, to, roadId: segment.roadId, accessToleranceMeters: segment.accessToleranceMeters, length: pieceLength };
       segments.push(roadSegment);
       adjacency.get(from).push({ node: to, roadId: segment.roadId, length: pieceLength });
       adjacency.get(to).push({ node: from, roadId: segment.roadId, length: pieceLength });
@@ -257,6 +258,7 @@ export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regio
     distanceMeters: originSnap.distance + roadDistance + destinationSnap.distance,
     offRoadMeters: originSnap.distance + destinationSnap.distance,
     originAccessMeters: originSnap.distance,
+    originAccessToleranceMeters: originSnap.segment.accessToleranceMeters,
     destinationAccessMeters: destinationSnap.distance,
     origin: Object.freeze([origin.x, origin.z]),
     points: Object.freeze(compact.map(point => Object.freeze(point))),
@@ -285,9 +287,9 @@ export function getNextRouteInstruction(route, heading = null) {
     ? route.points[1]
     : route.points[0];
 
-  // Local road meshes extend 4.4 m from the centerline; keep vehicles on that
-  // surface in road-heading guidance instead of turning toward the exact line.
-  if (route.originAccessMeters > 4.5) {
+  // Match the access threshold to the authored road mesh width so vehicles on
+  // arterial, local and bridge surfaces keep road-heading guidance.
+  if (route.originAccessMeters > (route.originAccessToleranceMeters ?? 4.5)) {
     const turn = alignment(route.origin, accessPoint);
     const accessIndex = accessPoint === route.points[0] ? 0 : 1;
     const nextRoadPoint = route.points[accessIndex + 1];
