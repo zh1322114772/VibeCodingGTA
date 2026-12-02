@@ -1051,3 +1051,14 @@
 - Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
 - Remaining: P04 recovery from a genuinely trapped on-foot setup still needs direct playtesting.
 - Git: checkpoint f910e2d8f6363a5db318815ee288a5d65453781a pushed to origin/master and confirmed with `git ls-remote`.
+
+
+## Cycle 034 - Trapped-water recovery
+
+- Date: 2026-12-02 (America/New_York); base SHA `335539d26a76dd7894a4fff460e0d7c9d3ae380a`.
+- Requirements: P04, E01. A direct trapped-water recovery check was missing, and shoreline recovery initially selected land-mask points too close to the water edge. Hypothesis: require clear surrounding land around a foot recovery point and use a debug-only unsafe setup for verification.
+- Change: foot recovery candidates now require an 8 m ring of walkable land as well as building/tree clearance; the known safe fallback remains. The local-only debug teleport accepts an optional allowUnsafe setup flag; normal calls still reject water.
+- Playwright: setup at (195.5,-440) was rejected by normal teleport as non-walkable. Real T moved the player to (186.26,-436.17); normal teleport then accepted the recovered point. Visual review shows the player on the causeway above the water. Screenshot: `artifacts/playtests/cycle-034-trapped-water.png`. Fresh page had 0 console errors and 0 warnings.
+- Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
+- Remaining: the game does not reproduce a player wedged inside terrain geometry; that narrower stuck-terrain scenario remains unverified, so P04 stays partial.
+- Git: checkpoint 7bdd3758efb7abc88303c130ff6241bbf255e623 pushed to origin/master and confirmed with `git ls-remote`.
