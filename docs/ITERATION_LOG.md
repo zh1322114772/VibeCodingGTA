@@ -1276,3 +1276,13 @@
 - Limits: This confirms the cue and alignment states, not successful completion of the cross-map drive. W04 and U02 remain partial.
 - Next: Continue the real-input route from the clean spawn and verify the road join, intersection turn and opposite-side arrival.
 - Git: Feature/evidence checkpoint `7bced90fa59f8d87954eb1bfd7d7a8c3879678ab` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 056 — Preview the turn after joining a road
+
+- Base SHA: `7bced90fa59f8d87954eb1bfd7d7a8c3879678ab`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: While the car is more than 2 m from road access, GPS now previews a sharp turn at the road entry in addition to the join direction and distance. For example, the aligned normal-spawn route reports `JOIN ROAD · 20 M · THEN RIGHT`.
+- Validation: `npm test` passes 29/29; main/routing syntax checks and `git diff --check` pass. A clean normal-spawn Playwright session selected Starfish Light, aligned the vehicle north with real A+Space input, and rendered the join/turn preview. The screenshot was visually reviewed: `artifacts/playtests/cycle-056-route-turn-preview.png`.
+- Limits: A later real-input approach reached the first intersection but did not complete the turn or cross-map route; W04 remains partial. The new preview is verified at the normal spawn and in unit cases for both turn directions.
+- Next: Follow the early turn preview with active braking, pass the first road intersection and complete the east-west drive without a developer teleport.
+- Git: Feature/evidence checkpoint `7d844b2a4953906d150e9f259d8e45cf0a4115f1` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
