@@ -175,6 +175,37 @@ test('regional route planner connects the player region to every named destinati
     assert.ok(route.distanceMeters >= 0);
     assert.ok(route.points.length >= 1);
     assert.ok(route.edgeIds.every(id => roadIds.has(id)));
+    assert.ok(route.offRoadMeters < 1, `${destination.name} endpoints should connect to nearby road centerlines`);
+    const roadPoints = route.points.slice(1, -1);
+    for (let i = 1; i < roadPoints.length; i += 1) {
+      const [x1, z1] = roadPoints[i - 1];
+      const [x2, z2] = roadPoints[i];
+      const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 25));
+      for (let step = 0; step <= steps; step += 1) {
+        const t = step / steps;
+        assert.ok(isWorldRoad(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, 3), `${destination.name} route should follow road geometry`);
+      }
+    }
+  }
+});
+
+test('regional GPS route follows connected arterial and local road centerlines', () => {
+  const destination = DESTINATIONS.find(item => item.name === 'West Cape Fishing Village');
+  const origin = legacyToWorld(4, 120);
+  const route = planRegionalRoute(origin, destination);
+  assert.ok(route);
+  assert.ok(route.edgeIds.some(id => id.startsWith('local-')), 'the route should use a local street grid');
+  assert.ok(route.offRoadMeters < 25, 'only a short connector should lead from the spawn to the road');
+  const roadPoints = route.points.slice(1, -1);
+  for (let i = 1; i < roadPoints.length; i += 1) {
+    const [x1, z1] = roadPoints[i - 1];
+    const [x2, z2] = roadPoints[i];
+    const distance = Math.hypot(x2 - x1, z2 - z1);
+    const steps = Math.max(1, Math.ceil(distance / 10));
+    for (let step = 0; step <= steps; step += 1) {
+      const t = step / steps;
+      assert.ok(isWorldRoad(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, 3), 'each GPS segment should follow mapped road geometry');
+    }
   }
 });
 

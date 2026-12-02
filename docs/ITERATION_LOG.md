@@ -1206,3 +1206,13 @@
 - Limits: The sample shows automatic route refresh, not successful travel toward the destination. The underlying graph still lacks complete local-street turn guidance; pan/zoom and broader route acceptance remain open. U02 remains partial and W04 remains partial.
 - Next: Use the live minimap route while following streets from the normal spawn; fix any route or vehicle obstacles found. Continue open visual, seam, and traffic acceptance gates.
 - Git: Feature/evidence checkpoint `e30cbfa335f9bea9a63364008cf7e855552ced0d` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## 2026-12-02 / Cycle 049 - Road-snapped GPS routing
+
+- Base SHA: `77b38965c05947628b9a07002d0cf7fe09bfe05a`.
+- Requirements: U02, W03, W04, T01, E01, E02.
+- Change: Rebuilt the route planner around physical road geometry. It now splits road centerlines at intersections (including local streets crossing arterials), snaps origin and destination to the nearest road segments, and uses weighted shortest-path search across the resulting graph. Routes include only the short access connectors plus connected road segments; local same-region streets now participate instead of being discarded.
+- Validation: `npm test` passes 25/25. The all-destination route test samples every route segment at 25 m spacing for all 60 destinations and confirms each point lies on the shared road data. A spawn-to-West-Cape sample uses five road edges, measures 5.42 km and has a 16.54 m access connector; its routed centerline samples pass. `node --check src/world/routing.mjs`, `node --check src/main.js` and `git diff --check` passed. Playwright selected West Cape at the normal spawn and displayed the route on the minimap; after a clean reload, the app loaded with no console errors or warnings. Screenshot: `artifacts/playtests/cycle-049-road-snap-route.png`.
+- Limits: This verifies the path geometry and display, not a completed real drive. Manual driving around the first downtown turn remains error-prone; mode-specific aircraft/boat guidance and atlas pan/zoom also remain open. W04 and U02 remain partial.
+- Next: Follow the displayed road path farther using actual car input; improve junction-level guidance if the line remains ambiguous. Continue the visual, seam, traffic and mission acceptance gates.
+- Git: Feature/evidence checkpoint pending automatic publication.
