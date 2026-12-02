@@ -287,3 +287,10 @@
 - 60-frame sample at the east edge: 16.6 ms median, 18.0 ms p95, 18.4 ms p99; 1,319 calls, 555,683 triangles, 314 geometries, 14 textures, 381 active chunks. Short single-browser sample only.
 - `node --check src/main.js`, `npm test` (18/18) and `git diff --check` passed. A07, A08 and W08 remain partial. The east color line, other legacy boundaries, shore foam, high-speed crossings and soak remain open.
 - Git checkpoint `1331183c7fc384046077b4dd3650fed05822cb86` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 029 — Pause and resume state
+
+- Escape opens an accessible pause dialog when neither the map nor dialogue is open. The pause handler clears keyboard and touch input, disables mouse/touch look, suspends the simulation update and wind clock, and suspends synthesized vehicle audio. Escape and the Resume button restore play.
+- Playwright used real W input before, during and after pause. Player position moved from z=120.95 to z=124.42 during active intervals, remained fixed during pause, and ignored W while paused. Wind time also remained fixed. Audio state changed running -> suspended -> running. Escape closed an open map without entering pause.
+- Inspected `artifacts/playtests/cycle-029-pause-open.png`; the dialog is centered above the game, legible and clickable. Fresh browser: 0 console errors and 0 warnings.
+- `node --check src/main.js`, `node --check src/systems/vehicle-audio.js`, `npm test` (18/18), and `git diff --check` passed. Blur/visibility behavior and save/new-game/settings remain open; P03 and U04 are partial.

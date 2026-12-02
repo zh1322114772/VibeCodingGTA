@@ -29,7 +29,7 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | A12 | Not run | Ambient/surface audio and mute not tested. |
 | P01 | Partial | On-foot walk input moved the player; jump, landing and animation gates not tested. |
 | P02 | Partial | Cycles 025–026 add terrain clearance and nearby building-bound clipping to the third-person camera arm. On one approximately 27-degree Northern Range slope, the ray retained 0.430 m clearance against a 0.42 m target; at Civic Plaza, a wall-directed orbit shortened the arm from 8.4 m to 6.13 m. Cycle 028 verified the V toggle in both directions. More slopes/wall types/orbit angles and interior/vehicle regressions remain. Evidence: `artifacts/playtests/cycle-025-slope-after.png`, `artifacts/playtests/cycle-026-camera-wall.png`. |
-| P03 | Not run | Blur, pause and stuck-key behavior not tested. |
+| P03 | Partial | Cycle 029 adds Escape and button pause/resume. Movement keys are cleared and ignored while paused; simulation and wind time freeze, vehicle audio suspends, and map Escape only closes the map. Fresh Playwright confirmed pause/resume and zero console errors. Window blur and broader stuck-key regression coverage remain. Evidence: `artifacts/playtests/cycle-029-pause-open.png`. |
 | P04 | Partial | Interior entry and exit points were checked across all 10 rooms; stuck-terrain recovery and water escape remain untested. |
 | P05 | Not run | Touch/mobile gate not tested in this cycle. |
 | V01 | Fail (baseline) | Snapshot has one player car, one prop plane and one boat system; six road vehicle classes are absent. |
@@ -54,11 +54,11 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | U01 | Partial | Existing HUD rendered; state accuracy/context combinations not audited. |
 | U02 | Partial | Regional atlas now selects nearby destination markers and draws a route over the connected regional road graph. Pan/zoom, turn-by-turn guidance, full local-road routing and broader navigation acceptance remain absent. |
 | U03 | Partial | Scenic discoveries are stored in localStorage per existing log; reload validation was pending at baseline and full save is absent. |
-| U04 | Not run | Corrupt-save, pause, new-game and settings gates not tested. |
+| U04 | Partial | Cycle 029 adds an accessible pause dialog, keyboard/button resume, world simulation freeze and vehicle-audio suspend/resume. Corrupt-save handling, new-game confirmation, audio/quality settings and other menu gates remain. Evidence: `artifacts/playtests/cycle-029-pause-open.png`. |
 | T01 | Partial | `npm test` passes 18 checks for grid addresses, world transform, sampled land area, region placement, road connectivity, unique >=180 km centerlines, land-only local grids, elevation, parcel exclusions/non-overlap, 60 road-accessible destinations, routes to every destination, 25 all-region landmark placements/clearances, developed-area sampling, 35k/60k/180k seeded vegetation counts/exclusions, 20 facade/40 roof variants, all eight kits, kit-specific height ranges and camera terrain/building obstruction. Browser vehicle, mission and save tests are absent. The generic `node --test` runner is blocked by worker subprocess `EPERM` in this environment. |
 | T02 | Partial | 120-frame Playwright samples include Cycle 014 Pinewood at 12.5 / 13 / 21.2 ms median/p95/p99 with 995 calls and 269,754 triangles; earlier Westbrook, atlas and Pinewood samples are retained in prior cycle logs. Browser/GPU/hardware details, repeatability and a representative long soak are not recorded. |
 | T03 | Not run | Five-minute drive and mixed soak not run. |
 | T04 | Not run | No streaming eviction/return cycle. |
 | T05 | Not run | Quality presets not tested. |
-| E01 | Partial | Cycles 000–028 document incremental implementation, tests, live Playwright input and screenshots; several cycles record visual review. Full spec gates and repeated remote gameplay routes remain. |
-| E02 | Partial | Cycles 018–028 were pushed and confirmed as `origin/master`; Cycle 028 remote SHA is `1331183c7fc384046077b4dd3650fed05822cb86`. Continue automatic verified milestone publishing and record the final remote SHA. |
+| E01 | Partial | Cycles 000–029 document incremental implementation, tests, live Playwright input and screenshots; several cycles record visual review. Full spec gates and repeated remote gameplay routes remain. |
+| E02 | Partial | Cycles 018–028 were pushed and confirmed as `origin/master`; Cycle 029 checkpoint is pending publication. Continue automatic verified milestone publishing and record the final remote SHA. |

@@ -54,6 +54,14 @@ export class VehicleAudioSystem {
     if (this.context?.state === 'suspended') this.context.resume().catch(() => {});
   }
 
+  pause() {
+    if (this.context?.state === 'running') this.context.suspend().catch(() => {});
+  }
+
+  resume() {
+    if (this.context?.state === 'suspended') this.context.resume().catch(() => {});
+  }
+
   honk() {
     if (!this.context || this.context.state !== 'running' || !this.horn) return false;
     const now = this.context.currentTime;

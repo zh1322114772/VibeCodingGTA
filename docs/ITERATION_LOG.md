@@ -998,3 +998,13 @@
 - Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. No terrain-specific unit test exists.
 - Remaining: visible east material line, other legacy boundaries, high-speed crossings, coast facets, foam/wakes and long soak. A07, A08 and W08 remain partial.
 - Git: checkpoint `1331183c7fc384046077b4dd3650fed05822cb86` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 029 — Pause and resume state
+
+- Date: 2026-12-02 (America/New_York); base SHA `43a15c3d0b92d16f781f36b459b5ac143410c6b9`.
+- Requirements: P03, U04, E01. The game had no pause state; Escape only closed map or dialogue. Hypothesis: suspend gameplay updates and vehicle audio while a clear pause dialog is open, and release held input before resuming.
+- Change: add an accessible Escape pause dialog with Resume button; clear keys, plane lock, jump and mouse/touch holds when pausing; ignore gameplay keys and look input while paused; stop simulation and wind-time updates; suspend/resume the Web Audio context. Escape keeps its map/dialogue close behavior before pausing.
+- Playwright: normal start, real W movement to z=120.95, then Escape paused the world. During a 700 ms paused interval the player and wind time stayed unchanged, and another W hold was ignored. Vehicle audio changed running -> suspended -> running. Escape resumed, W moved the player to z=124.42, M opened the atlas, Escape closed it without pausing, and the Resume button returned to gameplay. Screenshot: `artifacts/playtests/cycle-029-pause-open.png`.
+- Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `node --check src/systems/vehicle-audio.js`, `npm test` (18/18), and `git diff --check` passed.
+- Remaining: blur/visibility-change input behavior, corrupt-save handling, new-game confirmation and audio/quality settings are not fully checked. P03 and U04 remain partial.
+- Git: checkpoint pending review and automatic push.
