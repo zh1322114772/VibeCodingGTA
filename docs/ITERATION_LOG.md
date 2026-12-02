@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 080 — Verify vehicle repair and failed-engine recovery
+
+- **Base SHA:** `a189152` (Cycle 079 documentation confirmation checkpoint).
+- **Requirements:** V07, T01, E01, E02.
+- **Goal/result:** Exercise damage, performance loss, safe exit and repair for aircraft and boat, including a failed aircraft engine.
+- **Validation:** In the production preview, setup teleport placed the player at the airfield; actual E entered the plane and actual W drove it into the coastal water edge. The plane took water-impact damage, recovered to its last safe land point, and condition fell 100% → 75% (acceleration/top-speed factors 0.8375/0.9). Further real W presses, released between impacts to clear the crash input lock, reduced condition to 0%; throttle displayed `ENGINE STALLED · EXIT AND SERVICE`. Actual E exited to land and G service restored plane condition and performance to 100%/1.0. Screenshot `artifacts/playtests/cycle-080-aircraft-engine-stalled.png` was visually reviewed. The boat was then damaged 100% → 82% with actual E/W/D shoreline play; actual E exited on shore and G restored condition and performance to 100%/1.0. Screenshot `artifacts/playtests/cycle-080-boat-repaired.png` was visually reviewed. Browser console: 0 errors/warnings. `npm test` passes 43/43; syntax, diff and production-build checks pass.
+- **Limits/next:** V07's car, plane and boat damage/repair paths and failed-condition recovery now have live evidence. Test boat engine failure separately; save/reload persistence for plane/boat condition is not claimed. Broader vehicle collision and route coverage remain open. Bundle is 731.97 kB with Vite's existing >500 kB advisory.
+- **Git:** Evidence/documentation checkpoint will be automatically published after review.
+
 ## Cycle 079 — Extend condition feedback to aircraft and boats
 
 - **Base SHA:** `dd0950b` (Cycle 078 documentation confirmation checkpoint).

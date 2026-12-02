@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 080 — Aircraft and boat repair; failed-engine recovery
+
+- In the production preview, actual E entered the prop plane at the airfield. Actual W carried it into the water edge; the plane took damage and returned to its last safe land point. Condition dropped from 100% to 75%, and plane performance factors were 0.8375 acceleration / 0.9 top speed. Repeated actual W presses, released between impacts to reset the crash input lock, reduced condition to 0%; the HUD probe reported `ENGINE STALLED · EXIT AND SERVICE`. Actual E exited to land, and actual G restored plane condition and both performance factors to 100% / 1.0. The screenshot `artifacts/playtests/cycle-080-aircraft-engine-stalled.png` shows the plane at 0% condition and was visually reviewed.
+- The same context then used setup teleport to the causeway dock. Actual E/W/D damaged the boat to 82%; actual E exited onto the shore and G repaired it to 100%, with performance factors restored to 1.0. Screenshot `artifacts/playtests/cycle-080-boat-repaired.png` was visually reviewed.
+- `npm test` passes 43/43; `node --check` on `src/main.js` and the vehicle helper, `git diff --check`, and `npm run build` pass. Bundle is 731.97 kB with Vite's existing >500 kB advisory. Browser console: 0 errors and 0 warnings.
+- **Result/limits:** V07 acceptance is met for car, plane and boat damage/repair and failed-condition recovery. Boat engine failure as a separate scenario and aircraft/boat condition save/reload remain unverified.
+
 ## Cycle 079 — Aircraft and boat condition feedback
 
 - Unit coverage verifies aircraft/boat engine output degrades with condition and clamps condition to 0–100. In the production preview, setup teleport placed the player at the causeway dock; actual E boarded the boat, then actual W/D input carried it into the causeway shoreline. Boat condition dropped to 82%; its performance factors became 0.892 acceleration and 0.937 top speed. The vehicle condition HUD displayed 82% in the reviewed screenshot `artifacts/playtests/cycle-079-boat-condition-impact.png`.
