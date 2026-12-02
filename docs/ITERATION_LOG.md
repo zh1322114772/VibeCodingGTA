@@ -1236,3 +1236,13 @@
 - Limits: The staged checks validate mode switching and route display, not a completed flight/boat trip or destination arrival. U02 remains partial.
 - Next: Verify direct guidance in boat mode, exercise the route through real flight movement, then continue the remaining world, transport and acceptance gates.
 - Git: Feature/evidence checkpoint `fce11e2d09d5e61e78dac408113fcc76c113f05b` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records that verified SHA.
+
+## Cycle 052 — High altitude clearance for regional flight
+
+- Base SHA: `4bf494145c2b46bbac12d7b97b891b20ddf1aa98`.
+- Requirements: W05, T01, E01, E02.
+- Change: Replaced the aircraft's 95 m ceiling and 13 m/s climb with a 1,100 m flight ceiling and 22 m/s controlled climb. Extracted altitude stepping into `src/systems/aircraft-flight.mjs` for regression coverage.
+- Validation: `npm test` passes 28/28, including a 200 m sample of regional terrain and a >=100 m ceiling clearance assertion. Syntax checks and `git diff --check` pass. In a reloaded browser, real W/Space input took the plane from the runway to 262.8 m altitude while moving 929 m; the GPS distance decreased from 5.4 to 5.0 km, no collision/recovery occurred, and the console had 0 errors/warnings. Evidence: `artifacts/playtests/cycle-052-high-altitude-flight.png`.
+- Limits: This confirms climb above the former ceiling and a short regional flight, not the full-map out-and-back or broad terrain/skyline coverage. W05 remains partial.
+- Next: Fly across the full envelope and back, inspect mountain clearance and skyline, then continue open road, streaming and stability acceptance routes.
+- Git: Feature/evidence checkpoint `7fe1e4d001b22bce9c6ad7ff529d5b7143817775` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records that verified SHA.
