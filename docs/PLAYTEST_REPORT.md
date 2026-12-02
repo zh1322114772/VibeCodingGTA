@@ -235,3 +235,4 @@
 - The expanded-ocean texture now scrolls in two axes. `window.__environmentState()` reports its offset for development checks.
 - Playwright observed the offset advance from `[0.0112, 0.0223]` to `[0.0148, 0.0295]` in 1.2 seconds at a West Cape setup. Screenshot: `artifacts/playtests/cycle-022-animated-ocean.png`.
 - Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Existing player-boat wakes over expanded water, shore foam and other coast types remain unverified.
+- Git checkpoint `1f83b97a2b3e7020d8d73a5d636a462159420d21` was pushed to `origin/master` and confirmed by remote head lookup.

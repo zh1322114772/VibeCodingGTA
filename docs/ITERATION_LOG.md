@@ -933,3 +933,4 @@
 - Playwright: fresh page staged at West Cape; the offset advanced from `[0.0112, 0.0223]` to `[0.0148, 0.0295]` over 1.2 seconds, confirming continuous movement. Screenshot: `artifacts/playtests/cycle-022-animated-ocean.png`.
 - Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Water wakes already exist for the legacy player boat; they have not been verified over the new expanded ocean. Shore foam and multi-coast review remain open.
+- Git: checkpoint `1f83b97a2b3e7020d8d73a5d636a462159420d21` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
