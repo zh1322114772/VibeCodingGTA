@@ -871,3 +871,14 @@
 - **Limits:** This is a local terrain geometry fix, not a shore traversal, high-speed seam, camera collision or all-region terrain acceptance route. The timing sample is a single browser run; increased active terrain geometries at 420 chunks need continued bounded-streaming checks.
 - **Next:** Re-test core/coast continuity at safe interior offsets and complete the 20-site vegetation scoring; then inspect steep slope camera behavior and continue hub foundations.
 - **Git:** `9e74e5633b10a9b2fcb0dacab0b78f98375ceb98` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-01 / Cycle 017 — World-scale ground color variation
+
+- **Base SHA:** `217b4c3e1ed20e9cbb29aa91370dc66ad5494791`.
+- **Requirements:** A07, T01, T02, E01, E02.
+- **Change:** Added two deterministic, multi-scale world-coordinate variations to terrain vertex color. The broad variation breaks up large flat biome patches; the secondary wave adds smaller color shifts. This uses the existing vertex-color material and does not add a texture, mesh, pass or draw call.
+- **Validation:** `node --check src/main.js`, `npm test` (17/17) and `git diff --check` pass. Fresh Playwright at Pinewood and Westbrook reported 0 errors/warnings. Pinewood 120-frame sample measured 10.4 ms median, 11.2 ms p95 and 11.6 ms p99; 994 calls, 278,564 triangles, 496 geometries and 420 active chunks.
+- **Visual review:** `artifacts/playtests/cycle-017-pinewood-ground-variation.png` shows broader ground-color shifts while retaining the existing biome palette and vegetation. It remains a low-resolution vertex treatment; no detailed grass/soil/rock texture blend was added.
+- **Limits:** One representative frame set and one browser performance sample; no night/rain gallery or cross-biome texture review. Frame timings are not a hardware benchmark or soak.
+- **Next:** Continue terrain/vegetation quality work and foundations/storefront details; finish the 20-site visual score and test boundary continuity at safe offsets.
+- **Git:** feature checkpoint pending final review and automatic push.

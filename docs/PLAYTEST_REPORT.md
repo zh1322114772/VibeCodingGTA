@@ -184,3 +184,14 @@
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
 - Remaining: safe offset samples at the legacy core and coast, steep-slope camera collision, 20-site density scoring, and high-speed terrain seam routes remain unverified.
 - Git: checkpoint `9e74e5633b10a9b2fcb0dacab0b78f98375ceb98` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 017 — World-scale ground color variation
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=terrain-variation-v1`.
+- Scenarios: enter the city; stage at Pinewood and Westbrook; wait for the third-person camera to settle; inspect the terrain palette and sample 120 Pinewood frames.
+- Observed: broad terrain patches now show smooth, world-positioned color variation. Fresh page reported 0 console errors and 0 warnings.
+- Runtime: Pinewood sample measured 10.4 ms median, 11.2 ms p95 and 11.6 ms p99; 994 calls, 278,564 triangles, 496 geometries, 12 textures and 420 active chunks. Single browser sample, not a soak.
+- Visual review: `artifacts/playtests/cycle-017-pinewood-ground-variation.png`. This is vertex-color variation only; ground-level detail textures and smooth biome blending remain absent.
+- Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
+- Git: feature checkpoint pending review and automatic push.
