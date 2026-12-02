@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 096 — Westbrook School facade
+
+- Added school-specific windows, roof trim and framed entry geometry. The Cycle 095 setup view now shows the facade details; screenshot `artifacts/playtests/cycle-096-school-facade.png` visually reviewed. Build, syntax and diff checks pass; browser console 0 errors/warnings.
+- **Limits:** The facade is still basic. The school's existing public interior is labeled Farmstand Market and its interaction point does not align with the modeled entrance; the health-kit shop relies on that name. Those issues and normal-input approach remain open.
+
 ## Cycle 095 — Ground regional landmarks
 
 - A diagnostic ray identified the Westbrook overhead surface as the school landmark: its base was at y=29.423 m, 12 m above its y=17.423 m terrain elevation. Regional landmark geometry starts at local y=0, so its instance placement now uses terrain elevation rather than adding half its height. Development teleport also places the camera with the player.
