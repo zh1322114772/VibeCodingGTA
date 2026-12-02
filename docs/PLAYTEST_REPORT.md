@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 090 — Round wheels
+
+- Replaced parked vehicle box wheels with cylinder instances and made the player sedan's hubs visible. The player sedan screenshot `artifacts/playtests/cycle-090-round-wheels.png` was visually reviewed; actual E entered it and W changed the four wheel rotation values from 0 to -52.58 radians. Browser console: 0 errors/warnings; build and diff checks pass.
+- **Limits:** Close inspection of parked vehicles, wheel-ground contact and steering across classes remains. A trial deformation of the Westbrook grid still looked like a grid and was discarded.
+
 ## Cycle 089 — On-foot pace
 
 - Increased walk/run/sprint targets to 3/5/7 m/s. At the same Westbrook setup location, actual W input for two seconds moved 3.79 m before and 5.74 m after; Shift+W moved 9.61 m and Ctrl+W moved 13.42 m after the change. The test suite, production build and diff checks pass; browser console had 0 errors/warnings.
