@@ -814,5 +814,5 @@
 - **Validation:** `node --check src/main.js`, `node --check src/world/interiors.mjs`, `npm test` (16/16) and `git diff --check` passed. Playwright fresh load reported 0 errors and 0 warnings. With debug teleport used only to stage at each entrance, real E entered all 10 rooms, a held W reached each exit prompt, and real E returned to on-foot mode. The visit count persisted through a reload at 10/10. Screenshot: `artifacts/playtests/cycle-011-civic-interior.png`.
 - **Visual review:** Room shell, entrance, player, sign, rug, plants and lighting render. The stylized furnishings remain basic, and the sign is partly outside the captured camera frame; 25 landmark close-up samples and facade refinement remain.
 - **Limits:** This verifies the interior loop and saved visit list, not the full save system, landmarks' 25-place visual gate, or recovery from arbitrary stuck/water states. No normal-spawn walk to a remote entrance was claimed.
-- **Git:** checkpoint commit/push status pending synchronization with the latest GitHub spec commit.
+- **Git:** `4f64d379d0371a40578624d94023eb0ad510e9af` pushed successfully to `origin/master` and verified as the remote head.
 - **Next:** Review landmark silhouettes from player height and improve the camera/sign composition, then sample vegetation and settlement transitions across regions.
