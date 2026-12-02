@@ -1185,4 +1185,4 @@
 - Evidence: `artifacts/playtests/cycle-046-on-foot-sprint-mobile.png`, `artifacts/playtests/cycle-046-sprint-uphill.png`.
 - Limits: Touch action used Playwright pointer simulation, not a physical phone. Steps, constrained indoor turns, collision response at sprint speed and full walk/run/sprint/jump/landing animation quality remain untested; P01 and P05 remain partial.
 - Next: Test sprint collision on slopes and near walls; continue the open cross-region route and visual gates.
-- Git: verified feature checkpoint pending.
+- Git: feature checkpoint `bbbd9ba0be81a3bbf77c9acc3da72de874593b44` and uphill-evidence checkpoint `d5cff94237b006eb87ab131c58715e92da78e7aa` pushed to `origin/master`; GitHub search confirmed the latest SHA.
