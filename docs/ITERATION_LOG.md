@@ -1083,3 +1083,13 @@
 - Limits: U03 remains partial: the mission check used seeded save data rather than a mission played to completion; discovery/interior reload needs an end-to-end browser check. Currency, settings, owned/last-used vehicles and sparse world changes are not implemented. Periodic writes only capture a safe on-foot state, so time spent in vehicles/interiors resumes from the prior safe foot save. Weather is clock-driven and is not falsely claimed as saved. U04 still lacks New Game confirmation and audio/quality settings.
 - Next: Add settings and New Game flow; test mission restore and discovery/interior reload end to end, then continue collision, streaming and world visual gates.
 - Git: feature checkpoint `681482e0d351c777a4362c304e707d3f02874f59` pushed normally to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 037 - Audio and quality settings, new game reset
+
+- Base SHA: `3f57ba44abd9d295e32c25c4176bbb5ffde9e545`.
+- Requirements: U03, U04, T01, T05, E01, E02.
+- Change: Added a start-menu and pause-menu settings panel with vehicle-audio volume and Low/Medium/High visual presets. Volume scales the vehicle-audio master gain; quality changes render resolution, shadows and vegetation detail radii while keeping world coordinates/layout unchanged. Preferences persist immediately under a separate versioned key and are copied into normal progress saves. A confirmed New Game reset clears progress, discoveries and interior visits while preserving settings.
+- Validation: `npm test` passes 23/23, including settings defaults, bounds and invalid-preset normalization. Syntax checks and `git diff --check` passed. Playwright changed volume to 35% and quality to Low, verified 0.85 pixel ratio and shadows off, reloaded and confirmed settings restoration. Pause-menu selection switched to High and Resume worked. New Game cancel kept progress; confirming returned to “Enter the city”, removed the progress save, and retained settings. Fresh console check: 0 errors / 0 warnings. Screenshot: `artifacts/playtests/cycle-037-settings.png`.
+- Limits: U04 remains partial: control remapping, camera sensitivity, reduced motion and a broader controls/settings page are open. T05 still needs same-world/gameplay and performance comparisons at all quality levels on multiple regions/devices. Audio volume presently governs vehicle audio only; there is no music or ambience mix.
+- Next: Verify discovery and interior visits through normal gameplay and reload; then continue T05 quality comparisons, collision/streaming and world visual gates.
+- Git: implementation is local pending final review and push.

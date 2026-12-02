@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAVE_KEY, SAVE_VERSION, SaveSystem } from '../src/systems/save.mjs';
+import { DEFAULT_SETTINGS, SAVE_KEY, SAVE_VERSION, SaveSystem } from '../src/systems/save.mjs';
 
 class MemoryStorage {
   values = new Map();
@@ -17,6 +17,7 @@ const state = {
   discoveries: ['Pier Lights', 'Pier Lights'],
   visitedInteriors: ['hotel'],
   mission: { kind: 'coast', started: true, completed: false, destination: { x: 20, z: 30 }, objectiveName: 'Palm Heights' },
+  settings: { vehicleVolume: 35, quality: 'high' },
 };
 
 test('versioned save round-trips safe location and progress', () => {
@@ -31,7 +32,16 @@ test('versioned save round-trips safe location and progress', () => {
   assert.deepEqual(loaded.save.player, state.player);
   assert.deepEqual(loaded.save.discoveries, ['Pier Lights']);
   assert.equal(loaded.save.mission.kind, 'coast');
+  assert.deepEqual(loaded.save.settings, state.settings);
   assert.equal('rainy' in loaded.save, false);
+});
+
+test('legacy saves receive safe settings defaults and malformed settings are normalized', () => {
+  const storage = new MemoryStorage();
+  new SaveSystem({ storage }).write({ ...state, settings: undefined });
+  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, DEFAULT_SETTINGS);
+  new SaveSystem({ storage }).write({ ...state, settings: { vehicleVolume: 180, quality: 'ultra' } });
+  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, quality: 'medium' });
 });
 
 test('save rejects a different world or out-of-bounds location without deleting the record', () => {

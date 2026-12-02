@@ -7,6 +7,7 @@ export class VehicleAudioSystem {
     this.horn = null;
     this.lastHornAt = 0;
     this.hornCount = 0;
+    this.volume = 1;
   }
 
   initialize() {
@@ -14,7 +15,7 @@ export class VehicleAudioSystem {
     this.context = new this.AudioContextType();
 
     this.master = this.context.createGain();
-    this.master.gain.value = .72;
+    this.master.gain.value = .72 * this.volume;
     this.master.connect(this.context.destination);
     this.voices.car = this.createVoice('sawtooth', 220, 42, 1.85, .045);
     this.voices.plane = this.createVoice('sawtooth', 620, 92, 3.2, .028);
@@ -60,6 +61,12 @@ export class VehicleAudioSystem {
 
   resume() {
     if (this.context?.state === 'suspended') this.context.resume().catch(() => {});
+  }
+
+  setVolume(value) {
+    this.volume = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 1));
+    if (this.master && this.context) this.master.gain.setTargetAtTime(.72 * this.volume, this.context.currentTime, .04);
+    return this.volume;
   }
 
   honk() {

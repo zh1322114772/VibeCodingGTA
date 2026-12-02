@@ -1,5 +1,7 @@
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'vibecodinggta-save';
+export const SETTINGS_KEY = 'vibecodinggta-settings-v1';
+export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, quality: 'medium' });
 
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;
@@ -29,6 +31,14 @@ function cleanMission(value) {
   };
 }
 
+export function normalizeSettings(value) {
+  const vehicleVolume = Number.isFinite(value?.vehicleVolume)
+    ? Math.round(Math.max(0, Math.min(100, value.vehicleVolume)))
+    : DEFAULT_SETTINGS.vehicleVolume;
+  const quality = ['low', 'medium', 'high'].includes(value?.quality) ? value.quality : DEFAULT_SETTINGS.quality;
+  return { vehicleVolume, quality };
+}
+
 export function normalizeSave(value, expected = {}) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return { save: null, issue: 'malformed' };
   if (value.version !== SAVE_VERSION) return { save: null, issue: 'version' };
@@ -51,6 +61,7 @@ export function normalizeSave(value, expected = {}) {
       discoveries: cleanNames(value.discoveries),
       visitedInteriors: cleanNames(value.visitedInteriors),
       mission: cleanMission(value.mission),
+      settings: normalizeSettings(value.settings),
     },
   };
 }
@@ -93,6 +104,7 @@ export class SaveSystem {
       discoveries: state.discoveries,
       visitedInteriors: state.visitedInteriors,
       mission: state.mission,
+      settings: state.settings,
     };
     const normalized = normalizeSave(value, { worldId: state.worldId, worldSeed: state.worldSeed });
     if (!normalized.save) return { ok: false, issue: normalized.issue };
