@@ -61,4 +61,4 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | T04 | Not run | No streaming eviction/return cycle. |
 | T05 | Not run | Quality presets not tested. |
 | E01 | Partial | Cycles 000–014 document incremental implementation, passing tests, live Playwright input, screenshots and visual review. Full spec gates and repeated remote gameplay routes remain. |
-| E02 | Partial | Verified checkpoints through Cycle 017 were pushed and confirmed as `origin/master`; Cycle 018 will be pushed after its verified checkpoint is committed. Continue publishing future milestones and record final evidence. |
+| E02 | Partial | Cycle 018 checkpoint `f6e68a920adf246fe23edb49028456e99634366c` was pushed and confirmed as `origin/master`; continue publishing future milestones and record final evidence. |

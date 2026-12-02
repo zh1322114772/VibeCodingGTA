@@ -892,3 +892,4 @@
 - Retest: teleport setup at local (-830, 0) reported y=0.38 m; real D input moved through the boundary to (-806.51, 0) and then (-793.43, 0) without dropping. Fresh reload reported 0 console errors and 0 warnings.
 - Visual review: `artifacts/playtests/cycle-018-core-seam-fixed.png`.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
+- Git: checkpoint `f6e68a920adf246fe23edb49028456e99634366c` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

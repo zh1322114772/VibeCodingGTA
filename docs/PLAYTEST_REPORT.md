@@ -203,3 +203,4 @@
 - After extending the plane to the mask edge and easing regional elevation over 180 m, real D input walked from x=-830 through x=-793.43 without a fall. Player y changed from 0.38 m at setup to the legacy floor at 0 m.
 - Fresh reload: 0 console errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-018-core-seam-fixed.png`.
 - `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed. This validates the west-edge crossing only; other legacy boundaries, shoreline transitions, high-speed seams and soak remain open.
+- Git checkpoint `f6e68a920adf246fe23edb49028456e99634366c` was pushed to `origin/master` and confirmed by remote head lookup.
