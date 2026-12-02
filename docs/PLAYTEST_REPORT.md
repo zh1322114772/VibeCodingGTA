@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 071 — Give the starter sedan responsive wheels and brake lamps
+
+- **Change:** Replaced the sedan's static wheel meshes with wheel assemblies that can spin and steer. Added rear brake lamps that brighten while braking or reversing; left automatic headlights and the existing tail lamps intact.
+- **Validation:** `node --check src/main.js`, `npm test` (35/35), production build and `git diff --check` passed. In the production preview, continued from normal spawn, entered the car with E and held W for 1.2 s; the car moved from x=8 to x=20.09 and the wheel assemblies rotated to -0.60 rad. A/D steering plus Space braking over the next 0.5 s produced front-wheel steering of 0.42 rad, brake-lamp emissive intensity 2.8 (idle is 0.12), and the car continued braking to about 6 km/h. Screenshot `artifacts/playtests/cycle-071-car-controls.png` was reviewed: the headlights illuminate the street and the sedan reads clearly at night, though wheel detail has low contrast in this angle.
+- **Result/limits:** V04 is Partial; lights, wheel motion, steering and braking now have live evidence. Horn/audio and the other vehicle classes remain untested. V01 remains Fail because the project still has only one road-vehicle class.
+
 ## Cycle 070 — Aircraft and boat duration routes
 
 - **Aircraft:** In the production preview, boarded the plane and used actual W/Space input to take off. Held a continuous W+A flight route while sampling position, altitude, mode and recovery toast every 100 ms. Over 308.4 seconds, integrated distance was 17,878 m; altitude stayed between 229.3 m and 229.3 m, the player remained in aircraft mode, and no recovery occurred. This verifies V08's five-minute aircraft category; it does not assess landing quality.
