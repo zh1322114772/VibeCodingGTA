@@ -161,6 +161,7 @@ export function planDirectRoute(origin, destination) {
     edgeIds: Object.freeze([]),
     distanceMeters: Math.hypot(target[0] - origin.x, target[1] - origin.z),
     guidanceMode: 'direct',
+    origin: Object.freeze([origin.x, origin.z]),
     points: Object.freeze([[origin.x, origin.z], target].map(point => Object.freeze(point))),
   });
 }
@@ -257,18 +258,46 @@ export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regio
     offRoadMeters: originSnap.distance + destinationSnap.distance,
     originAccessMeters: originSnap.distance,
     destinationAccessMeters: destinationSnap.distance,
+    origin: Object.freeze([origin.x, origin.z]),
     points: Object.freeze(compact.map(point => Object.freeze(point))),
   });
 }
 
 /** Describe the next useful road action without treating sampled curve points as turns. */
-export function getNextRouteInstruction(route) {
+export function getNextRouteInstruction(route, heading = null) {
   if (!route?.points?.length || !Number.isFinite(route.distanceMeters)) return null;
   if (route.distanceMeters <= 30) return { type: 'arrive', distanceMeters: route.distanceMeters };
   if (route.guidanceMode === 'direct') return { type: 'direct', distanceMeters: route.distanceMeters };
-  if (route.originAccessMeters > 8) return { type: 'join-road', distanceMeters: route.originAccessMeters };
+
+  const alignment = (from, to) => {
+    if (!Number.isFinite(heading) || !from || !to) return null;
+    const dx = to[0] - from[0];
+    const dz = to[1] - from[1];
+    if (Math.hypot(dx, dz) < 1) return null;
+    // Vehicle yaw points along (-sin(yaw), -cos(yaw)) in world coordinates.
+    const targetHeading = Math.atan2(-dx, -dz);
+    const delta = Math.atan2(Math.sin(targetHeading - heading), Math.cos(targetHeading - heading));
+    if (Math.abs(delta) < Math.PI / 4) return null;
+    return { turnType: delta > 0 ? 'left' : 'right', turnDegrees: Math.round(Math.abs(delta) * 180 / Math.PI) };
+  };
+  const accessPoint = route.origin && route.points.length > 1 && Math.hypot(route.points[0][0] - route.origin[0], route.points[0][1] - route.origin[1]) < 1
+    ? route.points[1]
+    : route.points[0];
+
+  if (route.originAccessMeters > 8) {
+    const turn = alignment(route.origin, accessPoint);
+    return { type: 'join-road', distanceMeters: route.originAccessMeters, ...turn };
+  }
 
   const points = route.points;
+  if (route.originAccessMeters > 2) {
+    const turn = alignment(route.origin, accessPoint);
+    if (turn) return { type: 'join-road', distanceMeters: route.originAccessMeters, ...turn };
+  } else if (points.length > 1) {
+    const turn = alignment(points[0], points[1]);
+    if (turn) return { type: 'align', distanceMeters: 0, ...turn };
+  }
+
   let distanceToPoint = 0;
   const firstTurnIndex = route.originAccessMeters > 0.5 ? 2 : 1;
   for (let i = 1; i < points.length - 1; i += 1) {
@@ -282,7 +311,9 @@ export function getNextRouteInstruction(route) {
       const angle = Math.atan2(cross(incomingX, incomingZ, outgoingX, outgoingZ), incomingX * outgoingX + incomingZ * outgoingZ);
       if (Math.abs(angle) >= Math.PI / 5) {
         return {
-          type: angle > 0 ? 'left' : 'right',
+          // World Z is reflected from the legacy car controls, so the map-plane
+          // cross product has the opposite steering label in the vehicle.
+          type: angle > 0 ? 'right' : 'left',
           distanceMeters: Math.round((distanceToPoint + incomingLength) / 10) * 10,
           turnDegrees: Math.round(Math.abs(angle) * 180 / Math.PI),
         };
