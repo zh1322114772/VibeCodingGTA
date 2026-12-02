@@ -881,4 +881,4 @@
 - **Visual review:** `artifacts/playtests/cycle-017-pinewood-ground-variation.png` shows broader ground-color shifts while retaining the existing biome palette and vegetation. It remains a low-resolution vertex treatment; no detailed grass/soil/rock texture blend was added.
 - **Limits:** One representative frame set and one browser performance sample; no night/rain gallery or cross-biome texture review. Frame timings are not a hardware benchmark or soak.
 - **Next:** Continue terrain/vegetation quality work and foundations/storefront details; finish the 20-site visual score and test boundary continuity at safe offsets.
-- **Git:** feature checkpoint pending final review and automatic push.
+- **Git:** `a394ff6907de8bb959bb701c9708124eb25159a1` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

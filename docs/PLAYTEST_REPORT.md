@@ -194,4 +194,4 @@
 - Runtime: Pinewood sample measured 10.4 ms median, 11.2 ms p95 and 11.6 ms p99; 994 calls, 278,564 triangles, 496 geometries, 12 textures and 420 active chunks. Single browser sample, not a soak.
 - Visual review: `artifacts/playtests/cycle-017-pinewood-ground-variation.png`. This is vertex-color variation only; ground-level detail textures and smooth biome blending remain absent.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
-- Git: feature checkpoint pending review and automatic push.
+- Git: checkpoint `a394ff6907de8bb959bb701c9708124eb25159a1` pushed to `origin/master` and verified by remote head lookup.
