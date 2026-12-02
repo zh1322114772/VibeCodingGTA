@@ -1153,3 +1153,13 @@
 - Limits: Tested through Playwright device emulation rather than a physical phone; other resolutions and HUD states remain open. P05 remains partial.
 - Next: Continue world traversal, visual scoring and quality/performance gates.
 - Git: feature checkpoint `1fb89b5f2c28c8470c6120a551bbd4457f8d3e26` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 044 - Northern Range slope traversal
+
+- Base SHA: `c4cf847f9fbd753f88890991d75b90b4abe0a923`.
+- Requirements: P01, P02, T01, E01, E02.
+- Goal: Sample actual on-foot movement and camera behavior on a Northern Range slope.
+- Validation: Sampled an 81-point local terrain grid; the steepest neighbor in the sample was 25.5% grade (~14.3°) across 5 m. From (989, 4069), real D input moved 5.76 m downhill while terrain height fell 1.40 m. Real A input climbed 5.85 m uphill while height rose 1.49 m. The third-person camera followed to the new elevation. `npm test` passes 23/23, syntax checks and `git diff --check` passed, and Playwright reported 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-044-northern-slope.png`.
+- Observation: This route did not reveal a slope traversal or camera failure. It samples one moderate hillside and does not cover steps, steep faces, walls, collisions, run/jump transitions or vehicle cameras.
+- Next: Continue cross-region traversal and visual scoring; return to steeper-slope, steps and wall-intersection checks.
+- Git: evidence and acceptance update checkpoint pending publication.
