@@ -229,3 +229,9 @@
 - Real D input walked 15.69 m inland; terrain height rose from 3.553 m to 3.602 m. Fresh page reported 0 errors/warnings. Coastal frame: 916 calls, 146,926 triangles, 308 geometries, 14 textures.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. East coast, Starfish, lake margins, wake and foam behavior, and high-speed/soak checks remain open.
 - Git checkpoint `aa72af79e140654adef0d97f14a0d7bdbc94d1a0` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 022 — Expanded ocean animation
+
+- The expanded-ocean texture now scrolls in two axes. `window.__environmentState()` reports its offset for development checks.
+- Playwright observed the offset advance from `[0.0112, 0.0223]` to `[0.0148, 0.0295]` in 1.2 seconds at a West Cape setup. Screenshot: `artifacts/playtests/cycle-022-animated-ocean.png`.
+- Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Existing player-boat wakes over expanded water, shore foam and other coast types remain unverified.

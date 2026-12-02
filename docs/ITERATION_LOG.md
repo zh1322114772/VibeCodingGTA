@@ -925,3 +925,11 @@
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Remaining: inspect east coast, Starfish and lake edges; add shoreline foam and assess boat wakes/water animation; perform high-speed coast crossings and longer streaming soak.
 - Git: checkpoint `aa72af79e140654adef0d97f14a0d7bdbc94d1a0` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 022 — Expanded ocean animation
+
+- Date: 2026-12-01 (America/New_York)
+- Change: scroll the shared expanded-ocean texture on two axes at a subtle rate, matching the established motion of the legacy city water. The development environment diagnostic now exposes the expanded-water UV offset.
+- Playwright: fresh page staged at West Cape; the offset advanced from `[0.0112, 0.0223]` to `[0.0148, 0.0295]` over 1.2 seconds, confirming continuous movement. Screenshot: `artifacts/playtests/cycle-022-animated-ocean.png`.
+- Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Water wakes already exist for the legacy player boat; they have not been verified over the new expanded ocean. Shore foam and multi-coast review remain open.
