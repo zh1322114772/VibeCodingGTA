@@ -78,6 +78,37 @@ export class MissionSystem {
     this.element.classList.add('show');
   }
 
+  serialize() {
+    if (!this.started) return null;
+    return {
+      kind: this.kind,
+      started: this.started,
+      completed: this.completed,
+      destination: { x: this.destination.x, z: this.destination.z },
+      objectiveName: this.objectiveName,
+      title: this.title.textContent,
+      detail: this.detail.textContent,
+      state: this.state.textContent,
+    };
+  }
+
+  restore(saved) {
+    if (!saved || !saved.started || !saved.destination) return false;
+    const kinds = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail']);
+    if (!kinds.has(saved.kind) || !Number.isFinite(saved.destination.x) || !Number.isFinite(saved.destination.z)) return false;
+    this.kind = saved.kind;
+    this.started = true;
+    this.completed = Boolean(saved.completed);
+    this.destination = { x: saved.destination.x, z: saved.destination.z };
+    this.objectiveName = typeof saved.objectiveName === 'string' ? saved.objectiveName.slice(0, 80) : '';
+    this.title.textContent = typeof saved.title === 'string' ? saved.title.slice(0, 160) : 'SAVED ACTIVITY';
+    this.detail.textContent = typeof saved.detail === 'string' ? saved.detail.slice(0, 160) : '';
+    this.state.textContent = typeof saved.state === 'string' ? saved.state.slice(0, 160) : this.completed ? 'ACTIVITY COMPLETE' : 'ACTIVE ACTIVITY';
+    if (this.distance) this.distance.textContent = '';
+    this.element.classList.add('show');
+    return true;
+  }
+
   update(position, { inBoat = false, inPlane = false } = {}) {
     if (!this.started || this.completed) return;
     if (this.kind === 'boatRun' && !inBoat) {

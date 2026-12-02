@@ -1,0 +1,114 @@
+export const SAVE_VERSION = 1;
+export const SAVE_KEY = 'vibecodinggta-save';
+
+const MAX_COLLECTION_ITEMS = 500;
+const MAX_TEXT_LENGTH = 160;
+const MISSION_KINDS = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail']);
+
+function cleanNames(value) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter(name => typeof name === 'string' && name.length > 0 && name.length <= 80))]
+    .slice(0, MAX_COLLECTION_ITEMS);
+}
+
+function cleanMission(value) {
+  if (value == null) return null;
+  if (!value || typeof value !== 'object' || !MISSION_KINDS.has(value.kind)) return null;
+  const destination = value.destination;
+  if (!destination || !Number.isFinite(destination.x) || !Number.isFinite(destination.z)) return null;
+  const text = key => typeof value[key] === 'string' ? value[key].slice(0, MAX_TEXT_LENGTH) : '';
+  return {
+    kind: value.kind,
+    started: Boolean(value.started),
+    completed: Boolean(value.completed),
+    destination: { x: destination.x, z: destination.z },
+    objectiveName: text('objectiveName'),
+    title: text('title'),
+    detail: text('detail'),
+    state: text('state'),
+  };
+}
+
+export function normalizeSave(value, expected = {}) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { save: null, issue: 'malformed' };
+  if (value.version !== SAVE_VERSION) return { save: null, issue: 'version' };
+  if (typeof value.worldId !== 'string' || value.worldId !== expected.worldId
+    || value.worldSeed !== expected.worldSeed) return { save: null, issue: 'world' };
+  const player = value.player;
+  if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.z)) return { save: null, issue: 'location' };
+  const bounds = expected.bounds;
+  if (bounds && (player.x < bounds.minX || player.x > bounds.maxX || player.z < bounds.minZ || player.z > bounds.maxZ)) {
+    return { save: null, issue: 'location' };
+  }
+  return {
+    issue: null,
+    save: {
+      version: SAVE_VERSION,
+      worldId: value.worldId,
+      worldSeed: value.worldSeed,
+      savedAt: Number.isFinite(value.savedAt) ? value.savedAt : 0,
+      player: { x: player.x, z: player.z },
+      discoveries: cleanNames(value.discoveries),
+      visitedInteriors: cleanNames(value.visitedInteriors),
+      mission: cleanMission(value.mission),
+    },
+  };
+}
+
+export class SaveSystem {
+  constructor({ storage, key = SAVE_KEY, now = Date.now } = {}) {
+    this.key = key;
+    this.now = now;
+    this.issue = null;
+    if (storage !== undefined) this.storage = storage;
+    else {
+      try { this.storage = globalThis.localStorage; }
+      catch { this.storage = null; }
+    }
+  }
+
+  load(expected) {
+    this.issue = null;
+    if (!this.storage) return { save: null, issue: 'unavailable' };
+    let serialized;
+    try { serialized = this.storage.getItem(this.key); }
+    catch { this.issue = 'unavailable'; return { save: null, issue: this.issue }; }
+    if (serialized == null) return { save: null, issue: null };
+    let value;
+    try { value = JSON.parse(serialized); }
+    catch { this.issue = 'malformed'; return { save: null, issue: this.issue }; }
+    const result = normalizeSave(value, expected);
+    this.issue = result.issue;
+    return result;
+  }
+
+  write(state) {
+    if (!this.storage) return { ok: false, issue: 'unavailable' };
+    const value = {
+      version: SAVE_VERSION,
+      worldId: state.worldId,
+      worldSeed: state.worldSeed,
+      savedAt: this.now(),
+      player: state.player,
+      discoveries: state.discoveries,
+      visitedInteriors: state.visitedInteriors,
+      mission: state.mission,
+    };
+    const normalized = normalizeSave(value, { worldId: state.worldId, worldSeed: state.worldSeed });
+    if (!normalized.save) return { ok: false, issue: normalized.issue };
+    try {
+      this.storage.setItem(this.key, JSON.stringify(normalized.save));
+      this.issue = null;
+      return { ok: true, save: normalized.save };
+    } catch {
+      this.issue = 'quota';
+      return { ok: false, issue: this.issue };
+    }
+  }
+
+  clear() {
+    if (!this.storage) return { ok: false, issue: 'unavailable' };
+    try { this.storage.removeItem(this.key); this.issue = null; return { ok: true }; }
+    catch { this.issue = 'unavailable'; return { ok: false, issue: this.issue }; }
+  }
+}

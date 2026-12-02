@@ -1073,3 +1073,13 @@
 - Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
 - Remaining: slope/step routes, blocked locomotion, and distinct walk/run/landing transitions need more playtesting; P01 remains partial.
 - Git: checkpoint e3e4ad39d30336c97db580698ca6e3307d279536 pushed to origin/master and confirmed with `git ls-remote`.
+
+## 2026-12-02 / Cycle 036 - Versioned progress saves
+
+- Base SHA: `25bfcc8d50c4165b0cf9010127c4b71e8122e772`.
+- Requirements: U03, U04, T01, E01, E02.
+- Change: Added a versioned localStorage save scoped to world ID and seed. It records the player's last safe on-foot location, scenic discoveries, visited public interiors, and mission state; the existing discovery/interior keys continue to load and are left intact. Safe intervals, pause entry and page exit trigger saves. The menu offers Continue when a compatible save exists. Invalid, incompatible and unavailable storage gets a recovery message; quota errors are caught and surfaced. Mission restore limits text and assigns it with `textContent`.
+- Validation: `npm test` passes 22/22, including save round-trip, wrong-world/out-of-bounds, malformed JSON preservation, quota and unavailable storage cases. Node syntax checks and `git diff --check` passed. Playwright saved at (60,220) on Escape pause and restored the same position after reload; the button read “Continue city”. A separately seeded valid coast mission restored its objective title, detail and target. A malformed save showed “Save data is unreadable; starting in the city” and remained intact. Fresh browser reported 0 errors and 0 warnings. Screenshots: `artifacts/playtests/cycle-036-save-reload.png`, `artifacts/playtests/cycle-036-save-mission.png`; pause evidence: `artifacts/playtests/cycle-036-save-pause.png`.
+- Limits: U03 remains partial: the mission check used seeded save data rather than a mission played to completion; discovery/interior reload needs an end-to-end browser check. Currency, settings, owned/last-used vehicles and sparse world changes are not implemented. Periodic writes only capture a safe on-foot state, so time spent in vehicles/interiors resumes from the prior safe foot save. Weather is clock-driven and is not falsely claimed as saved. U04 still lacks New Game confirmation and audio/quality settings.
+- Next: Add settings and New Game flow; test mission restore and discovery/interior reload end to end, then continue collision, streaming and world visual gates.
+- Git: implementation is local pending final review and push.

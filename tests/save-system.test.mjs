@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SAVE_KEY, SAVE_VERSION, SaveSystem } from '../src/systems/save.mjs';
+
+class MemoryStorage {
+  values = new Map();
+  getItem(key) { return this.values.get(key) ?? null; }
+  setItem(key, value) { this.values.set(key, String(value)); }
+  removeItem(key) { this.values.delete(key); }
+}
+
+const context = { worldId: 'test-world', worldSeed: 'seed-1', bounds: { minX: -100, maxX: 100, minZ: -100, maxZ: 100 } };
+const state = {
+  worldId: context.worldId,
+  worldSeed: context.worldSeed,
+  player: { x: 12, z: -34 },
+  discoveries: ['Pier Lights', 'Pier Lights'],
+  visitedInteriors: ['hotel'],
+  mission: { kind: 'coast', started: true, completed: false, destination: { x: 20, z: 30 }, objectiveName: 'Palm Heights' },
+};
+
+test('versioned save round-trips safe location and progress', () => {
+  const storage = new MemoryStorage();
+  const writer = new SaveSystem({ storage, now: () => 1234 });
+  assert.equal(writer.write(state).ok, true);
+  const stored = JSON.parse(storage.getItem(SAVE_KEY));
+  assert.equal(stored.version, SAVE_VERSION);
+  assert.equal(stored.savedAt, 1234);
+  const loaded = new SaveSystem({ storage }).load(context);
+  assert.equal(loaded.issue, null);
+  assert.deepEqual(loaded.save.player, state.player);
+  assert.deepEqual(loaded.save.discoveries, ['Pier Lights']);
+  assert.equal(loaded.save.mission.kind, 'coast');
+  assert.equal('rainy' in loaded.save, false);
+});
+
+test('save rejects a different world or out-of-bounds location without deleting the record', () => {
+  const storage = new MemoryStorage();
+  new SaveSystem({ storage }).write(state);
+  const original = storage.getItem(SAVE_KEY);
+  assert.equal(new SaveSystem({ storage }).load({ ...context, worldSeed: 'other-seed' }).issue, 'world');
+  assert.equal(storage.getItem(SAVE_KEY), original);
+  const invalid = { ...state, player: { x: 101, z: 0 } };
+  assert.equal(new SaveSystem({ storage }).write(invalid).ok, true);
+  assert.equal(new SaveSystem({ storage }).load(context).issue, 'location');
+});
+
+test('malformed JSON is reported and left intact for recovery', () => {
+  const storage = new MemoryStorage();
+  storage.setItem(SAVE_KEY, '{broken');
+  const result = new SaveSystem({ storage }).load(context);
+  assert.equal(result.issue, 'malformed');
+  assert.equal(storage.getItem(SAVE_KEY), '{broken');
+});
+
+test('quota and unavailable storage fail without throwing', () => {
+  const quotaStorage = { getItem: () => null, setItem: () => { throw new Error('quota'); }, removeItem() {} };
+  assert.deepEqual(new SaveSystem({ storage: quotaStorage }).write(state), { ok: false, issue: 'quota' });
+  assert.equal(new SaveSystem({ storage: null }).load(context).issue, 'unavailable');
+});
