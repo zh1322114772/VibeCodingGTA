@@ -7,7 +7,7 @@
 - **Change:** Save data now optionally stores the last road vehicle's class, location, yaw and condition. Driving autosaves retain a safe side-exit player point; Continue restores the vehicle only when its class, land location and nearby building/tree clearance are valid. Existing version-1 saves without a vehicle record still normalize to the default behavior.
 - **Validation:** `npm test` passes 38/38; production build and `git diff --check` pass. Save-schema tests cover round-trip, invalid classes, out-of-bounds positions, condition clamping and old saves. In the production preview, selected Sports car, entered with E, saved with Escape while driving, reloaded and continued. The saved vehicle remained at `(8,120)` with its Sports class and condition; the player restored on foot at `(8,117.4494)`. Browser console: 0 errors/warnings. Screenshot `artifacts/playtests/cycle-073-persisted-sports-car.png` was reviewed. Build emits the existing large-chunk advisory; main JS is 722.60 kB.
 - **Limits/next:** V03 is Partial until runtime persistence of a damaged vehicle and entry into stopped NPC vehicles are verified. The six-class vehicle slot and distributed fleet requirements remain open under V01.
-- **Git:** Persistence checkpoint will be committed and pushed to `origin/master`, then API-confirmed under the automatic publishing rule.
+- **Git:** Persistence checkpoint `2c7533d31c0a65ed6623593b7de86425f2eea147` was pushed to `origin/master` and confirmed through the GitHub API under the automatic publishing rule.
 
 ## Cycle 072 — Add a selectable road-vehicle class roster
 
