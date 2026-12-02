@@ -559,6 +559,21 @@ test('ten named public interiors have unique, land-accessible entrances', () => 
   }
 });
 
+test('Westbrook school door and Golden Valley first-aid service match their landmarks', () => {
+  const school = PUBLIC_INTERIORS.find(interior => interior.regionId === 'westbrook');
+  const landmark = LANDMARKS.find(item => item.id === school.landmarkId);
+  assert.equal(school.name, 'Westbrook School Hall');
+  assert.equal(school.service, null);
+  assert.equal(school.entrance[0], landmark.center[0]);
+  assert.equal(school.entrance[1], landmark.center[1] - landmark.depth / 2 - 2);
+  assert.deepEqual(school.direction, [0, -1]);
+  const shops = PUBLIC_INTERIORS.filter(interior => interior.service === 'first-aid');
+  assert.equal(shops.length, 1);
+  assert.equal(shops[0].regionId, 'golden-valley');
+  assert.equal(shops[0].name, 'Farmstand Market');
+  assert.equal(shops[0].landmarkName, 'Golden Valley Farmstand');
+});
+
 test('regional parcels provide forty deterministic facade and roof combinations', () => {
   const facades = new Set(BUILDING_PARCELS.map(parcel => parcel.facadeVariant));
   const roofs = new Set(BUILDING_PARCELS.map(parcel => parcel.roofVariant));

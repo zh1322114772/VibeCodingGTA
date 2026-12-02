@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 097 — School and first-aid interaction
+
+- The Westbrook school interior now has the correct name and a centered facade interaction point; Golden Valley Farmstand now provides first aid. Existing interior IDs remain unchanged. With setup teleport, actual E entered Westbrook School Hall; an actual H purchase at the Golden Valley entrance restored 62%/$100 to 100%/$40 and saved both values. Screenshot `artifacts/playtests/cycle-097-farmstand-service.png` was visually reviewed. Test suite/build/syntax/diff pass; console 0 errors/warnings.
+- **Limits:** Normal travel and reload after the relocated purchase were not tested. The farmstand entrance still lacks a convincing doorway and access path; school camera/approach and other interior alignments remain open.
+
 ## Cycle 096 — Westbrook School facade
 
 - Added school-specific windows, roof trim and framed entry geometry. The Cycle 095 setup view now shows the facade details; screenshot `artifacts/playtests/cycle-096-school-facade.png` visually reviewed. Build, syntax and diff checks pass; browser console 0 errors/warnings.

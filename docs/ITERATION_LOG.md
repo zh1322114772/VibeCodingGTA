@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 097 — Align school interior and first-aid shop
+
+- **Base SHA:** `1aabde5` (Cycle 096 documentation confirmation).
+- **Change:** Renamed the Westbrook interior to School Hall and placed its interaction point two meters outside the centered school doorway. The Golden Valley farmstand now hosts Farmstand Market and first aid, identified by a service field rather than its display name. Existing interior IDs remain unchanged. Restored dollar signs in service feedback.
+- **Evidence:** The test suite checks school doorway coordinates, stable region assignments and the unique first-aid service; tests, build, syntax and diff checks pass. Setup teleport to the school interaction point followed by actual E entered Westbrook School Hall. A setup save at 62%/$100, teleport to Golden Valley and actual H produced 100%/$40 and saved both. Screenshot `artifacts/playtests/cycle-097-farmstand-service.png` visually reviewed; browser console: 0 errors/warnings.
+- **Limits:** These interactions used setup teleport rather than normal travel. The farmstand entrance still appears as open ground beside plain buildings and needs an authored doorway, access path and visual redesign. School camera and normal approach, other interior entrances, and shop reload after relocation remain unverified.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 096 — Add Westbrook School facade
 
 - **Base SHA:** `0eda8c8` (Cycle 095 documentation confirmation).
