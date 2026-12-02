@@ -127,4 +127,15 @@
 - Visual review: `artifacts/playtests/cycle-010-civic-landmark.png` and `artifacts/playtests/cycle-010-atlas-landmarks.png`. Atlas includes landmark footprints; close-up structure kit quality remains basic.
 - Remaining: ten walkable public interiors and entry visits are not implemented. Facade detail and all-region landmark close-up review remain open.
 - Git: no commit or push.
+
+## Cycle 012 — Regional parcel facades and roofs
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=facades-final-fresh`.
+- Scenarios: enter the city, use the development teleport to stage at a Westbrook parcel, inspect the facade/roof view, and hold W for one second.
+- Observed: facade windows/frames and roof details render. W moved the player 5.25 m. At the Westbrook parcel the active set contained 2,325 parcels; the renderer reported 1,050 calls, 477,336 triangles, 569 geometries and 16 textures.
+- Errors: fresh page reported 0 console errors and 0 warnings. Earlier console output contained stale messages from other server sessions and was excluded.
+- Visual review: `artifacts/playtests/cycle-012-westbrook-street.png`. Parcel detail is visible at street scale; this is one representative view and does not satisfy the broad all-region/landmark close-up review.
+- Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17), and `git diff --check` passed.
+- Git: checkpoint push pending.
 - Git: no commit or push.

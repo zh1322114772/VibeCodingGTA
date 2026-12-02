@@ -816,3 +816,14 @@
 - **Limits:** This verifies the interior loop and saved visit list, not the full save system, landmarks' 25-place visual gate, or recovery from arbitrary stuck/water states. No normal-spawn walk to a remote entrance was claimed.
 - **Git:** `4f64d379d0371a40578624d94023eb0ad510e9af` pushed successfully to `origin/master` and verified as the remote head.
 - **Next:** Review landmark silhouettes from player height and improve the camera/sign composition, then sample vegetation and settlement transitions across regions.
+
+## 2026-12-01 / Cycle 012 — Regional parcel facades and roofs
+
+- **Base SHA:** `03a9fe714f9d5ee58e34cd4cd310f0c29b3a9502`.
+- **Requirements:** A05, T01, E01, E02.
+- **Change:** Regional parcels now carry 20 deterministic facade and 40 facade/roof combinations across four regional styles and five palettes. Batched facade geometry adds framed glass windows, mullions, sills and doors; roof variants add parapets or service equipment. Facade and roof detail batches use distance visibility thresholds to limit remote rendering cost. The Git protocol now explicitly requires regular milestone pushes during long work, including a coherent end-of-session checkpoint when there is verified progress.
+- **Validation:** `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17) and `git diff --check` passed. Fresh Playwright page loaded with 0 errors/warnings; debug setup moved to a Westbrook parcel, then real W input moved the player 5.25 m. At 2,325 active parcels the renderer reported 1,050 calls, 477,336 triangles, 569 geometries and 16 textures. Screenshot reviewed at `artifacts/playtests/cycle-012-westbrook-street.png`.
+- **Visual review:** Window arrays and rooftop service/parapet elements are visible on regional blocks. The screenshot confirms streaming detail at street scale, but does not claim the required 25-landmark close-up pass or full regional architectural quality. The broad road/ground presentation remains an unrelated open art issue.
+- **Limits:** This is a representative Westbrook view and one browser frame, not a cross-region visual survey or performance soak. The automatic push cadence is documented; this checkpoint's remote SHA will be recorded in a follow-up documentation update.
+- **Next:** Improve settlement street/ground presentation, inspect parcel kits across all four styles, then continue visual/functional work while recording only verified acceptance evidence.
+- **Git:** implementation and screenshot checkpoint pending commit/push.

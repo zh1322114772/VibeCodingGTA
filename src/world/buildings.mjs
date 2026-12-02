@@ -64,6 +64,9 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         if (overlapsParcel) continue;
         const heightBase = hub.style === 'industrial' ? 9 : hub.style === 'farm' ? 5 : 4;
         const heightRange = hub.style === 'industrial' ? 20 : hub.style === 'suburban' ? 10 : 8;
+        const palette = Math.floor(random() * 5);
+        const roofShape = (lotIndex + palette) % 2 === 0 ? 'parapet' : 'service';
+        const facadeVariant = `${hub.style}-${palette + 1}`;
         parcels.push(Object.freeze({
           id: `parcel-v1-${hub.id}-${lotIndex++}`,
           hub: hub.id,
@@ -73,7 +76,9 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           depth,
           height: heightBase + random() * heightRange,
           rotation: (random() - 0.5) * 0.12,
-          palette: Math.floor(random() * 5),
+          palette,
+          facadeVariant,
+          roofVariant: `${facadeVariant}-${roofShape}`,
         }));
         const key = `${cellX},${cellZ}`;
         const cell = occupiedCells.get(key) ?? [];

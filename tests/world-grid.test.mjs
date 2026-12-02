@@ -267,6 +267,18 @@ test('ten named public interiors have unique, land-accessible entrances', () => 
   }
 });
 
+test('regional parcels provide forty deterministic facade and roof combinations', () => {
+  const facades = new Set(BUILDING_PARCELS.map(parcel => parcel.facadeVariant));
+  const roofs = new Set(BUILDING_PARCELS.map(parcel => parcel.roofVariant));
+  assert.equal(facades.size, 20);
+  assert.equal(roofs.size, 40);
+  assert.deepEqual(generateBuildingParcels(WORLD_MANIFEST.seed), BUILDING_PARCELS);
+  for (const parcel of BUILDING_PARCELS) {
+    assert.match(parcel.facadeVariant, /^(suburban|farm|desert|industrial)-[1-5]$/);
+    assert.match(parcel.roofVariant, /^(suburban|farm|desert|industrial)-[1-5]-(parapet|service)$/);
+  }
+});
+
 test('interior room transforms round-trip, clamp at walls, and expose a usable exit doorway', () => {
   for (const interior of PUBLIC_INTERIORS) {
     for (const [x, z] of [[0, 0], [2.5, -1.25], [-3, 2]]) {
