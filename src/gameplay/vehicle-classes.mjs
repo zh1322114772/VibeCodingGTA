@@ -21,6 +21,16 @@ export function roadVehiclePerformance(condition = 100) {
   return { acceleration: .45 + .55 * health / 100, topSpeed: .6 + .4 * health / 100 };
 }
 
+export function engineVehiclePerformance(condition = 100, type = 'plane') {
+  const health = Number.isFinite(condition) ? Math.max(0, Math.min(100, condition)) : 100;
+  const wear = health / 100;
+  const minimum = type === 'boat' ? { acceleration: .4, topSpeed: .65 } : { acceleration: .35, topSpeed: .6 };
+  return {
+    acceleration: minimum.acceleration + (1 - minimum.acceleration) * wear,
+    topSpeed: minimum.topSpeed + (1 - minimum.topSpeed) * wear,
+  };
+}
+
 export function vehicleHalfExtents(vehicle, yaw = 0, padding = .2) {
   const sin = Math.abs(Math.sin(yaw)), cos = Math.abs(Math.cos(yaw));
   const halfWidth = 1.025 * vehicle.widthScale, halfLength = 2.05 * vehicle.lengthScale;

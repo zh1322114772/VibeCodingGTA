@@ -14,7 +14,7 @@ import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
 import { AIRCRAFT_FLIGHT, stepAircraftAltitude } from '../src/systems/aircraft-flight.mjs';
 import { ON_FOOT_SPEEDS, getOnFootSpeed } from '../src/gameplay/on-foot-movement.mjs';
 import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
-import { getVehicleClass, nextVehicleClass, roadVehiclePerformance, stepRoadVehicle, vehicleHalfExtents, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
+import { engineVehiclePerformance, getVehicleClass, nextVehicleClass, roadVehiclePerformance, stepRoadVehicle, vehicleHalfExtents, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
 import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
 import { getVehicleBodyStyle, VEHICLE_BODY_STYLES } from '../src/gameplay/vehicle-body-styles.mjs';
 import { findNearestStoppedTrafficVehicle, transferStoppedTrafficVehicle } from '../src/gameplay/vehicle-ownership.mjs';
@@ -89,6 +89,19 @@ test('vehicle class profiles produce distinct acceleration, braking, steering an
   assert.ok(roadVehiclePerformance(50).topSpeed < roadVehiclePerformance(100).topSpeed);
   assert.ok(stepRoadVehicle(0, { accelerating: true }, 1, sports, 50).speed < stepRoadVehicle(0, { accelerating: true }, 1, sports, 100).speed);
   assert.ok(vehicleHalfExtents(sports, Math.PI / 4).x > vehicleHalfExtents(sports, 0).x);
+});
+
+test('aircraft and boat engine performance degrades with condition and clamps invalid health', () => {
+  for (const type of ['plane', 'boat']) {
+    assert.deepEqual(engineVehiclePerformance(100, type), { acceleration: 1, topSpeed: 1 });
+    const worn = engineVehiclePerformance(50, type);
+    assert.ok(worn.acceleration < 1 && worn.acceleration > engineVehiclePerformance(0, type).acceleration);
+    assert.ok(worn.topSpeed < 1 && worn.topSpeed > engineVehiclePerformance(0, type).topSpeed);
+    assert.deepEqual(engineVehiclePerformance(-20, type), engineVehiclePerformance(0, type));
+    assert.deepEqual(engineVehiclePerformance(140, type), engineVehiclePerformance(100, type));
+  }
+  assert.equal(engineVehiclePerformance(0, 'plane').acceleration, .35);
+  assert.equal(engineVehiclePerformance(0, 'boat').topSpeed, .65);
 });
 
 test('on-foot walk, run and sprint use separate spec speeds with sprint priority', () => {
