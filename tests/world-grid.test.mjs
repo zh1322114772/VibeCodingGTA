@@ -87,6 +87,18 @@ test('vehicle recovery moves off a clear but obstructive current position', () =
   assert.ok(Math.hypot(point.x, point.z) <= 8);
 });
 
+test('vehicle recovery can require an inset road corridor instead of the road edge', () => {
+  const point = findSafeVehiclePosition(0, 8, {
+    isWalkable: () => true,
+    isOnRoad: (_x, z) => Math.abs(z) <= 5,
+    minDistanceMeters: 6,
+    searchRadius: 12,
+  });
+  assert.ok(point);
+  assert.ok(Math.abs(point.z) <= 5);
+  assert.ok(Math.hypot(point.x, point.z - 8) >= 6);
+});
+
 test('world grid target is a 40 by 40 array of 250 metre chunks', () => {
   assert.equal(WORLD_GRID.columns, 40);
   assert.equal(WORLD_GRID.rows, 40);
@@ -261,6 +273,17 @@ test('regional GPS route follows connected arterial and local road centerlines',
       assert.ok(isWorldRoad(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, 3), 'each GPS segment should follow mapped road geometry');
     }
   }
+});
+
+test('bridge GPS keeps an 8 metre road-edge vehicle inside the drivable corridor', () => {
+  const origin = legacyToWorld(2333.73, -1914);
+  const destination = DESTINATIONS.find(item => item.name === 'Starfish Light');
+  const route = planRegionalRoute(origin, destination);
+  assert.ok(route);
+  assert.ok(route.originAccessMeters > 7.6 && route.originAccessMeters < 8.1);
+  assert.equal(route.originAccessToleranceMeters, 7.6);
+  assert.equal(getNextRouteInstruction(route).type, 'join-road');
+  assert.ok(isWorldRoad(...route.points[1], 0.25), 'the join target should be on the bridge centerline');
 });
 
 test('GPS keeps a stable road snap while approaching a nearby parallel road', () => {

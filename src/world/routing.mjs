@@ -28,7 +28,10 @@ function buildRoadGraph(roads) {
       sourceSegments.push({
         roadId: edge.id,
         bridge: Boolean(edge.bridge),
-        accessToleranceMeters: (edge.bridge ? 9 : edge.kind ? 4.4 : 7.5) + 0.1,
+        // Vehicle movement only accepts positions within 8 m of a road
+        // centerline, so bridge guidance must keep steering inward until the
+        // car is inside that same traversable corridor.
+        accessToleranceMeters: (edge.bridge ? 7.5 : edge.kind ? 4.4 : 7.5) + 0.1,
         x1, z1, x2, z2,
         minX: Math.min(x1, x2), maxX: Math.max(x1, x2),
         minZ: Math.min(z1, z2), maxZ: Math.max(z1, z2),

@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 068 — Causeway route regression
+
+- Production preview reloaded after the bridge access tolerance and car recovery corridor changes. Started a new game at normal spawn `(8,120)`, entered the starter car, selected Starfish Light through the full atlas, and used actual keyboard W/A/D/Space input. The initial GPS route was 4.317 km; the HUD reached `ARRIVED · Starfish Light` at 0.0 km.
+- The car passed the three prior obstruction locations around `(2142,-1693)`, `(2256,-1828)` and `(2334,-1912)` without stopping or using T. It crossed from Downtown through Neon Mile and Ocean Drive / Pier Lights into Starfish Key. Sampled bridge road access stayed at or below 7.53 m, within the new 7.6 m join threshold and the movement system's 8 m road corridor.
+- Elapsed time and an odometer-based route distance were not recorded, so W04 remains partial. No screenshot or console audit was captured for this run.
+
 ## Cycle 067 — Starfish Light route continuation
 
 - Resumed the production preview from the Cycle 066 route state and used actual Playwright W/A/D/Space keyboard events with GPS turn guidance. At GPS 1.2 km, T relocated the stopped vehicle from `(2142.15,-1692.67)` to `(2148.15,-1692.67)`, exactly 6 m. It drove onward and stopped twice more: from `(2255.79,-1828.26)` to `(2261.79,-1828.26)`, then from `(2333.73,-1914.00)` to `(2339.73,-1914.00)`, each a 6 m move.
