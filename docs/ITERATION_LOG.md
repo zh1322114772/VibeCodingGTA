@@ -1018,3 +1018,14 @@
 - Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18) and `git diff --check` passed.
 - Remaining: actual browser tab-visibility transition and scrolling behavior are not automated here; P03 remains partial.
 - Git: checkpoint `de3dedd3223f9c715fd620a1212be79f6e980ae1` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+
+## Cycle 031 - Safe recovery
+
+- Date: 2026-12-02 (America/New_York); base SHA `f836650a6507bc070b3c5d40fe85a6ef383bc0b6`.
+- Requirements: P04, U01, E01. Stuck terrain had no explicit recovery control. Add a nearby safe-land search for foot/car, and return plane/boat to their last safe landing or water coordinates.
+- Change: `T` now recovers the active mode, clears held inputs and stops vehicle speed. The keyboard hint and touch action are visible. Recovery is ignored while paused, inside a room, while dialogue is open or while the atlas is open.
+- Playwright: actual T key moved the player from (4,120) to a clear point (6,120) and showed the recovery toast. At the airfield, entered the plane, taxied with W, then T returned it to the tracked safe landing and zeroed velocity. Screenshot: `artifacts/playtests/cycle-031-safe-recovery.png`. Fresh browser reported 0 console errors and 0 warnings.
+- Validation: `node --check src/main.js`, `npm test` (18/18) and `git diff --check` passed.
+- Remaining: car and boat recovery, water escape, interior recovery, and stuck-terrain edge cases still need playtests; P04 remains partial.
+- Git: feature checkpoint ded7fa46fc30a4374059e95b514f1a8b4e6ee7a1 pushed to origin/master; git ls-remote confirmed the remote head.
