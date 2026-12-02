@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 088 — Regional gable walls
+
+- Added instanced, facade-colored triangular walls beneath pitched roofs for regional houses and rural buildings. The Westbrook setup viewpoint shows the gable ends filled; screenshot `artifacts/playtests/cycle-088-gable-walls.png` was visually reviewed. Browser console: 0 errors/warnings. Production build, syntax and diff checks pass (739.81 kB bundle; existing Vite advisory).
+- **Limits:** Other roofs and closer wall alignments remain unverified, and regional buildings still lack sufficient variety.
+
 ## Cycle 087 — Player-reported movement and geometry
 
 - Corrected screen-relative on-foot strafe and circular wheel scaling. Repositioned regional roof panels and equipment; subdivided regional road geometry and sampled its edges against terrain. The injury path now uses collision speed before resetting it.
