@@ -7,7 +7,7 @@
 - **Change:** The starter sedan now uses independently steerable wheel assemblies with speed-driven rotation. Separate rear brake lamps brighten under Space braking or reverse input. Added a development-only visual-state probe for live verification.
 - **Validation:** `node --check src/main.js`, `npm test` (35/35), `npm run build` and `git diff --check` pass. Build output is 716.99 kB for the main JS chunk, above Vite's 500 kB advisory. Production-preview E/W input moved the sedan from x=8 to x=20.09 in 1.2 s; wheel assemblies rotated -0.60 rad. A+Space input gave front-wheel steering 0.42 rad and brake-lamp emissive 2.8, versus 0.12 idle. Screenshot `artifacts/playtests/cycle-071-car-controls.png` was visually reviewed; headlights light the night road, while the wheel contrast remains weak at this camera angle.
 - **Limits/next:** V04 is Partial pending horn/audio and broader vehicle checks. V01 remains Fail until compact, sports, SUV, pickup and delivery-van classes with distinct handling are added. Continue with a coherent class-and-handling increment; do not claim this sedan update satisfies the roster.
-- **Git:** Implementation/evidence checkpoint will be committed and pushed to `origin/master` under the automatic publishing rule in `docs/spec/01-mission-and-workflow.md`.
+- **Git:** Implementation/evidence checkpoint `b3308dc85347f4c49c62aefad3c389de8fc9f270` was pushed to `origin/master` and confirmed through the GitHub API under the automatic publishing rule in `docs/spec/01-mission-and-workflow.md`.
 
 ## Cycle 070 — Complete five-minute aircraft and boat route evidence
 
