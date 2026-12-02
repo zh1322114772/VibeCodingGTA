@@ -7,7 +7,7 @@
 - **Change:** Added eligibility and ownership-transfer helpers for stopped, nearby, detailed NPC traffic vehicles. E now shows a takeover prompt for eligible NPC cars, removes the selected vehicle from the traffic pool, transfers its class and pose to the player's current car and records its source ID for the session.
 - **Validation:** `npm test` passes 41/41; syntax checks, production build and `git diff --check` pass. The main JS bundle is 730.31 kB (existing Vite >500 kB advisory). In production preview, the Sports NPC `npc-traffic-8` yielded and stopped at `(-300,224.7)` after setup placed the player in range. The HUD displayed `E TAKE OVER SPORTS CAR`; actual E entered car mode and dropped the detailed traffic count from 14 to 13. Actual second E exited at `(-297.4494,224.7049)` and retained the same player car. Browser console: 0 errors and 0 warnings. Screenshot `artifacts/playtests/cycle-076-npc-vehicle-ownership.png` was visually reviewed.
 - **Limits/next:** V01 remains Partial. Proxy traffic cannot be taken over; the source NPC ID is not persisted in saves, and V03 still needs reload verification after takeover. Vehicle appearance/handling and broader V02 acceptance remain open.
-- **Git:** Feature and evidence checkpoints will be pushed and API-confirmed under the automatic publishing rule.
+- **Git:** Feature/evidence checkpoint `8a57754664ecb4a8d1ff2de26cd4459c34271f40` was pushed to `origin/master` and confirmed through the GitHub API. This documentation update is also being published under the same automatic rule.
 
 ## Cycle 075 — Give each vehicle class its own body silhouette and cover Starfish Key
 
