@@ -270,3 +270,11 @@
 - Fresh browser: 0 errors and 0 warnings. `node --check src/main.js`, `node --check src/systems/camera-collision.mjs`, `npm test` (18/18) and `git diff --check` passed.
 - The staged frame had 1,755 calls, 297,550 triangles and 17 textures; no frame-time or soak result was collected. Other building walls, orbit angles, interiors, vehicles and view toggle remain open; P02 is partial.
 - Git checkpoint `67840f3f8f650eb3a60d7c50b86a6a5380ec9ed7` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 027 — Pinewood willow branch form
+
+- Pinewood's high-detail willow now extends five tapered branches downward and adds a leaf cluster at each tip, making its crown more pendulous at walking distance.
+- Same local setup before/after: (1009, 4041). After streaming, 12 high-detail chunks were active. The close willow remains low-poly but its drooping form is clearer. Evidence: `artifacts/playtests/cycle-027-willow-before.png`, `artifacts/playtests/cycle-027-willow-after.png`.
+- Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. After sample: 1,004 draw calls, 293,194 triangles, 289 geometries, 14 textures; frame-time/soak not measured.
+- Other tree species, flower forms, all 20-site visual samples, LOD transitions and grounding remain open; A04 is partial.
+- Git checkpoint: pending.

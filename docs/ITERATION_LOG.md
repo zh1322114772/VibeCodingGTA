@@ -976,3 +976,13 @@
 - Playwright: staged beside Civic Plaza at local (-2, -43), used real mouse orbit to yaw -1.572 rad. The target ray crossed the landmark; the live camera arm shortened from 8.4 m to 6.13 m and stopped outside the facade. Fresh browser: 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-026-camera-wall.png`. The sample frame showed 1,755 calls, 297,550 triangles and 17 textures; this is not a frame-time benchmark.
 - Remaining: camera view toggle, more wall types/orbit angles, interiors and vehicle cameras still need playtests; P02 remains partial.
 - Git: checkpoint `67840f3f8f650eb3a60d7c50b86a6a5380ec9ed7` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 027 — Pinewood willow branch form
+
+- Date: 2026-12-02 (America/New_York); base SHA `f20b5292f01b5026cddbc0302bd8a23bbe90a723`.
+- Requirement: A04. The Pinewood high-detail willow read as a trunk with a compact round crown at walking distance.
+- Change: extend the five willow limbs with tapered hanging branch tips and low leaf clusters in the high-detail mesh. Other species, mid/far LODs, colors and population are unchanged.
+- Playwright: reviewed the same Pinewood setup at local (1009, 4041) before and after, with 12 high-detail chunks active after streaming. The close silhouette is more pendulous while the faceted style remains. Screenshots: `artifacts/playtests/cycle-027-willow-before.png`, `artifacts/playtests/cycle-027-willow-after.png`.
+- Fresh browser: 0 errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. After view sample: 1,004 calls, 293,194 triangles, 289 geometries and 14 textures; no frame-time claim.
+- Remaining: broader close-form review across species, LOD transitions, grounding, flowers and daytime sites. A04 remains partial.
+- Git: pending verified checkpoint and push.
