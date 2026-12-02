@@ -1029,3 +1029,14 @@
 - Validation: `node --check src/main.js`, `npm test` (18/18) and `git diff --check` passed.
 - Remaining: car and boat recovery, water escape, interior recovery, and stuck-terrain edge cases still need playtests; P04 remains partial.
 - Git: feature checkpoint ded7fa46fc30a4374059e95b514f1a8b4e6ee7a1 pushed to origin/master; git ls-remote confirmed the remote head.
+
+
+## Cycle 032 - Boat water and dock recovery
+
+- Date: 2026-12-02 (America/New_York); base SHA `4395500b4f4b5eef7953f2bab488a61f9c474a6a`.
+- Requirements: P04, E01. The player boat began at a coordinate treated as land by the water mask, and the broad dock walkability rectangle extended past the rendered pier. Hypothesis: use the legacy ocean/pier shapes for local water, and prefer the authored pier when exiting.
+- Change: boat water checks now use the authored legacy ocean mask and actual pier extent; the last safe water point retains its heading. The boarding boat stays at (195.5,-442), while the pier walk boundary ends at z=-445 and its exit is preferred.
+- Playwright: car recovery moved from x=14.94 to x=17.27 and stopped. At the pier (195.5,-446), E boarded the boat, T returned it to validated water (195.5,-442) at zero speed, and E exited to the pier. A real D turn then W throttle reached shallow water, snapped back to the last safe water point at zero speed, and T confirmed recovery. Screenshot: `artifacts/playtests/cycle-032-boat-recovery.png`. Visual review shows the player on the pier; fresh browser had 0 errors and 0 warnings.
+- Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed.
+- Remaining: foot-in-water and stuck-terrain recovery edge cases remain; P04 is partial.
+- Git: checkpoint fe4f71123c9e2a03060893661d67805b6a9fc64b pushed to origin/master and confirmed with `git ls-remote`.
