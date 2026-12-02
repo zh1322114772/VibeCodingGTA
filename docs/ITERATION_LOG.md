@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 084 — Add regional scenic discoveries
+
+- **Base SHA:** `5becdba` (Cycle 083 documentation confirmation checkpoint).
+- **Requirements:** G06, U03, T01, E01, E02.
+- **Change:** Added 14 named scenic discovery stops using accessible destinations, one in each of the 14 regions. The existing discovery ring, atlas/minimap markers and save flow handle these with the same rules as the original 13, bringing the total to 27.
+- **Validation:** `npm test` runs all 48 tests successfully. The new test checks unique names/regions, renderer mutability, land and road access. Syntax, diff and production build pass (734.77 kB bundle; existing Vite >500 kB advisory). Production preview loads with 0 console errors/warnings and reports `CITY SPOTS 0 / 27`; setup teleport to Civic Plaza Steps triggered the normal discovery loop, changed the HUD to `1 / 27`, and wrote the name to the existing discovery localStorage key. Screenshot `artifacts/playtests/cycle-084-regional-discovery.png` was visually reviewed.
+- **Limits/next:** G06 remains Partial because three repeatable challenges are missing. Model and one live discovery are verified; normal-input travel to all regional stops and close visual review remain open.
+- **Git:** Feature/evidence checkpoint will be pushed after review, with its SHA recorded after API confirmation.
+
 ## Cycle 083 — Price vehicle service by condition
 
 - **Base SHA:** `d66a2f0` (Cycle 082 documentation confirmation checkpoint).

@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 084 — Regional scenic discoveries
+
+- Added 14 named discoveries at accessible, tested land-road destinations, one per region. With the existing 13, the game reports 27 total. The production preview loaded without console errors; setup teleport placed the player at Civic Plaza Steps, and the existing proximity trigger changed the HUD from `0 / 27` to `1 / 27` and persisted the discovery name. Screenshot `artifacts/playtests/cycle-084-regional-discovery.png` was visually reviewed.
+- `npm test` runs all 48 tests successfully. The scenic test covers all-region coverage, unique names, land/road access and mutable runtime marker records. Syntax, diff and production build pass; bundle is 734.77 kB with the existing Vite advisory.
+- **Result/limits:** G06 meets the 25-discoverable count, but stays Partial until three repeatable challenges are added and accessible. Normal-input routes to all added discoveries remain untested.
+
 ## Cycle 083 — Service costs depend on vehicle damage
 
 - The production preview began with `$150` and a nearby boat. Actual W/D input reduced boat condition from 100% to 82%; the service action displayed `$23`. Actual G restored the boat to 100%, reduced cash to `$127`, and saved both values immediately. Screenshot `artifacts/playtests/cycle-083-priced-boat-service.png` was visually reviewed.
