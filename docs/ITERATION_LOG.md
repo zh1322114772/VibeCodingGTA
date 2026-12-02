@@ -1326,3 +1326,13 @@
 - Limits: The normal-input run reached GPS 3.5 km but remains far from the Starfish Light destination; opposite-side arrival and full U02 acceptance remain open.
 - Next: Reload onto the current build, confirm the 4.5 m cue in the HUD, follow the 20 m left turn, and continue toward Starfish Light with real input.
 - Git: Feature checkpoint `c8b5c11daded29ccd0e2e4fe6c9eb46bf04cade5` was pushed to `origin/master` and confirmed through the GitHub API.
+
+## Cycle 061 — Use road width for GPS access guidance
+
+- Base SHA: `38e2854467f16e56848123bf23b83c761ee0bc35`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Carry road-surface access tolerance through the route graph: 4.5 m for local roads, 7.6 m for arterials and 9.1 m for bridges, using the authored surface half-width plus 0.1 m. Vehicles still on the road mesh keep route-heading guidance.
+- Validation: `npm test` passes 29/29; routing/main syntax and `git diff --check` pass. Unit cases cover local and arterial boundary widths. In the real-input route, the car reached about x=797 m with 3.43 km remaining. The updated routing module, imported into the live page for a calculation at x=796.53, z=-8.46, measured 5.66 m to an arterial with a 7.6 m tolerance and returned `continue`. The page HUD itself still held the earlier loaded module, so this was a browser route-calculation check rather than a rendered HUD confirmation.
+- Limits: No end-to-end route arrival; current car position remains well short of Starfish Light. Rendered HUD confirmation after a fresh load remains open; W04 and U02 remain partial.
+- Next: Reload the app with the current build, verify that the HUD stays in route guidance while on the arterial, then complete the branch and continue toward the destination with normal input.
+- Git: Feature checkpoint `8890df16c477cc9e6f223d52efe818cf2cd364e2` was pushed to `origin/master` and confirmed through the GitHub API.
