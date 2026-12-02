@@ -1186,3 +1186,13 @@
 - Limits: Touch action used Playwright pointer simulation, not a physical phone. Steps, constrained indoor turns, collision response at sprint speed and full walk/run/sprint/jump/landing animation quality remain untested; P01 and P05 remain partial.
 - Next: Test sprint collision on slopes and near walls; continue the open cross-region route and visual gates.
 - Git: feature checkpoint `bbbd9ba0be81a3bbf77c9acc3da72de874593b44` and uphill-evidence checkpoint `d5cff94237b006eb87ab131c58715e92da78e7aa` pushed to `origin/master`; GitHub search confirmed the latest SHA.
+
+## 2026-12-02 / Cycle 047 - Normal-spawn cross-region drive attempt
+
+- Base SHA: `4279d39ead7d775dc652a2268a2cdb729cbe0fe1`.
+- Requirements: W04, W08, E01, E02.
+- Goal: Start at the normal spawn, enter a vehicle, and test a continuous drive toward the opposite side using only gameplay controls.
+- Validation: In a fresh browser context on seed 1313034049, entered the default car with E and drove about 0.86 km using real W input, crossing from Palm Avenue into Neon Mile. The straight eastbound line left the road and stopped against a building. After selecting West Cape Fishing Village from the atlas, the route showed 6.2 km and two graph edges; subsequent real steering/reverse inputs avoided the initial obstacle but the car remained off-road and later stopped against a tree. Vehicle condition reached 30%. No teleport or dev setup was used during the route attempt. Screenshot: `artifacts/playtests/cycle-047-route-progress.png`.
+- Result and limits: W04 remains partial. The normal-spawn route did not reach the opposite side, and the current atlas route does not provide enough turn-by-turn road guidance for this manual drive. The collision sequence is a real driving obstacle, not evidence of successful road traversal. The first navigation on a clean load briefly failed to fetch `on-foot-movement.mjs`; a subsequent navigation loaded it with HTTP 200 and the playable session continued. This run does not isolate whether the initial transient was app or local-server startup behavior.
+- Next: Re-run the route by centering on mapped roads and following the atlas graph junctions; inspect vehicle recovery/collision behavior and the minimap/route presentation. Continue broader visual and terrain seam gates.
+- Git: This documentation/evidence checkpoint is pending review and automatic publication.
