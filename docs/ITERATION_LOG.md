@@ -7,7 +7,7 @@
 - **Change:** Road-car condition now scales acceleration and top speed; G service immediately saves repairs. Shared yaw-aware vehicle half-extents now account for body rotation in driving collision checks and loaded-car clearance, preventing diagonal body corners from extending through colliders.
 - **Validation:** `npm test` passes 42/42; syntax checks, production build and `git diff --check` pass. The production preview used actual E/W/D/S input: a sedan collision reduced condition from 100% to 86%, and the rotated approach stopped before the wall. After exiting and reloading, the saved car pose and 86% condition restored; actual re-entry showed reduced acceleration/top speed factors (0.923 / 0.944). Actual G repaired to 100% and immediately wrote the repair into the save. A second damage/reverse/exit/reload cycle restored 72%. Browser console: 0 errors/warnings. Screenshots: `artifacts/playtests/cycle-078-damaged-clearance.png`, `artifacts/playtests/cycle-078-condition-restored.png`.
 - **Limits/next:** V03 passes its vehicle transition and car condition persistence gate. V07 remains Partial pending aircraft/boat damage and repair, failed-condition recovery, and expanded collision-route coverage. The main JS bundle is 731.39 kB; the existing Vite >500 kB advisory remains.
-- **Git:** Checkpoint will be pushed and API-confirmed under the automatic verified publishing rule.
+- **Git:** Feature/evidence checkpoint `e9c5ef9ba604e5047481fff768391fdb6a850e88` was pushed to `origin/master` and confirmed through the GitHub API. This documentation confirmation update follows the automatic verified publishing rule.
 
 ## Cycle 077 — Keep vehicle ownership through save and reload
 
