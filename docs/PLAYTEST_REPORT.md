@@ -236,3 +236,11 @@
 - Playwright observed the offset advance from `[0.0112, 0.0223]` to `[0.0148, 0.0295]` in 1.2 seconds at a West Cape setup. Screenshot: `artifacts/playtests/cycle-022-animated-ocean.png`.
 - Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Existing player-boat wakes over expanded water, shore foam and other coast types remain unverified.
 - Git checkpoint `1f83b97a2b3e7020d8d73a5d636a462159420d21` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 023 — City traffic and pedestrian population
+
+- City snapshot now reports 80 vehicles (14 full-detail plus 66 instanced background cars) and 120 pedestrians (60 existing actor groups plus 60 moving instanced silhouettes).
+- At normal city spawn, traffic positions changed during a 5-second interval; one vehicle stopped. Minimum measured same-direction, same-lane gap was 9.53 m. Real W input moved 10.49 m. Fresh load had 0 errors and 0 warnings.
+- Screenshot: `artifacts/playtests/cycle-023-city-population.png`. Only a small part of the population appears in this forward view; visual distribution is not accepted yet.
+- 120-frame sample: 16.7 ms median, 17.0 ms p95, 33.3 ms p99, 2,083 calls, 351,037 triangles, 380 geometries, 18 textures. Single browser sample, ~60 Hz; 600-call target is not met.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Signal conflict, merge, medium preset and longer city-route coverage remain.

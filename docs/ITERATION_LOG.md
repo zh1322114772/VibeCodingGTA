@@ -934,3 +934,13 @@
 - Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Water wakes already exist for the legacy player boat; they have not been verified over the new expanded ocean. Shore foam and multi-coast review remain open.
 - Git: checkpoint `1f83b97a2b3e7020d8d73a5d636a462159420d21` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 023 — City traffic and pedestrian population
+
+- Date: 2026-12-01 (America/New_York)
+- Change: raise the city snapshot from 14 to 80 traffic vehicles and from 60 to 120 pedestrians. Sixty simplified pedestrian silhouettes move along two sidewalk lanes as four instanced batches; 66 low-detail cars are instanced across avenue and cross-street lanes and reuse the existing traffic signal/yield update. Traffic now applies same-lane following braking. The development traffic view reports direction for route-gap checks.
+- Browser: fresh load, enter the city, then review the normal spawn road. Snapshot: 80 vehicles, 120 pedestrians. Across 5 seconds at normal spawn, traffic state changed; one vehicle reported stopped, and measured minimum same-lane gap was 9.53 m. Real W input moved the player 10.49 m. Fresh load had 0 console errors and 0 warnings.
+- Visual evidence: `artifacts/playtests/cycle-023-city-population.png`. The single forward view still looks sparse; count thresholds are reached, but placement/density needs a visual audit and quality presets are absent.
+- Runtime: 120 frames measured 16.7 ms median, 17.0 ms p95 and 33.3 ms p99; 2,083 calls, 351,037 triangles, 380 geometries and 18 textures. One browser sample at ~60 Hz; the dense city frame still exceeds the spec's 600-call target.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Remaining: test traffic conflicts at signals/merges and out-of-sight continuity; improve pedestrian sidewalk/interaction behavior and density; add high/medium population presets; measure draw-call budget.
