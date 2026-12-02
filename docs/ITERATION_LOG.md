@@ -6,7 +6,7 @@
 - **Change:** Added two-meter-wide terrain-following sidewalk strips along authored Westbrook local streets. Segments near same-grade road junctions are omitted to leave crossings open.
 - **Evidence:** A setup view on the market collector shows strips on both sides of the road in `artifacts/playtests/cycle-100-westbrook-sidewalks.png`, visually reviewed. Actual A input moved 5.16 m across the sampled road area in 1.8 seconds. Build, syntax and diff checks pass; browser console: 0 errors/warnings.
 - **Limits:** This is an initial visual surface, not a complete pedestrian network: junction gaps, curbs, crosswalks, driveways, connections to doors, slopes, vegetation exclusion and normal travel need review. The sample does not establish safety or continuity throughout Westbrook.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `714fbaa1a6407a651ae4c54dbd6f4af9da6d8de0` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 099 — Verify moved farmstand service and exit
 
