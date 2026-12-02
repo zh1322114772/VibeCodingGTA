@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 079 — Aircraft and boat condition feedback
+
+- Unit coverage verifies aircraft/boat engine output degrades with condition and clamps condition to 0–100. In the production preview, setup teleport placed the player at the causeway dock; actual E boarded the boat, then actual W/D input carried it into the causeway shoreline. Boat condition dropped to 82%; its performance factors became 0.892 acceleration and 0.937 top speed. The vehicle condition HUD displayed 82% in the reviewed screenshot `artifacts/playtests/cycle-079-boat-condition-impact.png`.
+- Actual E boarded the prop plane at San Amaro Airfield; holding W+Space took it from the runway to 74 m altitude and 164 km/h. Plane condition stayed 100% in this flight check. Aircraft building/tree impact now applies damage in code, while plane impact behavior was not directly exercised.
+- `npm test` passes 43/43; syntax checks, production build, and `git diff --check` pass. Browser console: 0 errors and 0 warnings. Production bundle: 731.97 kB; Vite retains its existing >500 kB advisory.
+- **Result/limits:** V07 advances with live boat damage and reduced engine output. Aircraft damage/repair, boat repair, and recovery after an engine stall remain open.
+
 ## Cycle 078 — Persist vehicle condition and keep angled cars clear of walls
 
 - In a fresh production-preview context, actual E entered the sedan at `(8,120)`. Actual W input moved along the street; an angled W/D approach to a building then produced real car damage and reduced the condition. On a replay at the wall, the sedan stopped before the facade; after reversing away, the reviewed view showed clear space between body and wall. Screenshot `artifacts/playtests/cycle-078-damaged-clearance.png`.

@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 079 — Extend condition feedback to aircraft and boats
+
+- **Base SHA:** `dd0950b` (Cycle 078 documentation confirmation checkpoint).
+- **Requirements:** V07, T01, E01, E02.
+- **Change:** Aircraft and boat acceleration/top speed now respond to condition. A boat striking land at speed takes damage; aircraft building/tree impacts at speed now reduce condition. The existing repair interaction handles all three vehicle types.
+- **Validation:** `npm test` passes 43/43; syntax checks, `git diff --check`, and `npm run build` pass. In the production preview, actual E/W/D input drove the motorboat from the dock onto the causeway shoreline; condition fell from 100% to 82%, with performance factors 0.892 acceleration and 0.937 top speed. The displayed 82% condition and shoreline scene were visually reviewed in `artifacts/playtests/cycle-079-boat-condition-impact.png`. Actual W+Space input also took the prop plane from the runway to 74 m altitude at 164 km/h. Browser console: 0 errors/warnings. Unit coverage checks healthy, worn, clamped and failed engine-condition factors for plane and boat.
+- **Limits/next:** Boat impact damage and condition-based handling are verified. Plane condition-based output and the existing aircraft damage path have unit/code coverage, but an actual aircraft impact, repair of either aircraft/boat, and recovery after engine failure remain unverified. Bundle is 731.97 kB with the existing Vite >500 kB advisory.
+- **Git:** Feature/evidence checkpoint `b199db12dc4b3500809349410a7039f7fd02b604` was pushed to `origin/master` and confirmed through the GitHub API.
+
 ## Cycle 078 — Make car damage persist and respect rotated body bounds
 
 - **Base SHA:** `73febd4` (Cycle 077 documentation confirmation checkpoint).
