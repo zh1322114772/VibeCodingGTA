@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 092 — Westbrook street-facing parcels
+
+- Generated 362 Westbrook parcels from street segments, replacing 1,004 grid-lattice parcels; 4,245 regional parcels remain. Buildings use road-oriented rotation and collision bounds account for rotation. Screenshot `artifacts/playtests/cycle-092-westbrook-roadfront.png` was visually reviewed: streets are less grid-like but buildings remain boxy and detail is sparse.
+- A save seeded inside a new building restored at a clear point 10 m away, retained $123 and allowed 2.75 m of actual W movement in one second. Existing tests, build, syntax and diff checks pass; browser console 0 errors/warnings.
+- **Limits:** No broad save/fleet migration, landmark access, normal-input route or traffic check; junction markings, sidewalks and building detail remain open.
+
 ## Cycle 091 — Initial authored Westbrook roads
 
 - Replaced the Westbrook square street grid with 14 authored collectors, loops and branches. Automated routing finds a regional route from a point on each new street; tests/build/diff pass. Final atlas screenshot `artifacts/playtests/cycle-091-westbrook-final-atlas.png` was visually reviewed. Console: 0 errors/warnings.

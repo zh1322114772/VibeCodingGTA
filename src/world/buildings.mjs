@@ -1,4 +1,5 @@
 import { WORLD_MANIFEST, isWorldLand, isWorldRoad, worldToLegacy } from './manifest.mjs';
+import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 
 export const BUILDING_HUBS = Object.freeze([
   Object.freeze({ id: 'westbrook', center: [-1600, 1000], style: 'suburban', kits: ['detached-house', 'apartment'] }),
@@ -43,6 +44,30 @@ function inLegacyCore(x, z) {
   return local.x >= -850 && local.x <= 850 && local.z >= -1100 && local.z <= 1100;
 }
 
+function westbrookLots() {
+  const lots = [];
+  for (const road of WESTBROOK_STREETS) {
+    for (let segment = 1; segment < road.points.length; segment += 1) {
+      const [ax, az] = road.points[segment - 1], [bx, bz] = road.points[segment];
+      const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+      const count = Math.floor(length / 42);
+      for (let slot = 0; slot < count; slot += 1) {
+        const t = (slot + .5) / count, nx = -dz / length, nz = dx / length;
+        for (const side of [-1, 1]) {
+          const setback = 24;
+          const x = ax + dx * t + nx * setback * side;
+          const z = az + dz * t + nz * setback * side;
+          // The rendered parcel's local +Z facade faces the street; world Z
+          // is reflected when converted to the legacy renderer coordinates.
+          const rotation = Math.atan2(-nx * side, nz * side);
+          lots.push({ x, z, rotation, source: `${road.id}-${segment}-${slot}-${side}` });
+        }
+      }
+    }
+  }
+  return lots;
+}
+
 export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
   const parcels = [];
   const occupiedCells = new Map();
@@ -53,13 +78,13 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
   for (const hub of BUILDING_HUBS) {
     const random = seededRandom(stableSeed(seed, hub.id));
     let lotIndex = 0;
-    for (let iz = 0; iz < 40; iz += 1) {
-      for (let ix = 0; ix < 40; ix += 1) {
-        if (random() > 0.72) continue;
-        const x = hub.center[0] - extent + ix * spacing + (random() - 0.5) * 8;
-        const z = hub.center[1] - extent + iz * spacing + (random() - 0.5) * 8;
-        const width = 17 + random() * 9;
-        const depth = 17 + random() * 9;
+    const candidates = hub.id === 'westbrook' ? westbrookLots() : Array.from({ length: 1600 }, (_, index) => ({ ix: index % 40, iz: Math.floor(index / 40) }));
+    for (const candidate of candidates) {
+        if (hub.id !== 'westbrook' && random() > 0.72) continue;
+        const x = candidate.x ?? hub.center[0] - extent + candidate.ix * spacing + (random() - 0.5) * 8;
+        const z = candidate.z ?? hub.center[1] - extent + candidate.iz * spacing + (random() - 0.5) * 8;
+        const width = (candidate.source ? 14 : 17) + random() * (candidate.source ? 7 : 9);
+        const depth = (candidate.source ? 14 : 17) + random() * (candidate.source ? 7 : 9);
         const exclusionRadius = Math.max(width, depth) / 2 + 8;
         if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius) || inLegacyCore(x, z)) continue;
         const cellX = Math.floor(x / cellSize);
@@ -80,7 +105,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         const roofShape = (localIndex + palette) % 2 === 0 ? 'parapet' : 'service';
         const facadeVariant = `${hub.style}-${palette + 1}`;
         parcels.push(Object.freeze({
-          id: `parcel-v1-${hub.id}-${localIndex}`,
+          id: candidate.source ? `parcel-v2-${candidate.source}` : `parcel-v1-${hub.id}-${localIndex}`,
           hub: hub.id,
           style: hub.style,
           kit,
@@ -88,7 +113,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           width,
           depth,
           height: heightMin + random() * (heightMax - heightMin),
-          rotation: (random() - 0.5) * 0.12,
+          rotation: candidate.rotation ?? (random() - 0.5) * 0.12,
           palette,
           facadeVariant,
           roofVariant: `${facadeVariant}-${roofShape}`,
@@ -97,7 +122,6 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         const cell = occupiedCells.get(key) ?? [];
         cell.push({ x, z, radius });
         occupiedCells.set(key, cell);
-      }
     }
   }
   return Object.freeze(parcels);
