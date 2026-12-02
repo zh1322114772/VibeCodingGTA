@@ -7,7 +7,7 @@
 - **Change:** Added three replayable timed trials through existing NPC dialogue: a foot dash, road-car sprint and boat circuit. Each clock starts in its required mode; completion records a time and earns cash. Elapsed time and completed result serialize with the active mission.
 - **Validation:** `npm test` runs all 51 tests successfully; syntax, diff and production build pass (737.17 kB bundle; existing Vite >500 kB advisory). In the production preview, actual F started the Neon Mile foot trial with Nico Flores; setup teleport placed the player at the finish. It completed in 3.2 s, paid $100, and immediately saved the final trial text and completion. Reload + Continue restored the completed trial and $100. Tests verify replay gives a new timed reward and car/boat clocks wait for the correct vehicle mode. Screenshot `artifacts/playtests/cycle-085-repeatable-foot-trial.png` was visually reviewed; browser console: 0 errors/warnings.
 - **Limits/next:** G06 remains Partial: the foot trial was completed with setup teleport; full normal-input routes and live start/finish checks for car and boat trials are still needed. Challenge times are recorded per result but no leaderboard or medal thresholds exist.
-- **Git:** Feature/evidence checkpoint will be pushed after review, with its SHA recorded after API confirmation.
+- **Git:** Feature/evidence checkpoint `bc7c1ad0ab281f7ccdb70b8740ecf2d253f04b0c` was pushed to `origin/master` and confirmed through the GitHub API. This documentation confirmation update follows the automatic verified publishing rule.
 
 ## Cycle 084 — Add regional scenic discoveries
 
