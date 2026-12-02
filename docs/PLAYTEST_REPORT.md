@@ -4,7 +4,7 @@
 
 - Started the production preview at normal car spawn `(8,120)`, entered the starter car, selected Starfish Light in the atlas and drove using actual W/A/D/Space keyboard events. Initial GPS distance was 4.317 km. The HUD reached `ARRIVED · Starfish Light` at 0.0 km.
 - Integrated successive car positions sampled every 100 ms: **4,297.8 m** traveled. Wall-clock time from timer initialization immediately before the first control batch to arrival: **541.3 seconds (9:01.3)**, including Playwright tool/batch delays; inputs were released during those pauses. Nearest region entry tracking recorded **Downtown → Neon Mile → Ocean Drive / Pier Lights → Starfish Key**. The revised causeway guidance crossed all three former obstruction points without a stop or recovery.
-- W04 passes on this measured route. No screenshot was saved; the region transitions use nearest manifest entry points as the region classification method.
+- W04 passes on this measured route. This also supplies V08's five-minute car-category route evidence; aircraft and boat duration checks remain open, so V08 is partial. No screenshot was saved; the region transitions use nearest manifest entry points as the region classification method.
 
 ## Cycle 068 — Causeway route regression
 

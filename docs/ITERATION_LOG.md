@@ -1403,7 +1403,7 @@
 ## Cycle 069 — Record a timed normal-spawn route
 
 - **Base SHA:** `933a68407d768a843440bba762d25c7bdd1a7b9a`.
-- **Requirements:** W04, U02, E01, E02.
+- **Requirements:** W04, U02, V08, E01, E02.
 - **Validation:** Reloaded the production preview, started at the normal car spawn `(8,120)`, entered the car, selected Starfish Light through the atlas and drove with actual W/A/D/Space keyboard events. GPS began at 4.317 km and displayed `ARRIVED · Starfish Light` at 0.0 km. Position samples at 100 ms intervals integrated to 4,297.8 m of vehicle travel; wall-clock elapsed from timer initialization immediately before the first control batch to arrival was 541.3 seconds (9:01.3), including Playwright tool/batch delays. Nearest-region-entry tracking recorded Downtown → Neon Mile → Ocean Drive / Pier Lights → Starfish Key. The car crossed the causeway without a stop or recovery.
-- **Status/limits:** W04 is Pass for this route. The timing includes automation pauses between input batches; movement was released between batches. No screenshot was saved, and the nearest-entry tracker is the region-transition method used. Broader map coverage, vehicle routes and remaining spec gates stay open.
+- **Status/limits:** W04 is Pass for this route. This also records a >5-minute car route for V08; V08 remains Partial until aircraft and boat routes meet the duration gate. The timing includes automation pauses between input batches; movement was released between batches. No screenshot was saved, and the nearest-entry tracker is the region-transition method used. Broader map coverage and remaining spec gates stay open.
 - **Git:** Evidence checkpoint will be committed and pushed to `origin/master`, then API-confirmed under the automatic publishing rule.

@@ -39,7 +39,7 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | V05 | Not run | Takeoff/flight/landing not tested in this cycle. |
 | V06 | Not run | Boat route/dock acceptance not tested in this cycle. |
 | V07 | Partial | Cycle 064 verified T recovery moves a car to a clear road and a real W input moves without renewed damage; the in-game service control was observed during the route attempt. Full damage/repair cases for cars, boats and aircraft remain untested. |
-| V08 | Not run | Five-minute routes by transport type not run. |
+| V08 | Partial | Cycle 069 completed a 541.3 s, 4,297.8 m actual-input car route from normal spawn to Starfish Light without an unrecoverable state, clearing the five-minute car-category gate. Five-minute aircraft and boat routes remain unverified. Evidence: Cycle 069 in ITERATION_LOG.md and PLAYTEST_REPORT.md. |
 | S01 | Partial | Cycles 023–024 reach 80 vehicles and 180 pedestrians (60 full actors plus 120 instanced walkers). One forward-view screenshot shows two walkers; the 20-site density score is open, density distribution is still limited, and high/medium presets are absent. |
 | S02 | Partial | Cycle 023 adds same-lane headway braking and proxy cars reuse signal/yield checks; a 5-second sample recorded one stopped vehicle and 9.53 m minimum same-lane gap. Four-way conflicts, merges, and car-following over longer routes remain unverified. |
 | S03 | Partial | Existing 60 named/dialogue actors remain, with 120 animated low-detail sidewalk walkers for the 180 count. Visual distribution, sidewalk graph routing, avoidance, reactions and interaction acceptance remain open. |
