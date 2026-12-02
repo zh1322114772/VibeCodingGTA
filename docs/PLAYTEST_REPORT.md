@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 083 — Service costs depend on vehicle damage
+
+- The production preview began with `$150` and a nearby boat. Actual W/D input reduced boat condition from 100% to 82%; the service action displayed `$23`. Actual G restored the boat to 100%, reduced cash to `$127`, and saved both values immediately. Screenshot `artifacts/playtests/cycle-083-priced-boat-service.png` was visually reviewed.
+- Service tests cover healthy vehicles, zero condition, successful purchase and insufficient funds. `npm test` runs all 47 tests; syntax, diff and build checks pass (734.03 kB bundle with the existing Vite advisory). Browser console: 0 errors/warnings.
+- **Result/limits:** G05 advances with a paid vehicle-service transaction. Player health, vehicle purchase/shop UI and price balance remain open. U03 now persists both cash rewards and repair spending; owned garage inventory and sparse world changes remain.
+
 ## Cycle 082 — Activity cash reward persists across reload
 
 - In the production preview, actual F interacted with Mónica Cabrera and started the Lighthouse activity. Setup teleport placed the on-foot player at the existing objective point; the active game loop marked it complete and paid $150. The HUD showed `$150`; localStorage stored `cash: 150` and `mission.completed: true` in one write. After page reload, Continue displayed `$150` and restored the completed activity.
