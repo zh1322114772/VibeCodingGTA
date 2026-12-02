@@ -1362,3 +1362,13 @@
 - **Validation:** Added two helper tests; `npm test` passes 31/31. Production build, syntax and diff checks pass. In Playwright, normal-spawn E then T relocated the car from `(8,120)` to `(-3.84,121.98)` with a clear-road message; real W moved it to `(-2.91,121.98)` with condition still 100%. Production console reported no errors/warnings or external asset requests.
 - **Limits/next:** W04 remains partial: the fresh road trip did not reach Starfish Light and no complete distance/time/region-transition set was recorded. Vite's JS chunk is 715.75 kB (500 kB advisory threshold). Continue improving road guidance and retry the route; test vehicle recovery after actual obstruction, then record a full route.
 - **Git:** Feature checkpoint `ea210418f11fd7f215389b19276412908d0dc3a2` is pushed to `origin/master` and confirmed through the GitHub API. This record will be included in the documentation checkpoint for Cycle 064.
+
+## Cycle 065 — Stabilize GPS road joining
+
+- Base SHA: `ea210418f11fd7f215389b19276412908d0dc3a2`.
+- Requirements: U02, W04, E01, E02.
+- Finding: the per-frame nearest-road snap could alternate between nearby road candidates, changing the off-road connector and the join-turn cue.
+- Change: carry the current origin road into replanning while it remains within 3 m of the best snap and 36 m of the player. The preference is used only while the route is still outside that road's access tolerance, so normal route recalculation resumes after joining the road or selecting a different destination.
+- Validation: `npm test` passes 32/32, including small-position jitter retention and clear reroute cases. `npm run build` passes (32 modules); `git diff --check` passes. Production browser selected Starfish Light from the atlas and rendered `JOIN LEFT · 21 M · THEN RIGHT`; W input held the cue while movement advanced about 0.4 m. Low browser frame pacing prevented a meaningful actual road-join check, so this is not W04 acceptance evidence.
+- Limits/next: retest fresh-spawn steering and complete the measured Starfish Light route with time, distance and region transitions. The JS bundle is 716.33 kB versus Vite's 500 kB advisory. W04 and end-to-end U02 remain partial.
+- Git: feature and evidence checkpoints are being uploaded per the delivery rule in `docs/spec/06-delivery-and-evaluation.md`.

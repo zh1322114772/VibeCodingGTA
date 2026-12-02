@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 065 — Stabilize GPS road joining
+
+- Finding: the live route planner snapped the origin to the single closest road centerline on every frame. Small player movement near a road tie could switch the join road and flip the turn cue.
+- Implemented: regional routes can retain their previous origin road while the player is still off-road. The previous snap is retained only within 3 m of the best candidate and 36 m of the player; after the route reaches road tolerance, normal rerouting resumes. Destination changes clear the preferred snap.
+- Validation: `npm test` passed 32/32, including parallel-road jitter and clear rerouting cases. `npm run build` passed (32 modules); `git diff --check` passed. Production browser selected Starfish Light from the atlas and displayed `JOIN LEFT · 21 M · THEN RIGHT`; real W input moved the car about 0.4 m while retaining the same cue. The browser frame rate was too low for this to count as a road-join or route-completion acceptance run.
+- Limits: W04 remains partial. No total time, full distance or region-transition set was recorded. The production JavaScript chunk is 716.33 kB, above Vite's 500 kB advisory.
+
 ## Cycle 064 — Clear-road vehicle recovery and fresh route attempt
 
 - Implemented: vehicle recovery now searches for a walkable road point with clearance for the vehicle body, avoiding buildings, trees and nearby traffic. On-foot recovery keeps its existing safe-ground behavior.
