@@ -986,3 +986,15 @@
 - Fresh browser: 0 errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. After view sample: 1,004 calls, 293,194 triangles, 289 geometries and 14 textures; no frame-time claim.
 - Remaining: broader close-form review across species, LOD transitions, grounding, flowers and daytime sites. A04 remains partial.
 - Git: checkpoint `849a5bf19fcedd3113398423768f1a9de10aaac5` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 028 — Expanded terrain resolution and east-edge review
+
+- Date: 2026-12-02 (America/New_York); base SHA `4aaea8c4ba8b70876f69f87651a1bc1afb483153`.
+- Requirements: A07, A08, W08, P02, E01. The expanded terrain used a 50 m vertex grid and met the legacy ground with a visible boundary. Hypothesis: a 25 m grid plus matching surface height, edge palette and finer clipping would improve terrain transitions.
+- Change: double world terrain sampling to 400 x 400 over the 10 km envelope (25 m spacing); match the rendered surface offset to the legacy ground plane at -0.12 m; blend toward its grass palette over 240 m; increase boundary bisection from 8 to 16 iterations. Bump the source module cache key.
+- Playwright: teleported for setup to local (800, 400), then real D input crossed to x=811.41. Height changed from 0 to 0.001 m with no fall. The thin material line at the edge remains visible after the height/palette/clip changes, so the seam is not accepted as visually fixed. A West Cape view at (-5650, -1500) shows the 25 m coast mesh but the shoreline remains angular. V changed to first person and back.
+- Visual evidence: `artifacts/playtests/cycle-028-east-before.png`, `artifacts/playtests/cycle-028-east-after.png`, `artifacts/playtests/cycle-028-west-coast-25m.png`. The screenshots were inspected; the remaining edge line and faceted coast are recorded as issues.
+- Runtime sample: 60 frames at the east edge; median 16.6 ms, p95 18.0 ms, p99 18.4 ms; 1,319 calls, 555,683 triangles, 314 geometries, 14 textures and 381 active chunks. This is one short browser sample, not a hardware benchmark or soak. Fresh page reported 0 console errors/warnings.
+- Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. No terrain-specific unit test exists.
+- Remaining: visible east material line, other legacy boundaries, high-speed crossings, coast facets, foam/wakes and long soak. A07, A08 and W08 remain partial.
+- Git: checkpoint pending review and automatic push.
