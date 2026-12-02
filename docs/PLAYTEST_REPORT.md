@@ -138,4 +138,14 @@
 - Visual review: `artifacts/playtests/cycle-012-westbrook-street.png`. Parcel detail is visible at street scale; this is one representative view and does not satisfy the broad all-region/landmark close-up review.
 - Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17), and `git diff --check` passed.
 - Git: checkpoint `4234235b553449a91019f09e81ba33fde18a9281` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 013 — Eight regional building kits
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=building-kits-final`.
+- Scenarios: enter the city; stage at one generated parcel for each kit using the development setup helper; inspect Golden Valley and San Amaro Airfield screenshots; hold W for one second from the Golden Valley setup.
+- Observed: all eight kit samples teleported successfully. The corresponding active regional parcel counts ranged from 1,638 to 3,026. Real W input moved 5.28 m. Fresh page reported 0 console errors and 0 warnings.
+- Visual review: `artifacts/playtests/cycle-013-golden-valley-kits.png` shows pitched rural/house roof shapes; `artifacts/playtests/cycle-013-airfield-kit.png` shows a taller office family. Remaining parcel massing and surrounding street/ground art still read as basic placeholders.
+- Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17) and `git diff --check` passed.
+- Git: checkpoint push pending.
 - Git: no commit or push.

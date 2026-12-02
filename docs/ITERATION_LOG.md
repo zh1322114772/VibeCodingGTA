@@ -827,3 +827,14 @@
 - **Limits:** This is a representative Westbrook view and one browser frame, not a cross-region visual survey or performance soak. The automatic push cadence is documented; the remote SHA was verified before this documentation follow-up.
 - **Next:** Improve settlement street/ground presentation, inspect parcel kits across all four styles, then continue visual/functional work while recording only verified acceptance evidence.
 - **Git:** `4234235b553449a91019f09e81ba33fde18a9281` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-01 / Cycle 013 — Eight regional building kits
+
+- **Base SHA:** `d9cfe97f4b62cba6a2256adab136cf31773e3ccd`.
+- **Requirements:** A05, T01, E01, E02.
+- **Change:** Added eight deterministic parcel kit families: office tower, mid-rise commercial, Art Deco, detached house, apartment, industrial, rural and resort. Kits now drive height ranges and batched architectural accents: pitched roofs and porches, balcony rails, commercial awnings/sign bands, office fins/crowns, Art Deco setbacks and industrial loading/HVAC details. Fixed roof-detail vertical offsets so parapets and service units sit on the roof instead of floating above tall parcels.
+- **Validation:** `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17) and `git diff --check` passed. Fresh Playwright page reported zero errors/warnings. Setup staged a representative parcel for each kit in its hub; all eight teleports succeeded, with 1,638–3,026 active parcels in the sampled sets. Real W input moved the player 5.28 m from the Golden Valley setup point. Reviewed `artifacts/playtests/cycle-013-golden-valley-kits.png` and `artifacts/playtests/cycle-013-airfield-kit.png`.
+- **Visual review:** Golden Valley house/rural parcels now show pitched roof silhouettes, and Airfield parcels show taller office forms. The block massing, lighting, landscaping and street dressing remain basic; these two screenshots are implementation checks, not the required regional art gallery.
+- **Limits:** Browser kit sampling confirms the eight families instantiate and render, not that every facade/roof combination is visually distinct or polished. No full-map drive, collision/edge walk audit, 20-site vegetation survey or performance soak was run.
+- **Next:** Implement wind and multi-distance vegetation forms; then add foundations/service details to parcel kits and sample street quality across all hubs.
+- **Git:** implementation checkpoint pending commit/push.

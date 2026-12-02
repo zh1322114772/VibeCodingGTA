@@ -270,12 +270,20 @@ test('ten named public interiors have unique, land-accessible entrances', () => 
 test('regional parcels provide forty deterministic facade and roof combinations', () => {
   const facades = new Set(BUILDING_PARCELS.map(parcel => parcel.facadeVariant));
   const roofs = new Set(BUILDING_PARCELS.map(parcel => parcel.roofVariant));
+  const kits = new Set(BUILDING_PARCELS.map(parcel => parcel.kit));
   assert.equal(facades.size, 20);
   assert.equal(roofs.size, 40);
+  assert.deepEqual([...kits].sort(), ['apartment', 'art-deco', 'detached-house', 'industrial', 'midrise-commercial', 'office-tower', 'resort', 'rural']);
+  const kitHeightRanges = {
+    apartment: [12, 25], 'art-deco': [14, 27], 'detached-house': [5, 9], industrial: [8, 21],
+    'midrise-commercial': [12, 22], 'office-tower': [28, 46], resort: [8, 18], rural: [4, 10],
+  };
   assert.deepEqual(generateBuildingParcels(WORLD_MANIFEST.seed), BUILDING_PARCELS);
   for (const parcel of BUILDING_PARCELS) {
     assert.match(parcel.facadeVariant, /^(suburban|farm|desert|industrial)-[1-5]$/);
     assert.match(parcel.roofVariant, /^(suburban|farm|desert|industrial)-[1-5]-(parapet|service)$/);
+    assert.ok(kits.has(parcel.kit));
+    assert.ok(parcel.height >= kitHeightRanges[parcel.kit][0] && parcel.height < kitHeightRanges[parcel.kit][1]);
   }
 });
 

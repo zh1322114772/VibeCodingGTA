@@ -1,12 +1,23 @@
 import { WORLD_MANIFEST, isWorldLand, isWorldRoad, worldToLegacy } from './manifest.mjs';
 
 export const BUILDING_HUBS = Object.freeze([
-  Object.freeze({ id: 'westbrook', center: [-1600, 1000], style: 'suburban' }),
-  Object.freeze({ id: 'palm-heights', center: [1300, 200], style: 'suburban' }),
-  Object.freeze({ id: 'golden-valley', center: [-3000, -400], style: 'farm' }),
-  Object.freeze({ id: 'redstone', center: [-3400, -2600], style: 'desert' }),
-  Object.freeze({ id: 'san-amaro-airfield', center: [2400, -900], style: 'industrial' }),
+  Object.freeze({ id: 'westbrook', center: [-1600, 1000], style: 'suburban', kits: ['detached-house', 'apartment'] }),
+  Object.freeze({ id: 'palm-heights', center: [1300, 200], style: 'suburban', kits: ['resort', 'midrise-commercial'] }),
+  Object.freeze({ id: 'golden-valley', center: [-3000, -400], style: 'farm', kits: ['rural', 'midrise-commercial'] }),
+  Object.freeze({ id: 'redstone', center: [-3400, -2600], style: 'desert', kits: ['art-deco', 'resort'] }),
+  Object.freeze({ id: 'san-amaro-airfield', center: [2400, -900], style: 'industrial', kits: ['industrial', 'office-tower'] }),
 ]);
+
+const BUILDING_KIT_HEIGHTS = Object.freeze({
+  'office-tower': [28, 46],
+  'midrise-commercial': [12, 22],
+  'art-deco': [14, 27],
+  'detached-house': [5, 9],
+  apartment: [12, 25],
+  industrial: [8, 21],
+  rural: [4, 10],
+  resort: [8, 18],
+});
 
 function seededRandom(seed) {
   let state = seed >>> 0 || 1;
@@ -62,19 +73,21 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           }
         }
         if (overlapsParcel) continue;
-        const heightBase = hub.style === 'industrial' ? 9 : hub.style === 'farm' ? 5 : 4;
-        const heightRange = hub.style === 'industrial' ? 20 : hub.style === 'suburban' ? 10 : 8;
         const palette = Math.floor(random() * 5);
-        const roofShape = (lotIndex + palette) % 2 === 0 ? 'parapet' : 'service';
+        const localIndex = lotIndex++;
+        const kit = hub.kits[(localIndex + palette) % hub.kits.length];
+        const [heightMin, heightMax] = BUILDING_KIT_HEIGHTS[kit];
+        const roofShape = (localIndex + palette) % 2 === 0 ? 'parapet' : 'service';
         const facadeVariant = `${hub.style}-${palette + 1}`;
         parcels.push(Object.freeze({
-          id: `parcel-v1-${hub.id}-${lotIndex++}`,
+          id: `parcel-v1-${hub.id}-${localIndex}`,
           hub: hub.id,
           style: hub.style,
+          kit,
           center: Object.freeze([x, z]),
           width,
           depth,
-          height: heightBase + random() * heightRange,
+          height: heightMin + random() * (heightMax - heightMin),
           rotation: (random() - 0.5) * 0.12,
           palette,
           facadeVariant,
