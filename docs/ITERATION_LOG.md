@@ -1173,4 +1173,4 @@
 - Evidence: `artifacts/playtests/cycle-045-quality-low.png`, `cycle-045-quality-medium.png`, `cycle-045-quality-high.png`.
 - Limits: One point in one browser session; the 30 FPS RAF cadence and short sample make it unsuitable for the required warmed five-minute drive, p99, multi-region or 15-minute soak assessment. T02 remains partial.
 - Next: Continue the cross-region route and visual gate; return to T02 with a warmed sustained route and per-frame distribution when the browser harness permits reliable timing.
-- Git: documentation/evidence checkpoint pending.
+- Git: checkpoint `ed44af191c3df8a3dce8214dc39774a4a0334de5` pushed to `origin/master`; GitHub search confirmed the published SHA. Direct `git ls-remote` verification remains unavailable through this environment proxy.
