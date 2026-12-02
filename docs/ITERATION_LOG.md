@@ -860,3 +860,14 @@
 - **Limits:** One representative region has a fresh visual review; the remaining 19 sites were staged and captured but not all scored. The frame timings are a single browser sample, not a hardware benchmark or soak. Shrub archetypes still share one compact geometry; distinct species forms and richer tree bark/branches remain.
 - **Next:** Complete visual scoring of all 20 sites and investigate steep-slope camera/terrain occlusion; then continue parcel foundations and street dressing.
 - **Git:** `dd893ce94cea06fb2e4d82e6ce3765a3e5a5b009` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-01 / Cycle 016 — Clip streamed terrain boundaries
+
+- **Base SHA:** `5507d3d52209e2aab33183a250be4d7189677ada`.
+- **Requirements:** W01, A07, P01, T01, T02, E01, E02.
+- **Change:** Replaced the terrain cell's all-or-nothing land/core test with per-triangle clipping at water and legacy-city boundaries. Intersections use sampled land/core checks and interpolated terrain height/color so valid land points are not left over the expanded water plane when a 50 m cell crosses a boundary. Full interior triangles retain the shared grid vertices.
+- **Validation:** `node --check src/main.js`, `npm test` (17/17) and `git diff --check` pass. Fresh Playwright at the clipped build loaded Downtown, Ocean Drive and Port Azure setups with 0 errors/warnings. After setup in Port Azure, real W input moved 5.76 m and player elevation changed by -0.04 m. Pinewood 120-frame sample: 12.2 ms median, 14.8 ms p95, 15.7 ms p99; 995 calls, 278,564 triangles, 649 geometries and 420 active chunks.
+- **Visual review:** `artifacts/playtests/cycle-016-ocean-edge-terrain-clip.png` and `artifacts/playtests/cycle-016-port-azure-terrain-clip.png` show stable ground at the selected coastal/urban-edge setups. A Downtown point only 0.4 m outside the legacy-core boundary remains ambiguous at player scale; do not count that edge as an acceptance pass.
+- **Limits:** This is a local terrain geometry fix, not a shore traversal, high-speed seam, camera collision or all-region terrain acceptance route. The timing sample is a single browser run; increased active terrain geometries at 420 chunks need continued bounded-streaming checks.
+- **Next:** Re-test core/coast continuity at safe interior offsets and complete the 20-site vegetation scoring; then inspect steep slope camera behavior and continue hub foundations.
+- **Git:** feature checkpoint pending final diff review and automatic push.

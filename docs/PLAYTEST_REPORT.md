@@ -172,3 +172,15 @@
 - Visual review: `artifacts/playtests/cycle-015-westbrook-understory-v1.png`. Only this representative scene received close review; the other staged sites still need density/grounding scores. Several steep hill/water-edge compositions show terrain occluding the view and need a separate camera/terrain review.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
 - Git: checkpoint `dd893ce94cea06fb2e4d82e6ce3765a3e5a5b009` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 016 — Clip streamed terrain boundaries
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=terrain-edge-clipping-v1`.
+- Scenarios: enter the city; stage edge scenes in Downtown, Ocean Drive and Port Azure; wait for the third-person follow camera to settle; inspect screenshots. In Port Azure, hold real W for 1.1 seconds after setup.
+- Observed: terrain rendered across partial 50 m cells that previously disappeared where land/water or legacy-core masks mixed. Fresh load reported 0 errors and 0 warnings. Real W moved the player 5.76 m; elevation changed -0.04 m over that short inland route.
+- Runtime: Pinewood 120-frame sample measured 12.2 ms median, 14.8 ms p95 and 15.7 ms p99, with 995 calls, 278,564 triangles, 649 geometries and 420 active chunks. Single browser sample, not a soak.
+- Visual review: `artifacts/playtests/cycle-016-ocean-edge-terrain-clip.png` and `artifacts/playtests/cycle-016-port-azure-terrain-clip.png`. The selected scenes show continuous ground at those points; the Downtown setup 0.4 m from the legacy-core boundary still straddles the transition and is not a pass.
+- Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
+- Remaining: safe offset samples at the legacy core and coast, steep-slope camera collision, 20-site density scoring, and high-speed terrain seam routes remain unverified.
+- Git: feature checkpoint pending review and automatic push.
