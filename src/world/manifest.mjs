@@ -107,6 +107,7 @@ const LOCAL_ROAD_GRIDS = Object.freeze([
   Object.freeze({ id: 'golden-valley', center: [-3000, -400], region: 'golden-valley' }),
   Object.freeze({ id: 'redstone', center: [-3400, -2600], region: 'redstone' }),
   Object.freeze({ id: 'san-amaro-airfield', center: [2400, -900], region: 'san-amaro-airfield' }),
+  Object.freeze({ id: 'starfish-key', center: [4000, 3800], region: 'starfish-key', extent: 500, spacing: 250 }),
 ]);
 
 function roadLineIsLand(points) {
@@ -122,10 +123,8 @@ function roadLineIsLand(points) {
   return true;
 }
 
-function localRoadGrid({ id, center: [cx, cz], region: regionId }) {
+function localRoadGrid({ id, center: [cx, cz], region: regionId, extent = 1000, spacing = 250 }) {
   const edges = [];
-  const extent = 1000;
-  const spacing = 250;
   const sampledLine = (x1, z1, x2, z2) => {
     const length = Math.hypot(x2 - x1, z2 - z1);
     const count = Math.ceil(length / 100);

@@ -16,6 +16,7 @@ import { ON_FOOT_SPEEDS, getOnFootSpeed } from '../src/gameplay/on-foot-movement
 import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
 import { getVehicleClass, nextVehicleClass, stepRoadVehicle, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
 import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
+import { getVehicleBodyStyle, VEHICLE_BODY_STYLES } from '../src/gameplay/vehicle-body-styles.mjs';
 
 test('parked vehicle fleet contains 150 spaced, off-road sites across the region graph', () => {
   const sites = generateParkedVehicleSites({
@@ -30,7 +31,7 @@ test('parked vehicle fleet contains 150 spaced, off-road sites across the region
   });
   assert.equal(sites.length, 150);
   assert.equal(new Set(sites.map(site => site.id)).size, 150);
-  assert.ok(new Set(sites.map(site => site.regionId)).size >= 12);
+  assert.equal(new Set(sites.map(site => site.regionId)).size, REGIONS.length);
   for (const site of sites) {
     const world = legacyToWorld(site.x, site.z);
     assert.ok(isWorldLand(world.x, world.z) || (site.x >= -620 && site.x <= 620 && site.z >= -260 && site.z <= 860));
@@ -49,6 +50,14 @@ test('road vehicle roster defines six distinct visual and handling classes', () 
   assert.equal(getVehicleClass('unknown').id, 'compact');
   assert.equal(nextVehicleClass('sedan').id, 'sports');
   assert.equal(nextVehicleClass('delivery-van').id, 'compact');
+});
+
+test('each road vehicle class has a distinct reusable body silhouette', () => {
+  assert.deepEqual(Object.keys(VEHICLE_BODY_STYLES), ['compact', 'sedan', 'sports', 'suv', 'pickup', 'delivery-van']);
+  assert.equal(new Set(Object.values(VEHICLE_BODY_STYLES).map(style => JSON.stringify(style))).size, 6);
+  assert.equal(getVehicleBodyStyle('unknown'), VEHICLE_BODY_STYLES.sedan);
+  assert.ok(VEHICLE_BODY_STYLES.pickup.extras.length >= 3);
+  assert.ok(VEHICLE_BODY_STYLES['delivery-van'].cabin[1] > VEHICLE_BODY_STYLES.sports.cabin[1]);
 });
 
 test('vehicle class profiles produce distinct acceleration, braking, steering and speed limits', () => {

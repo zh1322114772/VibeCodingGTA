@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 075 — Class-specific vehicle bodies and Starfish Key road grid
+
+- Six body-style profiles now drive unique body/cab/glass/extras proportions for the sedan, compact, sports car, SUV, pickup and delivery van. The same profiles shape the nearby parked instances. Production-preview C input cycled all six class IDs and reported distinct body/cab dimensions; the reviewed sedan, sports-car and van frames show visibly different silhouettes.
+- The land-checked local road grid connects to the Starfish Key causeway endpoint. The runtime fleet probe reports 150 sites across all 14 regions. The world-graph tests sample local edge land/traversability and the fleet test asserts all 14 region IDs.
+- Actual E input entered a parked Compact and reported `mode: car`; a second E exited on foot at `(-25,118.5524)`. Browser console: 0 errors and 0 warnings. Reviewed screenshots: `artifacts/playtests/cycle-075-sedan-body.png`, `cycle-075-sports-body.png`, `cycle-075-van-body.png`, `cycle-075-parked-body.png`.
+- `npm test` passed 40/40; syntax checks, production build and `git diff --check` passed. Main JS bundle is 729.10 kB; Vite reports its existing 500 kB advisory.
+- **Result/limits:** V01 remains Partial: road fleet and class body silhouettes cover all regions, but stopped NPC vehicle ownership/transfer and entry are not implemented. V02 route, drift and surface handling acceptance remains untested.
+
 ## Cycle 074 — Roadside parked-vehicle fleet
 
 - Production preview initialized exactly 150 generated slots across 13 regions. The nearest site was a Pickup at `(10.192,40.769)`; screenshot `artifacts/playtests/cycle-074-parked-fleet.png` shows the instantiated vehicle grounded beside the road and the in-range `E GET IN PICKUP` prompt.
