@@ -221,3 +221,10 @@
 - No console errors or warnings. 120-frame sample: 16.7 ms median, 16.9 ms p95, 17.0 ms p99, 994 calls, 278,564 triangles, 420 active chunks, 13 textures. The browser was near 60 Hz; single sample only.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Git checkpoint `1263804cbe0f2e3eea764e0f8b853e0d72443741` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 021 — Expanded ocean and West Cape shore
+
+- Before: `artifacts/playtests/cycle-021-west-cape-shore.png` shows the green coastal terrain meeting a distant water horizon.
+- After: `artifacts/playtests/cycle-021-west-cape-shore-after.png` shows the new repeated water surface, pale sand band, and muted inland coast transition at West Cape. The shore is still polygonal at 50 m terrain spacing and has no foam.
+- Real D input walked 15.69 m inland; terrain height rose from 3.553 m to 3.602 m. Fresh page reported 0 errors/warnings. Coastal frame: 916 calls, 146,926 triangles, 308 geometries, 14 textures.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. East coast, Starfish, lake margins, wake and foam behavior, and high-speed/soak checks remain open.

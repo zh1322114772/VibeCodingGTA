@@ -914,3 +914,13 @@
 - Runtime: 120 frames measured 16.7 ms median, 16.9 ms p95, 17.0 ms p99; 994 calls, 278,564 triangles, 420 active chunks, 13 textures. Browser was running at approximately 60 Hz; this is one sample, not a hardware benchmark or soak.
 - Fresh load: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Git: checkpoint `1263804cbe0f2e3eea764e0f8b853e0d72443741` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 021 — Expanded ocean and West Cape shore
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=terrain-variation-v1&cycle=021-coastal-band`; staged at West Cape local (-5655, -1500).
+- Change: add a repeated ocean surface under the 10 km map envelope; add a narrow pale-sand band and wider muted transition based on the same west/east coast curves as the land mask. The special Starfish island mask stays outside the mainland coast palette.
+- Visual evidence: inland baseline `artifacts/playtests/cycle-021-west-cape-shore.png`; shore after `artifacts/playtests/cycle-021-west-cape-shore-after.png`. The after view shows a continuous textured ocean and a sandy edge; the mesh coast remains angular at the current 50 m terrain resolution, with no foam.
+- Real D input walked inland 15.69 m from local x=-5655 to -5639.31; ground height changed from 3.553 m to 3.602 m. Fresh load: 0 console errors and 0 warnings. At the coastal sample the renderer reported 916 calls, 146,926 triangles, 308 geometries and 14 textures.
+- `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Remaining: inspect east coast, Starfish and lake edges; add shoreline foam and assess boat wakes/water animation; perform high-speed coast crossings and longer streaming soak.
