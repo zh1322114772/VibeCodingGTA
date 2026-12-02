@@ -6,7 +6,7 @@
 - **Change:** Added instanced triangular gable wall geometry, colored to match each regional house or rural building, beneath the pitched roof panels.
 - **Evidence:** Production preview at the same Westbrook intersection, using setup teleport, shows filled gable ends in the viewed neighborhood. Screenshot `artifacts/playtests/cycle-088-gable-walls.png` was visually reviewed. Browser console: 0 errors/warnings. Production build, syntax and diff checks pass; main JS bundle 739.81 kB with Vite's existing chunk advisory.
 - **Limits:** A single viewpoint does not establish all roof and wall alignments. The neighborhood remains repetitive and boxy; close facade review, regional roof variation, road/bridge checks and driving remain open.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `42fef7770ffabe144f2cc09369155e7dc74c22c9` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 087 — Respond to player control and geometry reports
 
