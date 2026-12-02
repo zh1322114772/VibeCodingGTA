@@ -6,7 +6,7 @@
 - **Change:** Added a school-specific landmark mesh with rows of windows on four sides, roof trim and framed entries, retaining the existing landmark footprint and collision.
 - **Evidence:** The setup view from Cycle 095 now shows windows and an entry on the school wall; screenshot `artifacts/playtests/cycle-096-school-facade.png` was visually reviewed. Build, syntax and diff checks pass; browser console: 0 errors/warnings.
 - **Limits:** The school remains basic and needs detail, signage and human-scale review. The existing public interior for Westbrook School is named Farmstand Market and its interaction point is offset from the modeled entry; the health-kit shop depends on that name. Rename/relocation and interaction alignment need a coordinated fix and real-input validation.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `665a9574ea5342ef9cd68dcf08921e22a864ec7b` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 095 — Ground regional landmarks
 
