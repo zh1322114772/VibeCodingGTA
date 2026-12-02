@@ -6,7 +6,7 @@
 - **Change:** Westbrook now places and orients parcels from authored street segments instead of the separate 50 m lattice. New parcel IDs encode their road, segment, slot and side. Building collision bounds account for rotation. Continue checks the saved on-foot location against buildings, trees and parked vehicles and searches for a nearby clear position when obstructed, retaining mission progress.
 - **Evidence:** The generator produces 362 Westbrook parcels and 4,245 regional parcels overall. The existing suite passed; production build, syntax and diff checks passed. The setup street-level screenshot `artifacts/playtests/cycle-092-westbrook-roadfront.png` was visually reviewed: buildings face the irregular streets but remain boxy, with sparse street detail and rough junction markings. A save seeded at a new building center moved the player 10 m to a clear nearby point, retained $123, and actual W moved 2.75 m in one second. Browser console: 0 errors/warnings.
 - **Limits:** This is only initial road-facing placement; architectural quality, sidewalks, junctions, road grades, traffic and normal travel need work. Parking and legacy fleet ID continuity, all landmarks and broader save cases remain unverified. Westbrook parcel IDs intentionally change; no persistent building state is currently migrated by this change.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `9b36be31ea8f95269cf8ed11690be69c22c5e30f` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 091 — Author initial Westbrook streets
 
