@@ -235,6 +235,7 @@ test('vehicle GPS guidance aligns heading toward road access and the route befor
   assert.deepEqual(getNextRouteInstruction({ ...base, points: [[-20, 0], [-20, 100], [80, 100]] }, 0), { type: 'join-road', distanceMeters: 20, turnType: 'left', turnDegrees: 90, nextTurnType: 'right', nextTurnDistanceMeters: 20 });
   assert.deepEqual(getNextRouteInstruction({ ...base, points: [[0, 0], [0, 20], [100, 20]] }, -Math.PI / 2), { type: 'join-road', distanceMeters: 20, turnType: 'left', turnDegrees: 90, nextTurnType: 'right', nextTurnDistanceMeters: 20 });
   assert.deepEqual(getNextRouteInstruction({ ...base, points: [[0, 0], [0, 20], [100, 20]] }, 0), { type: 'join-road', distanceMeters: 20, nextTurnType: 'right', nextTurnDistanceMeters: 20 });
+  assert.deepEqual(getNextRouteInstruction({ distanceMeters: 500, originAccessMeters: 3, origin: [0, 0], points: [[0, 0], [0, 3], [100, 3]] }, 0), { type: 'align', distanceMeters: 0, turnType: 'right', turnDegrees: 90 });
   assert.deepEqual(getNextRouteInstruction({ distanceMeters: 500, originAccessMeters: 4, origin: [0, 0], points: [[0, 0], [0, 4], [100, 4]] }, 0), { type: 'join-road', distanceMeters: 4, nextTurnType: 'right', nextTurnDistanceMeters: 4 });
   assert.deepEqual(getNextRouteInstruction({ distanceMeters: 500, originAccessMeters: 0.27, origin: [0, 0], points: [[0, 0], [0, 0.27], [100, 0.27]] }, 0), { type: 'align', distanceMeters: 0, turnType: 'right', turnDegrees: 90 });
   const onRoad = { distanceMeters: 500, originAccessMeters: 0, origin: [0, 0], points: [[0, 0], [100, 0], [100, 100]] };
