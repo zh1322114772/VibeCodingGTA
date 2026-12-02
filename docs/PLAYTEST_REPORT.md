@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 064 — Clear-road vehicle recovery and fresh route attempt
+
+- Implemented: vehicle recovery now searches for a walkable road point with clearance for the vehicle body, avoiding buildings, trees and nearby traffic. On-foot recovery keeps its existing safe-ground behavior.
+- Validation: `npm test` passed 31/31; `node --check src/main.js`, `node --check src/gameplay/vehicle-recovery.mjs` and `git diff --check` passed. Production build passed (32 modules). In a clean production browser context, pressing E entered the normal-spawn car, T moved it from `(8, 120)` to `(-3.84, 121.98)` and displayed `Vehicle recovered to a clear road`; real W input moved it to `(-2.91, 121.98)` without further damage. Console errors/warnings and external requests: zero.
+- Route acceptance: a fresh normal-spawn route to Starfish Light began at 4.3 km. Repeated real input produced oscillating join-road guidance and collisions; the attempt did not complete and W04 remains partial. The production recovery smoke is separate from the failed route attempt.
+- Limits: the minified JavaScript chunk is now 715.75 kB, above Vite's 500 kB advisory. Route guidance and driving alignment still need work.
+
 ## Cycle 063 — Local production build and asset smoke
 
 - Implemented: pinned the existing Three.js version locally, added Vite dev/build/preview scripts, self-hosted DM Mono and Space Grotesk, and updated the run instructions and license inventory. Production CSS, JavaScript, textures and fonts are emitted to `dist/`.

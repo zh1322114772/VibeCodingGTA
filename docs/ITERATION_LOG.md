@@ -1353,5 +1353,12 @@
 - **Validation:** `npm ci --offline` installed 19 packages from the lockfile; `npm run build` passed (31 modules); `npm test` passed 29/29; `node --check src/main.js`, `node --check src/systems/pulse.js` and `git diff --check` passed. Production preview loaded with zero console errors/warnings or external requests. Font requests resolved from the local preview. Real W input moved the player from `(4, 122)` to `(4, 124)`.
 - **Evidence/limits:** The browser tool captured a production preview screenshot. Vite reports the minified JavaScript bundle at 714.90 kB, above its 500 kB advisory; fresh clone/install on another machine and bundle splitting remain open.
 - **Next:** Consider code splitting only if it can preserve startup behavior, then resume the fresh normal-spawn W04 route and landmark occlusion investigation.
-- **Git:** Feature checkpoint `9768ccc2314f83751dd5a0bc3ec6ee9f45b69cc2` is pushed to `origin/master` and confirmed with the GitHub API. Documentation checkpoint is pending.
-- Git: This verified documentation/evidence checkpoint is to be automatically committed and pushed to `origin/master` under the delivery workflow.
+- **Git:** Feature checkpoint `9768ccc2314f83751dd5a0bc3ec6ee9f45b69cc2` and documentation checkpoint `a5e2f05581530c33230882536057267f6b2b5251` are pushed to `origin/master` and confirmed with the GitHub API.
+
+## Cycle 064 — Recover vehicles onto clear roads
+
+- **Finding:** A clean-spawn Starfish Light route attempt repeatedly left the road at its initial join, with GPS varying around 4.3-4.5 km and car condition falling from collisions. The in-game recovery moved only a short distance and could return the car to an obstructed point because it reused the on-foot clearance check.
+- **Change:** Added a pure nearest-safe-vehicle position selector. Car recovery now requires walkable land, an authored road, vehicle-sized building/tree clearance and distance from traffic. Failure reports when no safe road is available; on-foot, aircraft and boat recovery behavior is unchanged.
+- **Validation:** Added two helper tests; `npm test` passes 31/31. Production build, syntax and diff checks pass. In Playwright, normal-spawn E then T relocated the car from `(8,120)` to `(-3.84,121.98)` with a clear-road message; real W moved it to `(-2.91,121.98)` with condition still 100%. Production console reported no errors/warnings or external asset requests.
+- **Limits/next:** W04 remains partial: the fresh road trip did not reach Starfish Light and no complete distance/time/region-transition set was recorded. Vite's JS chunk is 715.75 kB (500 kB advisory threshold). Continue improving road guidance and retry the route; test vehicle recovery after actual obstruction, then record a full route.
+- **Git:** Feature checkpoint `ea210418f11fd7f215389b19276412908d0dc3a2` is pushed to `origin/master` and confirmed through the GitHub API. This record will be included in the documentation checkpoint for Cycle 064.
