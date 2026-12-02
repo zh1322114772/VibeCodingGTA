@@ -1226,3 +1226,13 @@
 - Limits: This validates instruction generation and a short local movement, not destination arrival or road-turn completion. U02 and W04 remain partial.
 - Next: Follow the guided route through the first junction with a vehicle; continue map pan/zoom, transport modes and the other open acceptance gates.
 - Git: Feature/evidence checkpoint `972fdb2ecff5fa808a3e73aed1c3725f32c46ca1` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## Cycle 051 — Direct GPS guidance for air and boat travel
+
+- Base SHA: `b7faba32b4fe7485f89d81568c5765ee508a96c3`.
+- Requirements: U02, T01, E01, E02.
+- Change: Added a direct route planner for transport modes that do not follow road centerlines. Plane and boat mode now show straight-line distance guidance; on-foot and car navigation continue using the road graph and turn instructions.
+- Validation: `npm test` passes 27/27; syntax checks for `src/main.js` and `src/world/routing.mjs` and `git diff --check` pass. Browser staged the player at the airfield, entered the plane and selected West Cape. The snapshot reported `mode: plane`, 5.3 km, zero road edges and `FLY DIRECT · 5.3 KM`. The boat was then boarded with E near its dock; the snapshot reported `mode: boat`, 4.6 km, zero road edges and `BOAT DIRECT · 4.6 KM`. Console had 0 errors/warnings. Evidence: `artifacts/playtests/cycle-051-flight-direct-route.png`, `artifacts/playtests/cycle-051-boat-direct-route.png`.
+- Limits: The staged checks validate mode switching and route display, not a completed flight/boat trip or destination arrival. U02 remains partial.
+- Next: Verify direct guidance in boat mode, exercise the route through real flight movement, then continue the remaining world, transport and acceptance gates.
+- Git: Feature/evidence checkpoint `fce11e2d09d5e61e78dac408113fcc76c113f05b` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records that verified SHA.
