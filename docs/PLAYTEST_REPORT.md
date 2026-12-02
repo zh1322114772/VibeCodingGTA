@@ -262,3 +262,11 @@
 - Fresh page: 0 errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. The 120-frame script stalled in the browser tool; frame performance was not recorded.
 - Terrain clearance is tested on one outdoor slope only. Wall/object collision, other orbit angles/slopes, interiors and vehicle cameras remain open; P02 is partial.
 - Git checkpoint `4b65f7babd43bc724fdf27957bb00e64b0c160fd` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 026 — Third-person camera wall clearance
+
+- Reused the existing nearby 3x3 building-chunk bounds and added segment/AABB camera-arm clipping with a small radius; terrain clipping remains active and indoor views are exempt.
+- At Civic Plaza from local (-2, -43), real mouse orbit to yaw -1.572 rad pointed the camera arm into the building. The live arm shortened from 8.4 m to 6.13 m and stopped outside the facade. Screenshot: `artifacts/playtests/cycle-026-camera-wall.png`.
+- Fresh browser: 0 errors and 0 warnings. `node --check src/main.js`, `node --check src/systems/camera-collision.mjs`, `npm test` (18/18) and `git diff --check` passed.
+- The staged frame had 1,755 calls, 297,550 triangles and 17 textures; no frame-time or soak result was collected. Other building walls, orbit angles, interiors, vehicles and view toggle remain open; P02 is partial.
+- Git checkpoint: pending.

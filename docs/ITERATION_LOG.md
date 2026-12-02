@@ -966,3 +966,13 @@
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. A 120-frame performance script stalled in the browser tool and was stopped; no new frame-time claim is recorded.
 - Remaining: wall/object obstruction, camera view toggle and orbit range on additional slopes, and indoor/vehicle camera regressions are not fully tested. P02 stays partial.
 - Git: checkpoint `4b65f7babd43bc724fdf27957bb00e64b0c160fd` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 026 — Third-person camera wall clearance
+
+- Date: 2026-12-02 (America/New_York); base SHA `c0644771040756fd55b42c948f7e3151167a6e78`.
+- Requirement: P02. The terrain correction from Cycle 025 did not prevent the camera from entering nearby walls. Reuse the existing 3x3 chunk building lookup and test the camera arm against expanded building AABBs.
+- Change: add a pure camera collision helper that clips to the first terrain or building obstruction, including a small camera radius. Smooth-follow remains active; indoor cameras are exempt.
+- Unit verification: new tests cover clear paths, a crossing wall and steep terrain. `npm test` now passes 18/18; `node --check src/main.js`, `node --check src/systems/camera-collision.mjs` and `git diff --check` pass.
+- Playwright: staged beside Civic Plaza at local (-2, -43), used real mouse orbit to yaw -1.572 rad. The target ray crossed the landmark; the live camera arm shortened from 8.4 m to 6.13 m and stopped outside the facade. Fresh browser: 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-026-camera-wall.png`. The sample frame showed 1,755 calls, 297,550 triangles and 17 textures; this is not a frame-time benchmark.
+- Remaining: camera view toggle, more wall types/orbit angles, interiors and vehicle cameras still need playtests; P02 remains partial.
+- Git: pending verified checkpoint and push.

@@ -9,6 +9,29 @@ import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCH
 import { planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
 import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from '../src/world/interiors.mjs';
+import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
+
+test('camera arm retracts before crossing terrain or a nearby building', () => {
+  const anchor = { x: 0, y: 1.25, z: 0 };
+  const desired = { x: 0, y: 4.74, z: 8.4 };
+  const flatGround = () => 0;
+  const clear = resolveCameraObstruction(anchor, desired, flatGround);
+  assert.equal(clear.hit, null);
+  assert.equal(clear.fraction, 1);
+  assert.deepEqual([clear.x, clear.y, clear.z], [desired.x, desired.y, desired.z]);
+
+  const wall = resolveCameraObstruction(anchor, desired, flatGround, [
+    { x: 0, z: 4, w: 5, d: 1, h: 4, y: 0 },
+  ]);
+  assert.equal(wall.hit, 'building');
+  assert.ok(wall.fraction > 0 && wall.fraction < 0.5);
+  assert.ok(wall.z < 3.5);
+
+  const hill = resolveCameraObstruction(anchor, desired, (_x, z) => z * 0.6);
+  assert.equal(hill.hit, 'terrain');
+  assert.ok(hill.fraction > 0 && hill.fraction < 1);
+  assert.ok(hill.y >= hill.z * 0.6 + 0.42);
+});
 
 test('world grid target is a 40 by 40 array of 250 metre chunks', () => {
   assert.equal(WORLD_GRID.columns, 40);
