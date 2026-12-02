@@ -10,7 +10,7 @@ import { chunkAddress, WORLD_GRID } from './world/grid.mjs';
 import { roadLengthMeters } from './world/roads.mjs';
 import { BUILDING_PARCELS, DEVELOPED_AREA } from './world/buildings.mjs';
 import { DESTINATIONS } from './world/destinations.mjs';
-import { planRegionalRoute } from './world/routing.mjs';
+import { getNextRouteInstruction, planRegionalRoute } from './world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from './world/landmarks.mjs';
 import { clampInteriorPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from './world/interiors.mjs';
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREES, TREE_ARCHETYPES } from './world/vegetation.mjs';
@@ -401,12 +401,13 @@ const backgroundPedestrians=Array.from({length:120},(_,i)=>({start:i*1020/60,dir
     newGameButton.addEventListener('click',event=>{event.stopPropagation();if(!window.confirm('Start a new city? This clears saved progress and discoveries.'))return;const cleared=saveSystem.clear();if(!cleared.ok){say('Saved progress could not be cleared');return}try{localStorage.removeItem(scenicStorageKey);localStorage.removeItem(interiorStorageKey)}catch{say('Old discoveries could not be cleared')}location.reload()});
     start.addEventListener('click',()=>vehicleAudio.unlock());
     const forward=new THREE.Vector3(),camTarget=new THREE.Vector3(),camPos=new THREE.Vector3();
-    const mapCanvas=document.querySelector('#minimap'),mapCtx=mapCanvas.getContext('2d'),mapHeading=document.querySelector('#map-heading');
+    const mapCanvas=document.querySelector('#minimap'),mapCtx=mapCanvas.getContext('2d'),mapHeading=document.querySelector('#map-heading'),mapGuidance=document.querySelector('#map-guidance');let lastMapGuidance='';
     const regionalMinimapRoads=ROAD_EDGES.map(edge=>({bridge:Boolean(edge.bridge),points:edge.points.map(([x,z])=>worldToLegacy(x,z))}));
     function navigationPlayer(){return inBoat?playerBoat.position:inCar?car.position:inPlane?plane.position:avatar.group.position}
+    function updateMapGuidance(){const instruction=getNextRouteInstruction(selectedRoute);let text='';if(instruction){if(instruction.type==='join-road')text=`JOIN ROAD · ${Math.round(instruction.distanceMeters)} M`;else if(instruction.type==='left'||instruction.type==='right')text=instruction.distanceMeters<20?`TURN ${instruction.type.toUpperCase()} NOW`:`NEXT ${instruction.type.toUpperCase()} · ${instruction.distanceMeters} M`;else if(instruction.type==='arrive')text=`ARRIVED · ${selectedDestination?.name??'DESTINATION'}`;else text=`FOLLOW ROAD · ${(instruction.distanceMeters/1000).toFixed(1)} KM`}if(text!==lastMapGuidance){mapGuidance.textContent=text;mapGuidance.title=text;lastMapGuidance=text}mapGuidance.classList.toggle('active',Boolean(text))}
     function mapPoint(x,z,cx,cz){const s=1.12;return [158+(x-cx)*s,158+(z-cz)*s]}
     function drawMap(target){const c=mapCtx;c.clearRect(0,0,316,316);c.save();c.beginPath();c.arc(158,158,157,0,Math.PI*2);c.clip();c.fillStyle='#263b38';c.fillRect(0,0,316,316);
-      const navPlayer=navigationPlayer();if(selectedDestination)selectedRoute=planRegionalRoute(legacyToWorld(navPlayer.x,navPlayer.z),selectedDestination);
+      const navPlayer=navigationPlayer();if(selectedDestination)selectedRoute=planRegionalRoute(legacyToWorld(navPlayer.x,navPlayer.z),selectedDestination);updateMapGuidance();
       // Coastline, avenue and cross streets.
       let p=mapPoint(180,-645,target.x,target.z);c.fillStyle='#78896e';c.beginPath();c.ellipse(p[0],p[1],244*1.12,184*1.12,0,0,Math.PI*2);c.fill();
       const coast=mapPoint(0,-145,target.x,target.z);c.fillStyle='#397b83';c.fillRect(0,coast[1]-7,316,65);

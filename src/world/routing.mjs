@@ -242,6 +242,39 @@ export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regio
     edgeIds: Object.freeze(edgeIds),
     distanceMeters: originSnap.distance + roadDistance + destinationSnap.distance,
     offRoadMeters: originSnap.distance + destinationSnap.distance,
+    originAccessMeters: originSnap.distance,
+    destinationAccessMeters: destinationSnap.distance,
     points: Object.freeze(compact.map(point => Object.freeze(point))),
   });
+}
+
+/** Describe the next useful road action without treating sampled curve points as turns. */
+export function getNextRouteInstruction(route) {
+  if (!route?.points?.length || !Number.isFinite(route.distanceMeters)) return null;
+  if (route.distanceMeters <= 30) return { type: 'arrive', distanceMeters: route.distanceMeters };
+  if (route.originAccessMeters > 8) return { type: 'join-road', distanceMeters: route.originAccessMeters };
+
+  const points = route.points;
+  let distanceToPoint = 0;
+  const firstTurnIndex = route.originAccessMeters > 0.5 ? 2 : 1;
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const incomingX = points[i][0] - points[i - 1][0];
+    const incomingZ = points[i][1] - points[i - 1][1];
+    const outgoingX = points[i + 1][0] - points[i][0];
+    const outgoingZ = points[i + 1][1] - points[i][1];
+    const incomingLength = Math.hypot(incomingX, incomingZ);
+    const outgoingLength = Math.hypot(outgoingX, outgoingZ);
+    if (i >= firstTurnIndex && incomingLength > 1 && outgoingLength > 1) {
+      const angle = Math.atan2(cross(incomingX, incomingZ, outgoingX, outgoingZ), incomingX * outgoingX + incomingZ * outgoingZ);
+      if (Math.abs(angle) >= Math.PI / 5) {
+        return {
+          type: angle > 0 ? 'left' : 'right',
+          distanceMeters: Math.round((distanceToPoint + incomingLength) / 10) * 10,
+          turnDegrees: Math.round(Math.abs(angle) * 180 / Math.PI),
+        };
+      }
+    }
+    distanceToPoint += incomingLength;
+  }
+  return { type: 'continue', distanceMeters: route.distanceMeters };
 }

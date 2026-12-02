@@ -7,7 +7,7 @@ import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
 import { BUILDING_PARCELS, generateBuildingParcels, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
-import { planRegionalRoute } from '../src/world/routing.mjs';
+import { getNextRouteInstruction, planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
 import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from '../src/world/interiors.mjs';
 import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
@@ -207,6 +207,15 @@ test('regional GPS route follows connected arterial and local road centerlines',
       assert.ok(isWorldRoad(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, 3), 'each GPS segment should follow mapped road geometry');
     }
   }
+});
+
+test('GPS next-step guidance reports road access, left/right turns and arrival', () => {
+  const base = { distanceMeters: 1000, originAccessMeters: 0 };
+  assert.deepEqual(getNextRouteInstruction({ ...base, originAccessMeters: 18, points: [[0, 0], [0, 18], [0, 100], [-100, 100]] }), { type: 'join-road', distanceMeters: 18 });
+  assert.deepEqual(getNextRouteInstruction({ ...base, points: [[0, 0], [0, 100], [-100, 100], [-100, 300]] }), { type: 'left', distanceMeters: 100, turnDegrees: 90 });
+  assert.deepEqual(getNextRouteInstruction({ ...base, points: [[0, 0], [0, 100], [100, 100], [100, 300]] }), { type: 'right', distanceMeters: 100, turnDegrees: 90 });
+  assert.deepEqual(getNextRouteInstruction({ ...base, distanceMeters: 20, points: [[0, 0], [0, 20]] }), { type: 'arrive', distanceMeters: 20 });
+  assert.deepEqual(getNextRouteInstruction({ ...base, points: [[0, 0], [0, 100], [0, 300]] }), { type: 'continue', distanceMeters: 1000 });
 });
 
 test('authored regional landmarks are unique, all-region, road-clear and parcel-clear', () => {

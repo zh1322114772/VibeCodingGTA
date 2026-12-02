@@ -1216,3 +1216,13 @@
 - Limits: This verifies the path geometry and display, not a completed real drive. Manual driving around the first downtown turn remains error-prone; mode-specific aircraft/boat guidance and atlas pan/zoom also remain open. W04 and U02 remain partial.
 - Next: Follow the displayed road path farther using actual car input; improve junction-level guidance if the line remains ambiguous. Continue the visual, seam, traffic and mission acceptance gates.
 - Git: Feature/evidence checkpoint `ba1df8156b18a91d970680db961a86804f2ed640` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## 2026-12-02 / Cycle 050 - Turn-by-turn minimap cue
+
+- Base SHA: `97992e5b9e1cd868b377663cdf45ab7304c5494c`.
+- Requirements: U02, P05, T01, E01, E02.
+- Change: Added a concise next-step strip below the minimap. The route geometry now yields “join road” with connector distance, the next meaningful left/right turn and distance, “follow road” when no turn remains, or “arrived”. Curved samples under 36 degrees do not create false turn prompts. The cue is announced politely to assistive technology and fits the responsive minimap.
+- Validation: `npm test` passes 26/26, including join-road, left/right, straight and arrival cases. `node --check` on `src/main.js` and `src/world/routing.mjs`, and `git diff --check` passed. In a fresh Playwright run, West Cape showed `JOIN ROAD · 17 M`; real A+Shift movement moved 12.6 m, then the cue updated to `JOIN ROAD · 9 M` and `NEXT LEFT · 120 M`. Desktop and 390x844 screenshots were reviewed; the cue fits under the minimap in both. Browser console: 0 errors, 0 warnings. Evidence: `artifacts/playtests/cycle-050-gps-next-step.png`, `artifacts/playtests/cycle-050-gps-next-step-mobile.png`, `artifacts/playtests/cycle-050-gps-next-turn.png`, `artifacts/playtests/cycle-050-gps-next-turn-mobile.png`.
+- Limits: This validates instruction generation and a short local movement, not destination arrival or road-turn completion. U02 and W04 remain partial.
+- Next: Follow the guided route through the first junction with a vehicle; continue map pan/zoom, transport modes and the other open acceptance gates.
+- Git: Feature/evidence checkpoint pending automatic publication.
