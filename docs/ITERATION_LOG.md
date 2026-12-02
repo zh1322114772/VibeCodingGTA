@@ -1143,3 +1143,13 @@
 - Limits: Active-mission marker animation was not staged through the normal mission flow; ferry, traffic and boat wakes continue moving. U04 remains partial.
 - Next: Continue cross-region visual and traversal gates, including same-world quality comparisons and remaining accessibility checks.
 - Git: feature checkpoint `3950f434c890d83148789f29b0d176338de3369c` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 043 - Compact landscape HUD spacing
+
+- Base SHA: `79533e8f0a450a1b225ed9a1097da1861cc64712`.
+- Requirements: P05, U01, E01, E02.
+- Change: Hide the local minimap when the viewport is at most 1000 px wide and 500 px tall, preventing it from colliding with the Pulse HUD in short landscape layouts. Portrait retains the minimap.
+- Validation: `npm test` passes 23/23; `node --check src/main.js` and `git diff --check` passed. Playwright observed Pulse/minimap overlap at 844x390 before the change; afterward the map is hidden. With touch emulation enabled, the touch pad and action cluster were visible in separate lower corners and a Forward touch hold moved 3.74 m, releasing cleanly. At 390x844, the map remained visible and the Pulse HUD did not overlap it. Browser reported 0 errors and 0 warnings. Screenshots: `artifacts/playtests/cycle-043-mobile-landscape-before.png`, `artifacts/playtests/cycle-043-mobile-landscape-after.png`, `artifacts/playtests/cycle-043-mobile-portrait-after.png`.
+- Limits: Tested through Playwright device emulation rather than a physical phone; other resolutions and HUD states remain open. P05 remains partial.
+- Next: Continue world traversal, visual scoring and quality/performance gates.
+- Git: feature checkpoint `1fb89b5f2c28c8470c6120a551bbd4457f8d3e26` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
