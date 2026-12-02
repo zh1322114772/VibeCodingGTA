@@ -30,7 +30,6 @@
     document.querySelector('#dialogue-close').addEventListener('click',()=>{window.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'Escape',bubbles:true}))});
     window.addEventListener('blur',()=>document.querySelectorAll('#touch-controls button.held').forEach(button=>button.dispatchEvent(new PointerEvent('pointercancel'))));
   </script>
-  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
   <script type="module" src="./src/main.js?v=cycle-042-motion-effects-v3"></script>
 </body>
 </html>

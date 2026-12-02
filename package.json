@@ -3,7 +3,21 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4177 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4178 --strictPort",
     "test": "node tests/world-grid.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/dm-mono": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
   }
 }

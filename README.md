@@ -4,15 +4,21 @@ A small Three.js third-person city sandbox. It uses original, low-poly city asse
 
 ## Run
 
-Serve this folder over HTTP, then open `http://localhost:4173`:
+Install the exact dependencies recorded in `package-lock.json`, start the local Vite server and open `http://127.0.0.1:4177`:
 
 ```powershell
-python -m http.server 4173
+npm ci
+npm run dev
 ```
 
-Three.js is loaded from jsDelivr, so the browser needs an internet connection.
+The browser runtime uses the pinned local Three.js package. Build and preview the production bundle with:
 
-Run the deterministic world-grid checks with `npm test`.
+```powershell
+npm run build
+npm run preview
+```
+
+Node.js 20.19+ or 22.12+ is required by the pinned Vite release. Run the deterministic world checks with `npm test`.
 
 ## Controls
 

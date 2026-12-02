@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
     :root { color-scheme: dark; font-family: 'Space Grotesk', sans-serif; --ink:#f3f2ea; --muted:#a2aaa7; --mint:#b9f35d; --line:rgba(255,255,255,.14); }
     * { box-sizing:border-box }
     html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#92c4d0; color:var(--ink) }

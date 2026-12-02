@@ -1,5 +1,11 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { Sky } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js';
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
 import { DialogueSystem } from './systems/dialogue.js';
 import { PulseSystem } from './systems/pulse.js';
 import { stepAircraftAltitude } from './systems/aircraft-flight.mjs';
