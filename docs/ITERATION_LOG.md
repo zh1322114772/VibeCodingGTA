@@ -1163,3 +1163,14 @@
 - Observation: This route did not reveal a slope traversal or camera failure. It samples one moderate hillside and does not cover steps, steep faces, walls, collisions, run/jump transitions or vehicle cameras.
 - Next: Continue cross-region traversal and visual scoring; return to steeper-slope, steps and wall-intersection checks.
 - Git: checkpoint `929bfe38d6c43ff7fd3cb04fae43e7a52a80b7ae` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 045 - Same-world quality preset comparison
+
+- Base SHA: `175f53b7d6006467b7637c4c5b670463ef883b83`.
+- Requirements: T02, T05, E01, E02.
+- Goal: Compare gameplay continuity and rendering across Low, Medium and High from the same test location and world state.
+- Validation: In Chrome 157 at 1280x720, world seed 1313034049, teleported to the same (4, 120) setup point and held real W input for 800 ms per preset. Movement was 4.25 m Low, 4.30 m Medium and 4.20 m High. Each retained 4,963 buildings, 80 traffic vehicles, 180 NPCs and 392 active chunks. Low used pixel ratio 0.85/shadows off; Medium and High were capped at 1.0/shadows on. Renderer snapshots were 1,734 calls/326,185 triangles Low, 1,841/366,381 Medium and 1,890/452,697 High. A 90-frame sample measured Medium median/p95 33.3/33.8 ms and High 33.3/50 ms. The browser exposed ANGLE/NVIDIA GeForce RTX 3080, but the short RAF sample ran around 30 FPS; this is recorded as an observed browser result, not a sustained hardware benchmark or verified performance-target pass. Visual screenshots were reviewed at all three settings. No gameplay divergence observed.
+- Evidence: `artifacts/playtests/cycle-045-quality-low.png`, `cycle-045-quality-medium.png`, `cycle-045-quality-high.png`.
+- Limits: One point in one browser session; the 30 FPS RAF cadence and short sample make it unsuitable for the required warmed five-minute drive, p99, multi-region or 15-minute soak assessment. T02 remains partial.
+- Next: Continue the cross-region route and visual gate; return to T02 with a warmed sustained route and per-frame distribution when the browser harness permits reliable timing.
+- Git: documentation/evidence checkpoint pending.

@@ -60,7 +60,9 @@ The original city has been retained inside the larger map. The road graph and 3,
 
 ## Next work
 
-1. Resolve the remaining visible material line at the east legacy-core edge; inspect south and shore boundaries. Finish visual scoring of the 20 sites and close tree/flower forms. Continue P01 slope/step and movement routes; continue P02 with more wall/object types, slopes and camera-mode routes; verify P03 tab-visibility and scroll behavior and P04 wedged-terrain recovery if reproducible; compare quality presets, extend reduced-motion coverage and continue cross-region route coverage.
+Cycle 045 completed the same-world Low/Medium/High comparison for T05. From the same point and world seed, real W input moved 4.20–4.30 m across presets while entity counts and 392 active chunks remained constant. Low rendered at 0.85 pixel ratio without shadows; Medium/High used the 1.0 browser cap with shadows. Medium/High 90-frame samples were around 33 ms median and High p95 50 ms; because the browser RAF cadence was around 30 FPS, this does not establish the sustained performance target. T05 passes; T02 remains partial. Evidence: `artifacts/playtests/cycle-045-quality-low.png`, `cycle-045-quality-medium.png`, `cycle-045-quality-high.png`.
+
+1. Resolve the remaining visible material line at the east legacy-core edge; inspect south and shore boundaries. Finish visual scoring of the 20 sites and close tree/flower forms. Continue P01 slope/step and movement routes; continue P02 with more wall/object types, slopes and camera-mode routes; verify P03 tab-visibility and scroll behavior and P04 wedged-terrain recovery if reproducible; extend reduced-motion coverage and continue cross-region route coverage.
 2. Add foundations, storefront/service details and accessible edges to the parcel kits; review facade and roof combinations across all hubs.
 3. Validate collisions and terrain seams under vehicle speed; measure streamed resource bounds in a longer drive/flight soak.
 4. Review visual traffic/pedestrian density, test signals and merges, smoke-test legacy missions/transports, then do real cross-map driving and flight routes.
