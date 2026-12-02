@@ -848,4 +848,4 @@
 - **Visual review:** Pinewood retains distant tree silhouettes outside the high-detail ring, and full geometry appears near the player. The screenshot also shows the existing rough, sloped terrain and sparse understory; the tree LOD is a stability/detail pass, not a completed vegetation art review.
 - **Limits:** Only Pinewood, Westbrook, Golden Valley and Downtown LOD counts were staged; this is not the required 20-site density/grounding audit. Wind compiles and advances in WebGL; its subtle motion was not measured in a long visual capture. Frame sample is one browser run with no hardware metadata or soak.
 - **Next:** Audit vegetation spacing and ground contact at 20 representative sites; fix worst tree/ground-cover scenes, then add foundations and street dressing to parcel kits.
-- **Git:** Cycle 014 checkpoint pending commit/push.
+- **Git:** `2ae72bab1953e1d2d3ee30af2a4a46e1719a64bc` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

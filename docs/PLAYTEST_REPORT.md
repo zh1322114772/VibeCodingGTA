@@ -158,5 +158,5 @@
 - Runtime: Pinewood 120-frame sample measured 12.5 ms median, 13 ms p95 and 21.2 ms p99, with 995 calls and 269,754 triangles. This is one browser sample, not a soak.
 - Visual review: `artifacts/playtests/cycle-014-pinewood-lod.png`. Distant silhouettes persist outside the full-detail ring. The scene remains dark and rough, and understory density/grounding still need the required 20-site review.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
-- Git: checkpoint push pending.
+- Git: checkpoint `2ae72bab1953e1d2d3ee30af2a4a46e1719a64bc` pushed to `origin/master` and verified by remote head lookup.
 - Git: no commit or push.
