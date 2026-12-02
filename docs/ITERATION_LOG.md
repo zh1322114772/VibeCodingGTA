@@ -944,3 +944,4 @@
 - Runtime: 120 frames measured 16.7 ms median, 17.0 ms p95 and 33.3 ms p99; 2,083 calls, 351,037 triangles, 380 geometries and 18 textures. One browser sample at ~60 Hz; the dense city frame still exceeds the spec's 600-call target.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Remaining: test traffic conflicts at signals/merges and out-of-sight continuity; improve pedestrian sidewalk/interaction behavior and density; add high/medium population presets; measure draw-call budget.
+- Git: checkpoint `6bec289f7b45fd204cb467f55abd6bc048f2e5f5` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

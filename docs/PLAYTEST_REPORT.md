@@ -244,3 +244,4 @@
 - Screenshot: `artifacts/playtests/cycle-023-city-population.png`. Only a small part of the population appears in this forward view; visual distribution is not accepted yet.
 - 120-frame sample: 16.7 ms median, 17.0 ms p95, 33.3 ms p99, 2,083 calls, 351,037 triangles, 380 geometries, 18 textures. Single browser sample, ~60 Hz; 600-call target is not met.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Signal conflict, merge, medium preset and longer city-route coverage remain.
+- Git checkpoint `6bec289f7b45fd204cb467f55abd6bc048f2e5f5` was pushed to `origin/master` and confirmed by remote head lookup.
