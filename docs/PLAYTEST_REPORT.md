@@ -1,5 +1,17 @@
 # Playtest report
 
+## Cycle 087 — Player-reported movement and geometry
+
+- Corrected screen-relative on-foot strafe and circular wheel scaling. Repositioned regional roof panels and equipment; subdivided regional road geometry and sampled its edges against terrain. The injury path now uses collision speed before resetting it.
+- Actual A input at camera yaw zero moved x=4 to x=5.46 (screen-left). At a setup teleport to a Westbrook intersection, the production preview showed the road meeting ground there with visible markings; `artifacts/playtests/cycle-087-westbrook-road.png` was visually reviewed. The buildings still appear repetitive and an open gable is visible. Browser console: 0 errors/warnings. `npm test` passed 65 executions including a duplicated save suite; build, syntax and diff checks pass (739.16 kB bundle, existing Vite advisory).
+- **Limits:** Additional road/bridge and roof inspection, real-input driving and wheel checks, live injury, movement speed tuning and city variety remain.
+
+## Cycle 086 — Player health and first-aid shop
+
+- Added bounded player health and a persistent HUD value. High-speed car impacts damage the player. Farmstand Market sells a $60 first-aid kit through H; purchase restores health to 100% and atomically saves health with the reduced cash balance.
+- Production preview used a setup save at 62% health/$100, setup teleport to the Farmstand Market entrance, then actual H input. Health became 100%, cash became $40, and localStorage recorded both; reload + Continue restored 100%/$40. `npm test` passes 65 tests; syntax/diff/build pass (738.85 kB; Vite chunk advisory); browser console: 0 errors/warnings. Screenshot `artifacts/playtests/cycle-086-health-kit-purchase.png` was visually reviewed.
+- **Result/limits:** G05 advances but remains Partial. Live high-speed crash damage, broader shops/garage purchases and economy balance remain open.
+
 ## Cycle 085 — Repeatable foot, car and boat trials
 
 - Added the Neon Mile foot dash, Palm Heights road sprint and East Channel boat circuit. Their clocks start only in the matching movement mode; results are timed and reward cash. Trials can restart after completion, and mission save normalization accepts each new kind.

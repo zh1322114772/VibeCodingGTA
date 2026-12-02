@@ -20,6 +20,7 @@ const state = {
     boat: { x: 18, z: -82, yaw: 2.4, condition: 77 },
   },
   cash: 4321,
+  health: 63,
   discoveries: ['Pier Lights', 'Pier Lights'],
   visitedInteriors: ['hotel'],
   mission: { kind: 'coast', started: true, completed: false, destination: { x: 20, z: 30 }, objectiveName: 'Palm Heights' },
@@ -39,6 +40,7 @@ test('versioned save round-trips safe location and progress', () => {
   assert.deepEqual(loaded.save.vehicle, state.vehicle);
   assert.deepEqual(loaded.save.transports, state.transports);
   assert.equal(loaded.save.cash, 4321);
+  assert.equal(loaded.save.health, 63);
   assert.deepEqual(loaded.save.discoveries, ['Pier Lights']);
   assert.equal(loaded.save.mission.kind, 'coast');
   assert.deepEqual(loaded.save.settings, state.settings);
@@ -83,6 +85,16 @@ test('cash is rounded, bounded and defaults safely for legacy data', () => {
   assert.equal(save.load(context).save.cash, 0);
   save.write({ ...state, cash: 1_000_000_000 });
   assert.equal(save.load(context).save.cash, 99_999_999);
+});
+
+test('health is bounded and old saves default to full health', () => {
+  const storage = new MemoryStorage(), save = new SaveSystem({ storage });
+  save.write({ ...state, health: 73.4 });
+  assert.equal(save.load(context).save.health, 73);
+  save.write({ ...state, health: 130 });
+  assert.equal(save.load(context).save.health, 100);
+  save.write({ ...state, health: undefined });
+  assert.equal(save.load(context).save.health, 100);
 });
 
 test('repeatable trial kind and elapsed time survive save normalization', () => {
