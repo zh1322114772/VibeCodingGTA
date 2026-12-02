@@ -1316,3 +1316,13 @@
 - Limits: The normal-input route remains near the original city; destination arrival, map pan/zoom and broader route use remain unverified. W04 and end-to-end U02 remain partial.
 - Next: Follow the corrected centerline cue through more intersections and continue toward Starfish Light without a developer teleport; inspect why low-speed turning still causes lateral drift on long straights.
 - Git: Feature/evidence checkpoint `74d88687224d91298c9ddac6faf001485f1da44b` was pushed to `origin/master` and confirmed through the GitHub API; the documentation checkpoint follows.
+
+## Cycle 060 — Match road-access tolerance to local road width
+
+- Base SHA: `6082bd6ced3e0bb79b9b7928fd52a51a8a670c72`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Raised the road-access tolerance to 4.5 m, matching the 4.4 m half-width of local road surfaces. Cars that remain on the paved width keep turn-by-road guidance rather than being sent toward an exact centerline point.
+- Validation: `npm test` passes 29/29; routing/main syntax and `git diff --check` pass. Boundary cases check road alignment at 4.4 m and road joining at 4.6 m. In the active real-input browser route at x≈760 m, z≈104 m, GPS route access was 4.06 m. Importing the updated routing module in the page returned `left, 20 m` for the next intersection; the page's already-loaded HUD still had the previous 3 m implementation until reload, so the direct browser result is recorded as a route-calculation check, not a rendered HUD capture.
+- Limits: The normal-input run reached GPS 3.5 km but remains far from the Starfish Light destination; opposite-side arrival and full U02 acceptance remain open.
+- Next: Reload onto the current build, confirm the 4.5 m cue in the HUD, follow the 20 m left turn, and continue toward Starfish Light with real input.
+- Git: Feature checkpoint `c8b5c11daded29ccd0e2e4fe6c9eb46bf04cade5` was pushed to `origin/master` and confirmed through the GitHub API.
