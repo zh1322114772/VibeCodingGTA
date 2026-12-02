@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 089 — On-foot pace
+
+- Increased walk/run/sprint targets to 3/5/7 m/s. At the same Westbrook setup location, actual W input for two seconds moved 3.79 m before and 5.74 m after; Shift+W moved 9.61 m and Ctrl+W moved 13.42 m after the change. The test suite, production build and diff checks pass; browser console had 0 errors/warnings.
+- **Limits:** Short straight-line samples do not verify movement feel, collision safety or animation across the world.
+
 ## Cycle 088 — Regional gable walls
 
 - Added instanced, facade-colored triangular walls beneath pitched roofs for regional houses and rural buildings. The Westbrook setup viewpoint shows the gable ends filled; screenshot `artifacts/playtests/cycle-088-gable-walls.png` was visually reviewed. Browser console: 0 errors/warnings. Production build, syntax and diff checks pass (739.81 kB bundle; existing Vite advisory).

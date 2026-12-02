@@ -1,7 +1,7 @@
 export const ON_FOOT_SPEEDS = Object.freeze({
-  walk: 2,
-  run: 4.5,
-  sprint: 6.5,
+  walk: 3,
+  run: 5,
+  sprint: 7,
 });
 
 export function getOnFootSpeed({ hasInput, running = false, sprinting = false }) {
