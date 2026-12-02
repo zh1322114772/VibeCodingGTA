@@ -1261,8 +1261,18 @@
 
 - Base SHA: `a6d61d2f44cfe19e1146f9dd3baa5bfd8258069d`.
 - Requirements: U02, W04, T01, E01, E02.
-- Change: Vehicle guidance now considers the car's current yaw when choosing how to join the road and align with the first route segment. Left/right road-turn labels account for the world-Z reflection used by the legacy vehicle controls.
+- Change: Vehicle guidance now considers the car's current yaw when choosing how to join the road and align with the first route segment. The initial world-Z conversion and turn-label assumption from this cycle were corrected in Cycle 055 after a clean-spawn browser check.
 - Validation: `npm test` passes 29/29; `node --check src/main.js`, `node --check src/world/routing.mjs`, and `git diff --check` pass. A live Playwright run showed a direction-aware `JOIN RIGHT` cue and accepted real D/W input. The car left the road and contacted a building (condition 86%); visual review confirms the drive did not complete and W04 remains partial. Screenshot: `artifacts/playtests/cycle-054-heading-aware-driving.png`.
 - Limits: This improves steering cues but does not establish reliable road following or destination arrival. W04 and U02 remain partial.
 - Next: Retest from a clean normal-spawn state and complete the cross-map road route; investigate the road-access/obstacle behavior seen in this drive.
 - Git: Feature/evidence checkpoint `d7a28022d725bb0a2f7a59f0737267060d1601c4` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 055 — Correct GPS access alignment and intersection cue
+
+- Base SHA: `1687f8a64001bcd8ecdf2626ffe327a144689e02`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Corrected heading conversion for routes stored in reflected world coordinates and car yaw stored in legacy coordinates. Vehicles now keep a join-road cue while still more than 2 m from road access, even when already pointed toward it; near the road, heading alignment uses the first actual road segment rather than the short access connector.
+- Validation: `npm test` passes 29/29 with checks for reflected-world heading, left/right alignment, aligned access at 4 m and the road turn immediately after a 1 m connector. Syntax and diff checks pass. A clean normal-spawn browser session showed the car aligned north at yaw -0.041 and `JOIN ROAD · 20 M`; screenshot visually reviewed: `artifacts/playtests/cycle-055-road-access-guidance.png`.
+- Limits: This confirms the cue and alignment states, not successful completion of the cross-map drive. W04 and U02 remain partial.
+- Next: Continue the real-input route from the clean spawn and verify the road join, intersection turn and opposite-side arrival.
+- Git: Feature/evidence checkpoint `7bced90fa59f8d87954eb1bfd7d7a8c3879678ab` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
