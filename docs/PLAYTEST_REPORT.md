@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 063 — Local production build and asset smoke
+
+- Implemented: pinned the existing Three.js version locally, added Vite dev/build/preview scripts, self-hosted DM Mono and Space Grotesk, and updated the run instructions and license inventory. Production CSS, JavaScript, textures and fonts are emitted to `dist/`.
+- Validation: `npm ci --offline` installed 19 packages from the lockfile; `npm run build` passed (31 modules); `npm test` passed 29/29; `node --check src/main.js`, `node --check src/systems/pulse.js` and `git diff --check` passed. Production preview loaded with zero console errors/warnings and zero external requests; requested font files came from the local preview origin. Continue City followed by real W input moved the player from `(4, 122)` to `(4, 124)`.
+- Screenshot: captured from the production preview with the Playwright browser tool.
+- Limits: Vite reports the minified JavaScript chunk at 714.90 kB, above its 500 kB advisory. A fresh clone on another machine remains unverified. This is an asset/build smoke, not full acceptance.
+
 ## Cycle 062 — Starfish Light route arrival
 
 - Date: 2026-12-02 (America/New_York)
