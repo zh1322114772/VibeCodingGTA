@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 100 — Westbrook sidewalks
+
+- Added terrain-following two-meter sidewalk strips beside Westbrook local roads, omitting segments near junctions. A setup view shows sidewalks on both sides of the sampled street; actual A input moved 5.16 m across the road area. Screenshot `artifacts/playtests/cycle-100-westbrook-sidewalks.png` visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Curbs, crosswalks, driveways, door connections, junction continuity, slopes, vegetation and broader movement checks remain.
+
 ## Cycle 099 — Farmstand purchase, exit and reload
 
 - A setup save at 62%/$100 and setup teleport to the moved entrance were followed by actual H, E, Shift+W and E. The purchase saved 100%/$40; the player entered the market, reached its exit and returned outside. Reload + Continue restored 100%/$40 and the outside position. Console: 0 errors/warnings.
