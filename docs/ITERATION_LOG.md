@@ -985,4 +985,4 @@
 - Playwright: reviewed the same Pinewood setup at local (1009, 4041) before and after, with 12 high-detail chunks active after streaming. The close silhouette is more pendulous while the faceted style remains. Screenshots: `artifacts/playtests/cycle-027-willow-before.png`, `artifacts/playtests/cycle-027-willow-after.png`.
 - Fresh browser: 0 errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. After view sample: 1,004 calls, 293,194 triangles, 289 geometries and 14 textures; no frame-time claim.
 - Remaining: broader close-form review across species, LOD transitions, grounding, flowers and daytime sites. A04 remains partial.
-- Git: pending verified checkpoint and push.
+- Git: checkpoint `849a5bf19fcedd3113398423768f1a9de10aaac5` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

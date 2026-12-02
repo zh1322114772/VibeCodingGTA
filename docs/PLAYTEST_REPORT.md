@@ -277,4 +277,4 @@
 - Same local setup before/after: (1009, 4041). After streaming, 12 high-detail chunks were active. The close willow remains low-poly but its drooping form is clearer. Evidence: `artifacts/playtests/cycle-027-willow-before.png`, `artifacts/playtests/cycle-027-willow-after.png`.
 - Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. After sample: 1,004 draw calls, 293,194 triangles, 289 geometries, 14 textures; frame-time/soak not measured.
 - Other tree species, flower forms, all 20-site visual samples, LOD transitions and grounding remain open; A04 is partial.
-- Git checkpoint: pending.
+- Git checkpoint `849a5bf19fcedd3113398423768f1a9de10aaac5` was pushed to `origin/master` and confirmed by remote head lookup.

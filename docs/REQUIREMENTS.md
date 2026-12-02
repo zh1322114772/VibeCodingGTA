@@ -61,4 +61,4 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | T04 | Not run | No streaming eviction/return cycle. |
 | T05 | Not run | Quality presets not tested. |
 | E01 | Partial | Cycles 000–027 document incremental implementation, tests, live Playwright input and screenshots; several cycles record visual review. Full spec gates and repeated remote gameplay routes remain. |
-| E02 | Partial | Cycles 018–026 were pushed and confirmed as `origin/master`; Cycle 026 remote SHA is `67840f3f8f650eb3a60d7c50b86a6a5380ec9ed7`. Continue automatic verified milestone publishing and record the final remote SHA. |
+| E02 | Partial | Cycles 018–027 were pushed and confirmed as `origin/master`; Cycle 027 remote SHA is `849a5bf19fcedd3113398423768f1a9de10aaac5`. Continue automatic verified milestone publishing and record the final remote SHA. |
