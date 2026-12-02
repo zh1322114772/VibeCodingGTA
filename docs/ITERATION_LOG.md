@@ -1296,3 +1296,13 @@
 - Limits: W04 and end-to-end U02 remain partial. The real-input run did not complete the turn or reach the opposite side; atlas pan/zoom remains open. The close-cue screenshot is a separate UI validation and does not count toward W04.
 - Next: Restart at normal spawn and use the close-range `NOW` cue with braking through the first intersection; continue to opposite-side arrival without a developer teleport.
 - Git: Feature checkpoint `30f1552d628c8b425ee7b3915851279c735ec484` and screenshot/acceptance checkpoint `69ae644954cb5f1666703775ac771bdc7fbc52bd` were pushed to `origin/master` and verified through the GitHub API.
+
+## Cycle 058 — Tune low-speed driving control
+
+- Base SHA: `2f2c50e2d008170020fc5a3711f917032219133a`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Increased low-speed steering response and made Space braking decelerate more quickly so the driver can approach local-road turns with finer control.
+- Validation: `npm test` passes 29/29; `node --check src/main.js` and `git diff --check` pass. With a single Playwright game tab, the browser ran near 61 FPS. In a normal-spawn real-keyboard route (no developer teleport), the car covered about 0.77 km from spawn and the selected route decreased from 4.3 km to 3.5 km. Braking brought speed down to 1 km/h at a junction, where the HUD displayed `JOIN LEFT NOW · THEN RIGHT`; steering input changed the cue to `JOIN RIGHT NOW · THEN LEFT`, showing the car had not yet completed the road join. Screenshot: `artifacts/playtests/cycle-058-low-speed-turn-guidance.png`.
+- Limits: The route remains 3.5 km and the car has not completed the junction or reached the opposite side; W04 and end-to-end U02 remain partial. The one-tab timing explains that earlier multi-tab browser drives were performance-confounded, but does not establish reliable cross-map driving. Atlas pan/zoom remains open.
+- Next: Continue the normal-input route at the junction and determine why join guidance changes as the car turns; then drive through the remaining route to the opposite side. Keep the confirmed low-speed tuning if it remains controllable on the next straight and turn.
+- Git: Feature/evidence checkpoint `e1ed2b7` was pushed to `origin/master`; documentation checkpoint will record the full SHA and be verified through GitHub.
