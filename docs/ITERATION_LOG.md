@@ -1372,3 +1372,13 @@
 - Validation: `npm test` passes 32/32, including small-position jitter retention and clear reroute cases. `npm run build` passes (32 modules); `git diff --check` passes. Production browser selected Starfish Light from the atlas and rendered `JOIN LEFT · 21 M · THEN RIGHT`; W input held the cue while movement advanced about 0.4 m. Low browser frame pacing prevented a meaningful actual road-join check, so this is not W04 acceptance evidence.
 - Limits/next: retest fresh-spawn steering and complete the measured Starfish Light route with time, distance and region transitions. The JS bundle is 716.33 kB versus Vite's 500 kB advisory. W04 and end-to-end U02 remain partial.
 - Git: feature and evidence checkpoints are being uploaded per the delivery rule in `docs/spec/06-delivery-and-evaluation.md`.
+
+## Cycle 066 — Move vehicle recovery off the blocked spot
+
+- Base SHA: `8047cbcd930d55f425dabc086646b1fb87b5ee29`.
+- Requirements: P04, V07, W04, E01, E02.
+- Finding: the previous vehicle recovery treated the current coordinate as valid whenever it was on a clear road. This could report recovery success without moving a car blocked immediately ahead.
+- Change: the car recovery search now enforces a 6 m minimum displacement before accepting a point; it still checks road surface, vehicle-sized building/tree clearance and nearby traffic.
+- Validation: `npm test` passes 33/33, including a clear-origin displacement regression. `npm run build` passes (32 modules). Production E/T smoke moved the car 12 m from normal spawn to a clear road. A real-input normal-spawn route follower reached GPS 1.1 km from Starfish Light after about 3.3 km progress and crossed from Downtown through Neon Mile into Ocean Drive / Pier Lights. The car then stopped at an obstruction near `(2185,-1751)`. This route predates the new recovery change and the updated T behavior has not yet been replayed at that exact obstacle.
+- Limits/next: resume the route after exercising updated T at the obstruction, then continue over the causeway and record elapsed time, distance and region transitions. W04 remains partial. Bundle is 716.41 kB against Vite's 500 kB advisory.
+- Git: verified feature/evidence checkpoints will be pushed automatically under the delivery rule in `docs/spec/06-delivery-and-evaluation.md`.

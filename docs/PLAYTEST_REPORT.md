@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 066 — Move vehicle recovery off the blocked spot
+
+- Finding: the clear-road recovery could select the car's current coordinates. In the route replay the car remained blocked while the recovery toast claimed success.
+- Implemented: car recovery now requires a clear road point at least 6 m from the current position. The search remains bounded to nearby roads with building, tree and traffic clearance.
+- Validation: `npm test` passed 33/33, including a regression that excludes a clear-but-obstructive origin; `npm run build` passed (32 modules). In the production preview, E then T moved the normal-spawn car from `(8,120)` to `(-3.84,121.98)`, a 12 m recovery, with the clear-road toast.
+- Route evidence: a separate normal-spawn Starfish Light replay used live route geometry to steer through actual W/A/D/Space events. It reached GPS 1.1 km after about 3.3 km of route progress, with `FOLLOW ROAD` guidance, and crossed the nearest-region sequence Downtown → Neon Mile → Ocean Drive / Pier Lights. The car then stopped at an obstruction near `(2185,-1751)`; elapsed time and total distance were not captured, and the updated recovery has not yet been exercised at that exact obstruction. W04 remains partial.
+- Limits: the minified JavaScript chunk is 716.41 kB, above Vite's 500 kB advisory. The remaining causeway/arrival and the large dark overhead surface at Starfish Light are still unverified.
+
 ## Cycle 065 — Stabilize GPS road joining
 
 - Finding: the live route planner snapped the origin to the single closest road centerline on every frame. Small player movement near a road tie could switch the join road and flip the turn cue.
