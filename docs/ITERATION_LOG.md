@@ -6,7 +6,7 @@
 - **Change:** Raised walk/run/sprint targets to 3/5/7 m/s from 2/4.5/6.5 m/s in response to the player's report of slow movement. The spec suggests initial speeds and calls for tuning through play.
 - **Evidence:** At the same Westbrook setup location, two seconds of actual W input covered 3.79 m before and 5.74 m after the change. Shift+W covered 9.61 m and Ctrl+W 13.42 m after the change. Inputs were released after each measurement. `npm test`, production build and `git diff --check` pass; browser console: 0 errors/warnings.
 - **Limits:** These are short straight-line measurements with setup teleport, not a complete movement-feel, collision or animation review. Longer playtesting and player feedback remain necessary.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `b55204af582de96387fdfe008192bbdf01f45b28` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 088 — Close regional house gables
 
