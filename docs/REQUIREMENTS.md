@@ -12,7 +12,7 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | W04 | Not run | West Cape was reached through dev-only setup and real W input; a continuous spawn-to-opposite-side drive remains untested. |
 | W05 | Not run | Macro terrain and world bounds are integrated; full-map flight has not been run. |
 | W06 | Pass (world model) | Seeded parcels create 4,871 non-overlapping regional building footprints across five hubs, plus 67 retained legacy bounds (4,938 total), with deterministic IDs and tests for parcel/road/water/legacy-core exclusions. Sixty unique named destination points cover all 14 regions, lie on the shared traversable road graph and appear in the atlas. Landmark-scale quality remains W07/A05 rather than a W06 count gate. |
-| W07 | Partial | Exactly 25 named, region-spanning landmarks now have unique styles, deterministic land placements, tested road/parcel clearance, chunk streaming and collision bounds. Ten public interiors and player entry/visit checks remain absent. |
+| W07 | Partial | Exactly 25 named, region-spanning landmarks now have unique styles, deterministic land placements, tested road/parcel clearance, chunk streaming and collision bounds. Ten named public interior spaces now have bounded walkable rooms, door entry/exit, persistent visit IDs and distinct signs, rugs, lighting and plants. Playwright setup plus real E/W input entered, walked to the exit and left all 10; representative close-up samples of all 25 landmarks remain. |
 | W08 | Not run | Bridge, tunnel, interchange and slope acceptance routes not audited. |
 | W09 | Partial | Terrain chunks activate/evict around the player. A real W hold crossed one 250 m row; setup teleports between regions evicted/loaded terrain and repeated cycles stayed around 455–528 renderer geometries. The >=20 seam high-speed/reverse/return stress route is not run. |
 | A01 | Pass (placement model) | Seeded dataset contains exactly 35,000 trees, 12 named archetypes and all four variants per archetype. Tests compare repeated generation, check alternate-seed variation, and audit land, roads, parcels, legacy core and 12 m spacing. Visual archetype quality remains A04. |
@@ -30,7 +30,7 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | P01 | Partial | On-foot walk input moved the player; jump, landing and animation gates not tested. |
 | P02 | Not run | Camera collision/orbit/slope gate not tested. |
 | P03 | Not run | Blur, pause and stuck-key behavior not tested. |
-| P04 | Not run | Recovery and water escape not tested. |
+| P04 | Partial | Interior entry and exit points were checked across all 10 rooms; stuck-terrain recovery and water escape remain untested. |
 | P05 | Not run | Touch/mobile gate not tested in this cycle. |
 | V01 | Fail (baseline) | Snapshot has one player car, one prop plane and one boat system; six road vehicle classes are absent. |
 | V02 | Not run | Handling acceptance route not tested. |
@@ -55,10 +55,10 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | U02 | Partial | Regional atlas now selects nearby destination markers and draws a route over the connected regional road graph. Pan/zoom, turn-by-turn guidance, full local-road routing and broader navigation acceptance remain absent. |
 | U03 | Partial | Scenic discoveries are stored in localStorage per existing log; reload validation was pending at baseline and full save is absent. |
 | U04 | Not run | Corrupt-save, pause, new-game and settings gates not tested. |
-| T01 | Partial | `npm test` passes 14 tests for grid addresses, world transform, sampled land area, region placement, road connectivity, unique >=180 km centerlines, land-only local grids, elevation, parcel exclusions/non-overlap, 60 road-accessible destinations, routes to every destination, 25 all-region landmark placements/clearances, developed-area sampling and 35k/60k/180k seeded vegetation counts/exclusions. Browser vehicle, mission and save tests are absent. The generic `node --test` runner is blocked by worker subprocess `EPERM` in this environment. |
+| T01 | Partial | `npm test` passes 16 checks for grid addresses, world transform, sampled land area, region placement, road connectivity, unique >=180 km centerlines, land-only local grids, elevation, parcel exclusions/non-overlap, 60 road-accessible destinations, routes to every destination, 25 all-region landmark placements/clearances, developed-area sampling and 35k/60k/180k seeded vegetation counts/exclusions. Browser vehicle, mission and save tests are absent. The generic `node --test` runner is blocked by worker subprocess `EPERM` in this environment. |
 | T02 | Partial | 120-frame Playwright samples: Westbrook local view 9 / 10.3 / 12.1 ms median/p95/p99; destination atlas 11.5 / 12.4 / 13.2 ms; Pinewood with vegetation 9.1 / 10 / 10.3 ms. Browser/GPU/hardware details and repeated representative timings are not recorded. |
 | T03 | Not run | Five-minute drive and mixed soak not run. |
 | T04 | Not run | No streaming eviction/return cycle. |
 | T05 | Not run | Quality presets not tested. |
-| E01 | Partial | Cycles 000–010 document incremental implementation, passing tests, live Playwright input, screenshots and visual review. Full spec gates and repeated remote gameplay routes remain. |
-| E02 | Not run | No commit or push for this cycle. |
+| E01 | Partial | Cycles 000–011 document incremental implementation, passing tests, live Playwright input, screenshots and visual review. Full spec gates and repeated remote gameplay routes remain. |
+| E02 | Partial | Interior work is verified locally; this cycle commit and push status will be recorded after publishing. |

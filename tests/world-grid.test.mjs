@@ -8,6 +8,7 @@ import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mj
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
+import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from '../src/world/interiors.mjs';
 
 test('world grid target is a 40 by 40 array of 250 metre chunks', () => {
   assert.equal(WORLD_GRID.columns, 40);
@@ -248,5 +249,38 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
         assert.ok(nearby.every(parcel => Math.abs(x - parcel.center[0]) >= Math.max(parcel.width, parcel.depth) / 2 + 4 || Math.abs(z - parcel.center[1]) >= Math.max(parcel.width, parcel.depth) / 2 + 4), `${plant.id} overlaps a building`);
       }
     }
+  }
+});
+
+test('ten named public interiors have unique, land-accessible entrances', () => {
+  assert.equal(PUBLIC_INTERIORS.length, 10);
+  assert.equal(new Set(PUBLIC_INTERIORS.map(interior => interior.id)).size, 10);
+  assert.equal(new Set(PUBLIC_INTERIORS.map(interior => interior.name)).size, 10);
+  for (const interior of PUBLIC_INTERIORS) {
+    const [x, z] = interior.entrance;
+    assert.ok(isWorldLand(x, z), `${interior.name} entrance must be on land`);
+    assert.ok(!isWorldRoad(x, z, 1.5), `${interior.name} entrance must not sit in a road`);
+    assert.ok(Number.isFinite(interior.elevation) && interior.width >= 10 && interior.depth >= 9);
+    const nearby = nearestInteriorEntrance(PUBLIC_INTERIORS, x, z, 0.01);
+    assert.equal(nearby?.interior.id, interior.id);
+    assert.ok(nearby.distance < 1e-9);
+  }
+});
+
+test('interior room transforms round-trip, clamp at walls, and expose a usable exit doorway', () => {
+  for (const interior of PUBLIC_INTERIORS) {
+    for (const [x, z] of [[0, 0], [2.5, -1.25], [-3, 2]]) {
+      const world = interiorWorldPoint(interior, x, z);
+      const local = interiorLocalPoint(interior, world.x, world.z);
+      assert.ok(Math.abs(local.x - x) < 1e-9);
+      assert.ok(Math.abs(local.z - z) < 1e-9);
+    }
+    const outside = interiorWorldPoint(interior, interior.width, interior.depth);
+    const clamped = interiorLocalPoint(interior, ...Object.values(clampInteriorPoint(interior, outside.x, outside.z)));
+    assert.ok(clamped.x <= interior.width / 2 - 0.48 + 1e-9);
+    assert.ok(clamped.z <= interior.depth / 2 - 0.48 + 1e-9);
+    const door = interiorWorldPoint(interior, interior.width / 2 - 0.5, 0);
+    assert.ok(isAtInteriorDoor(interior, door.x, door.z));
+    assert.equal(isAtInteriorDoor(interior, ...interior.entrance), false);
   }
 });

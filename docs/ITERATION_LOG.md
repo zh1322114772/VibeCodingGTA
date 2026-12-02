@@ -805,3 +805,14 @@
 - **Next:** Build a reusable walkable interior and interaction flow, then add remaining interiors and review landmark close-ups across the map.
 - **Git:** no commit or push.
 
+
+## 2026-12-01 / Cycle 011 — Walkable public interiors
+
+- **Base SHA:** `9f1ae86` (local branch before implementation; the GitHub spec checkpoint is being synchronized separately).
+- **Requirements:** W07, P04, T01, E01.
+- **Change:** Completed the existing 10-room scaffold: each named interior is attached to a cleared landmark, has a doorway and bounded interior walk area, and opens from a nearby exterior entrance with E. W moves through the room toward its doorway; E exits to the same landmark exterior. Visit IDs persist in localStorage. Room signs, floor runners, warm ceiling lights and potted plants give each a distinct public-space presentation. Debug snapshots expose room IDs, entrances and visit state for setup and evidence.
+- **Validation:** `node --check src/main.js`, `node --check src/world/interiors.mjs`, `npm test` (16/16) and `git diff --check` passed. Playwright fresh load reported 0 errors and 0 warnings. With debug teleport used only to stage at each entrance, real E entered all 10 rooms, a held W reached each exit prompt, and real E returned to on-foot mode. The visit count persisted through a reload at 10/10. Screenshot: `artifacts/playtests/cycle-011-civic-interior.png`.
+- **Visual review:** Room shell, entrance, player, sign, rug, plants and lighting render. The stylized furnishings remain basic, and the sign is partly outside the captured camera frame; 25 landmark close-up samples and facade refinement remain.
+- **Limits:** This verifies the interior loop and saved visit list, not the full save system, landmarks' 25-place visual gate, or recovery from arbitrary stuck/water states. No normal-spawn walk to a remote entrance was claimed.
+- **Git:** checkpoint commit/push status pending synchronization with the latest GitHub spec commit.
+- **Next:** Review landmark silhouettes from player height and improve the camera/sign composition, then sample vegetation and settlement transitions across regions.
