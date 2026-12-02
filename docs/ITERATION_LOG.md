@@ -1017,4 +1017,4 @@
 - Playwright: real W movement, synthetic window blur, then release; the player moved from z=128.458 to z=128.572 in the in-flight frame and remained at z=128.572 for a further 600 ms. A mouse drag after blur left camera yaw at 0. Opening the atlas while holding W froze the player at z=123.105 for 450 ms; Escape closed the map without pausing, and W moved again to z=125.593. A held touch movement button was cleared on blur and the player stayed at the same position through the following 250 ms. Screenshot: `artifacts/playtests/cycle-030-map-controls.png`.
 - Fresh page: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (18/18) and `git diff --check` passed.
 - Remaining: actual browser tab-visibility transition and scrolling behavior are not automated here; P03 remains partial.
-- Git: checkpoint pending review and automatic push.
+- Git: checkpoint `de3dedd3223f9c715fd620a1212be79f6e980ae1` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
