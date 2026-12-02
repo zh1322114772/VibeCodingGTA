@@ -965,4 +965,4 @@
 - Playwright: entered the city, teleported for setup to (-2350, 3770), orbited with real mouse input to yaw 3.72 rad, then used real W input for about one second. The player moved 5.26 m; after the move the sampled camera ray's minimum terrain clearance was 0.430 m against a 0.42 m target. Fresh page reported 0 console errors and 0 warnings. Evidence: `artifacts/playtests/cycle-025-slope-before.png` and `artifacts/playtests/cycle-025-slope-after.png`.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. A 120-frame performance script stalled in the browser tool and was stopped; no new frame-time claim is recorded.
 - Remaining: wall/object obstruction, camera view toggle and orbit range on additional slopes, and indoor/vehicle camera regressions are not fully tested. P02 stays partial.
-- Git: pending verified checkpoint and push.
+- Git: checkpoint `4b65f7babd43bc724fdf27957bb00e64b0c160fd` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
