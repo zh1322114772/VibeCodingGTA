@@ -274,8 +274,9 @@ export function getNextRouteInstruction(route, heading = null) {
     const dx = to[0] - from[0];
     const dz = to[1] - from[1];
     if (Math.hypot(dx, dz) < 1) return null;
-    // Vehicle yaw points along (-sin(yaw), -cos(yaw)) in world coordinates.
-    const targetHeading = Math.atan2(-dx, -dz);
+    // Route Z is reflected from legacy car coordinates, where yaw moves along
+    // (-sin(yaw), -cos(yaw)); in world space the forward Z component is +cos(yaw).
+    const targetHeading = Math.atan2(-dx, dz);
     const delta = Math.atan2(Math.sin(targetHeading - heading), Math.cos(targetHeading - heading));
     if (Math.abs(delta) < Math.PI / 4) return null;
     return { turnType: delta > 0 ? 'left' : 'right', turnDegrees: Math.round(Math.abs(delta) * 180 / Math.PI) };
@@ -284,17 +285,16 @@ export function getNextRouteInstruction(route, heading = null) {
     ? route.points[1]
     : route.points[0];
 
-  if (route.originAccessMeters > 8) {
+  if (route.originAccessMeters > 2) {
     const turn = alignment(route.origin, accessPoint);
     return { type: 'join-road', distanceMeters: route.originAccessMeters, ...turn };
   }
 
   const points = route.points;
-  if (route.originAccessMeters > 2) {
-    const turn = alignment(route.origin, accessPoint);
-    if (turn) return { type: 'join-road', distanceMeters: route.originAccessMeters, ...turn };
-  } else if (points.length > 1) {
-    const turn = alignment(points[0], points[1]);
+  if (points.length > 1) {
+    const from = route.originAccessMeters > 0.5 && points.length > 2 ? points[1] : points[0];
+    const to = route.originAccessMeters > 0.5 && points.length > 2 ? points[2] : points[1];
+    const turn = alignment(from, to);
     if (turn) return { type: 'align', distanceMeters: 0, ...turn };
   }
 
@@ -311,9 +311,7 @@ export function getNextRouteInstruction(route, heading = null) {
       const angle = Math.atan2(cross(incomingX, incomingZ, outgoingX, outgoingZ), incomingX * outgoingX + incomingZ * outgoingZ);
       if (Math.abs(angle) >= Math.PI / 5) {
         return {
-          // World Z is reflected from the legacy car controls, so the map-plane
-          // cross product has the opposite steering label in the vehicle.
-          type: angle > 0 ? 'right' : 'left',
+          type: angle > 0 ? 'left' : 'right',
           distanceMeters: Math.round((distanceToPoint + incomingLength) / 10) * 10,
           turnDegrees: Math.round(Math.abs(angle) * 180 / Math.PI),
         };
