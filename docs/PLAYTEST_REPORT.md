@@ -286,3 +286,4 @@
 - Inspected east before/after screenshots. Terrain remains walkable, but a thin material line is still visible at the core edge; this is not a visual pass. Inspected West Cape at (-5650, -1500): 25 m terrain renders, but the shoreline remains angular. Evidence: `artifacts/playtests/cycle-028-east-before.png`, `artifacts/playtests/cycle-028-east-after.png`, `artifacts/playtests/cycle-028-west-coast-25m.png`.
 - 60-frame sample at the east edge: 16.6 ms median, 18.0 ms p95, 18.4 ms p99; 1,319 calls, 555,683 triangles, 314 geometries, 14 textures, 381 active chunks. Short single-browser sample only.
 - `node --check src/main.js`, `npm test` (18/18) and `git diff --check` passed. A07, A08 and W08 remain partial. The east color line, other legacy boundaries, shore foam, high-speed crossings and soak remain open.
+- Git checkpoint `1331183c7fc384046077b4dd3650fed05822cb86` was pushed to `origin/master` and confirmed by remote head lookup.

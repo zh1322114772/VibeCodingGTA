@@ -997,4 +997,4 @@
 - Runtime sample: 60 frames at the east edge; median 16.6 ms, p95 18.0 ms, p99 18.4 ms; 1,319 calls, 555,683 triangles, 314 geometries, 14 textures and 381 active chunks. This is one short browser sample, not a hardware benchmark or soak. Fresh page reported 0 console errors/warnings.
 - Validation: `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. No terrain-specific unit test exists.
 - Remaining: visible east material line, other legacy boundaries, high-speed crossings, coast facets, foam/wakes and long soak. A07, A08 and W08 remain partial.
-- Git: checkpoint pending review and automatic push.
+- Git: checkpoint `1331183c7fc384046077b4dd3650fed05822cb86` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
