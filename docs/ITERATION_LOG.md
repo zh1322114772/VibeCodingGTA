@@ -1174,3 +1174,15 @@
 - Limits: One point in one browser session; the 30 FPS RAF cadence and short sample make it unsuitable for the required warmed five-minute drive, p99, multi-region or 15-minute soak assessment. T02 remains partial.
 - Next: Continue the cross-region route and visual gate; return to T02 with a warmed sustained route and per-frame distribution when the browser harness permits reliable timing.
 - Git: checkpoint `ed44af191c3df8a3dce8214dc39774a4a0334de5` pushed to `origin/master`; GitHub search confirmed the published SHA. Direct `git ls-remote` verification remains unavailable through this environment proxy.
+
+## 2026-12-02 / Cycle 046 - Distinct walk, run and sprint movement
+
+- Base SHA: `c7496ea08b3f6fbd17f06386ac9621296dea7065`.
+- Requirements: P01, P05, T01, E01, E02.
+- Goal: Match on-foot movement to the spec's walk/run/sprint targets while retaining Shift as Run and adding an accessible Sprint action.
+- Change: Added tested movement-speed selection for walk (2 m/s), run (4.5 m/s) and sprint (6.5 m/s). On-foot speed now accelerates and decelerates smoothly; Shift continues to run and Ctrl sprints. Added touch SPRINT control, responsive button placement, keyboard hints, and correctly reports actual on-foot velocity in diagnostics.
+- Validation: `npm test` passes 24/24, including the new speed-selection unit test; `node --check src/main.js` passed. Playwright real input from (4, 120) held 1.5 s moved 2.86 m walking, 6.39 m running and 9.11 m sprinting; measured in-motion speeds were 2.0, 4.5 and 6.5 m/s. After releasing walk, speed fell to 0.03 m/s in 500 ms. At 390x844 the Run/Sprint touch controls were visible and distinct; holding touch Sprint with W moved 7.36 m in 1.2 s at 6.5 m/s, and pointerup cleared the held state. Browser console had no errors or warnings. `git diff --check` passed. The portrait screenshot was reviewed: both speed controls fit beside the movement pad, though small-screen city HUD remains dense.
+- Evidence: `artifacts/playtests/cycle-046-on-foot-sprint-mobile.png`.
+- Limits: Touch action used Playwright pointer simulation, not a physical phone. Steps, constrained indoor turns, collision response at sprint speed and full walk/run/sprint/jump/landing animation quality remain untested; P01 and P05 remain partial.
+- Next: Test sprint collision on slopes and near walls; continue the open cross-region route and visual gates.
+- Git: verified feature checkpoint pending.
