@@ -1123,3 +1123,13 @@
 - Limits: Touch input was simulated at a mobile viewport, not exercised on a physical device; non-English keyboard layouts and broader OS reduced-motion behavior remain open. U04 remains partial.
 - Next: Continue same-world quality comparisons, automatic OS reduced-motion preference detection, broader reduced-motion coverage and world traversal/visual gates.
 - Git: feature checkpoint `430aadf67cc640aa46799ed7a7bce8edc18df05f` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 041 - System reduced-motion preference
+
+- Base SHA: `5be98e1ab89f4064fd4267b632c01a745ed7cfa8`.
+- Requirements: U04, T01, E01, E02.
+- Change: A fresh settings profile follows `prefers-reduced-motion`, including live OS preference changes. Changing the checkbox records a manual preference that survives reload and is not overridden by later OS changes. The settings panel labels whether the value follows the device or the saved setting. Existing legacy boolean preferences are retained as manual choices.
+- Validation: `npm test` passes 23/23, covering automatic defaults and legacy/manual normalization. Syntax checks and `git diff --check` passed. In an isolated Playwright context, emulated OS reduce enabled the setting and held tree wind at zero; switching to no-preference disabled it live. A manual off choice remained off after switching the OS back to reduce and after reload. Browser reported 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-041-system-motion.png`.
+- Limits: Other decorative effects beyond the existing trees and birds remain animated; physical touch-device checks remain open. U04 remains partial.
+- Next: Extend reduced-motion treatment to rain, water and landmark effects, then continue the open world visual and traversal gates.
+- Git: feature checkpoint `21999bee7fd6c89f5aafeec9dd6422f477725e5d` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
