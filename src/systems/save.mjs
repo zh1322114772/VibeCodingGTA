@@ -1,7 +1,7 @@
 export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'vibecodinggta-save';
 export const SETTINGS_KEY = 'vibecodinggta-settings-v1';
-export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, quality: 'medium' });
+export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensitivity: 100, quality: 'medium' });
 
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;
@@ -35,8 +35,11 @@ export function normalizeSettings(value) {
   const vehicleVolume = Number.isFinite(value?.vehicleVolume)
     ? Math.round(Math.max(0, Math.min(100, value.vehicleVolume)))
     : DEFAULT_SETTINGS.vehicleVolume;
+  const cameraSensitivity = Number.isFinite(value?.cameraSensitivity)
+    ? Math.round(Math.max(25, Math.min(200, value.cameraSensitivity)))
+    : DEFAULT_SETTINGS.cameraSensitivity;
   const quality = ['low', 'medium', 'high'].includes(value?.quality) ? value.quality : DEFAULT_SETTINGS.quality;
-  return { vehicleVolume, quality };
+  return { vehicleVolume, cameraSensitivity, quality };
 }
 
 export function normalizeSave(value, expected = {}) {

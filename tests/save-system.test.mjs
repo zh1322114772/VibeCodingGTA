@@ -17,7 +17,7 @@ const state = {
   discoveries: ['Pier Lights', 'Pier Lights'],
   visitedInteriors: ['hotel'],
   mission: { kind: 'coast', started: true, completed: false, destination: { x: 20, z: 30 }, objectiveName: 'Palm Heights' },
-  settings: { vehicleVolume: 35, quality: 'high' },
+  settings: { vehicleVolume: 35, cameraSensitivity: 130, quality: 'high' },
 };
 
 test('versioned save round-trips safe location and progress', () => {
@@ -40,8 +40,8 @@ test('legacy saves receive safe settings defaults and malformed settings are nor
   const storage = new MemoryStorage();
   new SaveSystem({ storage }).write({ ...state, settings: undefined });
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, DEFAULT_SETTINGS);
-  new SaveSystem({ storage }).write({ ...state, settings: { vehicleVolume: 180, quality: 'ultra' } });
-  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, quality: 'medium' });
+  new SaveSystem({ storage }).write({ ...state, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra' } });
+  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, cameraSensitivity: 200, quality: 'medium' });
 });
 
 test('save rejects a different world or out-of-bounds location without deleting the record', () => {

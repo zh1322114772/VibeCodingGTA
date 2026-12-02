@@ -1093,3 +1093,13 @@
 - Limits: U04 remains partial: control remapping, camera sensitivity, reduced motion and a broader controls/settings page are open. T05 still needs same-world/gameplay and performance comparisons at all quality levels on multiple regions/devices. Audio volume presently governs vehicle audio only; there is no music or ambience mix.
 - Next: Verify discovery and interior visits through normal gameplay and reload; then continue T05 quality comparisons, collision/streaming and world visual gates.
 - Git: feature checkpoint `e8beb0330c87783aee16fd868578a418d4bc6053` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## 2026-12-02 / Cycle 038 - Camera sensitivity and persistence reload checks
+
+- Base SHA: `151425eda6c1900b3f2abcf15ce72b23e852966e`.
+- Requirements: U03, U04, T01, E01, E02.
+- Change: Added a 25–200% camera sensitivity slider for mouse and touch orbit, persisted with audio and quality preferences and in the versioned save. Completed an end-to-end reload check for one scenic discovery and one public interior visit through the normal interaction handlers.
+- Validation: `npm test` passes 23/23; syntax checks and `git diff --check` passed. Playwright proximity-discovered Downtown Vista, saved on page exit, and Continue restored the location and discovery. From the Civic Plaza Hall entrance, real E entered and W/E exited; page exit/reload restored its visited ID and the discovery. Sensitivity 160% survived reload; a synthetic mouse delta of 100 changed yaw by -0.48 rad, matching the 1.6 multiplier. Browser reported 0 errors and 0 warnings. Evidence: `artifacts/playtests/cycle-038-discovery.png`, `artifacts/playtests/cycle-038-settings-sensitivity.png`.
+- Limits: The location setup used the debug teleport to stage the scenic spot and entrance; this does not verify a full route from spawn. Currency, owned/last-used vehicles and sparse world changes remain outside the save. T05 still needs performance and same-gameplay comparisons across quality presets and devices. U04 still lacks remappable controls and reduced motion.
+- Next: Continue T05 comparisons and the highest-impact world traversal/visual gates; add reduced-motion behavior if it can be implemented without changing gameplay.
+- Git: implementation is local pending final review and push.
