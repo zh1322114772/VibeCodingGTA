@@ -1306,3 +1306,13 @@
 - Limits: The route remains 3.5 km and the car has not completed the junction or reached the opposite side; W04 and end-to-end U02 remain partial. The one-tab timing explains that earlier multi-tab browser drives were performance-confounded, but does not establish reliable cross-map driving. Atlas pan/zoom remains open.
 - Next: Continue the normal-input route at the junction and determine why join guidance changes as the car turns; then drive through the remaining route to the opposite side. Keep the confirmed low-speed tuning if it remains controllable on the next straight and turn.
 - Git: Feature/evidence checkpoint `e1ed2b71eb9107af676f4cb20ef2c981b762c440` and documentation checkpoint `7445193376f714941ec8473e8084dd96f6e95d64` were pushed to `origin/master` and confirmed through the GitHub API.
+
+## Cycle 059 — Keep road guidance stable near the centerline
+
+- Base SHA: `899adc5dcb16ef080cb5f1dd4241fc1cf547279c`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Increased the road-access tolerance from 2 m to 3 m. This treats a vehicle within a small lane-centering correction of the centerline as joined, so a slight offset continues to receive road-heading guidance instead of a sharp 90° cue toward the exact centerline.
+- Validation: `npm test` passes 29/29; routing/main syntax and `git diff --check` pass. Unit coverage checks both the 3 m tolerance and the 4 m join case. In a normal-spawn, real-keyboard single-tab run, GPS distance dropped from 4.32 km to 4.1 km by x≈175 m. At 1.49 m from the mapped centerline, the live app displayed `TURN RIGHT NOW`; at 5.9 m it still displayed `JOIN RIGHT NOW`. Visually reviewed screenshot: `artifacts/playtests/cycle-059-road-access-tolerance.png`.
+- Limits: The normal-input route remains near the original city; destination arrival, map pan/zoom and broader route use remain unverified. W04 and end-to-end U02 remain partial.
+- Next: Follow the corrected centerline cue through more intersections and continue toward Starfish Light without a developer teleport; inspect why low-speed turning still causes lateral drift on long straights.
+- Git: Feature/evidence checkpoint `74d88687224d91298c9ddac6faf001485f1da44b` was pushed to `origin/master` and confirmed through the GitHub API; the documentation checkpoint follows.
