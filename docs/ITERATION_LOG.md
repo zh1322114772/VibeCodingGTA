@@ -1246,3 +1246,13 @@
 - Limits: This confirms climb above the former ceiling and a short regional flight, not the full-map out-and-back or broad terrain/skyline coverage. W05 remains partial.
 - Next: Fly across the full envelope and back, inspect mountain clearance and skyline, then continue open road, streaming and stability acceptance routes.
 - Git: Feature/evidence checkpoint `7fe1e4d001b22bce9c6ad7ff529d5b7143817775` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records that verified SHA.
+
+## Cycle 053 — Full-map flight out and back
+
+- Base SHA: `65af70316cad5096d17e66cfd6bc97b7ef8eb72d`.
+- Requirements: W05, U02, E01, E02.
+- Change: No code change. Exercised the aircraft with real keyboard input across the complete north-south world span and returned to the northern boundary; used the Low quality setting to keep the browser responsive during the long route.
+- Validation: From `z=-3700`, flew to `z=6300` (10.05 km) and back to `z=-3700` (10.22 km), covering 20.27 km boundary-to-boundary and return. Maximum altitude was about 1,100 m; minimum at the southern edge was 904.9 m. The Northern Range crossing produced no terrain recovery. The console had 0 errors/warnings. Reviewed edge screenshots; the ground and skyline remained rendered without major holes. Evidence: `artifacts/playtests/cycle-053-northern-boundary.png`, `artifacts/playtests/cycle-053-southern-boundary.png`, `artifacts/playtests/cycle-053-north-return.png`.
+- Limits: This validates the north-south flight path at the Low quality preset. Other weather/quality combinations and east-west flight remain untested. W05 passes for the required full-map out-and-back route.
+- Next: Complete the normal-spawn east-west road drive, then continue terrain seam, vehicle stability and soak checks.
+- Git: Evidence and documentation checkpoint to be published and verified.
