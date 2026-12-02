@@ -6,7 +6,7 @@
 - **Evidence:** With a setup save at 62% health/$100 and setup teleport to the moved farmstand entrance, actual H restored 100%/$40 and saved both. Actual E entered the market, Shift+W moved to its interior exit, and E returned outside. Reload + Continue restored 100%/$40 and the outside position. Browser console: 0 errors/warnings; browser closed.
 - **Change:** Restored the dollar sign in first-aid success and insufficient-funds feedback after observing it missing during the check. Production build, syntax and diff checks pass after this text change.
 - **Limits:** Full normal travel to the market, the updated feedback in a fresh runtime, richer farmstand surroundings and other interior entrances remain unverified.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `cafc614a627864c6cc9e8ce537d06e4b868b201d` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 098 — Give the farmstand a storefront
 
