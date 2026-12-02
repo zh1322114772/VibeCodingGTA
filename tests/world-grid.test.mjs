@@ -251,6 +251,28 @@ test('regional GPS route follows connected arterial and local road centerlines',
   }
 });
 
+test('GPS keeps a stable road snap while approaching a nearby parallel road', () => {
+  const roads = [
+    { id: 'road-a', points: [[0, 0], [100, 0]] },
+    { id: 'road-b', points: [[0, 10], [100, 10]] },
+    { id: 'connector', points: [[100, 0], [100, 10]] },
+  ];
+  const regions = [{ id: 'test-region', entry: [0, 0] }];
+  const destination = { regionId: 'test-region', center: [90, 0] };
+  const first = planRegionalRoute({ x: 10, z: 4.8 }, destination, roads, regions);
+  assert.equal(first.originRoadId, 'road-a');
+
+  const slightDrift = planRegionalRoute({ x: 10, z: 5.2 }, destination, roads, regions, {
+    preferredOriginRoadId: first.originRoadId,
+  });
+  assert.equal(slightDrift.originRoadId, 'road-a', 'minor position changes should not flip the join road');
+
+  const clearDeparture = planRegionalRoute({ x: 10, z: 7.1 }, destination, roads, regions, {
+    preferredOriginRoadId: first.originRoadId,
+  });
+  assert.equal(clearDeparture.originRoadId, 'road-b', 'a clearly closer road should still trigger rerouting');
+});
+
 test('GPS next-step guidance reports road access, left/right turns and arrival', () => {
   const base = { distanceMeters: 1000, originAccessMeters: 0 };
   assert.deepEqual(getNextRouteInstruction({ ...base, originAccessMeters: 18, points: [[0, 0], [0, 18], [0, 100], [-100, 100]] }), { type: 'join-road', distanceMeters: 18 });

@@ -93,9 +93,11 @@ function buildRoadGraph(roads) {
   return { nodes, adjacency, segments };
 }
 
-function nearestRoadPoint(point, graph) {
+function nearestRoadPoint(point, graph, { preferredRoadId = null, hysteresisMeters = 0, maxPreferredDistance = Infinity } = {}) {
   let nearest = null;
   let distance = Infinity;
+  let preferred = null;
+  let preferredDistance = Infinity;
   for (const segment of graph.segments) {
     const a = graph.nodes.get(segment.from);
     const b = graph.nodes.get(segment.to);
@@ -106,9 +108,18 @@ function nearestRoadPoint(point, graph) {
     const x = a.x + dx * t;
     const z = a.z + dz * t;
     const candidateDistance = Math.hypot(point.x - x, point.z - z);
-    if (candidateDistance >= distance) continue;
-    nearest = { x, z, t, segment };
-    distance = candidateDistance;
+    const candidate = { x, z, t, segment };
+    if (segment.roadId === preferredRoadId && candidateDistance < preferredDistance) {
+      preferred = candidate;
+      preferredDistance = candidateDistance;
+    }
+    if (candidateDistance < distance) {
+      nearest = candidate;
+      distance = candidateDistance;
+    }
+  }
+  if (preferred && preferredDistance <= maxPreferredDistance && preferredDistance <= distance + hysteresisMeters) {
+    return { ...preferred, distance: preferredDistance };
   }
   return nearest && { ...nearest, distance };
 }
@@ -168,11 +179,15 @@ export function planDirectRoute(origin, destination) {
 }
 
 /** Snap both endpoints to the shared road geometry and return the shortest path along connected road centerlines. */
-export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regions = REGIONS) {
+export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regions = REGIONS, options = {}) {
   if (!origin || !Number.isFinite(origin.x) || !Number.isFinite(origin.z) || !destination?.center || !regions.some(region => region.id === destination.regionId)) return null;
   const graph = roads === ROAD_EDGES ? DEFAULT_GRAPH : buildRoadGraph(roads);
   const destinationPoint = { x: destination.center[0], z: destination.center[1] };
-  const originSnap = nearestRoadPoint(origin, graph);
+  const originSnap = nearestRoadPoint(origin, graph, {
+    preferredRoadId: options.preferredOriginRoadId,
+    hysteresisMeters: options.originSnapHysteresisMeters ?? 3,
+    maxPreferredDistance: options.maxPreferredOriginDistanceMeters ?? 36,
+  });
   const destinationSnap = nearestRoadPoint(destinationPoint, graph);
   if (!originSnap || !destinationSnap) return null;
 
@@ -259,6 +274,8 @@ export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regio
     offRoadMeters: originSnap.distance + destinationSnap.distance,
     originAccessMeters: originSnap.distance,
     originAccessToleranceMeters: originSnap.segment.accessToleranceMeters,
+    originRoadId: originSnap.segment.roadId,
+    destinationCenter: Object.freeze([destinationPoint.x, destinationPoint.z]),
     destinationAccessMeters: destinationSnap.distance,
     origin: Object.freeze([origin.x, origin.z]),
     points: Object.freeze(compact.map(point => Object.freeze(point))),
