@@ -17,6 +17,7 @@ import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
 import { getVehicleClass, nextVehicleClass, stepRoadVehicle, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
 import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
 import { getVehicleBodyStyle, VEHICLE_BODY_STYLES } from '../src/gameplay/vehicle-body-styles.mjs';
+import { findNearestStoppedTrafficVehicle, transferStoppedTrafficVehicle } from '../src/gameplay/vehicle-ownership.mjs';
 
 test('parked vehicle fleet contains 150 spaced, off-road sites across the region graph', () => {
   const sites = generateParkedVehicleSites({
@@ -58,6 +59,19 @@ test('each road vehicle class has a distinct reusable body silhouette', () => {
   assert.equal(getVehicleBodyStyle('unknown'), VEHICLE_BODY_STYLES.sedan);
   assert.ok(VEHICLE_BODY_STYLES.pickup.extras.length >= 3);
   assert.ok(VEHICLE_BODY_STYLES['delivery-van'].cabin[1] > VEHICLE_BODY_STYLES.sports.cabin[1]);
+});
+
+test('only a reachable, fully stopped detailed NPC car can transfer to the player', () => {
+  const near = { id: 'near', g: { position: { x: 2, z: 0 } }, stopped: true, currentSpeed: 0 };
+  const moving = { id: 'moving', g: { position: { x: 1, z: 0 } }, stopped: false, currentSpeed: 4 };
+  const proxy = { id: 'proxy', g: { position: { x: .5, z: 0 } }, stopped: true, currentSpeed: 0, proxyIndex: 0 };
+  const traffic = [near, moving, proxy];
+  assert.equal(findNearestStoppedTrafficVehicle(traffic, 0, 0), near);
+  assert.equal(findNearestStoppedTrafficVehicle([moving, proxy], 0, 0), null);
+  assert.equal(transferStoppedTrafficVehicle(near, traffic), true);
+  assert.equal(near.owner, 'player');
+  assert.deepEqual(traffic, [moving, proxy]);
+  assert.equal(transferStoppedTrafficVehicle(near, traffic), false);
 });
 
 test('vehicle class profiles produce distinct acceleration, braking, steering and speed limits', () => {

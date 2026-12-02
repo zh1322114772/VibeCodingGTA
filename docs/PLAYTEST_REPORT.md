@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 076 — Take over stopped NPC traffic vehicles
+
+- A fresh production-preview run found detailed NPC vehicle `npc-traffic-8` (Sports) moving at 5 m/s near `(-300,223.75)`. A setup-only teleport placed the player within interaction range; normal traffic simulation yielded and stopped the car at `(-300,224.7)`. The HUD then displayed `E TAKE OVER SPORTS CAR` and `STOPPED NPC VEHICLE`.
+- Actual E input switched to car mode, assigned owner `npc-traffic`, retained source ID `npc-traffic-8`, and reduced the detailed traffic population from 14 to 13. The source car was removed from the NPC pool. Actual second E input exited safely at `(-297.4494,224.7049)`; the Sports car remains the player's current vehicle. Screenshot `artifacts/playtests/cycle-076-npc-vehicle-ownership.png` was visually reviewed.
+- `npm test` passes 41/41; `node --check` passes for `src/main.js`, `src/gameplay/vehicle-ownership.mjs` and `tests/world-grid.test.mjs`; production build and `git diff --check` pass. The main JS bundle is 730.31 kB and Vite emits its existing >500 kB advisory. Browser console: 0 errors and 0 warnings.
+- **Result/limits:** V01 gains stopped-NPC takeover evidence but remains Partial pending its full appearance/handling gates. V03's save format persists the player's current car, but source ownership identity is session-only and transferred NPC vehicle persistence across reload is unverified. Low-detail proxy traffic is not eligible for takeover; parked fleet vehicles remain a separate entry path.
+
 ## Cycle 075 — Class-specific vehicle bodies and Starfish Key road grid
 
 - Six body-style profiles now drive unique body/cab/glass/extras proportions for the sedan, compact, sports car, SUV, pickup and delivery van. The same profiles shape the nearby parked instances. Production-preview C input cycled all six class IDs and reported distinct body/cab dimensions; the reviewed sedan, sports-car and van frames show visibly different silhouettes.
