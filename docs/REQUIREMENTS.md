@@ -61,4 +61,4 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | T04 | Not run | No streaming eviction/return cycle. |
 | T05 | Not run | Quality presets not tested. |
 | E01 | Partial | Cycles 000-035 document incremental implementation, tests, live Playwright input and screenshots; several cycles include visual review. Full spec gates and repeated remote routes remain. |
-| E02 | Partial | Cycles 018-035 feature checkpoints were pushed and confirmed on origin/master. Cycle 036 is undergoing final review before its automatic verified push. The publishing protocol is recorded and followed; major spec goals remain incomplete. |
+| E02 | Partial | Cycles 018-036 feature checkpoints were pushed and confirmed on origin/master. Cycle 036 feature SHA is `681482e0d351c777a4362c304e707d3f02874f59`. The automatic verified publishing protocol is recorded and followed; major spec goals remain incomplete. |
