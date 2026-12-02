@@ -1112,4 +1112,4 @@
 - Validation: `npm test` passes 23/23, including strict boolean normalization for the new preference. `node --check src/main.js`, `node --check src/systems/save.mjs`, and `git diff --check` passed. Playwright confirmed the checkbox persists across reload and tree wind time stays at 0; real W input still moved 4.29 m in 0.8 s. Browser reported 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-039-reduced-motion.png`.
 - Limits: Rain, water, traffic and landmark motion remain animated; this is a partial reduced-motion treatment. User preference honors the OS setting only after manual selection; automatic `prefers-reduced-motion` detection is open.
 - Next: Continue same-world quality comparisons, remappable controls and world traversal/visual gates.
-- Git: implementation is local pending final review and push.
+- Git: feature checkpoint `267d0bfb66ef1474a0cc98543e26e06be6496ab2` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
