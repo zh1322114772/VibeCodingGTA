@@ -924,3 +924,4 @@
 - Real D input walked inland 15.69 m from local x=-5655 to -5639.31; ground height changed from 3.553 m to 3.602 m. Fresh load: 0 console errors and 0 warnings. At the coastal sample the renderer reported 916 calls, 146,926 triangles, 308 geometries and 14 textures.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Remaining: inspect east coast, Starfish and lake edges; add shoreline foam and assess boat wakes/water animation; perform high-speed coast crossings and longer streaming soak.
+- Git: checkpoint `aa72af79e140654adef0d97f14a0d7bdbc94d1a0` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

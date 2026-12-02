@@ -228,3 +228,4 @@
 - After: `artifacts/playtests/cycle-021-west-cape-shore-after.png` shows the new repeated water surface, pale sand band, and muted inland coast transition at West Cape. The shore is still polygonal at 50 m terrain spacing and has no foam.
 - Real D input walked 15.69 m inland; terrain height rose from 3.553 m to 3.602 m. Fresh page reported 0 errors/warnings. Coastal frame: 916 calls, 146,926 triangles, 308 geometries, 14 textures.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. East coast, Starfish, lake margins, wake and foam behavior, and high-speed/soak checks remain open.
+- Git checkpoint `aa72af79e140654adef0d97f14a0d7bdbc94d1a0` was pushed to `origin/master` and confirmed by remote head lookup.
