@@ -40,9 +40,9 @@ Statuses describe evidence from the current workspace, not source-code intent. T
 | V06 | Not run | Boat route/dock acceptance not tested in this cycle. |
 | V07 | Not run | All vehicle damage/repair cases not tested. |
 | V08 | Not run | Five-minute routes by transport type not run. |
-| S01 | Partial | Cycle 023 snapshot reaches 80 vehicles and 120 pedestrians using 66 instanced background cars and 60 moving pedestrian silhouettes in addition to existing actors. A single city view still appears sparse; density distribution and high/medium presets are absent. |
+| S01 | Partial | Cycles 023–024 reach 80 vehicles and 180 pedestrians (60 full actors plus 120 instanced walkers). One forward-view screenshot shows two walkers; the 20-site density score is open, density distribution is still limited, and high/medium presets are absent. |
 | S02 | Partial | Cycle 023 adds same-lane headway braking and proxy cars reuse signal/yield checks; a 5-second sample recorded one stopped vehicle and 9.53 m minimum same-lane gap. Four-way conflicts, merges, and car-following over longer routes remain unverified. |
-| S03 | Partial | Existing 60 named/dialogue actors remain, with 60 animated low-detail sidewalk walkers for the 120 count. Visual distribution, sidewalk graph routing, avoidance, reactions and interaction acceptance remain open. |
+| S03 | Partial | Existing 60 named/dialogue actors remain, with 120 animated low-detail sidewalk walkers for the 180 count. Visual distribution, sidewalk graph routing, avoidance, reactions and interaction acceptance remain open. |
 | S04 | Not run | Population by region/time not checked. |
 | S05 | Partial | Existing named NPCs and scenic characters are present in source; original dialogue/wildlife/events acceptance not replayed. |
 | G01 | Not run | Pulse charge, stun and recovery not replayed. |

@@ -245,3 +245,10 @@
 - 120-frame sample: 16.7 ms median, 17.0 ms p95, 33.3 ms p99, 2,083 calls, 351,037 triangles, 380 geometries, 18 textures. Single browser sample, ~60 Hz; 600-call target is not met.
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed. Signal conflict, merge, medium preset and longer city-route coverage remain.
 - Git checkpoint `6bec289f7b45fd204cb467f55abd6bc048f2e5f5` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 024 — Increase visible sidewalk population
+
+- Before screenshot from Cycle 023 showed one visible pedestrian in the forward view. Doubled moving sidewalk proxies from 60 to 120; combined with existing actors the runtime count is now 180 pedestrians and 80 vehicles.
+- After screenshot `artifacts/playtests/cycle-024-population-review.png` shows two pedestrians in the same view. Density remains partial; the 20-site visual audit has not been completed.
+- Fresh load: 0 errors/warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- 120-frame sample: 16.7 ms median, 33.3 ms p95, 33.6 ms p99, 2,082 calls, 383,389 triangles, 364 geometries, 18 textures. One browser sample; dense-scene frame-time target remains open.

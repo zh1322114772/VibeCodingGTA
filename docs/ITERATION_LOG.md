@@ -945,3 +945,13 @@
 - `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
 - Remaining: test traffic conflicts at signals/merges and out-of-sight continuity; improve pedestrian sidewalk/interaction behavior and density; add high/medium population presets; measure draw-call budget.
 - Git: checkpoint `6bec289f7b45fd204cb467f55abd6bc048f2e5f5` pushed to `origin/master`; `git ls-remote` confirmed the remote head.
+
+## Cycle 024 — Increase visible sidewalk population
+
+- Date: 2026-12-01 (America/New_York)
+- Finding: Cycle 023 reached 120 pedestrians in the runtime count, but the street screenshot showed only one distant pedestrian and read as sparse.
+- Change: increase the instanced moving sidewalk walkers from 60 to 120 while retaining their two-direction sidewalk paths. Together with the 60 existing full actor groups, the city snapshot now reports 180 pedestrians; traffic remains at 80.
+- Visual evidence: `artifacts/playtests/cycle-023-city-population.png` before and `artifacts/playtests/cycle-024-population-review.png` after. The same forward view now shows two nearby walkers. This is still a single block/view, not the required 20-site density and placement audit.
+- Fresh browser: 0 console errors and 0 warnings. `node --check src/main.js`, `npm test` (17/17), and `git diff --check` passed.
+- Runtime: 120 frames measured 16.7 ms median, 33.3 ms p95 and 33.6 ms p99; 2,082 calls, 383,389 triangles, 364 geometries and 18 textures. Single browser sample; the dense-scene tail is too slow to call accepted.
+- Remaining: visual score across blocks/regions, high/medium population presets, traffic signal/merge and pedestrian avoidance checks, and draw-call reduction.
