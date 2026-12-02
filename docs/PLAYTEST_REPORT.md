@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 095 — Ground regional landmarks
+
+- A diagnostic ray identified the Westbrook overhead surface as the school landmark: its base was at y=29.423 m, 12 m above its y=17.423 m terrain elevation. Regional landmark geometry starts at local y=0, so its instance placement now uses terrain elevation rather than adding half its height. Development teleport also places the camera with the player.
+- The same setup view now shows a large school wall meeting the ground instead of a dark overhead underside. Screenshot `artifacts/playtests/cycle-095-grounded-school.png` was visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** The wall remains visually plain. Other landmarks, foundations on slopes, interiors and normal-input approaches remain unverified.
+
 ## Cycle 094 — Junction markings
 
 - Regional road center dashes are omitted near another road at the same grade. Automated checks cover same-road, crossing and bridge separation. In a setup view at the Westbrook crossing, the previously overlapping center dashes are absent. Screenshot `artifacts/playtests/cycle-094-clear-junction.png` was visually reviewed. `npm test`, build, syntax and diff checks pass; console 0 errors/warnings.

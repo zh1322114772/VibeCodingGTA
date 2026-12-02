@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 095 — Ground regional landmarks
+
+- **Base SHA:** `5300607` (Cycle 094 documentation confirmation).
+- **Finding:** A diagnostic camera ray identified the dark overhead surface in the Westbrook setup view as the Westbrook School landmark. Its geometry is authored from y=0 upward, but the instance was positioned at terrain elevation plus half its height. The school's underside was y=29.423 m while its terrain elevation was y=17.423 m: a 12 m gap.
+- **Change:** Position regional landmark instances at their terrain elevation. Development teleport now moves the camera with the player and applies camera obstruction handling, reducing misleading cross-world camera transitions during setup.
+- **Evidence:** The school no longer appears as a dark overhead underside at the same setup position; a large plain wall now meets the ground in `artifacts/playtests/cycle-095-grounded-school.png`, visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
+- **Limits:** The school facade remains a placeholder and other landmarks, sloped foundations, interior alignment and normal-input approaches require visual and collision checks. The previous dark-surface screenshot captured a real floating landmark; camera lag alone did not explain it.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 094 — Clear road markings at junctions
 
 - **Base SHA:** `c77b855` (Cycle 093 documentation confirmation).
