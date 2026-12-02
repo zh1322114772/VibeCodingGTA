@@ -837,4 +837,4 @@
 - **Visual review:** Golden Valley house/rural parcels now show pitched roof silhouettes, and Airfield parcels show taller office forms. The block massing, lighting, landscaping and street dressing remain basic; these two screenshots are implementation checks, not the required regional art gallery.
 - **Limits:** Browser kit sampling confirms the eight families instantiate and render, not that every facade/roof combination is visually distinct or polished. No full-map drive, collision/edge walk audit, 20-site vegetation survey or performance soak was run.
 - **Next:** Implement wind and multi-distance vegetation forms; then add foundations/service details to parcel kits and sample street quality across all hubs.
-- **Git:** implementation checkpoint pending commit/push.
+- **Git:** `8d86f1e50a9158c2a1b4f85f887b371b0d4b23f8` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

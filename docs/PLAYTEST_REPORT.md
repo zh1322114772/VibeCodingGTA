@@ -147,5 +147,5 @@
 - Observed: all eight kit samples teleported successfully. The corresponding active regional parcel counts ranged from 1,638 to 3,026. Real W input moved 5.28 m. Fresh page reported 0 console errors and 0 warnings.
 - Visual review: `artifacts/playtests/cycle-013-golden-valley-kits.png` shows pitched rural/house roof shapes; `artifacts/playtests/cycle-013-airfield-kit.png` shows a taller office family. Remaining parcel massing and surrounding street/ground art still read as basic placeholders.
 - Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17) and `git diff --check` passed.
-- Git: checkpoint push pending.
+- Git: checkpoint `8d86f1e50a9158c2a1b4f85f887b371b0d4b23f8` pushed to `origin/master` and verified by remote head lookup.
 - Git: no commit or push.
