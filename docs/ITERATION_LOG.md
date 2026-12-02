@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 072 — Add a selectable road-vehicle class roster
+
+- **Base SHA:** `0153b10` (Cycle 071 GitHub confirmation note).
+- **Requirements:** V01, V04, T01, E01, E02.
+- **Change:** Added six vehicle class profiles and a C-key class cycle near the starter vehicle. Profiles control scale, paint, wheelbase, mass-adjusted acceleration, braking, steering, forward/reverse limits and synthesized engine sound. Sports, SUV, pickup and delivery van have visible add-on geometry. Vehicle exits now use class-scaled side clearance.
+- **Validation:** `npm test` passes 37/37, `npm run build` succeeds and `git diff --check` passes. Production-preview actual-input cycling reached all six profiles; sports-car throttle reached approximately 23–25.5 m/s. The audio probe reports class-specific oscillator configuration. Entering and exiting the delivery van with actual E input returned to on-foot mode at `(8,117.367)`, 2.633 m from its center `(8,120)`; the avatar is visibly clear beside the van. Browser console: 0 errors and 0 warnings. Screenshots `artifacts/playtests/cycle-072-vehicle-classes.png` and `artifacts/playtests/cycle-072-delivery-van-safe-exit.png` were reviewed. Build emits the existing large-chunk advisory; main JS is 721.66 kB.
+- **Limits/next:** V01 is Partial: body geometry remains shared beneath class add-ons, there is one selectable parked vehicle rather than 150 distributed vehicles, and NPC vehicle ownership is not implemented. V04 remains Partial pending horn, suspension and broader surface handling checks.
+- **Git:** Implementation checkpoint will be committed and pushed to `origin/master`, then confirmed through the GitHub API under the automatic publishing rule.
+
 ## Cycle 071 — Make sedan wheel and brake-light state visible
 
 - **Base SHA:** `aaca4c6` (Cycle 070 GitHub confirmation note).

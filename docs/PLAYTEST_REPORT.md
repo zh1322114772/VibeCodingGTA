@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 072 — Road vehicle classes and safe van exit
+
+- In the production preview, used C near the starter vehicle to cycle through compact, sedan, sports car, SUV, pickup and delivery van. Class probes showed distinct scale, paint, wheelbase, mass, handling limits and audio parameters. Actual E/W sports-car input reached approximately 23–25.5 m/s.
+- Entered and exited the delivery van using actual E input. The avatar returned on foot at `(8,117.367)`, 2.633 m from the van center `(8,120)`, visibly outside the body on its camera-facing side. Reviewed `artifacts/playtests/cycle-072-vehicle-classes.png` and `artifacts/playtests/cycle-072-delivery-van-safe-exit.png`.
+- `npm test` passed 37/37, production build passed, `git diff --check` passed and the browser console had 0 errors/warnings. Main JS bundle is 721.66 kB; Vite reports its 500 kB advisory.
+- **Result/limits:** V01 advances from Fail to Partial for the selectable six-class roster and basic handling/audio differences. V04 remains Partial. The shared body model, single parked vehicle, absent NPC ownership, suspension, horn and broader surface tests remain open.
+
 ## Cycle 071 — Give the starter sedan responsive wheels and brake lamps
 
 - **Change:** Replaced the sedan's static wheel meshes with wheel assemblies that can spin and steer. Added rear brake lamps that brighten while braking or reversing; left automatic headlights and the existing tail lamps intact.

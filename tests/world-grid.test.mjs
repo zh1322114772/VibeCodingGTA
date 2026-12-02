@@ -14,6 +14,30 @@ import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
 import { AIRCRAFT_FLIGHT, stepAircraftAltitude } from '../src/systems/aircraft-flight.mjs';
 import { ON_FOOT_SPEEDS, getOnFootSpeed } from '../src/gameplay/on-foot-movement.mjs';
 import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
+import { getVehicleClass, nextVehicleClass, stepRoadVehicle, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
+
+test('road vehicle roster defines six distinct visual and handling classes', () => {
+  assert.deepEqual(VEHICLE_CLASSES.map(vehicle => vehicle.id), ['compact', 'sedan', 'sports', 'suv', 'pickup', 'delivery-van']);
+  assert.equal(new Set(VEHICLE_CLASSES.map(vehicle => vehicle.paint)).size, VEHICLE_CLASSES.length);
+  assert.equal(new Set(VEHICLE_CLASSES.map(vehicle => vehicle.wheelbase)).size, VEHICLE_CLASSES.length);
+  assert.equal(new Set(VEHICLE_CLASSES.map(vehicle => vehicle.massKg)).size, VEHICLE_CLASSES.length);
+  assert.equal(new Set(VEHICLE_CLASSES.map(vehicle => `${vehicle.audio.waveform}:${vehicle.audio.baseFrequency}`)).size, VEHICLE_CLASSES.length);
+  assert.equal(getVehicleClass('unknown').id, 'compact');
+  assert.equal(nextVehicleClass('sedan').id, 'sports');
+  assert.equal(nextVehicleClass('delivery-van').id, 'compact');
+});
+
+test('vehicle class profiles produce distinct acceleration, braking, steering and speed limits', () => {
+  const compact = getVehicleClass('compact'), sports = getVehicleClass('sports'), van = getVehicleClass('delivery-van');
+  const compactSpeed = stepRoadVehicle(0, { accelerating: true }, 1, compact).speed;
+  const sportsSpeed = stepRoadVehicle(0, { accelerating: true }, 1, sports).speed;
+  const vanSpeed = stepRoadVehicle(0, { accelerating: true }, 1, van).speed;
+  assert.ok(sportsSpeed > compactSpeed && compactSpeed > vanSpeed);
+  assert.equal(stepRoadVehicle(0, { reverse: true }, 10, van).speed, -van.reverseSpeed);
+  assert.ok(stepRoadVehicle(12, { braking: true }, .5, sports).speed < stepRoadVehicle(12, { braking: true }, .5, van).speed);
+  assert.ok(stepRoadVehicle(20, { steer: 1 }, 1, sports).yawDelta > stepRoadVehicle(20, { steer: 1 }, 1, van).yawDelta);
+  assert.ok(stepRoadVehicle(60, { accelerating: true }, 1, sports).speed <= sports.topSpeed);
+});
 
 test('on-foot walk, run and sprint use separate spec speeds with sprint priority', () => {
   assert.deepEqual(ON_FOOT_SPEEDS, { walk: 2, run: 4.5, sprint: 6.5 });

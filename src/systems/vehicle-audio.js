@@ -8,6 +8,7 @@ export class VehicleAudioSystem {
     this.lastHornAt = 0;
     this.hornCount = 0;
     this.volume = 1;
+    this.carAudio = null;
   }
 
   initialize() {
@@ -20,6 +21,7 @@ export class VehicleAudioSystem {
     this.voices.car = this.createVoice('sawtooth', 220, 42, 1.85, .045);
     this.voices.plane = this.createVoice('sawtooth', 620, 92, 3.2, .028);
     this.voices.boat = this.createVoice('triangle', 300, 55, 1.7, .032);
+    if (this.carAudio) this.configureCar(this.carAudio);
     const hornGain = this.context.createGain();
     hornGain.gain.value = 0;
     const hornMix = this.context.createGain();
@@ -47,7 +49,22 @@ export class VehicleAudioSystem {
     oscillator.frequency.value = baseFrequency;
     oscillator.connect(filter).connect(gain).connect(this.master);
     oscillator.start();
-    return { oscillator, gain, baseFrequency, speedScale, volume, active: false, currentFrequency: baseFrequency };
+    return { oscillator, filter, gain, baseFrequency, speedScale, volume, active: false, currentFrequency: baseFrequency };
+  }
+
+  configureCar(profile) {
+    this.carAudio = profile;
+    const voice = this.voices.car;
+    if (!voice || !profile) return;
+    voice.oscillator.type = profile.waveform;
+    voice.baseFrequency = profile.baseFrequency;
+    voice.speedScale = profile.speedScale;
+    voice.volume = profile.volume;
+    voice.currentFrequency = profile.baseFrequency;
+    const now = this.context.currentTime;
+    voice.filter.frequency.setTargetAtTime(profile.cutoff, now, .04);
+    voice.oscillator.frequency.setTargetAtTime(profile.baseFrequency, now, .04);
+    if (voice.active) voice.gain.gain.setTargetAtTime(profile.volume, now, .08);
   }
 
   unlock() {
@@ -110,6 +127,7 @@ export class VehicleAudioSystem {
       active: Object.entries(this.voices).filter(([, voice]) => voice.active).map(([name]) => name),
       hornReady: Boolean(this.horn),
       hornCount: this.hornCount,
+      carAudio: this.carAudio ? { waveform: this.carAudio.waveform, baseFrequency: this.carAudio.baseFrequency, volume: this.carAudio.volume } : null,
     };
   }
 }

@@ -1,0 +1,28 @@
+export const VEHICLE_CLASSES = Object.freeze([
+  Object.freeze({ id: 'compact', label: 'Compact', paint: '#5b9d83', widthScale: .92, heightScale: .91, lengthScale: .84, massKg: 1050, acceleration: 18, reverseAcceleration: 13, brakeMultiplier: .006, topSpeed: 32, reverseSpeed: 11, steeringGain: 1.12, wheelbase: 2.28, audio: Object.freeze({ waveform: 'triangle', baseFrequency: 172, speedScale: 44, volume: .029, cutoff: 390 }) }),
+  Object.freeze({ id: 'sedan', label: 'Sedan', paint: '#d6774f', widthScale: 1, heightScale: 1, lengthScale: 1, massKg: 1450, acceleration: 16, reverseAcceleration: 12, brakeMultiplier: .008, topSpeed: 34, reverseSpeed: 10, steeringGain: 1, wheelbase: 2.6, audio: Object.freeze({ waveform: 'sawtooth', baseFrequency: 220, speedScale: 42, volume: .045, cutoff: 420 }) }),
+  Object.freeze({ id: 'sports', label: 'Sports car', paint: '#bd5447', widthScale: 1.02, heightScale: .84, lengthScale: 1.08, massKg: 1320, acceleration: 23, reverseAcceleration: 15, brakeMultiplier: .004, topSpeed: 46, reverseSpeed: 13, steeringGain: 1.18, wheelbase: 2.72, audio: Object.freeze({ waveform: 'sawtooth', baseFrequency: 285, speedScale: 74, volume: .049, cutoff: 780 }) }),
+  Object.freeze({ id: 'suv', label: 'SUV', paint: '#688c9b', widthScale: 1.12, heightScale: 1.15, lengthScale: 1.06, massKg: 2050, acceleration: 14, reverseAcceleration: 11, brakeMultiplier: .01, topSpeed: 31, reverseSpeed: 9, steeringGain: .82, wheelbase: 2.86, audio: Object.freeze({ waveform: 'triangle', baseFrequency: 144, speedScale: 36, volume: .05, cutoff: 320 }) }),
+  Object.freeze({ id: 'pickup', label: 'Pickup', paint: '#bd9a59', widthScale: 1.12, heightScale: 1.08, lengthScale: 1.18, massKg: 2250, acceleration: 13, reverseAcceleration: 10, brakeMultiplier: .012, topSpeed: 29, reverseSpeed: 8, steeringGain: .76, wheelbase: 3.02, audio: Object.freeze({ waveform: 'square', baseFrequency: 160, speedScale: 39, volume: .052, cutoff: 340 }) }),
+  Object.freeze({ id: 'delivery-van', label: 'Delivery van', paint: '#d3c8a6', widthScale: 1.1, heightScale: 1.23, lengthScale: 1.25, massKg: 2400, acceleration: 11, reverseAcceleration: 9, brakeMultiplier: .014, topSpeed: 25, reverseSpeed: 7, steeringGain: .68, wheelbase: 3.12, audio: Object.freeze({ waveform: 'sawtooth', baseFrequency: 124, speedScale: 32, volume: .047, cutoff: 280 }) })
+]);
+
+export function getVehicleClass(id) {
+  return VEHICLE_CLASSES.find(vehicle => vehicle.id === id) ?? VEHICLE_CLASSES[0];
+}
+
+export function nextVehicleClass(id) {
+  const index = VEHICLE_CLASSES.findIndex(vehicle => vehicle.id === id);
+  return VEHICLE_CLASSES[(index + 1 + VEHICLE_CLASSES.length) % VEHICLE_CLASSES.length];
+}
+
+export function stepRoadVehicle(speed, inputs, dt, vehicle = getVehicleClass('sedan')) {
+  const accelerating = Boolean(inputs.accelerating), reversing = Boolean(inputs.reverse);
+  const massFactor = 1450 / vehicle.massKg;
+  let nextSpeed = accelerating ? speed + vehicle.acceleration * massFactor * dt : reversing ? speed - vehicle.reverseAcceleration * massFactor * dt : speed * Math.pow(.62, dt);
+  if (inputs.braking) nextSpeed *= Math.pow(vehicle.brakeMultiplier, dt);
+  nextSpeed = Math.max(-vehicle.reverseSpeed, Math.min(vehicle.topSpeed, nextSpeed));
+  const direction = nextSpeed < 0 ? -1 : 1;
+  const yawDelta = (inputs.steer || 0) * dt * vehicle.steeringGain * (2.6 / vehicle.wheelbase) * (1 + Math.min(Math.abs(nextSpeed), vehicle.topSpeed) * .02) * direction;
+  return { speed: nextSpeed, yawDelta };
+}
