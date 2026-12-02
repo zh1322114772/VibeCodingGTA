@@ -975,4 +975,4 @@
 - Unit verification: new tests cover clear paths, a crossing wall and steep terrain. `npm test` now passes 18/18; `node --check src/main.js`, `node --check src/systems/camera-collision.mjs` and `git diff --check` pass.
 - Playwright: staged beside Civic Plaza at local (-2, -43), used real mouse orbit to yaw -1.572 rad. The target ray crossed the landmark; the live camera arm shortened from 8.4 m to 6.13 m and stopped outside the facade. Fresh browser: 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle-026-camera-wall.png`. The sample frame showed 1,755 calls, 297,550 triangles and 17 textures; this is not a frame-time benchmark.
 - Remaining: camera view toggle, more wall types/orbit angles, interiors and vehicle cameras still need playtests; P02 remains partial.
-- Git: pending verified checkpoint and push.
+- Git: checkpoint `67840f3f8f650eb3a60d7c50b86a6a5380ec9ed7` pushed to `origin/master`; `git ls-remote` confirmed the remote head.

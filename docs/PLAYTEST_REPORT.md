@@ -269,4 +269,4 @@
 - At Civic Plaza from local (-2, -43), real mouse orbit to yaw -1.572 rad pointed the camera arm into the building. The live arm shortened from 8.4 m to 6.13 m and stopped outside the facade. Screenshot: `artifacts/playtests/cycle-026-camera-wall.png`.
 - Fresh browser: 0 errors and 0 warnings. `node --check src/main.js`, `node --check src/systems/camera-collision.mjs`, `npm test` (18/18) and `git diff --check` passed.
 - The staged frame had 1,755 calls, 297,550 triangles and 17 textures; no frame-time or soak result was collected. Other building walls, orbit angles, interiors, vehicles and view toggle remain open; P02 is partial.
-- Git checkpoint: pending.
+- Git checkpoint `67840f3f8f650eb3a60d7c50b86a6a5380ec9ed7` was pushed to `origin/master` and confirmed by remote head lookup.
