@@ -1286,3 +1286,12 @@
 - Limits: A later real-input approach reached the first intersection but did not complete the turn or cross-map route; W04 remains partial. The new preview is verified at the normal spawn and in unit cases for both turn directions.
 - Next: Follow the early turn preview with active braking, pass the first road intersection and complete the east-west drive without a developer teleport.
 - Git: Feature/evidence checkpoint `7d844b2a4953906d150e9f259d8e45cf0a4115f1` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 057 — Make close road-access prompts immediate
+
+- Base SHA: `05683b93e2534d1075498252e761baf038d5a8a0`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Road-access prompts below 15 m now say `JOIN … NOW` instead of showing a countdown too short to react to. Longer approaches retain the distance and next-turn preview.
+- Validation: `npm test` passes 29/29; main/routing syntax checks and `git diff --check` pass. In the normal-spawn real-keyboard run, the car travelled about 0.77 km and route distance fell from 4.3 km to 3.5 km, but missed the first junction and needed a recovery maneuver. A fresh atlas session still selected Starfish Light and showed `JOIN ROAD · 66 M · THEN LEFT`; the under-15 m wording was verified in the updated formatter condition, not captured in a new screenshot.
+- Limits: W04 and end-to-end U02 remain partial. The run did not complete the turn or reach the opposite side; atlas pan/zoom and a screenshot of the close-range `NOW` cue remain open.
+- Next: Restart at normal spawn and use the close-range `NOW` cue with braking through the first intersection; continue to opposite-side arrival without a developer teleport.
