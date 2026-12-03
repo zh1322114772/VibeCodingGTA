@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 105 — Westbrook streetlights
+
+- Added instanced poles, arms and emissive lamp heads beside Westbrook local roads, with candidate clearance checks and pole collision footprints. Production preview reports 342 lights; `artifacts/playtests/cycle-105-westbrook-streetlights.png` was visually reviewed. Tests/build/syntax/diff pass; console 0 errors/warnings.
+- **Limits:** No local light spill yet; other placements, night appearance, real-input collisions, traffic clearance and performance remain unverified.
+
 ## Cycle 104 — Westbrook facade depth
 
 - Added bay windows to road-facing houses and balcony slabs/rails to apartments. Setup views `artifacts/playtests/cycle-104-westbrook-house.png` and `artifacts/playtests/cycle-104-westbrook-apartments.png` were visually reviewed; build, syntax and diff checks pass, console 0 errors/warnings.

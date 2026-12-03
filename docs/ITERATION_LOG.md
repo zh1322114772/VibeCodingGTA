@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 105 — Add Westbrook streetlights
+
+- **Base SHA:** `8e04756` (Cycle 104 documentation confirmation).
+- **Change:** Added instanced poles, arms and emissive lamp heads along Westbrook local streets, outside the sidewalk strips. Candidate placement checks land, nearby junctions, buildings and tree trunks; pole footprints are included in the existing spatial collision lookup.
+- **Evidence:** Production preview reports 342 generated lights. A setup view shows a pole and lamp head beside a sidewalk in `artifacts/playtests/cycle-105-westbrook-streetlights.png`, visually reviewed. `npm test`, production build, syntax and diff checks pass; browser console: 0 errors/warnings.
+- **Limits:** Lamps are emissive and do not cast local light. Other locations, night appearance, actual-input pole collision, traffic clearance, lighting budgets and startup/streaming performance remain unverified; street design and architecture are still incomplete.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 104 — Add residential facade depth
 
 - **Base SHA:** `aa0d84d` (Cycle 103 documentation confirmation).
