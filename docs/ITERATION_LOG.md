@@ -6,7 +6,7 @@
 - **Change:** Split same-grade traffic graph segments at geometric crossings; include four nearby regional arterials and four additional cars. Neighborhood cars can use in-district arterial segments while avoiding segments outside a broad Westbrook boundary. A local debug setup selects an interior crossing for repeatable tests.
 - **Evidence:** Unit tests cover four-way crossing creation, grade separation and district-boundary selection. Tests/build/diff pass. At world (-2085.162602,1158.780488), a local and arterial car were set up approaching the newly split crossing: the arterial car waited at 0 m/s, and both later continued. Screenshot `artifacts/playtests/cycle-115-mixed-junction.png` was visually reviewed; actual mouse drag and W input exercised nearby controls; console 0 errors/warnings; browser closed.
 - **Limits:** One controlled mixed crossing. Cars still change lanes/heading abruptly at nodes, can reverse at boundaries, lack signals/pedestrian rules, and need multi-car, road-contact, long-run population and performance testing. The arterial cars may leave the district. The GPS graph remains separate; this is not a complete shared navigation model. Vite retains a large-chunk warning.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `53f8c1f896e59373dcec342777c7e3e2857968fb` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 114 — Coordinate Westbrook junction approaches
