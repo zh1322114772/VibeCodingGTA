@@ -9,7 +9,7 @@
 - **Validation:** `npm test`, `npm run build`, `node --check src/main.js`, `node --check src/world/facade-panels.mjs`, and `git diff --check` pass. Vite still reports its bundle-size advisory (800.80 kB).
 - **Artifact:** `artifacts/playtests/cycle130/neon-mile-art-deco-1920x1080.png` (SHA-256 `f3ff1136d0604fc91e45c29c57c3362e5bceac3ce373269b6fe01efad1a4af50`); viewport, coordinates, conditions, and review are in the Cycle 130 manifest.
 - **Spec review:** No spec change was needed; sections 5.1.1 and 6.2–6.4 already require varied city blocks, detailed facades, grounded streets, and street-level visual review. The high-quality city target is not met yet.
-- **Git:** Verified code/evidence checkpoint pending.
+- **Git:** Code/evidence checkpoint `3a6defe510591703b5b93ba2a838938e53378f29` pushed to origin/master and verified with `git ls-remote`.
 
 ## Cycle 124 - Palm Heights materials and entry-yard detail
 
