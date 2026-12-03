@@ -24,7 +24,7 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | A02 | >=60k shrubs and >=180k flower/grass clusters; inspect 20 sampled sites at ground level. |
 | A03 | No systematic plants on roads, runways, water or indoors; validate exclusion masks. |
 | A04 | Close tree/flower meshes look recognizable; LOD transitions and wind inspected. |
-| A05 | 8 building kits, 40 facade/roof combos, at least 800 deterministic road-front parcels across the metropolitan core and at least 400 in Neon Mile with actual architectural details and visibly varied city rooflines; evaluate the rooftop-profile gate in 02-world-and-art.md. |
+| A05 | 8 building kits, 40 facade/roof combos, at least 800 deterministic road-front parcels across the metropolitan core and at least 400 in Neon Mile with actual architectural details and visibly varied main-shell massing and rooflines; evaluate both urban-core shell-massing and rooftop-profile gates in 02-world-and-art.md. |
 | A06 | Street furniture, curbs, lane paint, crosswalks, signage and varied sidewalks sampled in every urban district. |
 | A07 | Distinct terrain materials and plausible coast, lake, forest, mountain and desert transitions. |
 | A08 | Water, boat wake and shore contact look coherent; no major terrain intersection. |

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { createCommercialBalconies } from '../src/world/commercial-balconies.mjs';
+import { urbanBuildingDimensionsAt } from '../src/world/urban-building-massing.mjs';
 
 const neonCommercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
   && ['art-deco', 'midrise-commercial'].includes(parcel.kit));
@@ -15,8 +16,9 @@ test('Neon Mile commercial facades receive deterministic upper-floor balconies',
     assert.deepEqual(balconies, createCommercialBalconies(parcel));
     assert.ok(balconies.length >= 1 && balconies.length <= 2);
     for (const balcony of balconies) {
-      assert.ok(Math.abs(balcony.localX) + balcony.width / 2 < parcel.width / 2,
-        `${parcel.id} balcony must fit its frontage`);
+      const wall = urbanBuildingDimensionsAt(parcel.kit, balcony.localY / parcel.height);
+      assert.ok(Math.abs(balcony.localX) + balcony.width / 2 < parcel.width * wall.width / 2,
+        `${parcel.id} balcony must fit its stepped frontage`);
       assert.ok(balcony.localY > 3 && balcony.localY + balcony.railHeight < parcel.height,
         `${parcel.id} balcony and rail must fit above the entrance floor`);
       assert.ok(balcony.depth >= .9 && balcony.depth < 1.2);

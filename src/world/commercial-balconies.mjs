@@ -1,3 +1,5 @@
+import { urbanBuildingDimensionsAt } from './urban-building-massing.mjs';
+
 const DECK_COLORS = Object.freeze(['#8b765f', '#9c8a70', '#726e64', '#a38b6f']);
 const RAIL_COLORS = Object.freeze(['#5a5c55', '#555e60', '#6b5345', '#62675c']);
 
@@ -28,9 +30,11 @@ export function createCommercialBalconies(parcel) {
   return Object.freeze(Array.from({ length: balconyCount }, (_, index) => {
     const slot = (hash >>> (index * 3 + 2)) % frontageSlots.length;
     const floor = (hash + index * 5) % usableFloors;
+    const localY = 4.6 + floor * 3.15;
+    const wall = urbanBuildingDimensionsAt(parcel.kit, localY / height);
     return Object.freeze({
-      localX: frontageSlots[slot] * width,
-      localY: 4.6 + floor * 3.15,
+      localX: frontageSlots[slot] * width * wall.width,
+      localY,
       width: 2.35 + ((hash >>> (index + 8)) % 3) * .28,
       depth: .95 + ((hash >>> (index + 10)) % 2) * .18,
       railHeight: .78,

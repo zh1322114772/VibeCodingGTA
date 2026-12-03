@@ -1,4 +1,5 @@
 import { roofSilhouetteAllowance } from './buildings.mjs';
+import { urbanBuildingDimensionsAt } from './urban-building-massing.mjs';
 
 const ROOF_KITS = new Set(['art-deco', 'office-tower']);
 const CORE_DISTRICTS = new Set(['downtown', 'neon-mile']);
@@ -29,16 +30,19 @@ export function createUrbanRoofEquipment(parcel) {
   const allowance = roofSilhouetteAllowance(parcel);
   const topLimit = allowance - .06;
   if (topLimit < 1.5) return Object.freeze([]);
+  const roofDimensions = urbanBuildingDimensionsAt(parcel.kit, .999);
+  const roofWidth = width * roofDimensions.width;
+  const roofDepth = depth * roofDimensions.depth;
   const signX = hash & 1 ? 1 : -1;
   const signZ = hash & 2 ? 1 : -1;
-  const anchorX = signX * (width / 2 - 1.25);
-  const anchorZ = signZ * (depth / 2 - 1.25);
+  const anchorX = signX * (roofWidth / 2 - 1.42);
+  const anchorZ = signZ * (roofDepth / 2 - 1.42);
   const colors = [0, 1, 2, 3].map(offset => EQUIPMENT_COLORS[(hash >>> (5 + offset * 3)) % EQUIPMENT_COLORS.length]);
   const parts = [];
 
   const add = (role, localX, localZ, baseY, partWidth, partHeight, partDepth, color, shape = 'box') => {
-    if (Math.abs(localX) + partWidth / 2 > width / 2 - .12
-      || Math.abs(localZ) + partDepth / 2 > depth / 2 - .12
+    if (Math.abs(localX) + partWidth / 2 > roofWidth / 2 - .12
+      || Math.abs(localZ) + partDepth / 2 > roofDepth / 2 - .12
       || baseY < .28 || baseY + partHeight > topLimit + 1e-6
       || !['box', 'cylinder'].includes(shape)) {
       throw new RangeError(`Urban roof part ${role} exceeds its roof footprint or clearance`);

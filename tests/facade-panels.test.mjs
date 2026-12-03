@@ -2,19 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildFacadePanelGeometryData, createBuildingFacadePanels } from '../src/world/facade-panels.mjs';
 
-test('Art Deco parcels receive four grounded facade panels with district-scale UV repeats', () => {
+test('Art Deco parcels receive one facade panel per stepped wall and district-scale UV repeats', () => {
   const parcel = { x: 40, y: 3, z: -12, width: 24, depth: 18, height: 24, rotation: Math.PI / 2, style: 'artdeco', kit: 'art-deco' };
   const panels = createBuildingFacadePanels(parcel);
-  assert.equal(panels.length, 4);
-  assert.deepEqual(panels.map(panel => panel.width), [24, 24, 18, 18]);
-  assert.ok(panels.every(panel => Math.abs(panel.y - 15) < 1e-9 && panel.height === 23.74));
+  assert.equal(panels.length, 20);
+  assert.deepEqual(panels.slice(0, 4).map(panel => panel.width), [24, 24, 18, 18]);
+  assert.ok(panels.every(panel => panel.y - panel.height / 2 >= parcel.y));
+  assert.ok(panels.every(panel => panel.y + panel.height / 2 <= parcel.y + parcel.height));
 
   const geometry = buildFacadePanelGeometryData(panels);
-  assert.equal(geometry.positions.length, 4 * 4 * 3);
-  assert.equal(geometry.uvs.length, 4 * 4 * 2);
-  assert.equal(geometry.indices.length, 4 * 6);
+  assert.equal(geometry.positions.length, panels.length * 4 * 3);
+  assert.equal(geometry.uvs.length, panels.length * 4 * 2);
+  assert.equal(geometry.indices.length, panels.length * 6);
   assert.equal(Math.max(...geometry.uvs.filter((_, index) => index % 2 === 0)), 3);
-  assert.ok(Math.max(...geometry.uvs.filter((_, index) => index % 2 === 1)) > 1.9);
+  assert.ok(Math.max(...geometry.uvs.filter((_, index) => index % 2 === 1)) > .7);
 });
 
 test('regional non Art Deco buildings keep the shared facade material', () => {

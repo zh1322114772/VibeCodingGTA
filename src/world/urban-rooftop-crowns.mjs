@@ -1,4 +1,5 @@
 import { roofSilhouetteAllowance } from './buildings.mjs';
+import { urbanBuildingDimensionsAt } from './urban-building-massing.mjs';
 
 const CROWN_KITS = new Set(['art-deco', 'office-tower', 'midrise-commercial', 'apartment']);
 const CROWN_COLORS = Object.freeze(['#d8c8ad', '#c4ad8a', '#9e7e62', '#aaa99b']);
@@ -30,6 +31,9 @@ export function createUrbanRooftopCrown(parcel) {
       : parcel.kit === 'office-tower' ? [1.58, 1.7, 1.64][profile] : .42);
   if (maximumHeight < .2) return Object.freeze([]);
 
+  const roofDimensions = urbanBuildingDimensionsAt(parcel.kit, .999);
+  const roofWidth = width * roofDimensions.width;
+  const roofDepth = depth * roofDimensions.depth;
   const profiles = parcel.kit === 'art-deco'
     ? [[.86, .68, .48], [.92, .78, .62, .4], [.78, .57, .36]]
     : parcel.kit === 'office-tower' ? [[.82, .58], [.88, .68, .45], [.72, .52]]
@@ -43,8 +47,8 @@ export function createUrbanRooftopCrown(parcel) {
     localX: offsetX,
     localZ: offsetZ,
     baseY: startY + tierHeight * index,
-    width: width * ratio,
-    depth: depth * (ratio * .82 + .12),
+    width: roofWidth * ratio,
+    depth: roofDepth * (ratio * .82 + .12),
     height: tierHeight,
     color: CROWN_COLORS[(hash >>> (index * 3 + 13)) % CROWN_COLORS.length],
   })));

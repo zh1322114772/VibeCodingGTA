@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_PARCELS, roofSilhouetteAllowance } from '../src/world/buildings.mjs';
 import { createUrbanRoofEquipment } from '../src/world/urban-roof-equipment.mjs';
+import { urbanBuildingDimensionsAt } from '../src/world/urban-building-massing.mjs';
 
 const eligible = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile'].includes(parcel.hub)
   && ['art-deco', 'office-tower'].includes(parcel.kit) && parcel.height >= 18);
@@ -12,12 +13,13 @@ test('Downtown and Neon Mile tall roofs gain varied, deterministic skyline equip
   assert.ok(equipped.length / eligible.length >= .72);
   for (const parcel of equipped) {
     const parts = createUrbanRoofEquipment(parcel);
+    const roof = urbanBuildingDimensionsAt(parcel.kit, .999);
     assert.deepEqual(parts, createUrbanRoofEquipment(parcel));
     assert.ok(parts.length >= 4);
     for (const part of parts) {
       assert.ok(part.width > 0 && part.height > 0 && part.depth > 0);
-      assert.ok(Math.abs(part.localX) + part.width / 2 <= parcel.width / 2 - .12 + 1e-6);
-      assert.ok(Math.abs(part.localZ) + part.depth / 2 <= parcel.depth / 2 - .12 + 1e-6);
+      assert.ok(Math.abs(part.localX) + part.width / 2 <= parcel.width * roof.width / 2 - .12 + 1e-6);
+      assert.ok(Math.abs(part.localZ) + part.depth / 2 <= parcel.depth * roof.depth / 2 - .12 + 1e-6);
       assert.ok(part.baseY >= .28);
       assert.ok(part.baseY + part.height <= roofSilhouetteAllowance(parcel) - .06 + 1e-6);
       assert.match(part.color, /^#[0-9a-f]{6}$/i);

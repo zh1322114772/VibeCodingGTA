@@ -70,6 +70,8 @@ Urban upper-floor window-depth gate: on at least 17% of suitable mid-rise commer
 
 Downtown and Neon Mile rooftop-profile gate: in each district, at least 60% of Art Deco and office-tower parcels at least 10 m tall must receive a deterministic stepped rooftop form. Show at least four distinct tier-width profiles per district, including variation within both kits. Keep every tier inside the roof silhouette/collision allowance and stream the instanced detail with its owning building chunk. Verify the skyline at normal play scale; aggregate counts alone do not satisfy the broader visual-quality gate.
 
+Urban-core shell massing gate: office towers, Art Deco buildings, mid-rise commercial buildings and apartments must have distinct main-shell silhouettes, with kit-appropriate podiums, setbacks, wings or upper tiers visible at street and skyline distance. Roof props, cornices, facade color and texture changes alone do not count as different massing. Keep windows, facade relief, balconies, parapets, crowns and rooftop equipment aligned to the wall section they occupy; the complete form must remain inside its parcel collision envelope and stream with its owning chunk.
+
 Rebuild in reviewable regional slices. Before changing a slice, capture atlas and street-level views and identify its road topology, land use, public spaces and access points. Generate or author parcels from those streets, rather than populating an unrelated global lattice; preserve stable identities or provide explicit save migration. Validate real-input travel, intersections, collisions and entrances before expanding the approach. Counts and aggregate coverage do not satisfy this gate if the result still resembles repeated placeholder grids.
 
 ### 5.2 Generation pipeline and streaming

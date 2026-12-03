@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_PARCELS, roofSilhouetteAllowance } from '../src/world/buildings.mjs';
 import { createUrbanRooftopCrown } from '../src/world/urban-rooftop-crowns.mjs';
+import { urbanBuildingDimensionsAt } from '../src/world/urban-building-massing.mjs';
 
 const eligible = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile'].includes(parcel.hub)
   && ['art-deco', 'office-tower'].includes(parcel.kit) && parcel.height >= 10);
@@ -12,12 +13,13 @@ test('Art Deco and office-tower roofs receive deterministic stepped crowns', () 
   assert.ok(crowned.length / eligible.length >= .65);
   for (const parcel of crowned) {
     const tiers = createUrbanRooftopCrown(parcel);
+    const roof = urbanBuildingDimensionsAt(parcel.kit, .999);
     assert.deepEqual(tiers, createUrbanRooftopCrown(parcel));
     assert.ok(parcel.kit === 'art-deco' ? [3, 4].includes(tiers.length) : [2, 3].includes(tiers.length));
     let previousTop = parcel.height;
     for (const tier of tiers) {
-      assert.ok(tier.width > 0 && tier.width < parcel.width);
-      assert.ok(tier.depth > 0 && tier.depth < parcel.depth);
+      assert.ok(tier.width > 0 && tier.width < parcel.width * roof.width);
+      assert.ok(tier.depth > 0 && tier.depth < parcel.depth * roof.depth);
       assert.ok(tier.baseY >= previousTop - 1e-6);
       previousTop = tier.baseY + tier.height;
       assert.ok(previousTop <= parcel.height + roofSilhouetteAllowance(parcel) + 1e-6,

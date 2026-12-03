@@ -1,3 +1,5 @@
+import { urbanBuildingProfile } from './urban-building-massing.mjs';
+
 const FACE_FRAMES = Object.freeze([
   Object.freeze({ x: 0, z: 1, yaw: 0, width: 'width' }),
   Object.freeze({ x: 0, z: -1, yaw: Math.PI, width: 'width' }),
@@ -10,20 +12,21 @@ export function createBuildingFacadePanels(parcel, offset = 0.075) {
   if (!Number.isFinite(offset) || offset < 0) throw new RangeError('Facade offset must be a non-negative number');
 
   const cos = Math.cos(parcel.rotation), sin = Math.sin(parcel.rotation);
-  const height = Math.max(1, parcel.height - 0.26);
-  const centerY = parcel.y + parcel.height / 2;
-  return FACE_FRAMES.map(face => {
-    const localX = face.x * (face.width === 'width' ? 0 : parcel.width / 2 + offset);
-    const localZ = face.z * (face.width === 'width' ? parcel.depth / 2 + offset : 0);
+  const profile = urbanBuildingProfile(parcel.kit);
+  return profile.flatMap(section => FACE_FRAMES.map(face => {
+    const sectionWidth = parcel.width * section.width;
+    const sectionDepth = parcel.depth * section.depth;
+    const localX = face.x * (face.width === 'width' ? 0 : sectionWidth / 2 + offset);
+    const localZ = face.z * (face.width === 'width' ? sectionDepth / 2 + offset : 0);
     return Object.freeze({
       x: parcel.x + cos * localX + sin * localZ,
-      y: centerY,
+      y: parcel.y + (section.start + section.end) * parcel.height / 2,
       z: parcel.z - sin * localX + cos * localZ,
       yaw: parcel.rotation + face.yaw,
-      width: parcel[face.width],
-      height,
+      width: parcel[face.width] * section[face.width],
+      height: Math.max(0.1, (section.end - section.start) * parcel.height - 0.26),
     });
-  });
+  }));
 }
 
 export function buildFacadePanelGeometryData(panels, tileWidth = 8, tileHeight = 12) {
