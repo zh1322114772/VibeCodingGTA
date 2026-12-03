@@ -1,0 +1,83 @@
+{
+  "cycle": 140,
+  "reviewDate": "2026-12-03",
+  "base": {
+    "localRevision": "331f362a6783ada841b00dbacec3f901235e72a5",
+    "localTree": "ed3329afecd9f00d6349c89138d73895ee51853c",
+    "remoteMaster": "25704db039346aa8f7b6478047a850729dea8f55"
+  },
+  "configuration": {
+    "seed": 1313034049,
+    "district": "Neon Mile",
+    "localPlayerPosition": [1000, 12.538719261937766, -700],
+    "camera": {
+      "mode": "third-person",
+      "position": [1000, 17.278719261937766, -708.4],
+      "yaw": 0,
+      "pitch": 0.19
+    },
+    "viewport": [1920, 1080],
+    "quality": "high",
+    "weather": "sunny and dry",
+    "time": "13:00"
+  },
+  "implementation": {
+    "specUpdate": "Urban sidewalk streets now require connected paved corner returns and curb-to-curb crosswalks with stop lines.",
+    "change": "Generate pedestrian corner aprons from same-grade road centerline crossings, end sidewalk ribbons near the curb return, add 12 cm concrete curb segments, widen crosswalk stripes to the road width, and paint stop bars on both approaches.",
+    "cornerApronQuads": {
+      "downtown": 87,
+      "neonMile": 60,
+      "portAzure": 25
+    },
+    "crosswalks": {
+      "downtown": 102,
+      "neonMile": 58,
+      "portAzure": 27
+    }
+  },
+  "render": {
+    "calls": 1626,
+    "triangles": 2698250,
+    "geometries": 622,
+    "textures": 20,
+    "activeChunks": 406
+  },
+  "validation": {
+    "npmTest": "passed, including three intersection-apron tests",
+    "productionBuild": "passed; 821.41 kB JavaScript bundle, Vite >500 kB advisory remains",
+    "gitDiffCheck": "passed"
+  },
+  "browser": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "reviewTabClosed": true,
+    "remainingTab": "pre-existing about:blank"
+  },
+  "visualReview": {
+    "improved": [
+      "Sidewalk paving now returns around connected street corners.",
+      "Crosswalk stripes span the local road width and each approach has a stop bar."
+    ],
+    "remaining": [
+      "The sampled central junction still reads as a broad blank asphalt area.",
+      "Building silhouettes and several long walls still read as simple box masses.",
+      "The six-view 100 m urban-block infill survey has not been completed."
+    ],
+    "acceptance": {
+      "A05": "Partial",
+      "A13": "Partial"
+    }
+  },
+  "captures": {
+    "before": {
+      "file": "artifacts/playtests/cycle140/neon-mile-before.png",
+      "bytes": 1966586,
+      "sha256": "b046778d03ed5c6bc00b8a85c0f58937d88f287f25352c00b79dd850dca51f41"
+    },
+    "after": {
+      "file": "artifacts/playtests/cycle140/neon-mile-after.png",
+      "bytes": 1952734,
+      "sha256": "569ef232f1eef6a06b1e724984f1c585fb9cf771bef339517d49f373693e2dd4"
+    }
+  }
+}
