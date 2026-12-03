@@ -9,7 +9,7 @@
 - **Evidence:** `artifacts/playtests/cycle144/neon-mile-terrace.jpg` and `manifest.json`.
 - **Browser hygiene:** Closed the review tab after capture; Playwright reports no open tabs.
 - **Spec:** No spec change; A13 already calls for varied, programmed spaces and limits unprogrammed turf or paving gaps to 100 m².
-- **Git:** Feature/test/evidence checkpoint will be published to `origin/master` and verified through the GitHub API; a documentation follow-up will record the confirmed SHA.
+- **Git:** Feature/test/evidence checkpoint `d16ca2992722b9bac34e54a7f22365181a69ba51` was published to `origin/master` through the GitHub API and verified as the remote `master` head. This documentation follow-up records that confirmation.
 
 ## Cycle 143 — extend Neon Mile storefront gardens to the sidewalk edge
 
