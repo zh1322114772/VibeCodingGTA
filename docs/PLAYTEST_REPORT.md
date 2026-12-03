@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 115 — Arterial traffic crossings
+
+- Same-grade intersections split the local traffic graph, which now includes four nearby arterials and four additional cars. At one setup crossing, an arterial car waited for a local car then both continued. Reviewed `artifacts/playtests/cycle-115-mixed-junction.png`; actual mouse/W controls exercised; tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** One controlled crossing. Turning, multi-car behavior, road grounding, long-run population and performance remain open; traffic and GPS still use separate graphs.
+
+
 ## Cycle 114 — Junction yielding
 
 - Added a closest-approach right-of-way rule for shared Westbrook graph junctions. A two-car setup showed one waiting and then resuming after the other cleared; `artifacts/playtests/cycle-114-junction-yield.png` reviewed. Actual mouse drag and W input exercised nearby controls. Tests/build/diff pass, console 0 errors/warnings; browser closed.

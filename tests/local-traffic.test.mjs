@@ -24,6 +24,32 @@ test('shared road coordinates connect and separate roads stay separate', () => {
   assert.equal(sampleLocalTraffic(car).z, 5);
 });
 
+test('same-grade crossings become four-way nodes without joining a bridge', () => {
+  const graph = createLocalTrafficGraph([
+    { id: 'east', points: [[-20, 0], [20, 0]] },
+    { id: 'north', points: [[0, -20], [0, 20]] },
+    { id: 'bridge', bridge: true, points: [[10, -20], [10, 20]] },
+  ]);
+  assert.equal(graph.nodes.get('0,0').edges.length, 4);
+  assert.equal(graph.nodes.has('10,0'), false);
+  const car = createLocalTrafficState(graph.segments.find(s => s.roadId === 'east'), 0, 0);
+  advanceLocalTraffic(car, 20);
+  assert.deepEqual([car.from.x, car.from.z], [0, 0]);
+});
+
+test('neighborhood traffic avoids segments outside its district', () => {
+  const graph = createLocalTrafficGraph([
+    { id: 'local-westbrook-test', points: [[-20, 0], [20, 0]] },
+    { id: 'arterial', points: [[0, -20], [0, 20]] },
+  ]);
+  for (const segment of graph.segments) segment.inWestbrook = segment.roadId !== 'arterial';
+  const car = createLocalTrafficState(graph.segments[0], 0, 0);
+  car.localOnly = true;
+  advanceLocalTraffic(car, 25);
+  assert.equal(car.segment.roadId, 'local-westbrook-test');
+  assert.equal(sampleLocalTraffic(car).x, 5);
+});
+
 test('one equal-distance approach yields until the winning car clears the junction', () => {
   const graph = createLocalTrafficGraph([
     { id: 'a', points: [[-30, 0], [0, 0]] },

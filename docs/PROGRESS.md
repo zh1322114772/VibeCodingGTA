@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 115 splits traffic graph segments at same-grade crossings and adds four arterials/four cars; neighborhood cars remain within a broad district boundary. One controlled local/arterial crossing showed yielding then continuation; screenshot `artifacts/playtests/cycle-115-mixed-junction.png` reviewed. Tests/build/diff pass, console 0 errors/warnings. Smooth turns, population continuity, multi-car behavior, performance and unified GPS remain open.
+
+
 - Cycle 114 adds shared-node junction priority to Westbrook cars. One two-car setup showed a car wait then resume; `artifacts/playtests/cycle-114-junction-yield.png` reviewed and nearby mouse/W input exercised. Tests/build/diff pass, console 0 errors/warnings. Multi-car junctions, unconnected crossings, signals, pedestrians and long-run deadlocks remain open.
 
 

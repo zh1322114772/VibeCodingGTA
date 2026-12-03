@@ -1,17 +1,41 @@
-// Build a graph from authored polyline vertices. Shared coordinates join roads.
+// Split same-grade road crossings so vehicles can recognize real junctions.
 export function createLocalTrafficGraph(roads) {
-  const nodes = new Map(), segments = [];
+  const nodes = new Map(), segments = [], lines = [];
+  for (const road of roads) for (let i = 1; i < road.points.length; i++) {
+    const a = road.points[i - 1], b = road.points[i];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6)
+      lines.push({ road, a, b, cuts: [0, 1] });
+  }
+  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+    const a = lines[i], b = lines[j];
+    if (a.road === b.road || Boolean(a.road.bridge) !== Boolean(b.road.bridge)) continue;
+    const ax = a.b[0] - a.a[0], az = a.b[1] - a.a[1];
+    const bx = b.b[0] - b.a[0], bz = b.b[1] - b.a[1];
+    const cross = ax * bz - az * bx;
+    if (Math.abs(cross) < 1e-8) continue;
+    const dx = b.a[0] - a.a[0], dz = b.a[1] - a.a[1];
+    const t = (dx * bz - dz * bx) / cross, u = (dx * az - dz * ax) / cross;
+    if (t >= -1e-9 && t <= 1 + 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) {
+      a.cuts.push(Math.max(0, Math.min(1, t)));
+      b.cuts.push(Math.max(0, Math.min(1, u)));
+    }
+  }
   function node(point) {
-    const key = `${point[0]},${point[1]}`;
-    if (!nodes.has(key)) nodes.set(key, { x: point[0], z: point[1], edges: [] });
+    const x = Math.round(point[0] * 1e6) / 1e6, z = Math.round(point[1] * 1e6) / 1e6;
+    const key = `${x},${z}`;
+    if (!nodes.has(key)) nodes.set(key, { x, z, edges: [] });
     return nodes.get(key);
   }
-  for (const road of roads) for (let i = 1; i < road.points.length; i++) {
-    const a = node(road.points[i - 1]), b = node(road.points[i]);
-    const length = Math.hypot(b.x - a.x, b.z - a.z);
-    if (!length) continue;
-    const segment = { a, b, length, roadId: road.id };
-    segments.push(segment); a.edges.push(segment); b.edges.push(segment);
+  for (const line of lines) {
+    const cuts = line.cuts.sort((a, b) => a - b).filter((cut, i, all) => !i || cut - all[i - 1] > 1e-8);
+    const point = t => [line.a[0] + (line.b[0] - line.a[0]) * t, line.a[1] + (line.b[1] - line.a[1]) * t];
+    for (let i = 1; i < cuts.length; i++) {
+      const a = node(point(cuts[i - 1])), b = node(point(cuts[i]));
+      const length = Math.hypot(b.x - a.x, b.z - a.z);
+      if (length < 1e-6) continue;
+      const segment = { a, b, length, roadId: line.road.id };
+      segments.push(segment); a.edges.push(segment); b.edges.push(segment);
+    }
   }
   return { nodes, segments };
 }
@@ -27,7 +51,8 @@ export function advanceLocalTraffic(state, distance) {
     const available = state.segment.length - state.distance;
     if (remaining < available) { state.distance += remaining; break; }
     remaining -= available;
-    const junction = state.to, candidates = junction.edges.filter(edge => edge !== state.segment);
+    const junction = state.to, candidates = junction.edges.filter(edge => edge !== state.segment &&
+      (!state.localOnly || edge.inWestbrook !== false));
     const next = candidates.length ? candidates[(state.id + state.turns++) % candidates.length] : state.segment;
     state.from = junction;
     state.to = next.a === junction ? next.b : next.a;
