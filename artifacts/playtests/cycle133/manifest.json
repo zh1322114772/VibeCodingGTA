@@ -1,0 +1,66 @@
+{
+  "cycle": 133,
+  "title": "Plant Neon Mile commercial entry frontages",
+  "baseSha": "827f3d4",
+  "seed": 1313034049,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "quality": "high"
+  },
+  "conditions": {
+    "time": "12:00 PM",
+    "weather": "sunny",
+    "browser": "Playwright"
+  },
+  "streetView": {
+    "region": "Neon Mile",
+    "position": {
+      "x": 885.9,
+      "y": 3.223070154617976,
+      "z": -388.2
+    },
+    "cameraYawRadians": 0,
+    "visibleSign": "ORCHID CLUB",
+    "visibleDetail": "paired raised planters flanking a clear entry path"
+  },
+  "storefrontPlanters": {
+    "eligibleCommercialFronts": 168,
+    "frontsWithPairedBeds": 168,
+    "raisedBeds": 336,
+    "shrubClumps": 1008,
+    "flowerClusters": 672,
+    "stoneFoliageBloomPalettes": 4,
+    "clearEntryPathMeters": 1.4,
+    "minimumSidewalkClearanceMeters": 0.6,
+    "collidable": true,
+    "streamedWithNearbyBuildingBounds": true
+  },
+  "validation": {
+    "npmTestCases": 116,
+    "npmTestPasses": 116,
+    "productionBuild": "pass",
+    "productionBundleKb": 810.10,
+    "viteBundleAdvisory": true,
+    "syntaxChecks": "pass",
+    "gitDiffCheck": "pass",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "localStorageEntriesRestored": 3,
+    "playwrightTabsAfterClose": 0,
+    "performanceSoakMeasured": false
+  },
+  "artifacts": [
+    {
+      "file": "neon-mile-storefront-planters-after-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2215584,
+      "sha256": "68e312ee8028741bf7fb187e14a78884e1d517205fd4cccb01f4771cb8b0c4f9"
+    }
+  ],
+  "review": {
+    "observed": "The signed storefront now has a pair of low planted beds with grounded shrub and flower detail beside the entrance. A player-sized path and the sidewalk connection remain visually clear; planter boxes have matching oriented collision bounds.",
+    "remaining": "The rest of the block still has repeated upper-floor facade panels, simple box massing and sparse street furniture. The planting slice improves one commercial frontage family but does not meet the high-quality full-city target."
+  }
+}

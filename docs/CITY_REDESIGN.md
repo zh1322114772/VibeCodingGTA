@@ -6,11 +6,11 @@ The December 3, 2026 atlas comparison confirms the generated square street patch
 
 The shared road graph has 196 edges totaling 212.4 km. Ten regional hubs generate 3,768 deterministic parcels, including 638 across Downtown, Neon Mile and Port Azure. Regional sidewalks follow sampled centerlines; route planning, atlas display and road collision use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.
 
-Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. Cycle 131 tightens Neon Mile frontage; Cycle 132 adds varied readable shop signs. The close views still show repeated upper-floor facades, boxy massing and sparse street furniture. The user-requested high-quality GTA-like visual target has not been met.
+Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. Cycle 131 tightens Neon Mile frontage; Cycle 132 adds readable shop signs; Cycle 133 plants and makes those entrance beds collidable. The close views still show repeated upper-floor facades, boxy massing and sparse street furniture. The user-requested high-quality GTA-like visual target has not been met.
 
 Cycle 118 also corrected the on-foot lateral basis: at camera yaw 0, a live A hold moved x by -0.0396 m and D moved x by +0.0396 m over 0.9 seconds. Three movement-direction regression tests pass. The Playwright preview produced about 1.28 frames/second in a 1.56 second sample, so movement speed and sustained performance remain open; that automation sample is not a hardware performance result.
 
-The existing `docs/spec/02-world-and-art.md` requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Cycles 131 and 132 add measurable frontage-spacing and sign-identity gates while keeping the broader art target unchanged.
+The existing `docs/spec/02-world-and-art.md` requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Cycles 131–133 add measurable frontage-spacing, sign-identity and planting gates while keeping the broader art target unchanged.
 
 Cycle 119 adds foundations on level lots, supported commercial awnings, stepped Art Deco/office crowns, and roof silhouette clearance; gabled roofs use a thinner inset deck. Automated tests and the production build pass, but this renderer pass has not been visually reviewed in a browser. Building bodies are still mostly box-massed and the A05 gate remains open.
 
@@ -65,6 +65,12 @@ Evidence: `artifacts/playtests/cycle129/manifest.json` includes the 1920×1080 a
 `npm test` passes 51 world-grid checks plus the remaining road, control, gameplay, collision, and traffic suites. `npm run build`, `node --check src/main.js`, and `git diff --check` pass. The 1920×1080 medium-quality browser review logged no console errors or warnings; no sustained frame-time result was measured. The spec's art targets remain unchanged; this cycle adds the ground-support regression criterion to prevent the city from regressing to floating or water-covered streets.
 
 Verified checkpoint `c2ba0d1` was pushed successfully to `origin/master` without rewriting remote history.
+
+## Cycle 133 — planted commercial storefront approaches
+
+The 168 Neon Mile Art Deco and mid-rise commercial fronts receive paired low planters beside their entry paths: 336 raised beds, 1,008 shrub clumps and 672 flowers. Four deterministic palettes vary the stone, foliage and flowers. The beds and plantings use instanced meshes with the active building chunk. Each planter also has an oriented collision volume registered in the nearby building bounds; a 1.4 m clear center route and 0.6 m sidewalk approach remain open.
+
+The high-quality street capture shows both the ORCHID CLUB sign and the planted frontage. The view still shows repeated upper-floor windows, basic box massing and a sparse block. This is one public-space detail family, not visual acceptance for a whole district. The new 5.1.1 planting gate sets paired beds on at least 80% of reviewed commercial entrances, with safe route clearances and collidable props. Tests/build/browser evidence is in `artifacts/playtests/cycle133/manifest.json`; A05/A06 remain Partial.
 
 ## Cycle 132 — visible shop identities in Neon Mile
 

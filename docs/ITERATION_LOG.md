@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 133 — planted commercial storefront approaches
+
+- **Base SHA:** `827f3d4` (Cycle 132 documentation checkpoint).
+- **Requirements:** A05, A06, T01, E01, E02.
+- **Change:** Add two low stone planter beds to each Neon Mile Art Deco and mid-rise commercial entrance, with deterministic stone, foliage and bloom palettes. Instance the box, soil, shrubs and flowers with the building chunk. Add oriented planter collision bounds to the nearby building index so the beds block walking without narrowing the center entry path.
+- **Results:** 168 of 168 eligible storefronts receive a paired set: 336 beds, 1,008 shrub clumps and 672 flower clusters. Each set leaves a 1.4 m entry route and at least 0.6 m before the sidewalk. The live view shows the ORCHID CLUB sign, planting and clear entrance; repeated upper-floor facade patterns and simple box massing remain.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Neon Mile position (885.90, 3.22, -388.20), camera yaw 0. Console errors/warnings: 0/0. Original localStorage values were restored and Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 116 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 810.10 kB; Vite emits its over-500 kB advisory.
+- **Artifacts:** `artifacts/playtests/cycle133/neon-mile-storefront-planters-after-1920x1080.png` (SHA-256 `68e312ee8028741bf7fb187e14a78884e1d517205fd4cccb01f4771cb8b0c4f9`). The manifest records counts, conditions, clearance and review.
+- **Spec review:** Added a paired-planter gate with collision and entry/sidewalk clearance requirements, preserving the broader city art target.
+
 ## Cycle 132 — give Neon Mile storefronts visible identities
 
 - **Base SHA:** `fd27e5f` (Cycle 131 documentation checkpoint).
