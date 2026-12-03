@@ -6,7 +6,7 @@
 - **Change:** Added a rotation-aware, spatially indexed entry-path mask for Westbrook parcels. Trees, shrubs and flowers inside potential entry corridors are excluded from rendered chunk lists; excluded tree trunks are also excluded from collision. Seeded placements and IDs are left unchanged.
 - **Evidence:** The current world audit found 0 tree trunks, 0 shrubs and 2 flower clusters in the masked corridors. A setup preview at the Cycle 101 path rendered without console errors/warnings. `npm test`, production build, syntax and diff checks pass (747.27 kB JS bundle; existing Vite advisory). Unit tests cover rotation and corridor boundaries.
 - **Limits:** The conservative mask also covers potential paths omitted near junctions, and the diagnostic manifest counts remain logical placement counts, not rendered counts. This does not validate every path, sidewalk, canopy, terrain seam, streaming performance or real-input approach. The neighborhood remains visually basic.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `bd409e1fb1640563c1aa0b99db8e192576ede01f` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 102 — Guard regenerated parked-vehicle identity
 
