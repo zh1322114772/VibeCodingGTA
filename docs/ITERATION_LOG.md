@@ -7,7 +7,7 @@
 - **Evidence:** Road graph has 128 centerlines and 180.2 km; seeded generation returns 3,087 parcels; regional area sample is 16.7025 km² land with 15.6769 km² outside the paved-road allowance. A/D actual input moved in expected directions by 0.0396 m during 0.9 second holds at yaw 0. `npm test` passes 88 cases; build, syntax and diff checks pass. Console 0 errors/warnings. Atlas and street screenshots are referenced in `PLAYTEST_REPORT.md`.
 - **Limits:** The sample move distance is frame-limited in the automation environment; no movement-speed acceptance is claimed. The ground-level views still show box-like buildings, sparse street dressing and simple materials. Road/roof contact across all cities and sustained performance remain open. Vite reports a 773.02 kB JavaScript chunk.
 - **Next:** Complete one full high-quality neighborhood slice with sculpted regional building silhouettes, foundations, detailed facades, coherent sidewalks and furniture; test collisions and performance at street level before expanding it.
-- **Git:** Verified code and evidence checkpoint will be pushed to `origin/master` under the automatic publishing rule; SHA to be recorded after confirmation.
+- **Git:** Feature/evidence checkpoint `4e1c4d63878235dfa1fd38ef918febccb85a1c53` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 117 — Shape detailed traffic cars
