@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 124 - Palm Heights materials and entry-yard detail
+
+- **Change:** Add stronger procedural plaster color/bump texture, staggered roof shingles, detached-house trim/pilasters/gable vent, expanded raised garden beds with edging and fuller shrubs. Keep the path-joint, mailbox and shell/porch shadow work in the same quality slice.
+- **Evidence:** True 1920x1080 day and 21:00 views at seed 1313034049, medium quality, DPR 1.25, position (365, 32.68, 1270). npm test passes 93 cases; production build, node --check src/main.js and git diff --check pass. Clean page console has 0 errors/warnings. Active stream snapshot: 969 parcels and 796 garden beds; render sample: 1.13M triangles.
+- **Limits:** House massing is still simple and low-poly; ground remains broad and empty. No distinct streetlamp spill is evident in the close night view. Bundle is 781.46 kB with Vite advisory; no frame-rate acceptance is claimed. A05 remains Partial.
+- **Artifacts:** artifacts/playtests/cycle-124-palm-heights-textured-roof-day-1920x1080.png, cycle-124-palm-heights-textured-roof-night-1920x1080.png, cycle-124-manifest.json.
+- **Git:** Code/evidence checkpoint 0526390203ef989b9685c08c6710d5fdf1b4458f is pushed to origin/master and verified with git ls-remote.
+
 ## Cycle 123 — Redesign Palm Heights and detail street-facing homes
 
 - **Change:** Replace the repeated concentric contour roads with 24 named, curved hillside streets and connecting estate drives. Palm Heights parcel frontage is 28 m; detached houses use 13–20 m by 14–20 m footprints. Put windows on the street-facing front wing and add a porch canopy, supports and a roof ridge cap.

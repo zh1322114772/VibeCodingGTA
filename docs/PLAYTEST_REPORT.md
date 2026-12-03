@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 124 - Palm Heights material and yard pass
+
+- Reviewed the detached-house frontage at (365, 32.68, 1270), yaw 0, pitch 0.19, medium quality, DPR 1.25, clear noon and 21:00. The day view shows shingle relief, stronger wall grain, frontage trim, gable vent, paver joints, mailbox and raised edged planting beds. The night view renders without errors; four nearby point lights were active in the snapshot, but a distinct lamp spill is not clearly visible from this camera.
+- Both retained captures are 1920x1080. Console after clean reload: 0 errors and 0 warnings. The single Playwright session was closed after review.
+- npm test passes 93 cases. npm run build, node --check src/main.js and git diff --check pass. Vite reports the 781.46 kB JS bundle over its 500 kB advisory size. The live render snapshot reached about 1.13M triangles; no sustained FPS claim is made.
+- This remains a low-poly street scene with simple house massing and large empty lawns. A05 is still Partial. Evidence and hashes are recorded in artifacts/playtests/cycle-124-manifest.json.
+
 ## Cycle 123 — Palm Heights atlas and house-front review
 
 - At seed 1313034049, 1920×1080, medium quality, pixel ratio 1, I compared the old nested-loop atlas with the 24-road Palm Heights plan. The new streets are irregular, connected and readable as hillside routes, but their tight central loops still make the district busy. The route graph reports 147 edges and 182.9 km; seeded building generation reports 3,080 parcels.

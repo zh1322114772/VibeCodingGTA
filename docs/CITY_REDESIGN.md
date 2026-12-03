@@ -24,6 +24,9 @@ Cycle 123 replaces Palm Heights’ seven nested contour rings with 24 varied hil
 Day/night and atlas evidence: `artifacts/playtests/cycle-123-palm-heights-atlas-1920x1080.png`, `cycle-123-palm-heights-house-front-day-1920x1080.png`, `cycle-123-palm-heights-house-night-1920x1080.png`, plus Cycle 121/122 evidence in `cycle-123-manifest.json`. The close view verifies street-front windows, a bay window, porch canopy and posts. The atlas is less regular but its center remains visually busy. The house still has simple box-based massing/materials and the entry walk is plain; this pass is not high-quality-art acceptance.
 
 The art specification already calls for varied region-specific roads, detailed massing/facades, grounded landscaping and 1920×1080 day/night review. No target change is needed; A05/A06 remain Partial.
+
+Cycle 124 adds textured regional plaster and roof shingles, raised entry-bed edging, larger shrubs, house trim and gable vents to the Palm Heights frontage. Two day/night screenshots were reviewed at the spec-sized 1920x1080 viewport and committed with a hash manifest. This increases surface and entry detail, but the close view still looks low-poly, the surrounding lawn is mostly empty and the night view has no clear local lamp spill. The visual acceptance target remains unmet; the art spec already names these exact gaps, so its requirement level was not changed.
+
 ## Next quality slice
 
 1. Continue the Palm Heights slice by replacing broad box massing with profiled house shells, recessed doors/windows, roof intersections and textured facade materials; verify collision and grade transitions.
