@@ -1,0 +1,47 @@
+{
+  "cycle": 141,
+  "seed": 1313034049,
+  "region": "Neon Mile",
+  "reviewPosition": {
+    "local": [900, 7.9902, -895],
+    "camera": {
+      "mode": "third-person",
+      "yaw": 0,
+      "pitch": 0.42
+    }
+  },
+  "render": {
+    "viewport": [1920, 1080],
+    "quality": "high",
+    "weather": "sunny, dry",
+    "hour": "13:00",
+    "activeStreetFurniture": 373,
+    "calls": 1082,
+    "triangles": 3374768,
+    "geometries": 646,
+    "textures": 21
+  },
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "visualAssessment": {
+    "verified": [
+      "urban yellow centerline",
+      "fire hydrant on sidewalk",
+      "denser commercial facade windows"
+    ],
+    "remaining": [
+      "broad bare asphalt",
+      "large green gaps",
+      "simple building massing",
+      "six-view, 100 m block survey"
+    ]
+  },
+  "evidence": [
+    "neon-mile-before.png",
+    "neon-mile-after.png",
+    "neon-mile-furniture-after.png"
+  ],
+  "browserHygiene": "closed isolated review tab; left pre-existing about:blank tab open"
+}
