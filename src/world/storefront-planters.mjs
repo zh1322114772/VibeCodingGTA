@@ -1,6 +1,9 @@
 const PLANTER_STONES = Object.freeze(['#837665', '#9b8771', '#716d63', '#a08d70']);
 const PLANTER_FOLIAGE = Object.freeze(['#496346', '#5f7148', '#466755', '#6d7143']);
 const PLANTER_BLOOMS = Object.freeze(['#d38d75', '#c7a36b', '#e1c59e', '#c98192']);
+const STOREFRONT_KITS = new Set(['art-deco', 'midrise-commercial']);
+const CORE_FRONTAGE_KITS = new Set(['office-tower', 'apartment']);
+const CORE_HUBS = new Set(['downtown', 'neon-mile']);
 
 function stableHash(value) {
   let hash = 2166136261;
@@ -12,7 +15,8 @@ function stableHash(value) {
 }
 
 export function createStorefrontPlanters(parcel) {
-  if (!parcel || !['art-deco', 'midrise-commercial'].includes(parcel.kit)) return [];
+  if (!parcel || (!STOREFRONT_KITS.has(parcel.kit)
+    && !(CORE_FRONTAGE_KITS.has(parcel.kit) && CORE_HUBS.has(parcel.hub)))) return [];
   const { id, width, depth } = parcel;
   if (typeof id !== 'string' || !id || !Number.isFinite(width) || !Number.isFinite(depth)
     || width < 12 || depth <= 0) {

@@ -44,6 +44,25 @@ test('storefront planter layout rejects invalid frontage dimensions', () => {
   assert.throws(() => createStorefrontPlanters({ id: 'bad', kit: 'art-deco', width: 0, depth: 10 }), RangeError);
 });
 
+test('Downtown and Neon Mile tower and apartment setbacks receive planted entrance courts', () => {
+  const frontages = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile'].includes(parcel.hub)
+    && ['office-tower', 'apartment'].includes(parcel.kit));
+  assert.ok(frontages.length >= 250);
+  for (const parcel of frontages) {
+    const beds = createStorefrontPlanters(parcel);
+    assert.equal(beds.length, 4, `${parcel.id} gets two entry beds and two street-edge beds`);
+    assert.deepEqual(beds, createStorefrontPlanters(parcel));
+    for (const bed of beds) {
+      assert.ok(Math.abs(bed.localX) - bed.width / 2 >= 1.45,
+        `${parcel.id} leaves the centered door approach clear`);
+      assert.ok(bed.localZ + bed.depth / 2 <= parcel.depth / 2 + 3.2 - .6,
+        `${parcel.id} stays clear of the sidewalk margin`);
+    }
+  }
+  assert.deepEqual(createStorefrontPlanters({ kit: 'office-tower', hub: 'port-azure',
+    id: 'port-office', width: 20, depth: 18 }), []);
+});
+
 test('Neon Mile forecourts add deterministic tiled terraces to a varied minority of storefronts', () => {
   const commercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
     && ['art-deco', 'midrise-commercial'].includes(parcel.kit));

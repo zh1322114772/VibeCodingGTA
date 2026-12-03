@@ -1,0 +1,44 @@
+{
+  "cycle": 147,
+  "date": "2026-12-03",
+  "review": "Neon Mile apartment and tower frontage gardens",
+  "screenshot": "neon-mile-frontage-gardens.jpg",
+  "sha256": "4543227510c578fbae89bc074775f2daa3b226b7c6ef29bdab1223f4b28c2f20",
+  "viewport": "1920x1080",
+  "devicePixelRatio": 1,
+  "seed": 1313034049,
+  "quality": "High",
+  "shadows": true,
+  "time": "09:36 PM",
+  "weather": "Coastal Rain, 21°C",
+  "player": {
+    "hub": "Neon Mile",
+    "mode": "on foot",
+    "position": [863.686, 3.119, -754.989]
+  },
+  "camera": {
+    "position": [863.686, 7.859, -763.389],
+    "yaw": 0,
+    "pitch": 0.19
+  },
+  "runtime": {
+    "chunks": 393,
+    "regionalParcels": 1420,
+    "planterBeds": 2136,
+    "shrubs": 15663,
+    "flowers": 46254
+  },
+  "cycleCoverage": {
+    "eligibleFrontages": 327,
+    "Downtown": 119,
+    "NeonMile": 208,
+    "newBeds": 1308
+  },
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "requirements": {
+    "A05": "Partial",
+    "A13": "Partial"
+  },
+  "notes": "Four deterministic beds are present on each eligible core apartment and office frontage, leaving the centered entry and sidewalk margin open. Broad turf setbacks remain, and this single view does not satisfy A05 or the six-view, 100 m A13 survey."
+}
