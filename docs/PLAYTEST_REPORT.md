@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 106 — Westbrook night lighting
+
+- Up to four nearby point lights illuminate Westbrook at night; lamps brighten with darkness and local lights are disabled indoors. Setup debug check reported 0 active at noon and 3 at 23:00. Reviewed `artifacts/playtests/cycle-106-westbrook-night.png`; tests/build/syntax/diff pass. Browser closed after use.
+- **Limits:** A single setup location was inspected. Motion transitions, interiors, collision and performance need testing; the scene remains visually simple.
+
+
 ## Cycle 105 — Westbrook streetlights
 
 - Added instanced poles, arms and emissive lamp heads beside Westbrook local roads, with candidate clearance checks and pole collision footprints. Production preview reports 342 lights; `artifacts/playtests/cycle-105-westbrook-streetlights.png` was visually reviewed. Tests/build/syntax/diff pass; console 0 errors/warnings.

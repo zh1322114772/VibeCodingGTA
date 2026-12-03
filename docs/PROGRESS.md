@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 106 adds a four-light Westbrook night pool and day/night lamp glow. Setup at one pole showed 0 active lights at noon and 3 at 23:00; screenshot `artifacts/playtests/cycle-106-westbrook-night.png` reviewed; tests/build/syntax/diff pass. Travel/interior transitions, collision and performance remain open, and architecture remains simple.
+
+
 - Cycle 105 adds 342 instanced Westbrook streetlights with junction/building/tree clearance and pole collision footprints. Screenshot `artifacts/playtests/cycle-105-westbrook-streetlights.png` reviewed; tests/build/syntax/diff pass, console 0 errors/warnings. Night appearance, local light spill, other placements, collisions, traffic and performance remain open.
 - Cycle 104 adds projecting bay windows to road-facing Westbrook houses and balcony slabs/rails to apartments. Reviewed screenshots `artifacts/playtests/cycle-104-westbrook-house.png` and `artifacts/playtests/cycle-104-westbrook-apartments.png`; build/syntax/diff pass, console 0 errors/warnings. The buildings remain boxy; doors, massing, materials, collision and performance need work.
 - Cycle 103 masks vegetation in potential Westbrook entry corridors without changing seeded IDs; current audit finds 0 tree trunks, 0 shrubs and 2 flower clusters masked. Tree collision and rendering use the same filtered set. Tests/build/syntax/diff pass (747.27 kB); setup preview console 0 errors/warnings. Mask covers some omitted paths, manifest counts remain logical, and broader clearance and performance remain open.

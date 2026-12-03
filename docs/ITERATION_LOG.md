@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 106 — Illuminate nearby Westbrook streets
+
+- **Base SHA:** `6475952` (Cycle 105 documentation confirmation).
+- **Change:** Lamp emissive brightness now follows the day/night cycle. Four reusable, unshadowed point lights select nearby Westbrook poles twice per second and turn off during daylight and indoors. A local debug hour override supports repeatable checks.
+- **Evidence:** At a setup location near a pole, debug time 12:00 reported 0 active lights and 23:00 reported 3; the night view `artifacts/playtests/cycle-106-westbrook-night.png` was visually reviewed. Tests, production build, syntax and diff checks pass. Browser closed after inspection.
+- **Limits:** The screenshot shows simple buildings and sparse surroundings. Other placements, light transitions while traveling, interior transitions, real-input pole collision, and frame-time/streaming performance remain unverified. The build retains the Vite large-chunk warning.
+- **Git:** Feature/evidence checkpoint pending.
+
+
 ## Cycle 105 — Add Westbrook streetlights
 
 - **Base SHA:** `8e04756` (Cycle 104 documentation confirmation).
