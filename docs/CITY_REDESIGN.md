@@ -12,6 +12,8 @@ Cycle 118 also corrected the on-foot lateral basis: at camera yaw 0, a live A ho
 
 The existing `docs/spec/02-world-and-art.md` already requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Its acceptance target does not need to be lowered or rewritten.
 
+Cycle 119 adds foundations on level lots, supported commercial awnings, stepped Art Deco/office crowns, and roof silhouette clearance; gabled roofs use a thinner inset deck. Automated tests and the production build pass, but this renderer pass has not been visually reviewed in a browser. Building bodies are still mostly box-massed and the A05 gate remains open.
+
 ## Next quality slice
 
 1. Choose one walkable urban neighborhood and replace the remaining box-dominated building silhouettes with authored, region-specific house, apartment and shop profiles. Detail foundations, roof intersections, entrances, facade depth and material variation.

@@ -25,6 +25,15 @@ const BUILDING_KIT_HEIGHTS = Object.freeze({
   resort: [8, 18],
 });
 
+export function roofSilhouetteAllowance(parcel) {
+  if (parcel.kit === 'detached-house' || parcel.kit === 'rural') {
+    return Math.max(1.2, parcel.width * 0.5 * Math.tan(Math.PI / 8) + 0.45);
+  }
+  if (parcel.kit === 'art-deco') return 2.8;
+  if (parcel.kit === 'office-tower') return 2.1;
+  return parcel.roofVariant?.endsWith('parapet') ? 0.9 : 0.8;
+}
+
 function seededRandom(seed) {
   let state = seed >>> 0 || 1;
   return () => {

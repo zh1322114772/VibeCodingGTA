@@ -4,6 +4,8 @@ Last updated: 2026-12-03
 
 ## Current state
 
+- Cycle 119 improves regional building massing with terrain-checked foundation plinths, commercial awnings, and stepped Art Deco/office crowns; gabled houses no longer carry the oversized flat roof slab. Building bounds include roof silhouettes. `npm test` passes 89 cases and `npm run build` passes. This is one architecture slice, not completion of the city visual target; it has not yet had a street-level browser review. The existing art spec already defines the higher-quality target, so its acceptance criteria remain unchanged.
+
 - Cycle 118 replaces five generated square district networks with land-use street plans across ten hubs and 3,087 street-facing parcels; district sidewalks follow terrain. It also fixes the reversed on-foot A/D basis and smooths vehicle wheels. `npm test` passes 88 cases, build and syntax checks pass, and browser console has 0 errors/warnings. Atlas comparison is improved; street-level buildings remain visibly low-poly and performance/speed acceptance is not cleared. Checkpoint `4e1c4d63878235dfa1fd38ef918febccb85a1c53` is pushed to origin/master and API-confirmed. See Cycle 118 evidence and limits below.
 
 

@@ -4,7 +4,7 @@ import './save-system.test.mjs';
 import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
 import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
-import { BUILDING_PARCELS, generateBuildingParcels, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, generateBuildingParcels, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
 import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../src/world/routing.mjs';
@@ -604,6 +604,14 @@ test('regional parcels provide forty deterministic facade and roof combinations'
     assert.ok(kits.has(parcel.kit));
     assert.ok(parcel.height >= kitHeightRanges[parcel.kit][0] && parcel.height < kitHeightRanges[parcel.kit][1]);
   }
+});
+
+test('building clearance includes roofs and raised architectural crowns', () => {
+  const allowance = kit => roofSilhouetteAllowance({ kit, width: 18, roofVariant: 'desert-1-parapet' });
+  assert.ok(allowance('detached-house') > 3);
+  assert.equal(allowance('art-deco'), 2.8);
+  assert.equal(allowance('office-tower'), 2.1);
+  assert.equal(allowance('apartment'), 0.9);
 });
 
 test('interior room transforms round-trip, clamp at walls, and expose a usable exit doorway', () => {
