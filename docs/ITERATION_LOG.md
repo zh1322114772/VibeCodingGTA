@@ -9,6 +9,7 @@
 - **Validation:** Focused district tests and full `npm test` pass, including shared graph routes, parcel collisions, 20 m frontage rhythm and the open boulevard assertion. `npm run build` and `git diff --check` pass. JS bundle is 994.94 kB (280.68 kB gzip); Vite reports its >500 kB advisory.
 - **Review:** Isolated Playwright review at 1920×1080 shows the changed road network in the live atlas and an eye-level Neon Mile street. Browser console errors/warnings: `0/0`. The whole-world atlas still compresses the metro and other loop-heavy settlements; the street view still shows broad turf and simple building/vehicle forms. A05/A13/A14 stay Partial.
 - **Evidence:** `artifacts/playtests/cycle150/neon-mile-atlas-1920x1080.jpg`, `neon-mile-street-1920x1080.jpg`, and `manifest.json`.
+- **GitHub checkpoint:** Feature/evidence commit `26b9e7242290b81aec06290b23925fb5d4471eab` is on remote master. The GitHub-created tree `35dee5424146bdc777177ad39898076c158fd6a6` matches the local feature tree; the evidence manifest and revised road file were fetched from master.
 - **Spec:** The existing 5.1.1 map-quality and A14 requirements already define this target. No spec change or lowered acceptance gate was needed.
 - **Browser hygiene:** Closed the isolated review tab and verified only the pre-existing `about:blank` tab remains.
 
