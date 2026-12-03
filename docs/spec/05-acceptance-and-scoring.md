@@ -41,7 +41,7 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | P04 | Safe recovery from stuck terrain and water; valid entry/exit positions. |
 | P05 | Mobile portrait and landscape controls usable; HUD not clipped. |
 | P06 | Walk/run/sprint reach 4/6.5/9 m/s; WASD and arrow left/right match camera-screen directions at four cardinal headings; movement reaches target speed promptly and releases cleanly. |
-| V01 | Six road vehicle classes with distinct geometry and measured handling. |
+| V01 | Six road vehicle classes with distinct, recognizable body/cabin geometry and measured handling. Player, traffic and parked models retain class proportions; all four tires are grounded circles with >=32 radial segments and visible rims. Review glass, lamps, wheel openings, road clearance and house collisions at 1920x1080, High quality. |
 | V02 | Drive, reverse, brake, steer and drift without tunneling or uncontrolled spin. |
 | V03 | Enter/exit parked and stopped vehicles; collision and condition persist. |
 | V04 | Headlights, brake lights, wheel rotation, horn and audio reflect state. |

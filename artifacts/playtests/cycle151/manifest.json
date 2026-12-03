@@ -1,0 +1,67 @@
+{
+  "cycle": 151,
+  "date": "2026-12-03",
+  "title": "Extend the mixed-grain city to the waterfront and improve vehicle silhouettes",
+  "review": {
+    "browser": "Playwright isolated context",
+    "viewportCss": "1920x1080",
+    "player": {
+      "region": "Neon Mile",
+      "legacyCoordinates": [871.115, -755.529],
+      "elevationMeters": 3.835
+    },
+    "seed": 1313034049,
+    "timeOfDay": "Golden hour",
+    "weather": "Sunny, 24 C",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "temporaryTabClosed": true,
+    "preexistingBlankTabPreserved": true
+  },
+  "world": {
+    "neonMileLocalRoads": 32,
+    "neonMileLocalRoadLengthKm": 14.6687,
+    "newUrbanRoads": 9,
+    "newRoadFrontParcels": 109,
+    "neonMileParcels": 579,
+    "metroCoreParcels": 939
+  },
+  "vehicles": {
+    "distinctAuthoredBodyProfiles": 6,
+    "playerTireRadialSegments": 48,
+    "playerWheelRadiusMeters": 0.315,
+    "playerWheelCenterYMeters": 0.315,
+    "trafficUsesBeveledSedanBodyProfile": true,
+    "parkedFleetUsesHighDetailProfiles": false
+  },
+  "validation": {
+    "districtRoadTests": "passed",
+    "vehicleMeshProfileTests": "passed",
+    "fullTestSuite": "passed",
+    "productionBuild": "passed",
+    "bundleKb": 999.34,
+    "bundleGzipKb": 282.17,
+    "viteChunkAdvisory": "The JavaScript bundle exceeds 500 kB"
+  },
+  "requirements": {
+    "A05": "Partial",
+    "A13": "Partial",
+    "A14": "Partial",
+    "V01": "Partial"
+  },
+  "findings": [
+    "The shared atlas now includes crooked links west toward Downtown and irregular streets along the eastern marina, creating 109 new road-front parcels.",
+    "The full-world atlas still compresses the connected metropolis and several outlying settlements remain loop-heavy.",
+    "The street capture shows more legible vehicle glass and circular wheels, while buildings, lawns, and parked vehicles still need a substantial high-fidelity art pass."
+  ],
+  "screenshots": [
+    {
+      "file": "neon-mile-atlas-1920x1080.jpg",
+      "sha256": "BA4D7C22533E2D4CE7FC400397F867C6A1933F265D72A09A1711ED9A3AB7E4D2"
+    },
+    {
+      "file": "neon-mile-street-1920x1080.jpg",
+      "sha256": "60487B99950123F7AA7FB395696659891464CBABAD87B9FC6F37312027F7EF4C"
+    }
+  ]
+}

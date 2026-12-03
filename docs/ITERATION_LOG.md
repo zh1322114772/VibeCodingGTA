@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 151 — extend the mixed-grain city to the waterfront and improve vehicle silhouettes
+
+- **Base SHA:** Local `cca1244b2b01140b24a564409e61b32f8cab717e`; the remote master tree matched before this cycle.
+- **Requirements:** A05, A13, A14, V01.
+- **Change:** Add four sidewalk links between the Downtown arterial and Neon Mile blocks, plus five connected marina/waterfront roads. Introduce six distinct beveled player vehicle body/cabin profiles, shaped side windows and front/rear glazing, 48 radial tire segments, rims, and wheel centers aligned to the road plane. Traffic body shells reuse the beveled sedan profile. Existing road IDs remain stable.
+- **Coverage:** Neon Mile now has 32 local roads over 14.67 km and 579 deterministic frontage parcels; the connected Downtown/Neon Mile/Port Azure core has 939. The nine new roads create 109 parcels. The original eight irregular links still create 81 parcels.
+- **Validation:** The new road endpoint/routing/frontage test and six-class geometry profile test pass. Full `npm test`, `npm run build`, `node --check src/main.js`, and `git diff --check` pass. The production bundle is 999.34 kB (282.17 kB gzip), with Vite's >500 kB advisory.
+- **Review:** Isolated Playwright review at 1920×1080 CSS, Neon Mile `(871.115, 3.835, -755.529)`, seed `1313034049`, golden hour and sunny 24°C. The live probe reports sedan tires at 48 segments, radius 0.315 m and center height 0.315 m. Console errors/warnings: `0/0`. The atlas shows the new waterfront and west-side links but still makes the metro small at full-world scale; several other regions remain loop-heavy. The street capture shows clearer vehicle glazing and round wheels, while buildings, parked vehicles and broad turf still need substantial work. A05/A13/A14/V01 remain Partial.
+- **Evidence:** `artifacts/playtests/cycle151/neon-mile-atlas-1920x1080.jpg`, `neon-mile-street-1920x1080.jpg`, and `manifest.json`.
+- **Spec:** Existing 5.1.1 and A14 map gates already cover the city's connected mixed-grain layout. Add a concrete road-vehicle visual gate and V01 acceptance wording for distinct body/cabin forms, shaped glass, round grounded tires, rims and collision review; parked fleet geometry remains an open requirement.
+- **Browser hygiene:** Closed the isolated review tab and verified the pre-existing `about:blank` tab is the only remaining tab.
+
 ## Cycle 150 — break up Neon Mile's marquee street rings
 
 - **Base SHA:** Local `fe95fbd12aaab17ec12052e4f5d59dd50fb29cb7` (content tree matched remote master before this cycle).

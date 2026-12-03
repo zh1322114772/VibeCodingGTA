@@ -118,6 +118,20 @@ function neonMileRoads() {
     curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2430,2030]], 6, 'street'),
     curvedRoad('arts-quarter-crossing', region, [[1660,2400],[1810,2360],[1950,2320],[2050,2280]], 6, 'collector'),
     curvedRoad('midtown-connector', region, [[1810,1700],[1760,1770],[1710,1855],[1690,1970],[1690,2110]], 6, 'collector'),
+    // Carry the walkable city west across the Downtown/Neon Mile arterial gap.
+    // These diagonals create irregular frontage blocks rather than an empty
+    // connector corridor or a second copy of either district's street pattern.
+    curvedRoad('midtown-market-avenue', region, [[1660,1540],[1700,1575],[1750,1630],[1810,1700],[1850,1790],[1870,1890]], 6, 'collector'),
+    curvedRoad('arts-market-esplanade', region, [[1810,1700],[1830,1760],[1895,1790],[1905,1850],[1870,1890]], 6, 'boulevard'),
+    curvedRoad('west-market-street', region, [[1660,1540],[1690,1590],[1705,1645],[1685,1700],[1710,1740],[1810,1700]], 6, 'street'),
+    curvedRoad('arts-market-lane', region, [[1685,1700],[1735,1715],[1760,1760],[1735,1800],[1710,1855]], 6, 'street'),
+    // Extend the entertainment district into connected, irregular waterfront
+    // blocks and join the existing Ocean Drive shore route at its true node.
+    curvedRoad('oceanfront-avenue', region, [[2480,2400],[2580,2435],[2700,2495],[2790,2580],[2900,2700]], 7, 'boulevard'),
+    curvedRoad('east-marina-drive', region, [[2810,2170],[2870,2220],[2950,2290],[3005,2390],[2990,2500],[2930,2585],[2900,2700]], 7, 'collector'),
+    curvedRoad('marina-cut', region, [[2790,2320],[2840,2380],[2870,2440],[2910,2490],[2990,2500]], 6, 'street'),
+    curvedRoad('harbor-ward-lane', region, [[2680,2440],[2745,2470],[2800,2510],[2860,2550],[2930,2585]], 6, 'street'),
+    curvedRoad('crescent-waterfront-link', region, [[2400,2350],[2440,2390],[2500,2410],[2580,2435]], 6, 'street'),
     // Crooked cross streets are long enough to form real frontages and varied
     // block faces. Their endpoints are shared centerline nodes, so routing,
     // traffic, sidewalks, parcels and the atlas use the same street plan.

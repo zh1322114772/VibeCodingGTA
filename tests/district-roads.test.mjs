@@ -149,6 +149,39 @@ test('Neon Mile forms irregular blocks between its marquee curves', () => {
     'the reviewed commercial block should gain additional street-front lots');
 });
 
+test('Neon Mile connects Downtown to its expanded irregular waterfront frontage', () => {
+  const names = [
+    'midtown-market-avenue', 'arts-market-esplanade', 'west-market-street', 'arts-market-lane',
+    'oceanfront-avenue', 'east-marina-drive', 'marina-cut', 'harbor-ward-lane', 'crescent-waterfront-link',
+  ];
+  const neonRoads = ROAD_EDGES.filter(edge => edge.from === 'neon-mile' && edge.kind === 'local');
+  const additions = names.map(name => neonRoads.find(edge => edge.id === `local-neon-mile-${name}`));
+  const neonLots = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile');
+  const metroLots = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub));
+  const addedLots = BUILDING_PARCELS.filter(parcel => names.some(name =>
+    parcel.id.startsWith(`parcel-v2-local-neon-mile-${name}-`)));
+
+  assert.ok(additions.every(Boolean), 'the downtown links and waterfront streets should share the live road graph');
+  assert.ok(additions.every(edge => edge.sidewalk), 'all new urban streets should remain walkable');
+  for (const edge of additions) {
+    for (const endpoint of [edge.points[0], edge.points.at(-1)]) {
+      assert.ok(Math.min(...ROAD_EDGES.filter(road => road.id !== edge.id)
+        .map(road => distanceToRoad(endpoint, road.points))) < 0.1,
+      `${edge.id} should join the shared city street network at both ends`);
+    }
+  }
+  assert.ok(addedLots.length >= 90, 'the west and waterfront links should create substantial new urban frontage');
+  assert.ok(neonLots.length >= 550, 'Neon Mile should retain its dense frontage as it expands along the coast');
+  assert.ok(metroLots.length >= 900, 'the connected three-district metropolitan core should keep growing');
+
+  const route = planRegionalRoute(
+    { x: 2000, z: 2000 },
+    { center: [2900, 2700], regionId: 'neon-mile' },
+  );
+  assert.ok(route, 'the expanded eastern waterfront should remain reachable through the shared route graph');
+  assert.ok(Math.hypot(route.points.at(-1)[0] - 2900, route.points.at(-1)[1] - 2700) < 1);
+});
+
 test('Neon Mile has compact, tightly packed storefront frontages without overlapping buildings', () => {
   const neonMile = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile');
   const metro = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub));
