@@ -10,6 +10,7 @@
 - **Validation:** `npm test` passes all 116 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 810.10 kB; Vite emits its over-500 kB advisory.
 - **Artifacts:** `artifacts/playtests/cycle133/neon-mile-storefront-planters-after-1920x1080.png` (SHA-256 `68e312ee8028741bf7fb187e14a78884e1d517205fd4cccb01f4771cb8b0c4f9`). The manifest records counts, conditions, clearance and review.
 - **Spec review:** Added a paired-planter gate with collision and entry/sidewalk clearance requirements, preserving the broader city art target.
+- **Git:** Code/evidence checkpoint `693587b561156112125bc581bd54cb12c9a2b9f8` pushed to `origin/master` and verified with `git ls-remote`.
 
 ## Cycle 132 — give Neon Mile storefronts visible identities
 
