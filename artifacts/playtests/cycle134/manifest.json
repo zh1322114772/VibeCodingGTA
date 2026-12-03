@@ -1,0 +1,65 @@
+{
+  "cycle": 134,
+  "title": "Add balcony depth and access doors to Neon Mile commercial fronts",
+  "baseSha": "161b59f",
+  "seed": 1313034049,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "quality": "high"
+  },
+  "conditions": {
+    "time": "12:00 PM",
+    "weather": "sunny",
+    "browser": "Playwright"
+  },
+  "streetView": {
+    "region": "Neon Mile",
+    "position": {
+      "x": 858.3826,
+      "y": 3.1379,
+      "z": -399.5123
+    },
+    "cameraYawRadians": 2.676,
+    "cameraPitchRadians": 0.19,
+    "firstPerson": true,
+    "visibleDetail": "A chunk-streamed balcony with metal rails, paired tinted sliding-door panes and a pale frame"
+  },
+  "commercialBalconies": {
+    "eligibleCommercialFronts": 168,
+    "frontsWithBalconiesAndAccessDoors": 119,
+    "totalBalconies": 186,
+    "instancedWithOwningBuildingChunk": true,
+    "balconyWidthMeters": "2.35–2.91",
+    "balconyDepthMeters": "0.95–1.13",
+    "doorHeightMeters": 2.2,
+    "doorWidthMeters": "1.60–1.80"
+  },
+  "validation": {
+    "npmTestCases": 119,
+    "npmTestPasses": 119,
+    "productionBuild": "pass",
+    "productionBundleKb": 813.20,
+    "viteBundleAdvisory": true,
+    "syntaxChecks": "pass",
+    "gitDiffCheck": "pass",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "localStorageEntriesRestored": 3,
+    "playwrightTabsAfterClose": 0,
+    "performanceSoakMeasured": false
+  },
+  "artifacts": [
+    {
+      "file": "neon-mile-balconies-after-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1665738,
+      "sha256": "94c8ce8a42e8912772580c699330926ed854ad1e1e5a6e1a65fb56e627762ee4"
+    }
+  ],
+  "review": {
+    "observed": "The reviewed mid-rise commercial facade shows a projecting balcony with a railing and framed tinted sliding-door panes. The balcony sits within the frontage and the door reads behind the rail.",
+    "remaining": "The street still has repeated square windows, flat wall areas and boxy massing; this detail does not resolve the user's high-quality city target. Review across more building kits and regions remains open."
+  }
+}

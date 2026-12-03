@@ -60,6 +60,8 @@ Neon Mile storefront identity gate: at least 90% of Art Deco and mid-rise commer
 
 Neon Mile storefront planting gate: at least 80% of reviewed commercial entrances need paired low planted beds that frame, rather than block, the entry path. Keep a 1.4 m clear center path and 0.6 m of clear space before the sidewalk; use varied stone, foliage and bloom colors. Plant beds must collide with the player while leaving the entry and sidewalk routes clear. Use instanced, chunk-owned planting detail so the storefront dressing streams with its parcel.
 
+Neon Mile commercial facade depth gate: on at least 40% of eligible Art Deco and mid-rise commercial fronts in a reviewed slice, add a physically modeled upper-floor balcony with a railing and a matching glazed access door. Keep the balcony within its parcel, above the public route and aligned to the facade; stream its instanced parts with the owning building chunk. Review the balcony, door and adjacent windows together in a 1920×1080 high-quality street-level view. Do not count a rail without an integrated door as a complete balcony.
+
 Rebuild in reviewable regional slices. Before changing a slice, capture atlas and street-level views and identify its road topology, land use, public spaces and access points. Generate or author parcels from those streets, rather than populating an unrelated global lattice; preserve stable identities or provide explicit save migration. Validate real-input travel, intersections, collisions and entrances before expanding the approach. Counts and aggregate coverage do not satisfy this gate if the result still resembles repeated placeholder grids.
 
 ### 5.2 Generation pipeline and streaming
