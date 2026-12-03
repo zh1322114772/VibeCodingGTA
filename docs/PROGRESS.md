@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 107 replaces faceted flower lumps with instanced stems and petals, using the existing seeded placements. Setup screenshot `artifacts/playtests/cycle-107-flower-clusters.png` reviewed; tests/build/syntax/diff pass. Flowers remain simplified; slope placement and performance remain open.
+
+
 - Cycle 106 adds a four-light Westbrook night pool and day/night lamp glow. Setup at one pole showed 0 active lights at noon and 3 at 23:00; screenshot `artifacts/playtests/cycle-106-westbrook-night.png` reviewed; tests/build/syntax/diff pass. Travel/interior transitions, collision and performance remain open, and architecture remains simple.
 
 

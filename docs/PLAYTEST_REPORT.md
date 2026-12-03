@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 107 — Flower placeholders
+
+- Replaced solid faceted flower lumps with an instanced three-stem, petal-shaped cluster. The same Westbrook setup location shows smaller flower shapes in `artifacts/playtests/cycle-107-flower-clusters.png`. Tests/build/syntax/diff pass; browser closed.
+- **Limits:** One procedural shape, sampled once; slope contact, biome variation and actual performance remain unverified. The scene remains simple.
+
+
 ## Cycle 106 — Westbrook night lighting
 
 - Up to four nearby point lights illuminate Westbrook at night; lamps brighten with darkness and local lights are disabled indoors. Setup debug check reported 0 active at noon and 3 at 23:00. Reviewed `artifacts/playtests/cycle-106-westbrook-night.png`; tests/build/syntax/diff pass. Browser closed after use.
