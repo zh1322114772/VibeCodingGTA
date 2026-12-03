@@ -1,0 +1,162 @@
+{
+  "cycle": 125,
+  "capturedAt": "2026-12-03T07:31:20Z",
+  "viewport": "1920x1080",
+  "captures": [
+    {
+      "file": "cycle-125-before-refinement-day-1920x1080.png",
+      "label": "Initial roadside-tree pass before species, ground texture and tree-pit refinement.",
+      "region": "Palm Heights",
+      "camera": {
+        "position": [
+          380,
+          36.0864,
+          1226.6
+        ],
+        "yaw": 0,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          380,
+          31.3464,
+          1235
+        ],
+        "mode": "onFoot"
+      },
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "bbc19c03fe69cf14b1a356f3966689f1f4181a5296e6072070f9fb6f3a763477"
+    },
+    {
+      "file": "cycle-125-palm-heights-final-day-1920x1080.png",
+      "label": "Palm Heights street after tree-pit, foliage palette, asphalt and sidewalk refinement.",
+      "region": "Palm Heights",
+      "camera": {
+        "position": [
+          380,
+          36.0864,
+          1226.6
+        ],
+        "yaw": 0,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          380,
+          31.3464,
+          1235
+        ],
+        "mode": "onFoot"
+      },
+      "streetTrees": 5424,
+      "totalTrees": 40424,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "ac7c8d2e86e5511bf5cf0eff5f3f10c182fdd610ac43d69d7c86fbd3b526291d"
+    },
+    {
+      "file": "cycle-125-downtown-ground-day-1920x1080.png",
+      "label": "Downtown street-level view of textured road and sidewalks, roadside tree wells and existing building massing.",
+      "region": "Downtown",
+      "camera": {
+        "position": [
+          1000,
+          22.2937,
+          1291.6
+        ],
+        "yaw": 0,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          1000,
+          17.5537,
+          1300
+        ],
+        "mode": "onFoot"
+      },
+      "streetTrees": 5424,
+      "totalTrees": 40424,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "fb364fd155b48694e90bca97e5bba615c69bb853d68a09e4d18c8f98a5964d63"
+    },
+    {
+      "file": "cycle-125-world-map-1920x1080.png",
+      "label": "Regional atlas review showing distinct neighborhood and countryside road patterns.",
+      "region": "World atlas",
+      "camera": {
+        "position": [
+          380,
+          36.0864,
+          1226.6
+        ],
+        "yaw": 0,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          380,
+          31.3464,
+          1235
+        ],
+        "mode": "onFoot"
+      },
+      "mapOverlay": true,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "61b6626bd301d6e285b8e0dbd220a741e00c3d375375146929b70508c90a487d"
+    }
+  ],
+  "review": {
+    "map": "Palm Heights winding estate roads, Golden Valley farm loops, Westbrook cul-de-sacs and the Redstone desert spiral remain distinct; the central downtown grid is intentional.",
+    "street": "Roads and paving are grounded in the sampled views. Street edges have asphalt texture, concrete slab joints and small tree wells. The street captures still show simple box-massed homes and broad open lawns; A05/A06 remain Partial and the visual quality gate is open.",
+    "runtime": {
+      "streetTrees": 5424,
+      "totalTrees": 40424,
+      "triangles": 1310870,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "openPlaywrightTabsAfterReview": 0
+    },
+    "validation": {
+      "npmTest": "passed",
+      "npmRunBuild": "passed",
+      "nodeSyntax": "passed",
+      "gitDiffCheck": "passed"
+    }
+  }
+}

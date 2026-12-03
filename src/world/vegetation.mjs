@@ -7,7 +7,7 @@ export const TREE_ARCHETYPES = Object.freeze([
   { id: 'fan-palm', shape: 'palm', height: 11, color: '#5c8957' },
   { id: 'ornamental-palm', shape: 'palm', height: 8, color: '#60865a' },
   { id: 'broadleaf-shade', shape: 'round', height: 15, color: '#456e49' },
-  { id: 'flowering-tree', shape: 'round', height: 10, color: '#a16677' },
+  { id: 'flowering-tree', shape: 'round', height: 10, color: '#b58b86' },
   { id: 'cypress', shape: 'conifer', height: 17, color: '#3c6548' },
   { id: 'pine', shape: 'conifer', height: 20, color: '#426d4e' },
   { id: 'fir', shape: 'conifer', height: 22, color: '#365e45' },
