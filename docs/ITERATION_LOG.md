@@ -6,7 +6,7 @@
 - **Change:** Flower clusters use a shared instanced mesh with three stems and radial petals in place of solid icosahedrons. They start at the recorded terrain elevation and retain seeded color and scale.
 - **Evidence:** A debug setup at the same Westbrook spot as Cycle 106 shows small flower shapes in `artifacts/playtests/cycle-107-flower-clusters.png`, visually reviewed. Tests, build, syntax and diff checks pass. Browser closed after inspection.
 - **Limits:** Flowers remain highly simplified, use one shape for all variants, and have not been audited on slopes or across biomes. The view reported 628,921 triangles and 1,309 draw calls; no controlled frame-time comparison or performance audit was performed. Building and landscaping quality remains below target.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `784d8ed08f451f9f83d25906d099d0ee1547e247` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 106 — Illuminate nearby Westbrook streets
