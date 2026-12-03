@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 104 — Westbrook facade depth
+
+- Added bay windows to road-facing houses and balcony slabs/rails to apartments. Setup views `artifacts/playtests/cycle-104-westbrook-house.png` and `artifacts/playtests/cycle-104-westbrook-apartments.png` were visually reviewed; build, syntax and diff checks pass, console 0 errors/warnings.
+- **Limits:** The buildings remain boxy and need richer massing, balcony doors, materials and street context. Other views, collision and performance remain unverified.
+
 ## Cycle 103 — Entry-path vegetation clearance
 
 - Added a spatial mask for potential Westbrook entry corridors without regenerating seeded vegetation IDs. The current data audit identified 0 tree trunks, 0 shrubs and 2 flower clusters in the mask; the tree collision set uses the same filtered trees as rendering. A setup preview of the Cycle 101 path loaded without console errors/warnings. Tests/build/syntax/diff pass.

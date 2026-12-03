@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 104 — Add residential facade depth
+
+- **Base SHA:** `aa0d84d` (Cycle 103 documentation confirmation).
+- **Change:** Added projecting bay windows with trim to road-facing Westbrook houses and balcony slabs with railings to apartments. The existing conservative entry-depth collision bounds cover the ground-level projection.
+- **Evidence:** Setup views show a bay window and apartment balcony rails in `artifacts/playtests/cycle-104-westbrook-house.png` and `artifacts/playtests/cycle-104-westbrook-apartments.png`, both visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
+- **Limits:** The buildings still look like simple boxes. Balconies need doors, deeper design and materials; other facades, roof variety, terrain contact, real-input collision and performance are unverified. This is not a pass for the high-quality architecture gate.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 103 — Keep vegetation off Westbrook entry paths
 
 - **Base SHA:** `a3877fb` (Cycle 102 documentation confirmation).
