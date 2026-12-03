@@ -9,7 +9,7 @@
 - The automated browser reported 0 console errors and 0 warnings. Isolated storage was cleared and the test tab was closed; the pre-existing blank tab was left alone.
 - **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The production JS bundle is about 817 kB and retains Vite's >500 kB advisory.
 - **Evidence:** `artifacts/playtests/cycle138/neon-mile-high-density-1920x1080.png`; the Cycle 137 baseline is in `artifacts/playtests/cycle137/baseline-neon-mile-day.png`. The cycle138 manifest records configuration and limitations.
-- **Git:** Automatic GitHub publishing is pending for this feature/evidence checkpoint.
+- **Git:** Feature/evidence checkpoint `edc6383f161c1f5e0e2aa6ff1d7c27cecfae3b92` was pushed to `origin/master` through the GitHub API and verified against the remote master head. Direct `git push` is blocked by the workspace proxy at `127.0.0.1:9.
 
 ## Cycle 137 — conform road ribbons to rendered ground and improve foot response
 
