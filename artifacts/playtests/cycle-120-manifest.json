@@ -1,0 +1,37 @@
+{
+  "cycle": 120,
+  "baselineCommit": "58e022b",
+  "sourceCommit": "b209f2ac3c657710617db7f0aa64b36ffc8c6132",
+  "comparisonBefore": {
+    "file": "cycle-118-golden-valley-walk.png",
+    "sourceCommit": "4e1c4d6",
+    "captureMetadata": "The earlier image includes its Golden Valley coordinates in the HUD; camera, quality and viewport metadata were not recorded."
+  },
+  "worldSeed": 1313034049,
+  "viewportCssPixels": [1920, 1080],
+  "quality": "medium",
+  "pixelRatio": 1.25,
+  "shadows": true,
+  "weather": "sunny",
+  "timeOfDay": "12:00 PM",
+  "browserConsole": { "errors": 0, "warnings": 0 },
+  "performance": "Not measured in this capture.",
+  "views": [
+    {
+      "file": "cycle-120-golden-valley-junction-1920x1080.png",
+      "playerLegacy": [-4000, 1700],
+      "cameraPositionLegacyRenderer": [-4000, 23.298263792553858, 1691.6],
+      "headingRadians": 0,
+      "pitchRadians": 0.19,
+      "firstPerson": false
+    },
+    {
+      "file": "cycle-120-golden-valley-road-width-approach-1920x1080.png",
+      "playerLegacy": [-4000, 1675],
+      "cameraPositionLegacyRenderer": [-4000, 23.023233574580896, 1666.6],
+      "headingRadians": 0,
+      "pitchRadians": 0.19,
+      "firstPerson": false
+    }
+  ]
+}

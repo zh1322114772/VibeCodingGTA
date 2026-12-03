@@ -14,6 +14,8 @@ The existing `docs/spec/02-world-and-art.md` already requires varied road patter
 
 Cycle 119 adds foundations on level lots, supported commercial awnings, stepped Art Deco/office crowns, and roof silhouette clearance; gabled roofs use a thinner inset deck. Automated tests and the production build pass, but this renderer pass has not been visually reviewed in a browser. Building bodies are still mostly box-massed and the A05 gate remains open.
 
+Cycle 120 classifies paved ribbon widths and reduces the road-to-ground offset. The Golden Valley four-way hub and a point 25 m south were reviewed at 1920×1080, seed 1313034049, medium quality, sunny/noon. The ribbons meet without an obvious visible gap at the sample site, while the four-way pavement union still dominates the center-camera view and road shoulders are abrupt. Evidence: `artifacts/playtests/cycle-120-golden-valley-junction-1920x1080.png`, `cycle-120-golden-valley-road-width-approach-1920x1080.png` and `cycle-120-manifest.json`. No all-region grounding result is claimed.
+
 ## Next quality slice
 
 1. Choose one walkable urban neighborhood and replace the remaining box-dominated building silhouettes with authored, region-specific house, apartment and shop profiles. Detail foundations, roof intersections, entrances, facade depth and material variation.

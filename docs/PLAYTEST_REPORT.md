@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 120 — Golden Valley road width and contact
+
+- Replaced the implicit 15 m half-width for untyped roads with explicit class widths: local/farm links 7.6 m total, ordinary connectors 8.4 m, ring roads 9.2 m, truck route 10.4 m, and bridges 9.6 m. Reduced regional road lift from 0.08 m to 0.035 m and lane-marking lift to 0.02 m above pavement/deck.
+- Compared the Cycle 118 hub view with a 1920×1080 noon/sunny Playwright view at the same Golden Valley junction, then viewed a road approach 25 m south. Road ribbons join continuously and no obvious ground gap is visible in these sampled views. `npm test` passes 90 cases, production build and diff check pass, browser errors/warnings are zero, and no tabs remain open. See `cycle-120-manifest.json` and the two after images.
+- **Limits:** The camera at the crossing still sees a broad paved union because four centerlines meet at the hub; the approach view confirms the arms are narrower, but shoulders remain abrupt. The test covers one site only. The low-detail farm buildings, sparse street furniture, all-region road contact and A06/A05 visual gates remain open. The build retains its large JavaScript chunk warning.
+
 ## Cycle 119 — Regional architecture detail pass
 
 - Added checked foundation plinths to sufficiently level parcels, supported storefront awnings on commercial and Art Deco kits, and stepped top profiles on Art Deco and office buildings. Gabled house roofs now use a thin inset deck to avoid a broad flat slab under the pitched roof. Camera/building bounds include roof and crown height.

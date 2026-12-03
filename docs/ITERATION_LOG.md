@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 120 — Narrow and ground regional roads
+
+- **Base SHA:** `58e022b`; **requirements:** W03, W06, A06.
+- **Change:** Add class-based ribbon half-widths: 3.8 m local/farm, 4.2 m ordinary connectors, 4.6 m regional ring roads, 5.2 m truck routes and 4.8 m bridges. Lower road lift to 0.035 m and place lane marks 0.02 m above paved/bridge surfaces.
+- **Evidence:** All 90 cases in `npm test` pass; `npm run build` and `git diff --check` pass. Playwright at 1920×1080, seed 1313034049, medium quality, 1.25 pixel ratio, sunny/noon: viewed Golden Valley at legacy (-4000,1700) and (-4000,1675), heading 0. Road surfaces joined continuously and no obvious float gap appeared at the sampled site. Console errors/warnings: 0; browser closed with no tabs. Images and view metadata are in `artifacts/playtests/cycle-120-manifest.json`.
+- **Limits:** Only one hub and two camera positions were reviewed. The central junction still fills much of the view from its center, rural road shoulders are abrupt, and buildings/landscaping remain visibly low-detail. No all-region grounding gate, sustained performance run or A06 acceptance pass is claimed.
+- **Git:** Code checkpoint `b209f2ac3c657710617db7f0aa64b36ffc8c6132`; evidence/docs checkpoint pending.
+
 ## Cycle 119 — Improve regional building profiles
 
 - **Base SHA:** `ade0667`; **requirements:** W03, W06, A05, A10.
