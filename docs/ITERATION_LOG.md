@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 149 — bring street trees into dense urban frontages
+
+- **Base SHA:** Remote master `bc4745d20cc5de32f2b3c4941344a82c8213a693`; local tree matched remote master before this cycle.
+- **Requirements:** A05, A06, A13.
+- **Change:** Allow metro street-tree trunks within 1.25 m of building envelopes while keeping the trunk clear; other regions retain 2.5 m building clearance. Cap Downtown, Neon Mile and Port Azure street trees at 9.5 m and replace Neon Mile's tall cypress mix with a blend of palms, broadleaf shade and flowering trees.
+- **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The production bundle is 994.78 kB (280.59 kB gzip); Vite reports its >500 kB advisory.
+- **Review:** In an isolated Playwright context at 1920×1080 CSS pixels, High quality with shadows, clear sunny 14:00, seed `1313034049`, the player is on the Neon Mile sidewalk at `(871.115, 3.835, -755.529)`. The reviewed block has nearby tree canopy and 1,420 active parcels; the runtime reports 6,226 street trees total and 11,163 active trees. Console errors/warnings: `0/0`. Large green strips and one oversized-looking nearby canopy remain visible; A05/A06/A13 stay Partial and the six-view A13 survey is still open.
+- **Runtime:** 393 active chunks, 412 active street fixtures, 2,136 active garden beds, 1,900 renderer calls, 3,700,890 triangles, 654 geometries, 23 textures.
+- **Evidence:** `artifacts/playtests/cycle149/neon-mile-street-trees-after-1920x1080.jpg` and `manifest.json`.
+- **Spec:** Existing tree-spacing, frontage and six-view acceptance targets already cover this work; no gate was reduced.
+- **Browser hygiene:** Closed the isolated review tab and verified only the pre-existing `about:blank` tab remains.
+
 ## Cycle 148 — texture core facades and start new games in the city
 
 - **Base SHA:** Remote master `211ed6c9d8c478b113ddb211772ba9b93c3f0f3c`; local tree matched the remote tree before this cycle.
