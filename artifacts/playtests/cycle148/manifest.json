@@ -1,0 +1,52 @@
+{
+  "cycle": 148,
+  "date": "2026-12-03",
+  "review": "Core city facade materials and fresh-save start",
+  "seed": 1313034049,
+  "screenshots": [
+    {
+      "file": "neon-mile-facade-materials.jpg",
+      "sha256": "4c68bc22c4fd453b08e7172ab6054d521f2ace9ad4f1e98dd56ff13a5e25f2db",
+      "viewport": "1920x1080",
+      "devicePixelRatio": 1,
+      "quality": "High",
+      "shadows": true,
+      "time": "02:00 PM",
+      "weather": "Sunny, 24°C",
+      "player": [863.686, 3.119, -754.989],
+      "camera": { "yaw": 0, "pitch": 0.19 }
+    },
+    {
+      "file": "neon-mile-new-game-start.jpg",
+      "sha256": "e8aeae9c5cf9cefe22338a34149d6ed6d2cc5125c1a811df5327bfb4849b66c2",
+      "viewport": "1920x1080",
+      "devicePixelRatio": 1,
+      "quality": "High",
+      "shadows": true,
+      "time": "02:00 PM",
+      "weather": "Sunny, 24°C",
+      "player": [871.115, 3.835, -755.529],
+      "camera": { "yaw": 0, "pitch": 0.19 },
+      "freshSave": true,
+      "nearbyVehicle": "Sedan, 4.0 m away",
+      "inputCheck": "E entered the sedan and exited safely on foot",
+      "exitPosition": [869.649, 3.689, -755.056]
+    }
+  ],
+  "runtime": {
+    "activeChunks": 393,
+    "activeRegionalParcels": 1420,
+    "drawCalls": 1871,
+    "triangles": 3682494,
+    "geometries": 659,
+    "textures": 24
+  },
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "requirements": {
+    "A05": "Partial",
+    "A13": "Partial",
+    "A15": "Pass"
+  },
+  "notes": "Core shell maps now have visible face UVs and per-kit material families. A fresh save opens on a developed sidewalk with a reachable starter sedan. A05 still needs the full facade/roof-combination and skyline review; A13 still needs its six-view, 100 m survey and designed-gap audit."
+}

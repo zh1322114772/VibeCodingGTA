@@ -81,3 +81,35 @@ export function urbanBuildingShellTriangles(kit) {
   }
   return Object.freeze(triangles);
 }
+
+/** Return shell positions with face-oriented UVs for the building surface maps. */
+export function urbanBuildingShellGeometryData(kit) {
+  const positions = urbanBuildingShellTriangles(kit);
+  if (!positions.length) return Object.freeze({ positions, uvs: Object.freeze([]) });
+
+  const uvs = [];
+  for (let index = 0; index < positions.length; index += 9) {
+    const a = positions.slice(index, index + 3);
+    const b = positions.slice(index + 3, index + 6);
+    const c = positions.slice(index + 6, index + 9);
+    const ab = b.map((value, axis) => value - a[axis]);
+    const ac = c.map((value, axis) => value - a[axis]);
+    const normal = [
+      ab[1] * ac[2] - ab[2] * ac[1],
+      ab[2] * ac[0] - ab[0] * ac[2],
+      ab[0] * ac[1] - ab[1] * ac[0],
+    ];
+    const horizontal = Math.abs(normal[1]) >= Math.max(Math.abs(normal[0]), Math.abs(normal[2]));
+    const xFacing = !horizontal && Math.abs(normal[0]) >= Math.abs(normal[2]);
+    for (const offset of [0, 3, 6]) {
+      const x = positions[index + offset];
+      const y = positions[index + offset + 1];
+      const z = positions[index + offset + 2];
+      if (horizontal) uvs.push(x + .5, z + .5);
+      else if (xFacing) uvs.push(normal[0] < 0 ? .5 - z : z + .5, y + .5);
+      else uvs.push(normal[2] < 0 ? .5 - x : x + .5, y + .5);
+    }
+  }
+
+  return Object.freeze({ positions, uvs: Object.freeze(uvs) });
+}
