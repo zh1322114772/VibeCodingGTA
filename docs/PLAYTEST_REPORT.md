@@ -1,7 +1,16 @@
-Warning: truncated output (original token count: 26185)
-Total output lines: 749
+Warning: truncated output (original token count: 26485)
+Total output lines: 758
 
 # Playtest report
+
+## Cycle 143 — Neon Mile storefront frontage planting
+
+- **Setup:** Seed `1313034049`; local `(863.69, 3.08, -743.11)`; third-person yaw `0` / pitch `.42`; 1536×768; High quality; sunny/dry at 13:00.
+- **Result:** Eligible Neon Mile Art Deco and mid-rise storefronts now receive two additional low street-edge beds beyond the paired entry beds. The live runtime reports 1,268 active garden beds, up from 634 before the change, with 1,420 active regional parcels.
+- **Remaining visual issues:** This single view is below the 1920×1080 six-view gate. Residential turf remains bare in places, building massing still looks boxy, the new-game spawn opens on a large grass field, and the regional atlas remains loop-heavy. A05/A13 remain Partial.
+- **Runtime:** High preset; 1,038 renderer calls, 3,178,111 triangles, 636 geometries, 20 textures, 414 active street-furniture pieces. Browser console errors/warnings: 0/0.
+- **Evidence:** `artifacts/playtests/cycle143/default-spawn-before.png`, `neon-mile-before.png`, `neon-mile-frontage-after.png`, `neon-mile-map-before.png`, and `manifest.json`.
+- **Browser hygiene:** Closed the isolated review tab; left the pre-existing `about:blank` tab open.
 
 ## Cycle 142 — Neon Mile mixed-grain street links
 
@@ -156,7 +165,299 @@ Total output lines: 749
 
 ## Cycle 105 — Westbrook streetlights
 
-- Added instanced poles, arms and emissive lamp heads beside Westbrook local roads, with candidate clearance checks and pole collision footprints. Production pr…17185 tokens truncated…ot a pass.
+- Added instanced poles, arms and emissive lamp heads beside Westbrook local roads, with candidate clearance checks and pole collision footprints. Production preview reports 342 lights; `artifacts/playtests/cycle-105-westbrook-streetlights.png` was visually reviewed. Tests/build/syntax/diff pass; console 0 errors/warnings.
+- **Limits:** No local light spill yet; other placements, night appearance, real-input collisions, traffic clearance and performance remain unverified.
+
+## Cycle 104 — Westbrook facade depth
+
+- Added bay windows to road-facing houses and balcony slabs/rails to apartments. Setup views `artifacts/playtests/cycle-104-westbrook-house.png` and `artifacts/playtests/cycle-104-westbrook-apartments.png` were visually reviewed; build, syntax and diff checks pass, console 0 errors/warnings.
+- **Limits:** The buildings remain boxy and need richer massing, balcony doors, materials and street context. Other views, collision and performance remain unverified.
+
+## Cycle 103 — Entry-path vegetation clearance
+
+- Added a spatial mask for potential Westbrook entry corridors without regenerating seeded vegetation IDs. The current data audit identified 0 tree trunks, 0 shrubs and 2 flower clusters in the mask; the tree collision set uses the same filtered trees as rendering. A setup preview of the Cycle 101 path loaded without console errors/warnings. Tests/build/syntax/diff pass.
+- **Limits:** The conservative mask includes some corridors where paths are omitted. Logical manifest counts are not reduced; this is not a complete visual clearance or streaming-performance audit.
+
+## Cycle 102 — Parked-source save guard
+
+- Saved parked-fleet vehicles now include source coordinates. A regenerated numeric ID is hidden only if its location matches; otherwise the owned car is kept as a standalone saved vehicle. A deliberately stale setup save restored a 90%-condition sedan at its saved position without suppressing an unrelated fleet site; fleet count was 150. The prior browser save was restored afterward. Unit tests, build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Legacy saves without coordinates can leave a duplicate at the old site; stable fleet identities and a real-input acquire/drive/reload matching-source check remain open.
+
+## Cycle 101 — Westbrook entry paths
+
+- Added terrain-following paths from eligible road-facing entries to sidewalks, with junction and road checks and chunk geometry disposal. The Cycle 100 setup viewpoint shows an entry-to-sidewalk path; `artifacts/playtests/cycle-101-westbrook-entry-paths.png` was visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Other paths, terrain/vegetation clearance, curb transitions, real-input walking and streaming performance remain unverified.
+
+## Cycle 100 — Westbrook sidewalks
+
+- Added terrain-following two-meter sidewalk strips beside Westbrook local roads, omitting segments near junctions. A setup view shows sidewalks on both sides of the sampled street; actual A input moved 5.16 m across the road area. Screenshot `artifacts/playtests/cycle-100-westbrook-sidewalks.png` visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Curbs, crosswalks, driveways, door connections, junction continuity, slopes, vegetation and broader movement checks remain.
+
+## Cycle 099 — Farmstand purchase, exit and reload
+
+- A setup save at 62%/$100 and setup teleport to the moved entrance were followed by actual H, E, Shift+W and E. The purchase saved 100%/$40; the player entered the market, reached its exit and returned outside. Reload + Continue restored 100%/$40 and the outside position. Console: 0 errors/warnings.
+- Added missing dollar signs to first-aid feedback; build, syntax and diff checks pass after the text change. Full normal travel and a fresh runtime check of that feedback remain open.
+
+## Cycle 098 — Golden Valley farmstand storefront
+
+- Replaced the farmstand tower-style model with a lower storefront and moved its interaction point to the centered eastern door. From a setup position 10 m away, actual W moved 5.18 m to the prompt and actual E entered Farmstand Market. Screenshot `artifacts/playtests/cycle-098-farmstand-exterior.png` visually reviewed; tests/build/syntax/diff pass; browser console 0 errors/warnings.
+- **Limits:** H purchase at the moved point, exit, reload and full normal travel remain unverified. The facade, sign, access path and landscaping remain basic; collision bounds retain the original landmark dimensions.
+
+## Cycle 097 — School and first-aid interaction
+
+- The Westbrook school interior now has the correct name and a centered facade interaction point; Golden Valley Farmstand now provides first aid. Existing interior IDs remain unchanged. With setup teleport, actual E entered Westbrook School Hall; an actual H purchase at the Golden Valley entrance restored 62%/$100 to 100%/$40 and saved both values. Screenshot `artifacts/playtests/cycle-097-farmstand-service.png` was visually reviewed. Test suite/build/syntax/diff pass; console 0 errors/warnings.
+- **Limits:** Normal travel and reload after the relocated purchase were not tested. The farmstand entrance still lacks a convincing doorway and access path; school camera/approach and other interior alignments remain open.
+
+## Cycle 096 — Westbrook School facade
+
+- Added school-specific windows, roof trim and framed entry geometry. The Cycle 095 setup view now shows the facade details; screenshot `artifacts/playtests/cycle-096-school-facade.png` visually reviewed. Build, syntax and diff checks pass; browser console 0 errors/warnings.
+- **Limits:** The facade is still basic. The school's existing public interior is labeled Farmstand Market and its interaction point does not align with the modeled entrance; the health-kit shop relies on that name. Those issues and normal-input approach remain open.
+
+## Cycle 095 — Ground regional landmarks
+
+- A diagnostic ray identified the Westbrook overhead surface as the school landmark: its base was at y=29.423 m, 12 m above its y=17.423 m terrain elevation. Regional landmark geometry starts at local y=0, so its instance placement now uses terrain elevation rather than adding half its height. Development teleport also places the camera with the player.
+- The same setup view now shows a large school wall meeting the ground instead of a dark overhead underside. Screenshot `artifacts/playtests/cycle-095-grounded-school.png` was visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** The wall remains visually plain. Other landmarks, foundations on slopes, interiors and normal-input approaches remain unverified.
+
+## Cycle 094 — Junction markings
+
+- Regional road center dashes are omitted near another road at the same grade. Automated checks cover same-road, crossing and bridge separation. In a setup view at the Westbrook crossing, the previously overlapping center dashes are absent. Screenshot `artifacts/playtests/cycle-094-clear-junction.png` was visually reviewed. `npm test`, build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Other junctions, nearby parallel roads, driving and startup performance remain unverified. The screenshot also shows an unexplained dark surface overhead; the junction still lacks crosswalks, stop lines and traffic design.
+
+## Cycle 093 — Westbrook entry detail
+
+- Added doors, platforms, canopies and posts to street-facing Westbrook parcels and expanded their conservative collision bounds. The setup preview shows the entry features; screenshot `artifacts/playtests/cycle-093-westbrook-entries.png` was visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
+- **Limits:** Repetition, simple building massing, missing sidewalks and landscaping remain. Entry-adjacent movement and collision were not tested with actual input.
+
+## Cycle 092 — Westbrook street-facing parcels
+
+- Generated 362 Westbrook parcels from street segments, replacing 1,004 grid-lattice parcels; 4,245 regional parcels remain. Buildings use road-oriented rotation and collision bounds account for rotation. Screenshot `artifacts/playtests/cycle-092-westbrook-roadfront.png` was visually reviewed: streets are less grid-like but buildings remain boxy and detail is sparse.
+- A save seeded inside a new building restored at a clear point 10 m away, retained $123 and allowed 2.75 m of actual W movement in one second. Existing tests, build, syntax and diff checks pass; browser console 0 errors/warnings.
+- **Limits:** No broad save/fleet migration, landmark access, normal-input route or traffic check; junction markings, sidewalks and building detail remain open.
+
+## Cycle 091 — Initial authored Westbrook roads
+
+- Replaced the Westbrook square street grid with 14 authored collectors, loops and branches. Automated routing finds a regional route from a point on each new street; tests/build/diff pass. Final atlas screenshot `artifacts/playtests/cycle-091-westbrook-final-atlas.png` was visually reviewed. Console: 0 errors/warnings.
+- **Limits:** A ground-level setup view shows overlapping junction markings and repetitive lattice buildings. No normal-input driving, traffic-intersection or save/fleet migration verification was performed. The new network is an initial slice, not a finished neighborhood.
+
+## Cycle 090 — Round wheels
+
+- Replaced parked vehicle box wheels with cylinder instances and made the player sedan's hubs visible. The player sedan screenshot `artifacts/playtests/cycle-090-round-wheels.png` was visually reviewed; actual E entered it and W changed the four wheel rotation values from 0 to -52.58 radians. Browser console: 0 errors/warnings; build and diff checks pass.
+- **Limits:** Close inspection of parked vehicles, wheel-ground contact and steering across classes remains. A trial deformation of the Westbrook grid still looked like a grid and was discarded.
+
+## Cycle 089 — On-foot pace
+
+- Increased walk/run/sprint targets to 3/5/7 m/s. At the same Westbrook setup location, actual W input for two seconds moved 3.79 m before and 5.74 m after; Shift+W moved 9.61 m and Ctrl+W moved 13.42 m after the change. The test suite, production build and diff checks pass; browser console had 0 errors/warnings.
+- **Limits:** Short straight-line samples do not verify movement feel, collision safety or animation across the world.
+
+## Cycle 088 — Regional gable walls
+
+- Added instanced, facade-colored triangular walls beneath pitched roofs for regional houses and rural buildings. The Westbrook setup viewpoint shows the gable ends filled; screenshot `artifacts/playtests/cycle-088-gable-walls.png` was visually reviewed. Browser console: 0 errors/warnings. Production build, syntax and diff checks pass (739.81 kB bundle; existing Vite advisory).
+- **Limits:** Other roofs and closer wall alignments remain unverified, and regional buildings still lack sufficient variety.
+
+## Cycle 087 — Player-reported movement and geometry
+
+- Corrected screen-relative on-foot strafe and circular wheel scaling. Repositioned regional roof panels and equipment; subdivided regional road geometry and sampled its edges against terrain. The injury path now uses collision speed before resetting it.
+- Actual A input at camera yaw zero moved x=4 to x=5.46 (screen-left). At a setup teleport to a Westbrook intersection, the production preview showed the road meeting ground there with visible markings; `artifacts/playtests/cycle-087-westbrook-road.png` was visually reviewed. The buildings still appear repetitive and an open gable is visible. Browser console: 0 errors/warnings. `npm test` passed 65 executions including a duplicated save suite; build, syntax and diff checks pass (739.16 kB bundle, existing Vite advisory).
+- **Limits:** Additional road/bridge and roof inspection, real-input driving and wheel checks, live injury, movement speed tuning and city variety remain.
+
+## Cycle 086 — Player health and first-aid shop
+
+- Added bounded player health and a persistent HUD value. High-speed car impacts damage the player. Farmstand Market sells a $60 first-aid kit through H; purchase restores health to 100% and atomically saves health with the reduced cash balance.
+- Production preview used a setup save at 62% health/$100, setup teleport to the Farmstand Market entrance, then actual H input. Health became 100%, cash became $40, and localStorage recorded both; reload + Continue restored 100%/$40. `npm test` passes 65 tests; syntax/diff/build pass (738.85 kB; Vite chunk advisory); browser console: 0 errors/warnings. Screenshot `artifacts/playtests/cycle-086-health-kit-purchase.png` was visually reviewed.
+- **Result/limits:** G05 advances but remains Partial. Live high-speed crash damage, broader shops/garage purchases and economy balance remain open.
+
+## Cycle 085 — Repeatable foot, car and boat trials
+
+- Added the Neon Mile foot dash, Palm Heights road sprint and East Channel boat circuit. Their clocks start only in the matching movement mode; results are timed and reward cash. Trials can restart after completion, and mission save normalization accepts each new kind.
+- Production preview: actual F started the Neon Mile dash with Nico Flores. Setup teleport placed the on-foot player at the finish; the game reported 3.2 seconds, awarded $100 and saved the completed result. Reload + Continue restored the trial result and cash. `npm test` runs all 51 tests; syntax, diff and production build pass (737.17 kB with Vite's existing advisory). Browser console: 0 errors/warnings. Screenshot `artifacts/playtests/cycle-085-repeatable-foot-trial.png` was visually reviewed.
+- **Result/limits:** G06 advances with three repeatable trial definitions and 27 discoverables. Full normal-input route checks and live car/boat challenge starts/finishes remain; G06 stays Partial.
+
+## Cycle 084 — Regional scenic discoveries
+
+- Added 14 named discoveries at accessible, tested land-road destinations, one per region. With the existing 13, the game reports 27 total. The production preview loaded without console errors; setup teleport placed the player at Civic Plaza Steps, and the existing proximity trigger changed the HUD from `0 / 27` to `1 / 27` and persisted the discovery name. Screenshot `artifacts/playtests/cycle-084-regional-discovery.png` was visually reviewed.
+- `npm test` runs all 48 tests successfully. The scenic test covers all-region coverage, unique names, land/road access and mutable runtime marker records. Syntax, diff and production build pass; bundle is 734.77 kB with the existing Vite advisory.
+- **Result/limits:** G06 meets the 25-discoverable count, but stays Partial until three repeatable challenges are added and accessible. Normal-input routes to all added discoveries remain untested.
+
+## Cycle 083 — Service costs depend on vehicle damage
+
+- The production preview began with `$150` and a nearby boat. Actual W/D input reduced boat condition from 100% to 82%; the service action displayed `$23`. Actual G restored the boat to 100%, reduced cash to `$127`, and saved both values immediately. Screenshot `artifacts/playtests/cycle-083-priced-boat-service.png` was visually reviewed.
+- Service tests cover healthy vehicles, zero condition, successful purchase and insufficient funds. `npm test` runs all 47 tests; syntax, diff and build checks pass (734.03 kB bundle with the existing Vite advisory). Browser console: 0 errors/warnings.
+- **Result/limits:** G05 advances with a paid vehicle-service transaction. Player health, vehicle purchase/shop UI and price balance remain open. U03 now persists both cash rewards and repair spending; owned garage inventory and sparse world changes remain.
+
+## Cycle 082 — Activity cash reward persists across reload
+
+- In the production preview, actual F interacted with Mónica Cabrera and started the Lighthouse activity. Setup teleport placed the on-foot player at the existing objective point; the active game loop marked it complete and paid $150. The HUD showed `$150`; localStorage stored `cash: 150` and `mission.completed: true` in one write. After page reload, Continue displayed `$150` and restored the completed activity.
+- Save tests cover cash round-trip, old-save default `$0`, rounding and clamping. `npm test` runs all 46 tests successfully. Syntax and diff checks pass; production build is 733.54 kB with Vite's existing chunk advisory. Browser console: 0 errors/warnings. Screenshot `artifacts/playtests/cycle-082-cash-earned-and-restored.png` was visually reviewed.
+- **Result/limits:** U03 adds saved earned cash; G03 has a live activity completion/reward example. G05 remains Partial until health, shop purchases and service pricing exist. The objective was reached using setup teleport, so this is not evidence of a full normal-input Lighthouse route.
+
+## Cycle 081 — Aircraft and boat state survive reload
+
+- Setup teleport placed the player at the airfield plane; actual E/W drove it to a water-impact recovery at the checked safe land point `(510,-241.7577)`, condition 75%. Actual E exited and wrote plane `{x:510,z:-241.7577,yaw:0,condition:75}` to `transports`. Page reload, actual Continue and actual E restored the same aircraft point and 75% condition; plane performance remained 0.8375 acceleration / 0.9 top speed.
+- Setup teleport then placed the on-foot player at the causeway dock; actual E/W/D drove the boat into the shoreline, reducing condition to 82%. Actual E exited onto shore and saved `{x:195.0001,z:-383.0096,yaw:2.6247,condition:82}`. Reload, Continue and actual E restored the boat point, condition and reduced factors (0.892 / 0.937). Screenshots `artifacts/playtests/cycle-081-restored-plane-condition.png` and `artifacts/playtests/cycle-081-restored-boat-condition.png` were visually reviewed.
+- Save tests verify plane/boat records round-trip, absent records in older saves default safely, condition clamps to 0–100, and invalid headings/out-of-bounds coordinates are discarded. `npm test` passes 44/44; syntax, diff and production-build checks pass. Main JS bundle: 733.03 kB with the existing Vite advisory. Browser console: 0 errors and 0 warnings.
+- **Result/limits:** V03 passes for vehicle damage-condition persistence across all three vehicle types. U03 remains Partial for currency and owned-vehicle state. Plane and boat states are saved after safe exit; airborne saves and wider migration coverage remain unverified.
+
+## Cycle 080 — Aircraft and boat repair; failed-engine recovery
+
+- In the production preview, actual E entered the prop plane at the airfield. Actual W carried it into the water edge; the plane took damage and returned to its last safe land point. Condition dropped from 100% to 75%, and plane performance factors were 0.8375 acceleration / 0.9 top speed. Repeated actual W presses, released between impacts to reset the crash input lock, reduced condition to 0%; the HUD probe reported `ENGINE STALLED · EXIT AND SERVICE`. Actual E exited to land, and actual G restored plane condition and both performance factors to 100% / 1.0. The screenshot `artifacts/playtests/cycle-080-aircraft-engine-stalled.png` shows the plane at 0% condition and was visually reviewed.
+- The same context then used setup teleport to the causeway dock. Actual E/W/D damaged the boat to 82%; actual E exited onto the shore and G repaired it to 100%, with performance factors restored to 1.0. Screenshot `artifacts/playtests/cycle-080-boat-repaired.png` was visually reviewed.
+- `npm test` passes 43/43; `node --check` on `src/main.js` and the vehicle helper, `git diff --check`, and `npm run build` pass. Bundle is 731.97 kB with Vite's existing >500 kB advisory. Browser console: 0 errors and 0 warnings.
+- **Result/limits:** V07 acceptance is met for car, plane and boat damage/repair and failed-condition recovery. Boat engine failure as a separate scenario and aircraft/boat condition save/reload remain unverified.
+
+## Cycle 079 — Aircraft and boat condition feedback
+
+- Unit coverage verifies aircraft/boat engine output degrades with condition and clamps condition to 0–100. In the production preview, setup teleport placed the player at the causeway dock; actual E boarded the boat, then actual W/D input carried it into the causeway shoreline. Boat condition dropped to 82%; its performance factors became 0.892 acceleration and 0.937 top speed. The vehicle condition HUD displayed 82% in the reviewed screenshot `artifacts/playtests/cycle-079-boat-condition-impact.png`.
+- Actual E boarded the prop plane at San Amaro Airfield; holding W+Space took it from the runway to 74 m altitude and 164 km/h. Plane condition stayed 100% in this flight check. Aircraft building/tree impact now applies damage in code, while plane impact behavior was not directly exercised.
+- `npm test` passes 43/43; syntax checks, production build, and `git diff -…6485 tokens truncated…rthern peak exceeds 850 m. Road centerlines total 38.3 km, below the 180 km spec target. These are model/unit checks, not route acceptance.
+- Browser route: local server `http://127.0.0.1:4176/?debug&cycle=macro-3`, 1038 x 655 CSS viewport. Entered the city at normal spawn `(4,0,120)`, then used the explicit debug setup helper to position on the West Cape route at `(-4300, 12.79, -1500)`. The collision probe reported walkable ground and no footprint/traffic overlap. Real Playwright W input for 700 ms moved the player to approximately `z=-1496.26` (3.74 m). M opened the expanded atlas.
+- Visual review: the atlas screenshot shows all 14 region labels, a coherent broad land/water silhouette, Silver Lake, and a connected road sketch; city buildings/markers remain concentrated around the retained legacy core. The West Cape screenshot confirms the macro road and terrain render, but remote scenery is a plain green surface with sparse detail, and the local road mesh appears broad and angular from ground level. The spawn screenshot confirms the legacy street remains present. No claim is made for full-world driving or flight.
+- Runtime: 0 browser page errors and 2 Three.js warnings about textures marked for update with no image data. A sampled frame reported about 1,280 draw calls, 228k triangles, 88 geometries and 12 textures in this browser; this is not a hardware benchmark.
+- Evidence: `artifacts/playtests/cycle-002-city.png`, `artifacts/playtests/cycle-002-west-cape.png`, `artifacts/playtests/cycle-002-atlas.png`.
+- Remaining: no active chunk streaming, only 38.3 km of the required >=180 km roads, no measured 12 km² urban/suburban footprint, no dense remote settlements/vegetation, and no continuous cross-map drive or flight. Existing vehicle and mission regressions are still to be checked.
+- Next: extend road centerlines and terrain detail, implement chunk activation/eviction, and then test the legacy transports on expanded land.
+- Git: no commit or push.
+
+## Cycle 003 — 250 m terrain activation and eviction
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: split the 50 m macro terrain lattice into 250 m mesh chunks. The game activates intersecting land chunks in a 21 x 21 address window around the current player/vehicle and evicts out-of-window meshes with geometry disposal. The shared height/land functions still drive collision checks. Diagnostics now report active chunk IDs.
+- Browser route: `http://127.0.0.1:4176/?debug&cycle=stream-2`, 1038 x 655 CSS px. At normal spawn the active land mesh count was 383. With development setup at West Cape it was 295; at Westbrook it was 417. These counts exclude empty water/core cells, not address-window size.
+- Real input: at West Cape local `z=-1453`, a held W input for 1.9 s moved to `z=-1443.00` and crossed into the adjacent 250 m terrain row. The active set changed from 295 to 310 and added 15 terrain chunks. A dev setup teleport from West Cape to Westbrook evicted 100 old meshes and loaded 207 for the new window. Three repeated Cape/Brook setup cycles stayed around 455–528 renderer geometries, with no cumulative rise across those short checks.
+- Performance spot check: 119 animation-frame intervals at Westbrook during rain measured median 8.3 ms, p95 8.6 ms, p99 12.5 ms (about 120 median FPS) in this Playwright browser. This is a short local-browser sample, not a hardware benchmark or soak.
+- Visual review: the spawn screenshot shows the detailed legacy street remains. Westbrook still looks very plain at ground level; the main visible surface is a broad road against low-detail terrain. The atlas continues to show all regions/roads independent of which terrain chunks are active. Screenshots: `artifacts/playtests/cycle-003-streamed-spawn.png`, `artifacts/playtests/cycle-003-westbrook-streaming.png`.
+- Runtime: after streamed loading, a separate clone of the asynchronous water texture caused two Three.js empty-image warnings. Replaced the early clone with a second loader-backed texture; a fresh `stream-3` page then reported 0 errors and 0 warnings. `npm test` passed 7/7, and `node --check src/main.js` passed.
+- Limits: the 250 m window is square, terrain-only and uses one 50 m mesh resolution. Road ribbons, the atlas, legacy entities and collision data remain global/static. No 20-seam high-speed reverse/return test, entity streaming or long soak has been run.
+- Next: add streamed regional vegetation/settlement instances and coarse far terrain, measure loaded geometry across a longer route, then expand roads and region-specific built detail.
+- Git: no commit or push.
+
+## Cycle 004 — Inland local road grids
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: added five generated 2 x 2 km local street grids around Westbrook, Palm Heights, Golden Valley, Redstone and San Amaro Airfield. Each full centerline is sampled every 25 m and omitted if any sample falls off land. Local road surfaces render at 8.8 m width and connect through the regional hub centerlines.
+- Model checks: `npm test` passed 7/7. The network now contains 105 unique centerlines totaling 214.3239 km; the 14-region graph is reachable; local roads pass land-only sampling and each grid joins at its hub. This satisfies W03's graph/length model gate, while W04 gameplay traversal remains untested.
+- Playwright route: `http://127.0.0.1:4176/?debug&cycle=roads-1`, viewport 1038 x 655 CSS px. Entered from normal spawn, opened the regional atlas and visually inspected the new inland street grids. A setup teleport to Westbrook followed by a real 1.9 s W hold moved the player 9.95 m along the local street alignment at local position `(-2600, 300)` to `(-2600, 309.95)`.
+- Runtime/visual: atlas displays distinct street grids in the five inland hubs without crossing the lake or coastline. Ground view confirms road/terrain render and labels Westbrook Suburbs, but the surrounding terrain still lacks settlement buildings and vegetation. Runtime snapshot at city: 1,370 draw calls, 177,666 triangles, 188 geometries and 12 textures. A 119-frame sample with atlas open measured median 8.4 ms, p95 12.6 ms and p99 12.7 ms. Fresh page reported 0 errors and 0 warnings.
+- Evidence: `artifacts/playtests/cycle-004-road-grid-atlas.png`, `artifacts/playtests/cycle-004-westbrook-ground.png`.
+- Remaining: broad street grids alone do not establish the >=12 km² urban/suburban footprint. No developed parcels, buildings or named destinations were added; cross-map drive, high-speed seam stress and vehicle routes remain untested.
+- Next: attach seed-based parcels and regional building/landmark assets to the developed hubs, then validate their exclusions and measure urban/suburban coverage.
+- Git: no commit or push.
+
+## Cycle 005 — Regional building parcels
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: seeded a 4,871-parcel set across five regional hubs. A 50 m occupancy grid prevents overlapping footprints; parcel centers avoid the land mask's water, road corridors and legacy city core. Each terrain chunk groups nearby building bodies and roofs as instanced meshes. The atlas displays the same parcel layout; nearby collision queries cover car/pedestrian blocking, aircraft impact/landing and exit checks.
+- Automated: `npm test` passed 8/8, including deterministic parcel output, >=3,000 parcels, land/road exclusions, parcel separation, connected >=180 km roads, and world envelope/elevation requirements. `node --check src/main.js` passed.
+- Browser route: `http://127.0.0.1:4176/?debug&cycle=regional-buildings-final`, viewport 1038 x 655 CSS px. World state reported 4,938 total bounds (4,871 regional + 67 legacy). A diagnostic query centered on `parcel-v1-westbrook-0` returned one building collision hit. Real W input for 1.2 s from Westbrook `(-2600,300)` moved the player to `(-2600,306.32)`.
+- Runtime: a 120-RAF local-view sample at Westbrook reported median 9 ms, p95 10.3 ms, p99 12.1 ms, 961 calls, 72,328 triangles, 457 geometries, 13 textures, 417 active terrain chunks and 2,406 active regional parcels. With the atlas open, a second 120-frame sample measured 11.6 ms median, 14.6 ms p95 and 17.5 ms p99 after parcel drawing was batched into one canvas fill. Fresh browser page reported 0 errors/warnings. These samples are specific to the Playwright browser and do not establish device performance or soak stability.
+- Visual review: `artifacts/playtests/cycle-005-westbrook-buildings.png` shows simple box homes on either side of the local road. The settlement reads clearly at street level; repeated geometry and empty yards remain visible. `artifacts/playtests/cycle-005-regional-atlas.png` shows the five parcel grids in context.
+- Remaining: no 60 authored named destinations, urban-area measurement, remote hub art audit, high-speed vehicle collision, full drive, flight or long soak. No claim is made for these gates.
+- Git: no commit or push.
+
+## Cycle 006 — Named destination graph
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: created 60 unique named destinations with stable IDs across all 14 regions. Each point is sampled from the shared road graph and verified on land; the atlas renders a separate destination marker and legend entry. Game diagnostics report the destination count. Developed hub land is sampled separately from a conservative road-area allowance at 25 m resolution.
+- Automated: `npm test` passed 10/10, including unique names/IDs, all-region coverage, road/land access checks and developed-area sampling. The five settlement zones contain 17.98375 km² sampled land, 0.1275 km² conservative road area, and 17.85625 km² non-road land.
+- Browser route: `http://127.0.0.1:4176/?debug&cycle=destinations-1`, viewport 1038 x 655 CSS px. Entered the city and opened the atlas with M. Snapshot reports 60 destinations; fresh page had 0 errors and 0 warnings.
+- Runtime: 120-RAF atlas sample measured median 11.5 ms, p95 12.4 ms, p99 13.2 ms in the Playwright browser.
+- Visual review: `artifacts/playtests/cycle-006-destinations-atlas.png` shows all hub grids and destination marks across the map.
+- Remaining: destinations are map data and markers only. No selection, waypoint, GPS routing, landmark structure or interior visit is implemented; W07 remains unverified. W02 area clears the model gate, while continuous access across 14 regions remains unverified.
+- Git: no commit or push.
+
+## Cycle 007 — Seeded vegetation
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: seeded 35,000 trees across 12 archetypes with four variants each, 60,000 shrubs across eight archetypes and 180,000 flower clusters across eight archetypes. Placements avoid water, macro roads, regional building parcels and the original city core. Trees and ground cover render as per-chunk instances with a near-field visibility limit; tree trunks join player/vehicle/aircraft obstacle checks.
+- Automated: `npm test` passed 12/12, including seed checks, count/archetype/variant coverage, land/road/parcel/core exclusions and spacing. `node --check src/main.js` passed.
+- Browser route: `http://127.0.0.1:4176/?debug&cycle=vegetation-grounded`, viewport 1038 x 655 CSS px. Diagnostics report the exact 35k/60k/180k populations. At a sampled Pinewood tree, the collision probe returned its trunk bound (1.75 m wide); real D input stopped near the trunk. Fresh page had 0 errors/warnings.
+- Runtime: with 420 active chunks and 11,041 trees, 18,757 shrubs, 56,750 flower clusters active, 120 RAF intervals measured 9.1 ms median, 10 ms p95 and 10.3 ms p99. Render: 908 calls, 256,258 triangles, 485 geometries and 12 textures. This is browser-specific, not a soak.
+- Visual review: `artifacts/playtests/cycle-007-pinewood-groundcover.png` and `artifacts/playtests/cycle-007-west-cape-trees.png`. Tree silhouettes and colored ground-cover points are visible; terrain stays broad and flat, and close tree crowns remain simplified.
+- Remaining: A02's 20-site ground-density review, A04's tree silhouette quality, wind and LOD remain. No all-region art gallery, high-speed route or long soak.
+
+## Cycle 008 — Atlas waypoint routing
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: clicking a named destination on the regional atlas selects it and overlays a highlighted route along the regional road graph. The destination is marked, and development diagnostics report waypoint name, route kilometres and graph-edge count.
+- Automated: `npm test` passed 13/13, including routes from Downtown to all 60 named destinations and graph-edge membership. `node --check` passed for `src/main.js`, `src/world/atlas.mjs` and `src/world/routing.mjs`; `git diff --check` passed.
+- Browser interaction: fresh page `http://127.0.0.1:4176/?debug&cycle=navigation-route-1`; entered the city, opened the atlas with M, and clicked Sunset Cinema. Diagnostics reported `destination: Sunset Cinema`, `routeKm: 2.4`, `routeEdges: 1`.
+- Limits: the regional graph route connects entries and follows macro-edge polylines, then uses a straight segment to the destination center. Turn-by-turn guidance and exact local-road route-following are not implemented; pan/zoom and broader navigation acceptance remain open.
+- Git: no commit or push.
+
+## Cycle 009 — Regional tree silhouettes
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: the 12 seeded tree archetypes now select distinct silhouette construction by species, including fan/crown palms, narrow cypress, tiered pine/fir, branching willow, orchard, Joshua tree and broadleaf crowns. Shaded foliage lobes add color variation while using low-poly geometry.
+- Automated: `npm test` passed 13/13; `node --check src/main.js` and `git diff --check` passed.
+- Browser route: fresh page `http://127.0.0.1:4176/?debug&cycle=vegetation-form-2`; entered and teleported to Pinewood near an oak. The sample had 420 active chunks and 11,041 active trees. A 120-frame sample measured 9.1 ms median, 9.9 ms p95 and 10.3 ms p99; 908 calls, 239,842 triangles, 486 geometries and 12 textures. No console errors/warnings.
+- Visual review: `artifacts/playtests/cycle-009-pinewood-tree-forms.png` shows layered evergreen tiers and broadleaf forms in the same forest. The world remains stylized and low-poly.
+- Limits: only Pinewood silhouettes were reviewed here. The 20-site density pass, wind, LOD, five-minute drive and mixed soak remain open.
+- Git: no commit or push.
+
+## Cycle 010 — Destination landmark structures
+
+- Date: 2026-12-01 (America/New_York)
+- Implemented: exactly 25 named landmark structures across all 14 regions, using eight style-specific geometry kits. Deterministic placements are checked clear of land/water boundaries, road corridors, regional parcel footprints and other landmarks; landmark geometry streams by chunk and collision bounds are queried with buildings.
+- Automated: `npm test` passed 14/14, including all 25 placements and clearance/non-overlap checks. `node --check src/main.js` and `node --check src/world/landmarks.mjs` passed.
+- Browser route: `http://127.0.0.1:4176/?debug&cycle=landmarks-v1`; entered, teleported near Civic Plaza, and verified `__collisionProbe` reports the landmark bound. Fresh page had no errors/warnings.
+- Runtime: Downtown 120-frame sample measured 13.6 ms median, 16 ms p95 and 19 ms p99; 1,784 calls, 260,090 triangles, 393 geometries and 13 textures. This is one browser sample, not a soak.
+- Visual review: `artifacts/playtests/cycle-010-civic-landmark.png` and `artifacts/playtests/cycle-010-atlas-landmarks.png`. Atlas includes landmark footprints; close-up structure kit quality remains basic.
+- Remaining: ten walkable public interiors and entry visits are not implemented. Facade detail and all-region landmark close-up review remain open.
+- Git: no commit or push.
+
+## Cycle 012 — Regional parcel facades and roofs
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=facades-final-fresh`.
+- Scenarios: enter the city, use the development teleport to stage at a Westbrook parcel, inspect the facade/roof view, and hold W for one second.
+- Observed: facade windows/frames and roof details render. W moved the player 5.25 m. At the Westbrook parcel the active set contained 2,325 parcels; the renderer reported 1,050 calls, 477,336 triangles, 569 geometries and 16 textures.
+- Errors: fresh page reported 0 console errors and 0 warnings. Earlier console output contained stale messages from other server sessions and was excluded.
+- Visual review: `artifacts/playtests/cycle-012-westbrook-street.png`. Parcel detail is visible at street scale; this is one representative view and does not satisfy the broad all-region/landmark close-up review.
+- Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17), and `git diff --check` passed.
+- Git: checkpoint `4234235b553449a91019f09e81ba33fde18a9281` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 013 — Eight regional building kits
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=building-kits-final`.
+- Scenarios: enter the city; stage at one generated parcel for each kit using the development setup helper; inspect Golden Valley and San Amaro Airfield screenshots; hold W for one second from the Golden Valley setup.
+- Observed: all eight kit samples teleported successfully. The corresponding active regional parcel counts ranged from 1,638 to 3,026. Real W input moved 5.28 m. Fresh page reported 0 console errors and 0 warnings.
+- Visual review: `artifacts/playtests/cycle-013-golden-valley-kits.png` shows pitched rural/house roof shapes; `artifacts/playtests/cycle-013-airfield-kit.png` shows a taller office family. Remaining parcel massing and surrounding street/ground art still read as basic placeholders.
+- Automated checks: `node --check src/main.js`, `node --check src/world/buildings.mjs`, `npm test` (17/17) and `git diff --check` passed.
+- Git: checkpoint `8d86f1e50a9158c2a1b4f85f887b371b0d4b23f8` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 014 — Tree LOD and canopy wind
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=vegetation-lod-wind-v4`.
+- Scenarios: enter the city; stage at Downtown, Westbrook, Golden Valley and Pinewood; inspect high/mid/far LOD chunk counts and renderer metrics; hold W for one second after Westbrook setup.
+- Observed: all three LOD bands appeared across sampled locations; Pinewood reported 12 high, 51 mid and 326 far-impostor chunks. `windActive` was true and `windSeconds` advanced. Westbrook W input moved 5.43 m. Fresh page reported 0 console errors and 0 warnings.
+- Runtime: Pinewood 120-frame sample measured 12.5 ms median, 13 ms p95 and 21.2 ms p99, with 995 calls and 269,754 triangles. This is one browser sample, not a soak.
+- Visual review: `artifacts/playtests/cycle-014-pinewood-lod.png`. Distant silhouettes persist outside the full-detail ring. The scene remains dark and rough, and understory density/grounding still need the required 20-site review.
+- Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
+- Git: checkpoint `2ae72bab1953e1d2d3ee30af2a4a46e1719a64bc` pushed to `origin/master` and verified by remote head lookup.
+- Git: no commit or push.
+
+## Cycle 015 — Close ground-cover silhouettes
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=groundcover-silhouette-v1`.
+- Scenarios: enter the city; stage 20 on-foot sites (14 regional tree samples plus six contrasting extras); confirm tree LOD chunk counts; inspect a first-person Westbrook understory sample.
+- Observed: all 20 setup teleports succeeded and each reported active high-, mid- and far-detail chunks. The previous repeated shrub balls were replaced with a smaller, irregular five-lobe instanced shrub. The representative Westbrook screenshot shows the new silhouette at player scale.
+- Runtime: 120-frame Westbrook sample measured 12.1 ms median, 15.9 ms p95 and 22.6 ms p99; 1,228 calls, 732,296 triangles, 472 geometries and 13 textures. Single browser sample, not a soak.
+- Errors: fresh reload reported 0 console errors and 0 warnings. Earlier retained browser messages came from other server sessions and are excluded.
+- Visual review: `artifacts/playtests/cycle-015-westbrook-understory-v1.png`. Only this representative scene received close review; the other staged sites still need density/grounding scores. Several steep hill/water-edge compositions show terrain occluding the view and need a separate camera/terrain review.
+- Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
+- Git: checkpoint `dd893ce94cea06fb2e4d82e6ce3765a3e5a5b009` pushed to `origin/master` and verified by remote head lookup.
+
+## Cycle 016 — Clip streamed terrain boundaries
+
+- Date: 2026-12-01 (America/New_York)
+- Browser route: fresh page at `http://127.0.0.1:4176/?debug=terrain-edge-clipping-v1`.
+- Scenarios: enter the city; stage edge scenes in Downtown, Ocean Drive and Port Azure; wait for the third-person follow camera to settle; inspect screenshots. In Port Azure, hold real W for 1.1 seconds after setup.
+- Observed: terrain rendered across partial 50 m cells that previously disappeared where land/water or legacy-core masks mixed. Fresh load reported 0 errors and 0 warnings. Real W moved the player 5.76 m; elevation changed -0.04 m over that short inland route.
+- Runtime: Pinewood 120-frame sample measured 12.2 ms median, 14.8 ms p95 and 15.7 ms p99, with 995 calls, 278,564 triangles, 649 geometries and 420 active chunks. Single browser sample, not a soak.
+- Visual review: `artifacts/playtests/cycle-016-ocean-edge-terrain-clip.png` and `artifacts/playtests/cycle-016-port-azure-terrain-clip.png`. The selected scenes show continuous ground at those points; the Downtown setup 0.4 m from the legacy-core boundary still straddles the transition and is not a pass.
 - Automated checks: `node --check src/main.js`, `npm test` (17/17) and `git diff --check` passed.
 - Remaining: safe offset samples at the legacy core and coast, steep-slope camera collision, 20-site density scoring, and high-speed terrain seam routes remain unverified.
 - Git: checkpoint `9e74e5633b10a9b2fcb0dacab0b78f98375ceb98` pushed to `origin/master` and verified by remote head lookup.

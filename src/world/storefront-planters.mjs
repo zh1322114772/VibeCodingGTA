@@ -27,7 +27,8 @@ export function createStorefrontPlanters(parcel) {
   const sidewalkEdge = depth / 2 + 3.2;
   if (localX - halfWidth < pathHalfWidth + .75 || localZ + .5 > sidewalkEdge - .6) return [];
 
-  return Object.freeze([-1, 1].map(side => Object.freeze({
+  const entryBeds = [-1, 1].map(side => Object.freeze({
+    role: `entry-${side < 0 ? 'left' : 'right'}`,
     localX: side * localX,
     localZ,
     width: 2.3,
@@ -36,5 +37,27 @@ export function createStorefrontPlanters(parcel) {
     stoneColor: PLANTER_STONES[hash % PLANTER_STONES.length],
     foliageColor: PLANTER_FOLIAGE[Math.floor(hash / 4) % PLANTER_FOLIAGE.length],
     bloomColor: PLANTER_BLOOMS[Math.floor(hash / 16) % PLANTER_BLOOMS.length],
-  })));
+  }));
+
+  // A second, lower planting band breaks up the long turf strip between the
+  // entry walks and sidewalk. It follows the lot edge and leaves the sidewalk
+  // margin plus a wide, centered pedestrian path unobstructed.
+  const edgeWidth = 2.8 + ((hash >>> 5) % 4) * .2;
+  const edgeDepth = .5;
+  const edgeZ = depth / 2 + 2.34;
+  const edgeX = Math.min(width / 2 - edgeWidth / 2 - .45, localX + halfWidth + edgeWidth / 2 + .22);
+  if (edgeX - edgeWidth / 2 < pathHalfWidth + .75 || edgeZ + edgeDepth / 2 > sidewalkEdge - .6) return [];
+  const edgeBeds = [-1, 1].map(side => Object.freeze({
+    role: `street-edge-${side < 0 ? 'left' : 'right'}`,
+    localX: side * edgeX,
+    localZ: edgeZ,
+    width: edgeWidth,
+    depth: edgeDepth,
+    height: .34 + ((hash >>> 9) % 3) * .03,
+    stoneColor: PLANTER_STONES[Math.floor(hash / 4) % PLANTER_STONES.length],
+    foliageColor: PLANTER_FOLIAGE[Math.floor(hash / 8) % PLANTER_FOLIAGE.length],
+    bloomColor: PLANTER_BLOOMS[Math.floor(hash / 16) % PLANTER_BLOOMS.length],
+  }));
+
+  return Object.freeze([...entryBeds, ...edgeBeds]);
 }

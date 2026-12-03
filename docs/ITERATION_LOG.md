@@ -1,7 +1,18 @@
-Warning: truncated output (original token count: 85192)
-Total output lines: 2033
+Warning: truncated output (original token count: 85657)
+Total output lines: 2044
 
 # Playtest Iteration Log
+
+## Cycle 143 — extend Neon Mile storefront gardens to the sidewalk edge
+
+- **Base SHA:** Local documentation checkpoint `a9e49a8`; remote `master` `dbcc72d12bbfe4a6ecfa8444760a470a510bb55d`.
+- **Change:** Eligible Neon Mile Art Deco and mid-rise commercial parcels now receive two lower street-edge planting beds in addition to the existing entry beds. Bed width, depth, color and plant spacing vary deterministically. Planter collision IDs include the bed role; the 1.4 m center entry path and sidewalk margin remain clear.
+- **Coverage:** The storefront layout returns four beds per eligible parcel instead of two. In the live High-quality review, active streamed garden beds increase from 634 to 1,268 while 1,420 regional parcels stream. This is a limited frontage improvement; residential lawns and simple building massing remain.
+- **Review:** At local `(863.69, 3.08, -743.11)`, sunny/dry 13:00, High quality, third-person yaw `0` / pitch `.42`, the new street-edge planting renders beside the existing entry beds. The capture is 1536×768, not the 1920×1080 acceptance viewport. A13's six-view review remains open. The new-game preview at `(4,120)` shows an empty grass field; the atlas remains loop-heavy.
+- **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The production JavaScript bundle is 829.90 kB, with Vite's existing >500 kB advisory. Browser console errors/warnings: `0/0`.
+- **Evidence:** `artifacts/playtests/cycle143/default-spawn-before.png`, `neon-mile-before.png`, `neon-mile-frontage-after.png`, `neon-mile-map-before.png`, and `manifest.json`.
+- **Browser hygiene:** Closed the isolated visual-review tab and left the pre-existing `about:blank` tab untouched.
+- **Git:** Code, test, and evidence checkpoint will be published to `origin/master` and API-verified under the automatic publishing requirement.
 
 ## Cycle 142 — break Neon Mile loop blocks into mixed-grain streets
 
@@ -178,7 +189,141 @@ Total output lines: 2033
 
 ## Cycle 122 — Break the Golden Valley road grid and align regional placement
 
-- **Change:** Rebuild Golden Valley around irregular farmstead/orchard/irrigation/harvest/field routes and curved connectors. Use the blended terrain height for regional buildings, landmarks and vegetation, matching the player’s ground surface. Keep Palm Heights weighted towa…71192 tokens truncated…facts/playtests/cycle-051-boat-direct-route.png`.
+- **Change:** Rebuild Golden Valley around irregular farmstead/orchard/irrigation/harvest/field routes and curved connectors. Use the blended terrain height for regional buildings, landmarks and vegetation, matching the player’s ground surface. Keep Palm Heights weighted toward detached houses.
+- **Evidence:** 1920×1080 Golden Valley atlas and Palm Heights day/night views reviewed. Tests and build passed during this pass; the later Cycle 123 suite passes 93 cases and the current world retains 182.9 km/3,080 parcels.
+- **Limits:** The close house view remained box-dominated and the previous Palm street system was too regularly nested. Grounding and road joins are sampled rather than accepted across all regions; A05/A06 remain Partial.
+
+
+## Cycle 121 — Add sidewalk streetlights
+
+- **Change:** Place seeded collision-clear streetlights beside sidewalk streets at 48 m intervals; pool four nearby point lights and use emissive lamps for the rest.
+- **Evidence:** Palm Heights street and atlas views captured in daylight and at night. Cycle 123 nighttime runtime reported four active local lights and the nearest pole 9.53 m from the player. Current console has 0 errors/warnings.
+- **Limits:** One nearby configuration does not clear per-region placement, visible light spill, all road contacts, performance or A06.
+
+## Cycle 120 — Narrow and ground regional roads
+
+- **Base SHA:** `58e022b`; **requirements:** W03, W06, A06.
+- **Change:** Add class-based ribbon half-widths: 3.8 m local/farm, 4.2 m ordinary connectors, 4.6 m regional ring roads, 5.2 m truck routes and 4.8 m bridges. Lower road lift to 0.035 m and place lane marks 0.02 m above paved/bridge surfaces.
+- **Evidence:** All 90 cases in `npm test` pass; `npm run build` and `git diff --check` pass. Playwright at 1920×1080, seed 1313034049, medium quality, 1.25 pixel ratio, sunny/noon: viewed Golden Valley at legacy (-4000,1700) and (-4000,1675), heading 0. Road surfaces joined continuously and no obvious float gap appeared at the sampled site. Console errors/warnings: 0; browser closed with no tabs. Images and view metadata are in `artifacts/playtests/cycle-120-manifest.json`.
+- **Limits:** Only one hub and two camera positions were reviewed. The central junction still fills much of the view from its center, rural road shoulders are abrupt, and buildings/landscaping remain visibly low-detail. No all-region grounding gate, sustained performance run or A06 acceptance pass is claimed.
+- **Git:** Code checkpoint `b209f2ac3c657710617db7f0aa64b36ffc8c6132`; evidence/docs checkpoint pending.
+
+## Cycle 119 — Improve regional building profiles
+
+- **Base SHA:** `ade0667`; **requirements:** W03, W06, A05, A10.
+- **Change:** Add terrain-checked foundation plinths on level parcels, storefront awnings and supports, stepped crowns for Art Deco and office buildings, and kit-specific roof silhouette clearance. Reduce the flat roof slab beneath pitched house roofs to a thin inset deck. The existing world-art spec already sets the detailed-city target, so its requirements remain unchanged.
+- **Evidence:** `npm test` passes 89 cases, including roof/crown clearance allowances; `npm run build` and `git diff --check` pass. Local browser startup completed with 0 console errors/warnings; browser closed afterward. No street-level visual review was completed for this slice.
+- **Limits:** Building bodies are still mostly box massing; facade detail, roof intersections, road/ground contact and collision behavior need visual review across urban and rural districts. This does not meet the A05 visual acceptance gate.
+
+## Cycle 118 — Replace district grids and correct lateral controls
+
+- **Base SHA:** `4367bc4`; **requirements:** W02, W03, W06, A05 and P01.
+- **Change:** Replace the generated local grids in five districts with named contour, field, desert, airport and island street plans, and add routes to four more rural/coastal hubs. Generate stable parcels by road frontage across ten hubs. Render terrain-following sidewalk ribbons for four marked urban districts. Correct on-foot left/right input and raise player/traffic wheel roundness to 40 radial segments.
+- **Evidence:** Road graph has 128 centerlines and 180.2 km; seeded generation returns 3,087 parcels; regional area sample is 16.7025 km² land with 15.6769 km² outside the paved-road allowance. A/D actual input moved in expected directions by 0.0396 m during 0.9 second holds at yaw 0. `npm test` passes 88 cases; build, syntax and diff checks pass. Console 0 errors/warnings. Atlas and street screenshots are referenced in `PLAYTEST_REPORT.md`.
+- **Limits:** The sample move distance is frame-limited in the automation environment; no movement-speed acceptance is claimed. The ground-level views still show box-like buildings, sparse street dressing and simple materials. Road/roof contact across all cities and sustained performance remain open. Vite reports a 773.02 kB JavaScript chunk.
+- **Next:** Complete one full high-quality neighborhood slice with sculpted regional building silhouettes, foundations, detailed facades, coherent sidewalks and furniture; test collisions and performance at street level before expanding it.
+- **Git:** Feature/evidence checkpoint `4e1c4d63878235dfa1fd38ef918febccb85a1c53` was pushed to `origin/master` and confirmed through the GitHub API.
+
+
+## Cycle 117 — Shape detailed traffic cars
+
+- **Base SHA:** `9d06091`; **requirements:** recognizable vehicle body panels, glazing and detail.
+- **Change:** Replace the detailed traffic car box and rectangular cabin with a shaped hood/body, sloped glazing, roof, bumpers, mirrors and window pillars. Shared merged geometries keep detail grouped; existing round wheels and lights remain.
+- **Evidence:** A setup placed the player ahead of a moving car; it stopped 4.65 m away and resumed after actual W input. `artifacts/playtests/cycle-117-traffic-coachwork.png` was visually reviewed after lowering lights that initially sat too high. Tests/build/diff pass; console 0 errors/warnings; browser closed. One sample reported 1,379 calls and 814,313 triangles.
+- **Limits:** The silhouette remains stylized and all detailed traffic cars share the same base shape. Only one car, time of day and road position were visually sampled; other scales, brake lamps, wheel contact, damage, interiors and sustained performance remain unverified. Proxy cars remain boxes. Vite retains its large-chunk warning.
+- **Git:** Feature/evidence checkpoint `a605f2821415a2384cd4f1f9b270ec361d49f39c` was pushed to `origin/master` and confirmed through the GitHub API.
+
+
+## Cycle 116 — Smooth traffic lane transitions
+
+- **Base SHA:** `3caf3bb`; **requirements:** traffic turn behavior and motion quality.
+- **Change:** Preserve the incoming travel direction across graph nodes and blend the visual lane offset and heading over seven meters. Junction decisions still use the centerline state. Debug setup chooses a non-straight route for repeatable inspection.
+- **Evidence:** Unit tests cover lane/heading continuity at a 90-degree turn. Tests/build/diff pass. At a controlled mixed junction, 223 sampled browser frames included a shallow turn with max 0.17 m position step and 0.0039 rad heading step; the other vehicle yielded and later resumed. `artifacts/playtests/cycle-116-traffic-turn.png` was visually reviewed; actual mouse drag/W movement worked; console 0 errors/warnings; browser closed.
+- **Limits:** The visual scene had only a shallow turn and the building partly obscured it. Sharp turns, short successive segments, U-turns, road-edge clearance, vehicle collisions, high speeds and long-run performance remain unverified. The smoothing is a visual lane/heading blend, not full steering physics; the city still looks simple. Vite retains its large-chunk warning.
+- **Git:** Feature/evidence checkpoint `e5305eb6597ce5fa8ead9566b29c687a2ae93140` was pushed to `origin/master` and confirmed through the GitHub API.
+
+
+## Cycle 115 — Connect traffic at arterial crossings
+
+- **Base SHA:** `75e455a`; **requirements:** shared road geometry and traffic junction behavior.
+- **Change:** Split same-grade traffic graph segments at geometric crossings; include four nearby regional arterials and four additional cars. Neighborhood cars can use in-district arterial segments while avoiding segments outside a broad Westbrook boundary. A local debug setup selects an interior crossing for repeatable tests.
+- **Evidence:** Unit tests cover four-way crossing creation, grade separation and district-boundary selection. Tests/build/diff pass. At world (-2085.162602,1158.780488), a local and arterial car were set up approaching the newly split crossing: the arterial car waited at 0 m/s, and both later continued. Screenshot `artifacts/playtests/cycle-115-mixed-junction.png` was visually reviewed; actual mouse drag and W input exercised nearby controls; console 0 errors/warnings; browser closed.
+- **Limits:** One controlled mixed crossing. Cars still change lanes/heading abruptly at nodes, can reverse at boundaries, lack signals/pedestrian rules, and need multi-car, road-contact, long-run population and performance testing. The arterial cars may leave the district. The GPS graph remains separate; this is not a complete shared navigation model. Vite retains a large-chunk warning.
+- **Git:** Feature/evidence checkpoint `53f8c1f896e59373dcec342777c7e3e2857968fb` was pushed to `origin/master` and confirmed through the GitHub API.
+
+
+## Cycle 114 — Coordinate Westbrook junction approaches
+
+- **Base SHA:** `b49af76`; **requirements:** traffic headway and junction behavior.
+- **Change:** Cars approaching a shared graph junction yield to vehicles leaving it or to the closest competing approach, with IDs breaking equal-distance ties. Added a local debug setup for repeatable two-car testing and unit coverage of priority and release.
+- **Evidence:** Tests/build/diff pass. A controlled two-car setup at world (-1430,1110) showed car 1 decelerate and wait while car 0 passed; car 1 then resumed and crossed. Screenshot `artifacts/playtests/cycle-114-junction-yield.png` was reviewed from a clear setup viewpoint. Actual mouse drag and W input moved/rotated the player camera; console 0 errors/warnings; browser closed.
+- **Limits:** One two-car junction scenario only. This rule covers shared graph nodes, not all physical road crossings, signals, pedestrian yielding, multipl…65657 tokens truncated…175f53b7d6006467b7637c4c5b670463ef883b83`.
+- Requirements: T02, T05, E01, E02.
+- Goal: Compare gameplay continuity and rendering across Low, Medium and High from the same test location and world state.
+- Validation: In Chrome 157 at 1280x720, world seed 1313034049, teleported to the same (4, 120) setup point and held real W input for 800 ms per preset. Movement was 4.25 m Low, 4.30 m Medium and 4.20 m High. Each retained 4,963 buildings, 80 traffic vehicles, 180 NPCs and 392 active chunks. Low used pixel ratio 0.85/shadows off; Medium and High were capped at 1.0/shadows on. Renderer snapshots were 1,734 calls/326,185 triangles Low, 1,841/366,381 Medium and 1,890/452,697 High. A 90-frame sample measured Medium median/p95 33.3/33.8 ms and High 33.3/50 ms. The browser exposed ANGLE/NVIDIA GeForce RTX 3080, but the short RAF sample ran around 30 FPS; this is recorded as an observed browser result, not a sustained hardware benchmark or verified performance-target pass. Visual screenshots were reviewed at all three settings. No gameplay divergence observed.
+- Evidence: `artifacts/playtests/cycle-045-quality-low.png`, `cycle-045-quality-medium.png`, `cycle-045-quality-high.png`.
+- Limits: One point in one browser session; the 30 FPS RAF cadence and short sample make it unsuitable for the required warmed five-minute drive, p99, multi-region or 15-minute soak assessment. T02 remains partial.
+- Next: Continue the cross-region route and visual gate; return to T02 with a warmed sustained route and per-frame distribution when the browser harness permits reliable timing.
+- Git: checkpoint `ed44af191c3df8a3dce8214dc39774a4a0334de5` pushed to `origin/master`; GitHub search confirmed the published SHA. Direct `git ls-remote` verification remains unavailable through this environment proxy.
+
+## 2026-12-02 / Cycle 046 - Distinct walk, run and sprint movement
+
+- Base SHA: `c7496ea08b3f6fbd17f06386ac9621296dea7065`.
+- Requirements: P01, P05, T01, E01, E02.
+- Goal: Match on-foot movement to the spec's walk/run/sprint targets while retaining Shift as Run and adding an accessible Sprint action.
+- Change: Added tested movement-speed selection for walk (2 m/s), run (4.5 m/s) and sprint (6.5 m/s). On-foot speed now accelerates and decelerates smoothly; Shift continues to run and Ctrl sprints. Added touch SPRINT control, responsive button placement, keyboard hints, and correctly reports actual on-foot velocity in diagnostics.
+- Validation: `npm test` passes 24/24, including the new speed-selection unit test; `node --check src/main.js` passed. Playwright real input from (4, 120) held 1.5 s moved 2.86 m walking, 6.39 m running and 9.11 m sprinting; measured in-motion speeds were 2.0, 4.5 and 6.5 m/s. After releasing walk, speed fell to 0.03 m/s in 500 ms. At 390x844 the Run/Sprint touch controls were visible and distinct; holding touch Sprint with W moved 7.36 m in 1.2 s at 6.5 m/s, and pointerup cleared the held state. A 0.9 s uphill sprint from (998, 4069) advanced 5.49 m while gaining 1.40 m at 6.5 m/s. Continuing toward x≈988.9 encountered the Pinewood Campground 48 m footprint collider; the local bounds matched its manifest placement. Browser console had no errors or warnings. `git diff --check` passed. The portrait screenshot was reviewed: both speed controls fit beside the movement pad, though small-screen city HUD remains dense.
+- Evidence: `artifacts/playtests/cycle-046-on-foot-sprint-mobile.png`, `artifacts/playtests/cycle-046-sprint-uphill.png`.
+- Limits: Touch action used Playwright pointer simulation, not a physical phone. Steps, constrained indoor turns, collision response at sprint speed and full walk/run/sprint/jump/landing animation quality remain untested; P01 and P05 remain partial.
+- Next: Test sprint collision on slopes and near walls; continue the open cross-region route and visual gates.
+- Git: feature checkpoint `bbbd9ba0be81a3bbf77c9acc3da72de874593b44` and uphill-evidence checkpoint `d5cff94237b006eb87ab131c58715e92da78e7aa` pushed to `origin/master`; GitHub search confirmed the latest SHA.
+
+## 2026-12-02 / Cycle 047 - Normal-spawn cross-region drive attempt
+
+- Base SHA: `4279d39ead7d775dc652a2268a2cdb729cbe0fe1`.
+- Requirements: W04, W08, E01, E02.
+- Goal: Start at the normal spawn, enter a vehicle, and test a continuous drive toward the opposite side using only gameplay controls.
+- Validation: In a fresh browser context on seed 1313034049, entered the default car with E and drove about 0.86 km using real W input, crossing from Palm Avenue into Neon Mile. The straight eastbound line left the road and stopped against a building. After selecting West Cape Fishing Village from the atlas, the route showed 6.2 km and two graph edges; subsequent real steering/reverse inputs avoided the initial obstacle but the car remained off-road and later stopped against a tree. Vehicle condition reached 30%. No teleport or dev setup was used during the route attempt. Screenshot: `artifacts/playtests/cycle-047-route-progress.png`.
+- Result and limits: W04 remains partial. The normal-spawn route did not reach the opposite side, and the current atlas route does not provide enough turn-by-turn road guidance for this manual drive. The collision sequence is a real driving obstacle, not evidence of successful road traversal. The first navigation on a clean load briefly failed to fetch `on-foot-movement.mjs`; a subsequent navigation loaded it with HTTP 200 and the playable session continued. This run does not isolate whether the initial transient was app or local-server startup behavior.
+- Next: Re-run the route by centering on mapped roads and following the atlas graph junctions; inspect vehicle recovery/collision behavior and the minimap/route presentation. Continue broader visual and terrain seam gates.
+- Git: Documentation/evidence checkpoint `5581fb3a1a1d3bde4ed89bd22bcf02e22a3945de` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## 2026-12-02 / Cycle 048 - Live GPS route on the local map
+
+- Base SHA: `92c4d7c5ddd0219cbced1dcb18fdbdbc4e723aee`.
+- Requirements: U02, W04, E01, E02.
+- Change: The local minimap now draws nearby shared regional-road centerlines and overlays the active route. It recalculates the route from the active player/vehicle position on every map update, including while the atlas is closed. The map header shows the current GPS distance and exposes the destination name as its title.
+- Validation: `npm test` passes 24/24; `node --check src/main.js` and `git diff --check` passed. In a fresh Playwright context, selected West Cape Fishing Village through the atlas, closed the atlas, then drove 143 m from the normal spawn with real E/W input. The GPS display changed from 5.4 km to 5.5 km and the route origin/line shifted while the atlas remained closed. Screenshots: `artifacts/playtests/cycle-048-gps-minimap.png`, `artifacts/playtests/cycle-048-gps-minimap-reroute.png`. Browser console: 0 errors, 0 warnings.
+- Limits: The sample shows automatic route refresh, not successful travel toward the destination. The underlying graph still lacks complete local-street turn guidance; pan/zoom and broader route acceptance remain open. U02 remains partial and W04 remains partial.
+- Next: Use the live minimap route while following streets from the normal spawn; fix any route or vehicle obstacles found. Continue open visual, seam, and traffic acceptance gates.
+- Git: Feature/evidence checkpoint `e30cbfa335f9bea9a63364008cf7e855552ced0d` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## 2026-12-02 / Cycle 049 - Road-snapped GPS routing
+
+- Base SHA: `77b38965c05947628b9a07002d0cf7fe09bfe05a`.
+- Requirements: U02, W03, W04, T01, E01, E02.
+- Change: Rebuilt the route planner around physical road geometry. It now splits road centerlines at intersections (including local streets crossing arterials), snaps origin and destination to the nearest road segments, and uses weighted shortest-path search across the resulting graph. Routes include only the short access connectors plus connected road segments; local same-region streets now participate instead of being discarded.
+- Validation: `npm test` passes 25/25. The all-destination route test samples every route segment at 25 m spacing for all 60 destinations and confirms each point lies on the shared road data. A spawn-to-West-Cape sample uses five road edges, measures 5.42 km and has a 16.54 m access connector; its routed centerline samples pass. `node --check src/world/routing.mjs`, `node --check src/main.js` and `git diff --check` passed. Playwright selected West Cape at the normal spawn and displayed the route on the minimap; after a clean reload, the app loaded with no console errors or warnings. Screenshot: `artifacts/playtests/cycle-049-road-snap-route.png`.
+- Limits: This verifies the path geometry and display, not a completed real drive. Manual driving around the first downtown turn remains error-prone; mode-specific aircraft/boat guidance and atlas pan/zoom also remain open. W04 and U02 remain partial.
+- Next: Follow the displayed road path farther using actual car input; improve junction-level guidance if the line remains ambiguous. Continue the visual, seam, traffic and mission acceptance gates.
+- Git: Feature/evidence checkpoint `ba1df8156b18a91d970680db961a86804f2ed640` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## 2026-12-02 / Cycle 050 - Turn-by-turn minimap cue
+
+- Base SHA: `97992e5b9e1cd868b377663cdf45ab7304c5494c`.
+- Requirements: U02, P05, T01, E01, E02.
+- Change: Added a concise next-step strip below the minimap. The route geometry now yields “join road” with connector distance, the next meaningful left/right turn and distance, “follow road” when no turn remains, or “arrived”. Curved samples under 36 degrees do not create false turn prompts. The cue is announced politely to assistive technology and fits the responsive minimap.
+- Validation: `npm test` passes 26/26, including join-road, left/right, straight and arrival cases. `node --check` on `src/main.js` and `src/world/routing.mjs`, and `git diff --check` passed. In a fresh Playwright run, West Cape showed `JOIN ROAD · 17 M`; real A+Shift movement moved 12.6 m, then the cue updated to `JOIN ROAD · 9 M` and `NEXT LEFT · 120 M`. Desktop and 390x844 screenshots were reviewed; the cue fits under the minimap in both. Browser console: 0 errors, 0 warnings. Evidence: `artifacts/playtests/cycle-050-gps-next-step.png`, `artifacts/playtests/cycle-050-gps-next-step-mobile.png`, `artifacts/playtests/cycle-050-gps-next-turn.png`, `artifacts/playtests/cycle-050-gps-next-turn-mobile.png`.
+- Limits: This validates instruction generation and a short local movement, not destination arrival or road-turn completion. U02 and W04 remain partial.
+- Next: Follow the guided route through the first junction with a vehicle; continue map pan/zoom, transport modes and the other open acceptance gates.
+- Git: Feature/evidence checkpoint `972fdb2ecff5fa808a3e73aed1c3725f32c46ca1` pushed to `origin/master`; GitHub API confirmed the commit.
+
+## Cycle 051 — Direct GPS guidance for air and boat travel
+
+- Base SHA: `b7faba32b4fe7485f89d81568c5765ee508a96c3`.
+- Requirements: U02, T01, E01, E02.
+- Change: Added a direct route planner for transport modes that do not follow road centerlines. Plane and boat mode now show straight-line distance guidance; on-foot and car navigation continue using the road graph and turn instructions.
+- Validation: `npm test` passes 27/27; syntax checks for `src/main.js` and `src/world/routing.mjs` and `git diff --check` pass. Browser staged the player at the airfield, entered the plane and selected West Cape. The snapshot reported `mode: plane`, 5.3 km, zero road edges and `FLY DIRECT · 5.3 KM`. The boat was then boarded with E near its dock; the snapshot reported `mode: boat`, 4.6 km, zero road edges and `BOAT DIRECT · 4.6 KM`. Console had 0 errors/warnings. Evidence: `artifacts/playtests/cycle-051-flight-direct-route.png`, `artifacts/playtests/cycle-051-boat-direct-route.png`.
 - Limits: The staged checks validate mode switching and route display, not a completed flight/boat trip or destination arrival. U02 remains partial.
 - Next: Verify direct guidance in boat mode, exercise the route through real flight movement, then continue the remaining world, transport and acceptance gates.
 - Git: Feature/evidence checkpoint `fce11e2d09d5e61e78dac408113fcc76c113f05b` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records that verified SHA.

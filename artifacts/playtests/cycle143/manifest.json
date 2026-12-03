@@ -1,0 +1,53 @@
+{
+  "cycle": 143,
+  "seed": 1313034049,
+  "region": "Neon Mile",
+  "reviewPosition": {
+    "local": [863.686, 3.0784, -743.112],
+    "camera": { "mode": "third-person", "yaw": 0, "pitch": 0.42 }
+  },
+  "render": {
+    "viewport": [1536, 768],
+    "quality": "high",
+    "weather": "sunny, dry",
+    "hour": "13:00",
+    "roadEdgeCount": 204,
+    "activeRegionalParcels": 1420,
+    "activeStreetFurniture": 414,
+    "activeGardenBedsBefore": 634,
+    "activeGardenBedsAfter": 1268,
+    "activeTrees": 11096,
+    "activeFlowerClusters": 46254,
+    "calls": 1038,
+    "triangles": 3178111,
+    "geometries": 636,
+    "textures": 20
+  },
+  "change": {
+    "commercialBedsPerEligibleParcel": 4,
+    "newStreetEdgeBedsPerEligibleParcel": 2,
+    "entryPathAndSidewalkMarginPreserved": true
+  },
+  "console": { "errors": 0, "warnings": 0 },
+  "visualAssessment": {
+    "verified": [
+      "street-edge planting beds render on Lantern Row storefront parcels",
+      "wider beds receive deterministic plant spacing and unique collision identities",
+      "existing center entry path remains clear in automated frontage checks"
+    ],
+    "remaining": [
+      "box-like building massing",
+      "bare residential frontage and turf gaps remain",
+      "new-game spawn at local (4, 120) opens on a mostly empty grass field",
+      "atlas remains loop-heavy",
+      "A13 six-view 100 m review at 1920x1080 remains outstanding"
+    ]
+  },
+  "evidence": [
+    "default-spawn-before.png",
+    "neon-mile-before.png",
+    "neon-mile-frontage-after.png",
+    "neon-mile-map-before.png"
+  ],
+  "browserHygiene": "closed isolated visual-review tab; left the pre-existing about:blank tab open"
+}

@@ -4,15 +4,19 @@ import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { blocksWalking } from '../src/world/building-collision.mjs';
 import { createStorefrontPlanters } from '../src/world/storefront-planters.mjs';
 
-test('commercial storefronts receive paired planted beds outside the entry and sidewalk paths', () => {
+test('commercial storefronts receive layered planted beds outside the entry and sidewalk paths', () => {
   const commercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
     && ['art-deco', 'midrise-commercial'].includes(parcel.kit));
   assert.ok(commercial.length >= 250, 'the denser district should preserve its planted storefront frontages');
   for (const parcel of commercial) {
     const planters = createStorefrontPlanters(parcel);
-    assert.equal(planters.length, 2, `${parcel.id} should receive a pair of frontage beds`);
+    assert.equal(planters.length, 4, `${parcel.id} should receive entry and street-edge planting beds`);
     assert.deepEqual(planters, createStorefrontPlanters(parcel));
     assert.equal(planters[0].localX, -planters[1].localX);
+    assert.equal(planters[2].localX, -planters[3].localX);
+    assert.deepEqual(planters.map(bed => bed.role), [
+      'entry-left', 'entry-right', 'street-edge-left', 'street-edge-right',
+    ]);
     for (const bed of planters) {
       const innerEdge = Math.abs(bed.localX) - bed.width / 2;
       assert.ok(innerEdge >= 1.45, `${parcel.id} bed must leave the 1.4 m center entry path clear`);
