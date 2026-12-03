@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 113 — Westbrook traffic
+
+- Added 20 road-graph cars and rounder spinning detailed traffic wheels. Setup placed the player ahead of one car; it stopped 4.65 m away and resumed after actual W moved the player clear. Reviewed `artifacts/playtests/cycle-113-westbrook-traffic.png`; tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** One car and stop scenario; junction conflicts, pedestrian interactions, takeover, turns, slope contact and performance remain open. The body model is still simple.
+
+
 ## Cycle 112 — Terrain texture coordinates
 
 - Regional terrain now receives its world-space UVs; a tileable noise texture replaces the first striped preview. Reviewed `artifacts/playtests/cycle-112-terrain-texture.png` after actual W input. Tests/build/diff pass, console 0 errors/warnings; browser closed. A short 120-frame final sample measured 16.6 ms median and 17.0 ms p95 at the Westbrook setup point.
