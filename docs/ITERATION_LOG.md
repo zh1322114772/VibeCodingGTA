@@ -6,7 +6,7 @@
 - **Change:** Cars approaching a shared graph junction yield to vehicles leaving it or to the closest competing approach, with IDs breaking equal-distance ties. Added a local debug setup for repeatable two-car testing and unit coverage of priority and release.
 - **Evidence:** Tests/build/diff pass. A controlled two-car setup at world (-1430,1110) showed car 1 decelerate and wait while car 0 passed; car 1 then resumed and crossed. Screenshot `artifacts/playtests/cycle-114-junction-yield.png` was reviewed from a clear setup viewpoint. Actual mouse drag and W input moved/rotated the player camera; console 0 errors/warnings; browser closed.
 - **Limits:** One two-car junction scenario only. This rule covers shared graph nodes, not all physical road crossings, signals, pedestrian yielding, multiple simultaneous approaches, deadlocks, smooth turns, emergency braking or on-foot car collision. Vehicle models and city detail remain simple. Vite retains a large-chunk warning.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `64a645ad037dfc6e4bb96cf5a7dac450bab480d9` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 113 — Add initial Westbrook traffic
