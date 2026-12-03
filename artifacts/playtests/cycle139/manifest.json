@@ -1,0 +1,71 @@
+{
+  "cycle": 139,
+  "baseRevision": "56ffc1a44ff283aa62b10c75f5fb2719b7f2c6bf",
+  "remoteBaseRevision": "c0732e4139af46c5fec1c964a779db76f91f2e71",
+  "playtest": {
+    "url": "http://127.0.0.1:4177/",
+    "seed": 1313034049,
+    "city": "Neon Mile",
+    "viewport": "1920x1080 CSS pixels",
+    "playerLocalPosition": {
+      "x": 1000,
+      "y": 12.538719261937766,
+      "z": -700
+    },
+    "camera": {
+      "mode": "third-person",
+      "yaw": 0,
+      "pitch": 0.19
+    },
+    "weather": "sunny/dry",
+    "hour": "13:00",
+    "visualQuality": "High"
+  },
+  "worldCounts": {
+    "buildingParcels": 3950,
+    "neonMileParcels": 456,
+    "metropolitanCoreParcels": 820,
+    "neonMileCommercialFronts": 267
+  },
+  "facadeRelief": {
+    "hubs": {
+      "downtown": 12552,
+      "neonMile": 18748
+    },
+    "totalParts": 31300,
+    "byKind": {
+      "floorBand": 18776,
+      "cornice": 2992,
+      "pier": 9532
+    }
+  },
+  "renderer": {
+    "calls": 1618,
+    "triangles": 2671178,
+    "geometries": 382,
+    "textures": 20
+  },
+  "screenshots": [
+    {
+      "path": "artifacts/playtests/cycle139/neon-mile-relief-review-1920x1080.png",
+      "role": "same-position after all-sided facade relief",
+      "bytes": 1967536,
+      "sha256": "f9b2730b74b80143a9e51101a78c8abec9084978e7dcdb27941c7b52338a2df1"
+    }
+  ],
+  "observations": [
+    "Facade bands, cornices and narrow piers are visible on exposed sides.",
+    "The broad featureless green corner gap and simple massing remain; A05/A13 stay Partial."
+  ],
+  "validation": {
+    "tests": "npm test passed, including urban-facade-relief.test.mjs",
+    "build": "npm run build passed",
+    "productionBundle": "817.78 kB; Vite retains the >500 kB advisory",
+    "diffCheck": "passed before documentation updates",
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "isolatedContext": "urban-facade-review closed; pre-existing about:blank tab left untouched"
+  }
+}

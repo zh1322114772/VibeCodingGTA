@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 139 — Urban facade relief review
+
+- **Setup:** Seed `1313034049`; Neon Mile at local `(1000, 12.539, -700)`; third-person camera; 1920×1080; High quality; sunny/dry at 13:00.
+- **Result:** Physical floor bands, cornices and vertical piers now wrap all four faces of Downtown and Neon Mile urban-core buildings. The new detailing is visible on the large side walls in the capture.
+- **Remaining visual issues:** The corner still has a broad featureless green gap; road space and nearby building masses continue to read as sparse and boxy. A05 and A13 remain Partial.
+- **Runtime:** Renderer snapshot after streaming: 1,618 calls, 2,671,178 triangles, 382 geometries and 20 textures. Browser console errors/warnings: 0/0.
+- **Evidence:** `artifacts/playtests/cycle139/neon-mile-relief-review-1920x1080.png` and its manifest.
+- **Browser hygiene:** Closed isolated review tab 1 and left the pre-existing `about:blank` tab 0 untouched.
+
 ## Cycle 124 - Palm Heights material and yard pass
 
 - Reviewed the detached-house frontage at (365, 32.68, 1270), yaw 0, pitch 0.19, medium quality, DPR 1.25, clear noon and 21:00. The day view shows shingle relief, stronger wall grain, frontage trim, gable vent, paver joints, mailbox and raised edged planting beds. The night view renders without errors; four nearby point lights were active in the snapshot, but a distinct lamp spill is not clearly visible from this camera.

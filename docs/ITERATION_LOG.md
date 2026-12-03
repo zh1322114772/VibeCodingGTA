@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 139 — four-sided physical relief on urban-core facades
+
+- **Base SHA:** `56ffc1a44ff283aa62b10c75f5fb2719b7f2c6bf` (local tree matches remote master checkpoint `c0732e4139af46c5fec1c964a779db76f91f2e71`).
+- **Change:** Downtown and Neon Mile office towers, mid-rise commercial buildings, apartments and Art Deco parcels now receive deterministic floor bands, cornices and narrow piers on all four walls. The previous detail pass only decorated the street-facing wall.
+- **Coverage:** The seed generates 31,300 relief parts across the two cores: 18,776 floor bands, 2,992 cornices and 9,532 piers (12,552 Downtown; 18,748 Neon Mile).
+- **Review:** At the same 1920×1080 High-quality Neon Mile position, the side-wall relief is visible. Large plain surfaces and the unprogrammed green corner gap remain, so A05/A13 are still Partial; this is a focused facade improvement, not a completed city-art pass.
+- **Validation:** `npm test`, `npm run build` and `git diff --check` pass. The production JS bundle is 817.78 kB and Vite retains its >500 kB advisory. Browser console errors/warnings: 0/0. The isolated Playwright review tab was closed; the pre-existing blank tab remains untouched.
+- **Evidence:** `artifacts/playtests/cycle139/neon-mile-relief-review-1920x1080.png`; its manifest records the seed, view, geometry totals and SHA-256.
+- **Git:** Automatic GitHub publishing is pending for this feature/evidence checkpoint.
+
+---
+
 ## Cycle 138 — denser Neon Mile frontages and High first-launch quality
 
 - **Base SHA:** `865a040` (Cycle 136 documentation checkpoint; Cycle 137 changes were still in the working tree).

@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createUrbanFacadeRelief } from '../src/world/urban-facade-relief.mjs';
+
+test('urban-core facade relief wraps all four walls with deterministic bands and piers', () => {
+  const parcel = {
+    id: 'parcel-v2-neon-mile-arts-10', hub: 'neon-mile', kit: 'office-tower',
+    width: 18, depth: 16, height: 28,
+  };
+  const details = createUrbanFacadeRelief(parcel);
+  assert.deepEqual(details, createUrbanFacadeRelief(parcel));
+  assert.deepEqual(new Set(details.filter(detail => detail.kind === 'cornice').map(detail => detail.yaw)),
+    new Set([0, Math.PI, Math.PI / 2, -Math.PI / 2]));
+  assert.equal(details.filter(detail => detail.kind === 'floor-band').length, 4 * 8);
+  assert.equal(details.filter(detail => detail.kind === 'pier').length, 4 * 3);
+  assert.ok(details.every(detail => detail.y >= 0 && detail.y + detail.sy / 2 <= parcel.height + .01));
+});
+
+test('facade relief is limited to Downtown and Neon Mile urban building kits', () => {
+  assert.deepEqual(createUrbanFacadeRelief({ hub: 'port-azure', kit: 'office-tower', width: 20, depth: 16, height: 30 }), []);
+  assert.deepEqual(createUrbanFacadeRelief({ hub: 'neon-mile', kit: 'detached-house', width: 12, depth: 10, height: 8 }), []);
+  assert.throws(() => createUrbanFacadeRelief({ hub: 'downtown', kit: 'apartment', width: 12, depth: 10, height: 5 }), RangeError);
+});
