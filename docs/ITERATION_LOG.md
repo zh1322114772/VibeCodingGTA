@@ -10,6 +10,7 @@
 - **Validation:** `npm test` passes all 109 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. Vite emits its existing bundle-size advisory (803.10 kB).
 - **Artifacts:** `artifacts/playtests/cycle131/neon-mile-storefront-after-1920x1080.png` (SHA-256 `cb35fba6ee647b318e57299cbce51475a3b23f1d720ac13801fa48426c212062`); `artifacts/playtests/cycle131/regional-atlas-after-1920x1080.png` (SHA-256 `6cd4b59094ed04db7c73a3ec82759b0c822ecbecc684a27e71d442356b296dad`). Viewport, counts, conditions and review are in the Cycle 131 manifest.
 - **Spec review:** Section 5.1.1 already rejects repeated grid layouts and requires city patterns to reflect neighborhood use. Added a measurable Neon Mile frontage and entrance-path gate without lowering the broader city art target.
+- **Git:** Code/evidence checkpoint `b910b333ddda85d5616892bc3da9c7a958c388a8` pushed to `origin/master` and verified with `git ls-remote`.
 
 ## Cycle 130 — detail the Neon Mile Art Deco frontage
 
