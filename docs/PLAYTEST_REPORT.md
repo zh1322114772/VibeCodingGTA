@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 141 — Neon Mile street detail review
+
+- **Setup:** Seed `1313034049`; local `(900, 7.99, -895)`; third-person yaw `0` / pitch `.42`; 1920×1080; High quality; sunny/dry at 13:00.
+- **Result:** Urban road centerline and edge patterns render, core commercial windows use closer spacing, and a chunk-streamed red hydrant renders on the sidewalk. Active streamed chunks report 373 street-furniture instances.
+- **Remaining visual issues:** The sampled block still shows broad bare asphalt, large green gaps, and simple building masses. The six-view, 100 m gap survey has not been completed; A05/A13 remain Partial.
+- **Runtime:** Renderer snapshot: 1,082 calls, 3,374,768 triangles, 646 geometries, 21 textures. Browser console errors/warnings: 0/0.
+- **Evidence:** `artifacts/playtests/cycle141/neon-mile-before.png`, `neon-mile-after.png`, `neon-mile-furniture-after.png`, and `manifest.json`.
+- **Browser hygiene:** Closed the isolated review tab and left the pre-existing `about:blank` tab untouched.
+
 ## Cycle 140 — Urban intersection review
 
 - **Setup:** Seed `1313034049`; Neon Mile at local `(1000, 12.539, -700)`; third-person yaw 0/pitch 0.19; 1920×1080; High quality; sunny/dry at 13:00.
