@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 153 — restore production city textures
+
+- **Base SHA:** `2b30095475434f74ea36fc575fc0a7f06984373e` (local Cycle152 checkpoint; remote tree matched before this change).
+- **GitHub checkpoint:** Included in the user-authorized Cycle153 commit on master, created through the GitHub API after local validation.
+- **Requirements:** B01, A13.
+- **Change:** Import asphalt, water, and Art Deco facade PNGs with Vite `?url` imports and use those generated URLs in the runtime texture loaders. Before the change, these runtime string paths received the SPA HTML fallback with HTTP 200, leaving the Art Deco overlay without an image and making production streets/water untextured.
+- **Validation:** Full `npm test` passes. `npm run build` passes at 1,000.25 kB JS (282.52 kB gzip), with the existing >500 kB advisory. The production preview serves all three hashed PNGs as `image/png`: asphalt 4,169,577 bytes, water 1,926,080 bytes, Art Deco facade 2,404,260 bytes. Browser console errors/warnings are 0/0.
+- **Review:** 1920×1080 CSS viewport, High quality, seed 1313034049, sunny 14:00 at `(871.115, 3.835, -755.529)`, camera yaw 0/pitch 0.19. The same Neon Mile facade that was black in Cycle152 now shows its coral/teal texture and window pattern. Renderer: 1,953 calls, 3,688,272 triangles, 689 geometries, 23 textures; 1,497 regional parcels across 393 chunks. The broader turf and simple shell forms remain, so A13 stays Partial.
+- **Evidence:** `artifacts/playtests/cycle153/neon-mile-restored-artdeco-1920x1080.png` (SHA-256 `18C02E7FD49A08950B2AB691C7CF9DC180F7211E0D31777CB3A780356BEA3C96`); before: `artifacts/playtests/cycle152/neon-mile-frontages-1920x1080.jpg`.
+- **Spec:** Existing texture/material and production asset expectations already cover this fix; no target was lowered or changed.
+- **Browser hygiene:** Temporary isolated review tab closed; only the pre-existing `about:blank` tab remains.
 ## Cycle 152 — give Neon Mile frontages varied public courts
 
 - **Base SHA:** Local d4dd624e343fd86dc518fe4485e8ced805e12c31; remote master 019a1743a46e96f2f6ea6e31ea25f7c7d218c605 had the same tree before this cycle.

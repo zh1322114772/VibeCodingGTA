@@ -1,0 +1,67 @@
+{
+  "cycle": 153,
+  "review": "Production preview after bundling runtime texture assets; same Neon Mile camera as Cycle152",
+  "seed": 1313034049,
+  "quality": "high",
+  "viewportCssPixels": {
+    "width": 1920,
+    "height": 1080
+  },
+  "environment": {
+    "gameTime": "14:00",
+    "weather": "sunny",
+    "temperatureC": 24
+  },
+  "playerAtCapture": {
+    "x": 871.115,
+    "y": 3.834590553596541,
+    "z": -755.529,
+    "mode": "onFoot",
+    "cameraYaw": 0,
+    "cameraPitch": 0.19
+  },
+  "renderer": {
+    "calls": 1953,
+    "triangles": 3688272,
+    "geometries": 689,
+    "textures": 23,
+    "activeChunks": 393,
+    "activeRegionalParcels": 1497
+  },
+  "assetResponses": [
+    {
+      "asset": "asphalt-C4mzkaNH.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 4169577
+    },
+    {
+      "asset": "water-DV5rgYzI.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1926080
+    },
+    {
+      "asset": "art-deco-facade-B58IU3yL.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 2404260
+    }
+  ],
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "beforeScreenshot": {
+    "path": "artifacts/playtests/cycle152/neon-mile-frontages-1920x1080.jpg",
+    "sha256": "EA2831D2E2D08C1FEF9DCD32EE8719E767BB369F8032C1CBC98067F7CDBD4284"
+  },
+  "afterScreenshot": {
+    "path": "artifacts/playtests/cycle153/neon-mile-restored-artdeco-1920x1080.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 2332291,
+    "sha256": "18C02E7FD49A08950B2AB691C7CF9DC180F7211E0D31777CB3A780356BEA3C96"
+  },
+  "observation": "The foreground Art Deco facade and nearby matching parcels render the coral/teal facade and windows after the production asset fix. Broad turf and simple shell forms remain visible."
+}
