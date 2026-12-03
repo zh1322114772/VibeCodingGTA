@@ -27,11 +27,15 @@ The art specification already calls for varied region-specific roads, detailed m
 
 Cycle 124 adds textured regional plaster and roof shingles, raised entry-bed edging, larger shrubs, house trim and gable vents to the Palm Heights frontage. Two day/night screenshots were reviewed at the spec-sized 1920x1080 viewport and committed with a hash manifest. This increases surface and entry detail, but the close view still looks low-poly, the surrounding lawn is mostly empty and the night view has no clear local lamp spill. The visual acceptance target remains unmet; the art spec already names these exact gaps, so its requirement level was not changed.
 
+Cycle 125 reviewed the regional atlas plus Palm Heights and Downtown street views at 1920×1080. The atlas keeps distinct patterns: winding Palm Heights streets, Golden Valley farm loops, Westbrook cul-de-sacs and the Redstone desert spiral; the downtown grid is intentional. Added 5,424 deterministic roadside trees at varied 17–21 m spacing, moved their planting strip beyond the sidewalk, added small instanced mulch and stone tree pits, softened the flowering-tree palette and enabled shadows for nearby high-detail trees. Regional ground now has finer color/bump variation, asphalt texture and concrete sidewalk slabs with world-planar UVs. Evidence in `artifacts/playtests/cycle-125-manifest.json` includes the atlas, matched before/after Palm Heights views and a Downtown sample. `npm test`, `npm run build`, syntax checks and `git diff --check` pass; a fresh browser review had no console errors or warnings.
+
+The atlas patterns and street edge improved, but the street capture still shows broad open lawns and simple box-massed homes. The night pass and more varied block-level facade/landscape density remain open, so A05/A06 are still Partial. The existing specification already requires detailed region-specific massing, grounded landscaping, street furniture and day/night review; no requirement change was needed.
+
 ## Next quality slice
 
 1. Continue the Palm Heights slice by replacing broad box massing with profiled house shells, recessed doors/windows, roof intersections and textured facade materials; verify collision and grade transitions.
-2. Finish the street edge with textured/paver paths, curb and driveway transitions, crossings, street trees, signs and furniture while preserving walking and vehicle clearance.
-3. Review multiple streets from pedestrian and vehicle height in daylight and at night. Fix visible ground contact, roof/house intersections, repeated facades, empty lots and road-edge gaps before applying the kit elsewhere.
+2. Add curb and driveway transitions, crossings, signs, benches and local lamp spill; landscape the open Palm Heights lawns with region-appropriate grouped beds while preserving walking and vehicle clearance.
+3. Replace broad box massing with profiled house shells and varied facade/roof combinations. Review multiple streets from pedestrian and vehicle height in daylight and at night; fix ground contact, roof intersections, empty lots and road-edge gaps before applying the kit elsewhere.
 4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05 Partial until those views meet the visual target.
 
 Do not claim a high-quality city from map counts, a successful build, or one screenshot.
