@@ -1,0 +1,74 @@
+{
+  "cycle": 145,
+  "title": "Downtown and Neon Mile rooftop equipment",
+  "seed": 1313034049,
+  "screenshot": "rooftop-facing-street.jpg",
+  "screenshotSHA256": "509FBC43A2DA3F5B4FBC6A6327A7A3DE5C83A0C0972A2DA741FA62A0B6355CBB",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "quality": "high",
+  "weather": "sunny, dry",
+  "hour": 13,
+  "player": {
+    "mode": "onFoot",
+    "position": [950, 6.875, -380],
+    "camera": {
+      "firstPerson": true,
+      "yaw": 2.98,
+      "pitch": -0.05
+    }
+  },
+  "rooftopEquipment": {
+    "eligible": 324,
+    "equipped": 266,
+    "share": 0.821,
+    "byDistrict": {
+      "downtown": {
+        "eligible": 107,
+        "equipped": 96,
+        "share": 0.897
+      },
+      "neon-mile": {
+        "eligible": 217,
+        "equipped": 170,
+        "share": 0.783
+      }
+    },
+    "families": [
+      "antenna masts and crossbars",
+      "mechanical housings, vents and louvers",
+      "raised water tanks",
+      "rooftop pergolas"
+    ],
+    "clearance": "Every part stays inside its parcel and the existing roof silhouette allowance."
+  },
+  "runtime": {
+    "activeChunks": 395,
+    "activeRegionalParcels": 1555,
+    "activeStreetFurniture": 414,
+    "activeGardenBeds": 1268,
+    "rendererCalls": 1578,
+    "triangles": 3296425,
+    "geometries": 617,
+    "textures": 20,
+    "pixelRatio": 1.75,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmBuild": "pass; 833.96 kB JavaScript bundle with Vite's >500 kB advisory",
+    "gitDiffCheck": "pass"
+  },
+  "visualReview": {
+    "observation": "The street has mixed facade colors, relief, sidewalks and lane markings, but long plain wall stretches and open setbacks remain. Rooftop equipment is subtle from this ground-level view.",
+    "requirements": {
+      "A05": "partial",
+      "A13": "partial"
+    },
+    "specChanged": false,
+    "reason": "The existing specification already requires visibly varied rooflines, high-detail streets and district-scale visual review."
+  }
+}
