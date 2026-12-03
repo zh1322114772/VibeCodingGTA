@@ -6,7 +6,7 @@
 - **Change:** Added terrain-following paths from eligible road-facing Westbrook entrances to sidewalk edges. Paths are skipped near detected junctions or when their sampled centerline crosses a road; chunk eviction disposes their generated geometry.
 - **Evidence:** The setup view at the Cycle 100 street shows a paved path connecting a house entry to the sidewalk in `artifacts/playtests/cycle-101-westbrook-entry-paths.png`, visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
 - **Limits:** One view does not establish all path connections. Width, slopes, buildings, vegetation, curb transitions, junction gaps, actual-input walking and streaming performance remain unverified. These paths are an initial visual connection, not a complete pedestrian network.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `6d060f6e809be66b6c4c6b5c076fa6f24e441fed` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 100 — Add initial Westbrook sidewalks
 
