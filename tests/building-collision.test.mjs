@@ -43,6 +43,24 @@ test('residential collision volumes rotate with their visible geometry', () => {
   assert.equal(blocksWalking(b, 58, 30, .48), true);
 });
 
+test('rotated commercial parcels keep their storefront sidewalk and camera clear', () => {
+  const angle = Math.PI * .72;
+  const width = 30.6, depth = 20.3;
+  const building = { id: 'parcel-v2-neon-test', kit: 'art-deco', x: 880, z: -375,
+    width, depth, w: 36.9, d: 32.5, h: 19, y: 2.8, rotation: angle };
+  const sidewalkDistance = depth / 2 + 3.2 + 1.075;
+  const sidewalk = { x: building.x + Math.sin(angle) * sidewalkDistance,
+    z: building.z + Math.cos(angle) * sidewalkDistance };
+  assert.equal(blocksWalking(building, sidewalk.x, sidewalk.z, .48), false);
+  assert.equal(blocksWalking(building, building.x, building.z, .48), true);
+
+  const anchor = { x: sidewalk.x, y: 4, z: sidewalk.z };
+  const cameraDistance = sidewalkDistance + 8.4;
+  const desired = { x: building.x + Math.sin(angle) * cameraDistance, y: 8,
+    z: building.z + Math.cos(angle) * cameraDistance };
+  assert.equal(resolveCameraObstruction(anchor, desired, () => 0, [building]).fraction, 1);
+});
+
 test('other building collision retains its existing axis-aligned behavior', () => {
   const b = { id: 'legacy', x: 0, z: 0, w: 10, d: 20 };
   assert.equal(blocksWalking(b, 5.2, 0, .3), true);

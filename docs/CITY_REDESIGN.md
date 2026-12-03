@@ -4,13 +4,13 @@
 
 The December 3, 2026 atlas comparison confirms the generated square street patches are gone from Palm Heights, Golden Valley, Redstone, San Amaro Airfield and Starfish Key. Those regions now have different contour, field-lane, wash-loop, airport-circulation and shoreline-drive plans. Pinewood, Silver Lake, West Cape and Northern Range also have named local routes. The legacy downtown grid remains intentionally distinct.
 
-The shared road graph has 147 edges totaling 182.9 km. Ten regional hubs generate 3,130 deterministic parcels from street frontage. Regional sidewalks follow the same sampled centerlines in Palm Heights, Redstone, Starfish Key and West Cape; route planning, atlas display and road collision continue to use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.
+The shared road graph has 196 edges totaling 212.4 km. Ten regional hubs generate 3,768 deterministic parcels, including 638 across Downtown, Neon Mile and Port Azure. Regional sidewalks follow sampled centerlines; route planning, atlas display and road collision use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.
 
-Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. The close views still show boxy buildings and sparse street frontage. The user-requested high-quality GTA-like visual target has not been met.
+Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. The Cycle 118 close views show boxy buildings and sparse frontage; Cycle 131 adds a denser Neon Mile storefront sample, but simple building silhouettes and broader visual acceptance remain open. The user-requested high-quality GTA-like visual target has not been met.
 
 Cycle 118 also corrected the on-foot lateral basis: at camera yaw 0, a live A hold moved x by -0.0396 m and D moved x by +0.0396 m over 0.9 seconds. Three movement-direction regression tests pass. The Playwright preview produced about 1.28 frames/second in a 1.56 second sample, so movement speed and sustained performance remain open; that automation sample is not a hardware performance result.
 
-The existing `docs/spec/02-world-and-art.md` already requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Its acceptance target does not need to be lowered or rewritten.
+The existing `docs/spec/02-world-and-art.md` requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Cycle 131 adds a measurable Neon Mile frontage gate while keeping the broader art target unchanged.
 
 Cycle 119 adds foundations on level lots, supported commercial awnings, stepped Art Deco/office crowns, and roof silhouette clearance; gabled roofs use a thinner inset deck. Automated tests and the production build pass, but this renderer pass has not been visually reviewed in a browser. Building bodies are still mostly box-massed and the A05 gate remains open.
 
@@ -65,6 +65,14 @@ Evidence: `artifacts/playtests/cycle129/manifest.json` includes the 1920×1080 a
 `npm test` passes 51 world-grid checks plus the remaining road, control, gameplay, collision, and traffic suites. `npm run build`, `node --check src/main.js`, and `git diff --check` pass. The 1920×1080 medium-quality browser review logged no console errors or warnings; no sustained frame-time result was measured. The spec's art targets remain unchanged; this cycle adds the ground-support regression criterion to prevent the city from regressing to floating or water-covered streets.
 
 Verified checkpoint `c2ba0d1` was pushed successfully to `origin/master` without rewriting remote history.
+
+## Cycle 131 — denser Neon Mile frontage and walkable storefront access
+
+Neon Mile street-front parcels now use 36 m frontage intervals instead of 46 m, wider commercial footprints, and road-class-aware placement. Facade distance is measured from the road centerline using the source road width, the 2.15 m sidewalk and actual parcel depth. All 274 generated Neon Mile parcels leave a 3.2 m gap from sidewalk outer edge to facade and receive paving from entrance to sidewalk. Seven candidates without a road-clear entry path were omitted. Rotated rectangle checks prevent buildings overlapping as footprints fill more of each block.
+
+The live sidewalk review also exposed that renderer collision bounds used the rotated parcel's axis-aligned envelope, blocking the player and camera beside diagonal storefront walls. Generated buildings now collide on their visible rotated footprints; pedestrian spawn clearance uses the same shape. An actual W hold moved 1.57 m toward the entrance in 0.6 s after the fix. The regional atlas retains a compact Downtown commercial grid amid mixed urban, coastal, rural and terrain-driven road plans. The storefront view still shows simple massing and limited sidewalk dressing, so A05/A06 remain Partial.
+
+Evidence: `artifacts/playtests/cycle131/neon-mile-storefront-after-1920x1080.png` and `regional-atlas-after-1920x1080.png`; the manifest records seed, viewport, conditions, positions, counts and hashes. The added 5.1.1 frontage gate requires at least 250 deterministic Neon Mile parcels and a facade no more than 6 m behind the sidewalk edge on at least 70% of ordinary frontages, with clear paved entries and intentional public spaces for larger gaps. All 274 current parcels meet the distance limit. `npm test` passes 109 cases, the production build and syntax/diff checks pass, the browser console has 0 errors/warnings and Playwright closes with no tabs. The Vite bundle-size advisory remains. Automatic GitHub push verification is recorded in the Iteration Log after publication.
 
 ## Cycle 130 — textured Art Deco frontage
 

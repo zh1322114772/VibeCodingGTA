@@ -1,0 +1,82 @@
+{
+  "cycle": 131,
+  "title": "Compact Neon Mile storefront frontage",
+  "baseSha": "9abe6d6",
+  "seed": 1313034049,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "quality": "high"
+  },
+  "conditions": {
+    "time": "12:00 PM",
+    "weather": "sunny",
+    "browser": "Playwright"
+  },
+  "streetView": {
+    "region": "Neon Mile",
+    "position": {
+      "x": 885.903069514088,
+      "y": 3.2236341883695045,
+      "z": -388.264011967656
+    },
+    "cameraYawRadians": 5.916,
+    "actualInput": {
+      "key": "W",
+      "heldSeconds": 0.6,
+      "deltaMeters": {
+        "x": -0.5628324290411229,
+        "z": 1.4633142061820763,
+        "distance": 1.5678229521201081
+      }
+    }
+  },
+  "worldCounts": {
+    "allParcels": 3768,
+    "neonMileParcels": 274,
+    "downtownParcels": 292,
+    "portAzureParcels": 72,
+    "metropolitanParcels": 638,
+    "metropolitanFootprintOverlaps": 0,
+    "neonMileEntryPaths": 274
+  },
+  "frontageGapMeters": {
+    "minimum": 3.199999999999999,
+    "maximum": 3.2000000000000015,
+    "withinSixMeters": 274,
+    "total": 274
+  },
+  "validation": {
+    "npmTestCases": 109,
+    "npmTestPasses": 109,
+    "productionBuild": "pass",
+    "productionBundleKb": 803.10,
+    "viteBundleAdvisory": true,
+    "syntaxChecks": "pass",
+    "gitDiffCheck": "pass",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "playwrightTabsAfterClose": 0,
+    "performanceSoakMeasured": false
+  },
+  "artifacts": [
+    {
+      "file": "neon-mile-storefront-after-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2158929,
+      "sha256": "cb35fba6ee647b318e57299cbce51475a3b23f1d720ac13801fa48426c212062"
+    },
+    {
+      "file": "regional-atlas-after-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 383583,
+      "sha256": "6cd4b59094ed04db7c73a3ec82759b0c822ecbecc684a27e71d442356b296dad"
+    }
+  ],
+  "review": {
+    "observed": "Neon Mile shows denser road-front Art Deco parcels, a short paved entrance and clear sidewalk after rotated collision volumes are applied. Every retained storefront has a road-width-cleared entry path. The regional atlas keeps the Downtown grid localized and shows curved or branching plans in other districts.",
+    "remaining": "The high-quality city target is not met. Simple building silhouettes, limited storefront and sidewalk detail, and broader region-by-region street-level visual acceptance remain open."
+  }
+}

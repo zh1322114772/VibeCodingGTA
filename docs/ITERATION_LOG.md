@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 131 — compact Neon Mile storefront frontage
+
+- **Base SHA:** `9abe6d6` (Cycle 130 documentation checkpoint).
+- **Requirements:** A05, A06, T01, E01, E02.
+- **Change:** Tighten Neon Mile road-derived frontage spacing from 46 m to 36 m and widen generated commercial parcels to fill most of each interval. Derive each lot setback from its source road width, sidewalk width and actual building depth, leaving a consistent 3.2 m paved forecourt gap. Add rotated rectangle overlap checks for parcel placement. Use the visible rotated footprint for generated building collision and pedestrian placement; this fixes false collisions that had stopped a player on the sidewalk in front of an angled facade.
+- **Results:** 274 Neon Mile parcels (up from 224), 638 metropolitan parcels total and 3,768 generated parcels. All 274 generated storefront facades sit 3.2 m behind the sidewalk outer edge; seven candidates without a road-clear entry path were omitted. Metropolitan parcel footprint overlap checks find zero overlaps. The atlas keeps the Downtown grid local to its core and shows the mixed urban and regional patterns. Every retained entrance has a paved route to the sidewalk that clears each road class width. The close screenshot shows the shorter storefront setback, connected entrance paving and walkable sidewalk. Building silhouettes and street-level dressing still need a larger art pass; A05/A06 remain Partial.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Storefront view at local (885.90, 3.22, -388.26), camera yaw 5.916 rad. Actual W input moved 1.57 m in 0.6 s toward the entrance after the collision fix. Console errors/warnings: 0/0. Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 109 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. Vite emits its existing bundle-size advisory (803.10 kB).
+- **Artifacts:** `artifacts/playtests/cycle131/neon-mile-storefront-after-1920x1080.png` (SHA-256 `cb35fba6ee647b318e57299cbce51475a3b23f1d720ac13801fa48426c212062`); `artifacts/playtests/cycle131/regional-atlas-after-1920x1080.png` (SHA-256 `6cd4b59094ed04db7c73a3ec82759b0c822ecbecc684a27e71d442356b296dad`). Viewport, counts, conditions and review are in the Cycle 131 manifest.
+- **Spec review:** Section 5.1.1 already rejects repeated grid layouts and requires city patterns to reflect neighborhood use. Added a measurable Neon Mile frontage and entrance-path gate without lowering the broader city art target.
+
 ## Cycle 130 — detail the Neon Mile Art Deco frontage
 
 - **Base SHA:** `97cc27d` (Cycle 129 metropolitan streets and terrain support).

@@ -1,5 +1,6 @@
 import { WORLD_MANIFEST, ROAD_EDGES, isWorldLand, isWorldRoad, worldToLegacy } from './manifest.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
+import { isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
 
 export const BUILDING_HUBS = Object.freeze([
   Object.freeze({ id: 'downtown', center: [1000, 1300], developmentRadii: [850, 780], style: 'urban', kits: ['office-tower', 'midrise-commercial', 'midrise-commercial', 'apartment', 'art-deco'] }),
@@ -56,6 +57,37 @@ function stableSeed(seed, text) {
   return hash >>> 0;
 }
 
+export function parcelFootprintsOverlap(first, second) {
+  const [firstX, firstZ] = first.center, [secondX, secondZ] = second.center;
+  if (![firstX, firstZ, secondX, secondZ, first.width, first.depth, first.rotation, second.width, second.depth, second.rotation].every(Number.isFinite)
+      || first.width <= 0 || first.depth <= 0 || second.width <= 0 || second.depth <= 0) {
+    throw new RangeError('Parcel footprints need finite centers, dimensions, and rotations');
+  }
+
+  // Parcel centers use world coordinates while the renderer reflects world Z
+  // and keeps the legacy parcel rotation. Negating that angle expresses the
+  // visible rectangles in the unreflected world frame for this overlap test.
+  const firstAngle = -first.rotation, secondAngle = -second.rotation;
+  const axes = [
+    [Math.cos(firstAngle), Math.sin(firstAngle)],
+    [-Math.sin(firstAngle), Math.cos(firstAngle)],
+    [Math.cos(secondAngle), Math.sin(secondAngle)],
+    [-Math.sin(secondAngle), Math.cos(secondAngle)],
+  ];
+  const dx = secondX - firstX, dz = secondZ - firstZ;
+  for (const [axisX, axisZ] of axes) {
+    const separation = Math.abs(dx * axisX + dz * axisZ);
+    const firstWidthAxis = Math.abs(Math.cos(firstAngle) * axisX + Math.sin(firstAngle) * axisZ);
+    const firstDepthAxis = Math.abs(-Math.sin(firstAngle) * axisX + Math.cos(firstAngle) * axisZ);
+    const secondWidthAxis = Math.abs(Math.cos(secondAngle) * axisX + Math.sin(secondAngle) * axisZ);
+    const secondDepthAxis = Math.abs(-Math.sin(secondAngle) * axisX + Math.cos(secondAngle) * axisZ);
+    const reach = firstWidthAxis * first.width / 2 + firstDepthAxis * first.depth / 2
+      + secondWidthAxis * second.width / 2 + secondDepthAxis * second.depth / 2;
+    if (separation >= reach - 1e-7) return false;
+  }
+  return true;
+}
+
 function inLegacyCore(x, z) {
   const local = worldToLegacy(x, z);
   return local.x >= -850 && local.x <= 850 && local.z >= -1100 && local.z <= 1100;
@@ -87,7 +119,7 @@ function westbrookLots() {
 
 const FRONTAGE_SPACING = Object.freeze({
   downtown: 48,
-  'neon-mile': 46,
+  'neon-mile': 36,
   'port-azure': 72,
   'palm-heights': 28,
   'golden-valley': 108,
@@ -102,7 +134,7 @@ const FRONTAGE_SPACING = Object.freeze({
 
 const FRONTAGE_SETBACK = Object.freeze({
   downtown: 25,
-  'neon-mile': 28,
+  'neon-mile': 23,
   'port-azure': 34,
   'palm-heights': 22,
   'golden-valley': 54,
@@ -137,19 +169,37 @@ function districtLots(hub) {
       const t = (distance - segment.start) / segment.length;
       const nx = -segment.dz / segment.length, nz = segment.dx / segment.length;
       for (const side of [-1, 1]) {
-        const x = segment.ax + segment.dx * t + nx * setback * side;
-        const z = segment.az + segment.dz * t + nz * setback * side;
+        const roadAnchor = [segment.ax + segment.dx * t, segment.az + segment.dz * t];
+        const offsetNormal = [nx * side, nz * side];
+        const x = roadAnchor[0] + offsetNormal[0] * setback;
+        const z = roadAnchor[1] + offsetNormal[1] * setback;
         const rotation = Math.atan2(-nx * side, nz * side);
-        lots.push({ x, z, rotation, source: `${road.id}-${slot}-${side}` });
+        lots.push({ x, z, rotation, source: `${road.id}-${slot}-${side}`, roadId: road.id, roadAnchor, offsetNormal });
       }
     }
   }
   return lots;
 }
 
+function hasClearNeonMileEntry(candidate, frontageSetback, depth, sourceRoad) {
+  const start = depth / 2 + .12;
+  const end = frontageSetback - (roadHalfWidth(sourceRoad) + 2.15);
+  if (end <= start) return false;
+  for (let distance = start; distance < end; distance += 1) {
+    const setback = frontageSetback - distance;
+    const x = candidate.roadAnchor[0] + candidate.offsetNormal[0] * setback;
+    const z = candidate.roadAnchor[1] + candidate.offsetNormal[1] * setback;
+    if (!isRoadCorridorClear(ROAD_EDGES, x, z, .5)) return false;
+  }
+  const x = candidate.roadAnchor[0] + candidate.offsetNormal[0] * (frontageSetback - end);
+  const z = candidate.roadAnchor[1] + candidate.offsetNormal[1] * (frontageSetback - end);
+  return isRoadCorridorClear(ROAD_EDGES, x, z, .5);
+}
+
 export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
   const parcels = [];
   const occupiedCells = new Map();
+  const roadsById = new Map(ROAD_EDGES.map(edge => [edge.id, edge]));
   const spacing = 50;
   const cellSize = spacing;
   const extent = 975;
@@ -161,28 +211,45 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
     for (const candidate of candidates) {
         const width = hub.id === 'palm-heights' ? 13 + random() * 7
           : hub.id === 'downtown' ? 19 + random() * 9
-            : hub.id === 'neon-mile' ? 21 + random() * 9
+            : hub.id === 'neon-mile' ? 29 + random() * 5
               : hub.id === 'port-azure' ? 24 + random() * 14 : 15 + random() * 8;
         const depth = hub.id === 'palm-heights' ? 14 + random() * 6
           : hub.id === 'downtown' ? 18 + random() * 8
-            : hub.id === 'neon-mile' ? 20 + random() * 8
+            : hub.id === 'neon-mile' ? 18 + random() * 8
               : hub.id === 'port-azure' ? 20 + random() * 12 : 15 + random() * 8;
-        const x = candidate.x;
-        const z = candidate.z;
-        const exclusionRadius = Math.max(width, depth) / 2 + 8;
+        const sourceRoad = candidate.roadId ? roadsById.get(candidate.roadId) : null;
+        if (hub.id === 'neon-mile' && (!sourceRoad || !candidate.roadAnchor || !candidate.offsetNormal)) {
+          throw new Error(`Neon Mile lot ${candidate.source} needs a source road frame`);
+        }
+        const frontageSetback = hub.id === 'neon-mile'
+          ? roadHalfWidth(sourceRoad) + 2.15 + 3.2 + depth / 2
+          : hub.id === 'westbrook' ? 24 : (FRONTAGE_SETBACK[hub.id] ?? 30);
+        const x = hub.id === 'neon-mile' ? candidate.roadAnchor[0] + candidate.offsetNormal[0] * frontageSetback : candidate.x;
+        const z = hub.id === 'neon-mile' ? candidate.roadAnchor[1] + candidate.offsetNormal[1] * frontageSetback : candidate.z;
+        const exclusionRadius = hub.id === 'neon-mile'
+          ? depth / 2 + roadHalfWidth(sourceRoad) + 0.5
+          : Math.max(width, depth) / 2 + 8;
         const replacesLegacyCity = ['downtown', 'neon-mile', 'port-azure'].includes(hub.id);
         if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius) || (!replacesLegacyCity && inLegacyCore(x, z))) continue;
         const cellX = Math.floor(x / cellSize);
         const cellZ = Math.floor(z / cellSize);
         const radius = Math.hypot(width, depth) / 2;
+        const proposedParcel = { center: [x, z], width, depth, rotation: candidate.rotation };
+        const neighborRange = hub.id === 'neon-mile' ? 2 : 1;
         let overlapsParcel = false;
-        for (let dz = -1; dz <= 1 && !overlapsParcel; dz += 1) {
-          for (let dx = -1; dx <= 1 && !overlapsParcel; dx += 1) {
+        for (let dz = -neighborRange; dz <= neighborRange && !overlapsParcel; dz += 1) {
+          for (let dx = -neighborRange; dx <= neighborRange && !overlapsParcel; dx += 1) {
             const neighbors = occupiedCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
-            overlapsParcel = neighbors.some(other => Math.hypot(x - other.x, z - other.z) < radius + other.radius);
+            overlapsParcel = neighbors.some(other => hub.id === 'neon-mile'
+              ? parcelFootprintsOverlap(proposedParcel, other)
+              : Math.hypot(x - other.x, z - other.z) < radius + other.radius);
           }
         }
         if (overlapsParcel) continue;
+        if (hub.id === 'neon-mile' && !hasClearNeonMileEntry(candidate, frontageSetback, depth, sourceRoad)) {
+          random(); // Keep later palette choices stable when a corner lot has no safe entry path.
+          continue;
+        }
         const palette = Math.floor(random() * 5);
         const localIndex = lotIndex++;
         const kit = hub.kits[(localIndex + palette) % hub.kits.length];
@@ -195,7 +262,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           style: hub.style,
           kit,
           center: Object.freeze([x, z]),
-          frontageSetback: hub.id === 'westbrook' ? 24 : (FRONTAGE_SETBACK[hub.id] ?? 30),
+          frontageSetback,
           frontageWidth: hub.id === 'westbrook' ? 42 : (FRONTAGE_SPACING[hub.id] ?? 60),
           width,
           depth,
@@ -207,7 +274,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         }));
         const key = `${cellX},${cellZ}`;
         const cell = occupiedCells.get(key) ?? [];
-        cell.push({ x, z, radius });
+        cell.push({ x, z, center: [x, z], width, depth, rotation: candidate.rotation, radius });
         occupiedCells.set(key, cell);
     }
   }

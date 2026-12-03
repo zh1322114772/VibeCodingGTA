@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels } from '../src/world/buildings.mjs';
+import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap } from '../src/world/buildings.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
 import { REGIONS, ROAD_EDGES, isWorldLand } from '../src/world/manifest.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
 import { roadLengthMeters } from '../src/world/roads.mjs';
+import { isRoadCorridorClear, roadHalfWidth } from '../src/world/road-surface.mjs';
 
 function pointAlong(points, fraction) {
   const lengths = points.slice(1).map((point, i) => Math.hypot(point[0] - points[i][0], point[1] - points[i][1]));
@@ -102,6 +103,63 @@ test('the central city has a connected mixed-grain street plan and distinct urba
   assert.ok(BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub)).length >= 500,
     'the metropolitan core needs dense frontage across its distinct districts');
 });
+
+test('Neon Mile has compact, tightly packed storefront frontages without overlapping buildings', () => {
+  const neonMile = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile');
+  const metro = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub));
+  const roadsById = new Map(ROAD_EDGES.map(edge => [edge.id, edge]));
+  assert.ok(neonMile.length >= 250, 'Neon Mile should read as a dense urban district');
+
+  for (const parcel of neonMile) {
+    const road = [...roadsById.values()].find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
+    assert.ok(road, `${parcel.id} should retain its street-derived identity`);
+    assert.ok(parcel.width >= 29 && parcel.width < 34, `${parcel.id} should fill most of its frontage interval`);
+    assert.ok(parcel.depth >= 18 && parcel.depth < 26, `${parcel.id} should keep a compact urban footprint`);
+    const sidewalkToFacade = parcel.frontageSetback - parcel.depth / 2 - (roadHalfWidth(road) + 2.15);
+    assert.ok(Math.abs(sidewalkToFacade - 3.2) < 1e-6, `${parcel.id} should leave a deliberate 3.2 m storefront forecourt`);
+    const start = parcel.depth / 2 + .12, end = parcel.frontageSetback - (roadHalfWidth(road) + 2.15);
+    for (let distance = start; distance <= end; distance += 1) {
+      const x = parcel.center[0] + Math.sin(parcel.rotation) * distance;
+      const z = parcel.center[1] - Math.cos(parcel.rotation) * distance;
+      assert.equal(isRoadCorridorClear(ROAD_EDGES, x, z, .5), true,
+        `${parcel.id} entry paving must reach the sidewalk outside every road corridor`);
+    }
+    const endX = parcel.center[0] + Math.sin(parcel.rotation) * end;
+    const endZ = parcel.center[1] - Math.cos(parcel.rotation) * end;
+    assert.equal(isRoadCorridorClear(ROAD_EDGES, endX, endZ, .5), true,
+      `${parcel.id} entry paving must meet the sidewalk outside every road corridor`);
+  }
+
+  for (let first = 0; first < metro.length; first += 1) {
+    for (let second = first + 1; second < metro.length; second += 1) {
+      assert.equal(parcelFootprintsOverlap(metro[first], metro[second]), false,
+        `${metro[first].id} must not overlap ${metro[second].id}`);
+    }
+  }
+});
+
+test('road corridor clearance uses each road class width', () => {
+  const roads = [
+    { id: 'wide-boulevard', roadClass: 'boulevard', points: [[0, 0], [0, 20]] },
+    { id: 'narrow-local', kind: 'local', points: [[20, 0], [20, 20]] },
+  ];
+  assert.equal(isRoadCorridorClear(roads, 8, 10, .5), false);
+  assert.equal(isRoadCorridorClear(roads, 17, 10, .5), false);
+  assert.equal(isRoadCorridorClear(roads, 15.6, 10, .5), true);
+  assert.throws(() => isRoadCorridorClear(roads, 0, 0, -1), RangeError);
+});
+
+test('parcel footprint overlap follows rotated rectangles instead of conservative circles', () => {
+  const first = { center: [0, 0], width: 32, depth: 20, rotation: 0 };
+  assert.equal(parcelFootprintsOverlap(first, { ...first, center: [34, 0] }), false);
+  assert.equal(parcelFootprintsOverlap(first, { ...first, center: [31, 0] }), true);
+  const angle = Math.PI / 4;
+  const second = { ...first, rotation: angle };
+  const widthAxis = [-Math.sin(angle), Math.cos(angle)];
+  assert.equal(parcelFootprintsOverlap(second, { ...second, center: [34 * widthAxis[0], 34 * widthAxis[1]] }), false);
+  assert.throws(() => parcelFootprintsOverlap(first, { ...first, width: 0 }), RangeError);
+});
+
 test('each regional street joins the shared route graph from its named district center', () => {
   for (const region of REGIONS) {
     const roads = ROAD_EDGES.filter(edge => edge.from === region.id && edge.kind === 'local');

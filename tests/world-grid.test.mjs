@@ -4,7 +4,8 @@ import './save-system.test.mjs';
 import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
 import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, hasRenderableWorldTerrain, isLegacyGroundWorldArea, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
-import { BUILDING_PARCELS, generateBuildingParcels, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
+import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
 import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../src/world/routing.mjs';
@@ -303,7 +304,11 @@ test('seeded regional building parcels exceed the footprint target and avoid roa
   assert.deepEqual(generateBuildingParcels(), BUILDING_PARCELS);
   assert.ok(BUILDING_PARCELS.every(parcel => {
     const [x, z] = parcel.center;
-    return isWorldLand(x, z) && !isWorldRoad(x, z, Math.max(parcel.width, parcel.depth) / 2 + 8);
+    const road = ROAD_EDGES.find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
+    const roadBuffer = parcel.hub === 'neon-mile'
+      ? parcel.depth / 2 + roadHalfWidth(road) + 0.5
+      : Math.max(parcel.width, parcel.depth) / 2 + 8;
+    return isWorldLand(x, z) && !isWorldRoad(x, z, roadBuffer);
   }));
   const occupiedCells = new Map();
   for (const parcel of BUILDING_PARCELS) {
@@ -311,15 +316,18 @@ test('seeded regional building parcels exceed the footprint target and avoid roa
     const cellX = Math.floor(x / 50);
     const cellZ = Math.floor(z / 50);
     const radius = Math.hypot(parcel.width, parcel.depth) / 2;
-    for (let dz = -1; dz <= 1; dz += 1) {
-      for (let dx = -1; dx <= 1; dx += 1) {
+    const neighborRange = parcel.hub === 'neon-mile' ? 2 : 1;
+    for (let dz = -neighborRange; dz <= neighborRange; dz += 1) {
+      for (let dx = -neighborRange; dx <= neighborRange; dx += 1) {
         const neighbors = occupiedCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
-        assert.ok(neighbors.every(other => Math.hypot(x - other.x, z - other.z) >= radius + other.radius), `${parcel.id} overlaps another parcel`);
+        assert.ok(neighbors.every(other => parcel.hub === 'neon-mile'
+          ? !parcelFootprintsOverlap(parcel, other)
+          : Math.hypot(x - other.x, z - other.z) >= radius + other.radius), `${parcel.id} overlaps another parcel`);
       }
     }
     const key = `${cellX},${cellZ}`;
     const cell = occupiedCells.get(key) ?? [];
-    cell.push({ x, z, radius });
+    cell.push({ x, z, center: [x, z], width: parcel.width, depth: parcel.depth, rotation: parcel.rotation, radius });
     occupiedCells.set(key, cell);
   }
 });

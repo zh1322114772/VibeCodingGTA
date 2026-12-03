@@ -1,10 +1,13 @@
 import { residentialHouseLayout } from './residential-architecture.mjs';
 
-// Match the generated collision volumes to each visible residential mass.
+// Match generated parcel collision volumes to the building footprints shown by the renderer.
 export function buildingCollisionVolumes(building) {
-  if (!(building.id?.startsWith('parcel-v2-') && building.kit === 'detached-house'))
+  if (!(building.id?.startsWith('parcel-v2-')))
     return [{ x: building.x, z: building.z, w: building.w, d: building.d,
       y: building.y, h: building.h, rotation: 0 }];
+  if (building.kit !== 'detached-house')
+    return [{ x: building.x, z: building.z, w: building.width, d: building.depth,
+      y: building.y, h: building.h, rotation: building.rotation }];
   const layout = residentialHouseLayout(building);
   const cos = Math.cos(building.rotation), sin = Math.sin(building.rotation);
   const volume = (x, z, width, depth, height) => ({
