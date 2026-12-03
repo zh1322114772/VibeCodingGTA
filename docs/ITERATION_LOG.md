@@ -3,6 +3,7 @@
 ## Cycle 152 — give Neon Mile frontages varied public courts
 
 - **Base SHA:** Local d4dd624e343fd86dc518fe4485e8ced805e12c31; remote master 019a1743a46e96f2f6ea6e31ea25f7c7d218c605 had the same tree before this cycle.
+- **GitHub checkpoint:** Feature/evidence commit d5d045a00fa5a91a4d2c1f14b727ae9a6db6ea4f is on remote master. GitHub tree a165299ef09d714001a2fd4d3aded922c7726575 matches the local feature tree.
 - **Requirements:** A05, A13.
 - **Change:** Replace the single tiled terrace treatment with three deterministic palettes and paving patterns: limestone ashlar, terracotta running bond and coral shell grid. Apply public courts to all office towers/apartments and to a deterministic 77.6% of commercial fronts; keep the remaining commercial setbacks planted. Vertex-tinted paving is chunk-owned, joints stagger on running-bond courts, and all courts preserve the centered entry path.
 - **Coverage:** 498 of 579 Neon Mile urban parcels receive a planned court (86.0%); this includes all 217 office-tower/apartment parcels and 281 of 362 Art Deco/mid-rise commercial parcels. Counts by pattern: 172 limestone, 165 terracotta and 161 coral-shell. The remaining 81 commercial parcels retain planted open setbacks.
