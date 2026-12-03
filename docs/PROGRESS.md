@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 117 replaces detailed traffic boxes with shaped bodies, sloped glazing and trim using shared merged geometry. One setup car stopped for the player and resumed after W; screenshot `artifacts/playtests/cycle-117-traffic-coachwork.png` reviewed. Tests/build/diff pass, console 0 errors/warnings. Vehicle diversity, proxy appearance, night lights, contact and performance remain open.
+
+
 - Cycle 116 blends Westbrook traffic lane offset and heading after junctions; a 90-degree unit test and one controlled shallow visual turn passed, with a maximum 0.17 m position step in 223 frames. Screenshot `artifacts/playtests/cycle-116-traffic-turn.png` reviewed; tests/build/diff pass, console 0 errors/warnings. Sharp turns, U-turns, road clearance and vehicle collision remain open.
 
 

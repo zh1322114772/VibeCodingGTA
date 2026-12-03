@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 117 — Detailed traffic car shape
+
+- Detailed traffic cars have a shaped body, sloped glazing, roof, bumpers, mirrors and pillars. A setup car stopped 4.65 m from the player and resumed after actual W; `artifacts/playtests/cycle-117-traffic-coachwork.png` reviewed. Tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** One car sampled. The shape is still stylized and shared; proxy cars, other scales, night lights, contact and performance remain open.
+
+
 ## Cycle 116 — Traffic turn transitions
 
 - Lane offset and visible heading blend over seven meters after a graph node. A 90-degree continuity unit test passes; one controlled shallow turn showed at most 0.17 m position step across 223 sampled frames, with the other car yielding and later resuming. Reviewed `artifacts/playtests/cycle-116-traffic-turn.png`; tests/build/diff pass, console 0 errors/warnings; browser closed.

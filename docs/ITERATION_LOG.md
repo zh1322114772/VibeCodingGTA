@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 117 — Shape detailed traffic cars
+
+- **Base SHA:** `9d06091`; **requirements:** recognizable vehicle body panels, glazing and detail.
+- **Change:** Replace the detailed traffic car box and rectangular cabin with a shaped hood/body, sloped glazing, roof, bumpers, mirrors and window pillars. Shared merged geometries keep detail grouped; existing round wheels and lights remain.
+- **Evidence:** A setup placed the player ahead of a moving car; it stopped 4.65 m away and resumed after actual W input. `artifacts/playtests/cycle-117-traffic-coachwork.png` was visually reviewed after lowering lights that initially sat too high. Tests/build/diff pass; console 0 errors/warnings; browser closed. One sample reported 1,379 calls and 814,313 triangles.
+- **Limits:** The silhouette remains stylized and all detailed traffic cars share the same base shape. Only one car, time of day and road position were visually sampled; other scales, brake lamps, wheel contact, damage, interiors and sustained performance remain unverified. Proxy cars remain boxes. Vite retains its large-chunk warning.
+- **Git:** Feature/evidence checkpoint pending.
+
+
 ## Cycle 116 — Smooth traffic lane transitions
 
 - **Base SHA:** `3caf3bb`; **requirements:** traffic turn behavior and motion quality.
