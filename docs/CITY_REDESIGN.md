@@ -31,9 +31,11 @@ Cycle 125 reviewed the regional atlas plus Palm Heights and Downtown street view
 
 The atlas patterns and street edge improved, but the street capture still shows broad open lawns and simple box-massed homes. The night pass and more varied block-level facade/landscape density remain open, so A05/A06 are still Partial. The existing specification already requires detailed region-specific massing, grounded landscaping, street furniture and day/night review; no requirement change was needed.
 
+Cycle 126 begins the building-shell slice with a reusable extruded facade body that has softly profiled edges instead of sharp box geometry. The matched Downtown capture is in `artifacts/playtests/cycle-126-manifest.json`; build, tests and browser console checks pass. The change is subtle at street distance, and the sampled buildings still read as box masses. A06 remains Partial; region-specific silhouette changes, facade depth and stronger yard dressing remain necessary.
+
 ## Next quality slice
 
-1. Continue the Palm Heights slice by replacing broad box massing with profiled house shells, recessed doors/windows, roof intersections and textured facade materials; verify collision and grade transitions.
+1. Extend the profiled shell into region-specific building silhouettes, deeper facade and roof assemblies; verify collision and grade transitions.
 2. Add curb and driveway transitions, crossings, signs, benches and local lamp spill; landscape the open Palm Heights lawns with region-appropriate grouped beds while preserving walking and vehicle clearance.
 3. Replace broad box massing with profiled house shells and varied facade/roof combinations. Review multiple streets from pedestrian and vehicle height in daylight and at night; fix ground contact, roof intersections, empty lots and road-edge gaps before applying the kit elsewhere.
 4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05 Partial until those views meet the visual target.
