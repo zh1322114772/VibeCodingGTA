@@ -16,10 +16,18 @@ Cycle 119 adds foundations on level lots, supported commercial awnings, stepped 
 
 Cycle 120 classifies paved ribbon widths and reduces the road-to-ground offset. The Golden Valley four-way hub and a point 25 m south were reviewed at 1920×1080, seed 1313034049, medium quality, sunny/noon. The ribbons meet without an obvious visible gap at the sample site, while the four-way pavement union still dominates the center-camera view and road shoulders are abrupt. Evidence: `artifacts/playtests/cycle-120-golden-valley-junction-1920x1080.png`, `cycle-120-golden-valley-road-width-approach-1920x1080.png` and `cycle-120-manifest.json`. No all-region grounding result is claimed.
 
+
+Cycle 121 added sidewalk streetlights at 48 m spacing with land, junction, road and obstruction filters. Cycle 122 replaced Golden Valley’s straight agricultural lanes with irregular loops and connectors. It also made regional building, landmark and vegetation positions sample the blended terrain height used by player grounding and camera collision.
+
+Cycle 123 replaces Palm Heights’ seven nested contour rings with 24 varied hillside routes. Its atlas now shows a connected network of curved estate roads and short branches rather than a repeated oval pattern. To retain the minimum footprint target while reducing oversized homes, Palm Heights now has 629 parcels with 13–20 m wide and 14–20 m deep footprints; 65.7% are detached houses. The shared graph has 147 road edges and 182.9 km, with 3,080 generated regional parcels.
+
+Day/night and atlas evidence: `artifacts/playtests/cycle-123-palm-heights-atlas-1920x1080.png`, `cycle-123-palm-heights-house-front-day-1920x1080.png`, `cycle-123-palm-heights-house-night-1920x1080.png`, plus Cycle 121/122 evidence in `cycle-123-manifest.json`. The close view verifies street-front windows, a bay window, porch canopy and posts. The atlas is less regular but its center remains visually busy. The house still has simple box-based massing/materials and the entry walk is plain; this pass is not high-quality-art acceptance.
+
+The art specification already calls for varied region-specific roads, detailed massing/facades, grounded landscaping and 1920×1080 day/night review. No target change is needed; A05/A06 remain Partial.
 ## Next quality slice
 
-1. Choose one walkable urban neighborhood and replace the remaining box-dominated building silhouettes with authored, region-specific house, apartment and shop profiles. Detail foundations, roof intersections, entrances, facade depth and material variation.
-2. Complete the street experience there with continuous sidewalks, curb transitions, crossings, driveways, street trees, signs and furniture while preserving walking and vehicle clearance.
+1. Continue the Palm Heights slice by replacing broad box massing with profiled house shells, recessed doors/windows, roof intersections and textured facade materials; verify collision and grade transitions.
+2. Finish the street edge with textured/paver paths, curb and driveway transitions, crossings, street trees, signs and furniture while preserving walking and vehicle clearance.
 3. Review multiple streets from pedestrian and vehicle height in daylight and at night. Fix visible ground contact, roof/house intersections, repeated facades, empty lots and road-edge gaps before applying the kit elsewhere.
 4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05 Partial until those views meet the visual target.
 

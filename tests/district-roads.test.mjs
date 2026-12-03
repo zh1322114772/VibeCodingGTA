@@ -46,6 +46,45 @@ test('pedestrian sidewalks are authored only on the urban district streets that 
   }
 });
 
+test('Golden Valley uses winding field loops and branching lanes instead of a rectangular farm grid', () => {
+  const roads = DISTRICT_ROADS.filter(edge => edge.from === 'golden-valley');
+  const directions = new Set();
+  let nearAxisSegments = 0;
+  let segmentCount = 0;
+  for (const edge of roads) {
+    for (let i = 1; i < edge.points.length; i += 1) {
+      const [ax, az] = edge.points[i - 1], [bx, bz] = edge.points[i];
+      let angle = Math.atan2(bz - az, bx - ax) % Math.PI;
+      if (angle < 0) angle += Math.PI;
+      directions.add(Math.round(angle / Math.PI * 16) % 16);
+      if (angle < Math.PI / 12 || angle > Math.PI - Math.PI / 12 || Math.abs(angle - Math.PI / 2) < Math.PI / 12) nearAxisSegments += 1;
+      segmentCount += 1;
+    }
+  }
+  assert.ok(roads.length >= 40, 'farm roads should make a connected field network');
+  assert.ok(directions.size >= 12, 'the layout should bend through a broad range of directions');
+  assert.ok(nearAxisSegments / segmentCount < 0.42, 'farm roads should not be dominated by straight grid lines');
+});
+
+test('Palm Heights uses irregular hillside streets instead of concentric contour rings', () => {
+  const roads = DISTRICT_ROADS.filter(edge => edge.from === 'palm-heights');
+  const directions = new Set();
+  let nearAxisSegments = 0, segmentCount = 0;
+  assert.ok(roads.length >= 18);
+  assert.ok(roads.every(edge => !edge.id.includes('contour-')));
+  for (const edge of roads) {
+    for (let i = 1; i < edge.points.length; i += 1) {
+      const [ax, az] = edge.points[i - 1], [bx, bz] = edge.points[i];
+      let angle = Math.atan2(bz - az, bx - ax) % Math.PI;
+      if (angle < 0) angle += Math.PI;
+      directions.add(Math.round(angle / Math.PI * 18) % 18);
+      if (angle < Math.PI / 12 || angle > Math.PI - Math.PI / 12 || Math.abs(angle - Math.PI / 2) < Math.PI / 12) nearAxisSegments += 1;
+      segmentCount += 1;
+    }
+  }
+  assert.ok(directions.size >= 14, 'streets should follow several hillside directions');
+  assert.ok(nearAxisSegments / segmentCount < 0.48, 'streets should not form a rectilinear pattern');
+});
 test('each regional street joins the shared route graph from its named district center', () => {
   for (const region of REGIONS) {
     const roads = ROAD_EDGES.filter(edge => edge.from === region.id && edge.kind === 'local');
@@ -89,4 +128,13 @@ test('district buildings are seeded road-front parcels across the regional settl
 
   const hubs = new Set(BUILDING_PARCELS.map(parcel => parcel.hub));
   for (const hub of BUILDING_HUBS) assert.ok(hubs.has(hub.id), `${hub.id} needs buildings along its local network`);
+
+  const palmHeights = BUILDING_PARCELS.filter(parcel => parcel.hub === 'palm-heights');
+  assert.ok(palmHeights.filter(parcel => parcel.kit === 'detached-house').length / palmHeights.length >= 0.55,
+    'Palm Heights should read as a residential hillside neighborhood');
+  const homes = palmHeights.filter(parcel => parcel.kit === 'detached-house');
+  assert.ok(homes.every(parcel => parcel.width >= 13 && parcel.width < 20 && parcel.depth >= 14 && parcel.depth < 20),
+    'Palm Heights houses should keep a human-scale hillside footprint');
+  assert.ok(palmHeights.some(parcel => parcel.kit === 'apartment') && palmHeights.some(parcel => parcel.kit === 'resort'),
+    'Palm Heights should retain some denser and resort buildings');
 });

@@ -46,32 +46,120 @@ function contourNeighborhood(region, center, radii, zScale, phase, spokeIndices)
   return [...rings, ...spokeRoads(region, center, rings, spokeIndices, 'ridge-connector')];
 }
 
+
+function curvedRoad(id, region, controls, stepsPerSpan = 5) {
+  const points = [];
+  for (let segment = 0; segment < controls.length - 1; segment += 1) {
+    const p0 = controls[Math.max(0, segment - 1)];
+    const p1 = controls[segment];
+    const p2 = controls[segment + 1];
+    const p3 = controls[Math.min(controls.length - 1, segment + 2)];
+    for (let step = 0; step < stepsPerSpan; step += 1) {
+      const t = step / stepsPerSpan, t2 = t * t, t3 = t2 * t;
+      const sample = axis => 0.5 * ((2 * p1[axis]) + (-p0[axis] + p2[axis]) * t
+        + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2
+        + (-p0[axis] + 3 * p1[axis] - 3 * p2[axis] + p3[axis]) * t3);
+      points.push([sample(0), sample(1)]);
+    }
+  }
+  points.push(controls.at(-1));
+  return road(id, region, points);
+}
+
+function palmHeightsRoads() {
+  const region = 'palm-heights';
+  return [
+    curvedRoad('vista-ridge-drive', region, [
+      [1300, 200], [1200, 40], [1080, -140], [900, -290], [650, -360],
+      [420, -200], [360, 80], [500, 360], [730, 580], [1040, 700],
+      [1380, 700], [1680, 610], [1920, 430], [2100, 160], [2060, -100],
+      [1840, -320], [1550, -430], [1360, -340], [1300, 200],
+    ], 5),
+    curvedRoad('west-canyon-crescent', region, [
+      [650, -360], [750, -230], [910, -180], [1020, -40], [970, 120],
+      [790, 150], [640, 40], [650, -360],
+    ], 6),
+    curvedRoad('west-view-terrace', region, [
+      [500, 360], [460, 190], [520, 10], [650, -70], [790, 150], [970, 120],
+    ], 6),
+    curvedRoad('north-estates-loop', region, [
+      [1550, -430], [1370, -260], [1230, -170], [1270, -5], [1400, 45],
+      [1530, -40], [1640, -210], [1550, -430],
+    ], 6),
+    curvedRoad('east-overlook-loop', region, [
+      [1920, 430], [1810, 270], [1870, 80], [2030, -10], [2130, 140],
+      [2100, 320], [1920, 430],
+    ], 6),
+    curvedRoad('south-terrace-loop', region, [
+      [1040, 700], [900, 520], [940, 330], [1110, 260], [1260, 330],
+      [1350, 500], [1220, 640], [1040, 700],
+    ], 6),
+    curvedRoad('terrace-park-loop', region, [
+      [790, 150], [860, 270], [980, 250], [1110, 260], [1260, 330],
+      [1110, 430], [930, 390], [790, 150],
+    ], 6),
+    curvedRoad('east-estates-loop', region, [
+      [1810, 270], [1670, 180], [1640, -30], [1760, -170], [1930, -190],
+      [2030, -10], [1870, 80], [1810, 270],
+    ], 6),
+    curvedRoad('ridge-access-west', region, [[650, -360], [540, -260], [470, -90], [520, 10]], 6),
+    curvedRoad('ridge-access-center', region, [[1020, -40], [1160, 35], [1300, 200], [1400, 45]], 6),
+    curvedRoad('ridge-access-east', region, [[1680, 610], [1770, 470], [1810, 270], [1920, 430]], 6),
+    curvedRoad('overlook-court-west', region, [[730, 580], [610, 670], [500, 620], [460, 500]], 6),
+    curvedRoad('palmetto-drive-north', region, [[900, -290], [890, -450], [1030, -510], [1220, -450], [1360, -340]], 6),
+    curvedRoad('ridge-view-spur', region, [[1680, 610], [1770, 760], [1930, 820], [2070, 740], [2100, 560]], 6),
+    curvedRoad('community-drive-south', region, [[1260, 330], [1420, 360], [1560, 460], [1620, 590], [1680, 610]], 6),
+    curvedRoad('canopy-lane', region, [[940, 330], [800, 390], [690, 300], [650, 180], [790, 150]], 6),
+    curvedRoad('north-hillside-drive', region, [[420, -200], [320, -340], [280, -470], [390, -560], [560, -540], [650, -360]], 7),
+    curvedRoad('southern-overlook-drive', region, [[730, 580], [760, 730], [930, 850], [1150, 870], [1320, 790], [1380, 700]], 7),
+    curvedRoad('canopy-cross-street', region, [[970, 120], [1120, 190], [1110, 260], [980, 250]], 7),
+    curvedRoad('west-garden-avenue', region, [[360, 80], [300, 210], [340, 380], [500, 500], [730, 580]], 7),
+    curvedRoad('west-hillside-loop', region, [[360, 80], [330, -110], [470, -250], [650, -360]], 7),
+    curvedRoad('north-saddle-estates', region, [[1550, -430], [1650, -550], [1830, -610], [2020, -500], [2060, -320], [1840, -320]], 7),
+    curvedRoad('south-estates-lane', region, [[730, 580], [820, 730], [1010, 800], [1190, 840], [1380, 790], [1380, 700]], 7),
+    curvedRoad('south-ridge-connection', region, [[1260, 330], [1120, 450], [1050, 580], [1040, 700]], 7),
+  ];
+}
+
 function goldenValleyRoads() {
   const region = 'golden-valley';
   const center = [-3000, -400];
-  const offsets = [-820, -540, -260, 0, 300, 600, 850];
-  const pointAt = (lane, t) => {
-    const phase = lane === 3 ? 0 : lane * 0.61;
-    const x = center[0] - 1020 + 2040 * t;
-    const z = center[1] + offsets[lane]
-      + 42 * Math.sin(Math.PI * 2 * t + phase)
-      + 18 * Math.sin(Math.PI * 4 * t - phase * 0.4);
-    return [x, z];
-  };
-  const roads = [];
-  const laneCount = 100;
-  for (let lane = 0; lane < offsets.length; lane += 1) {
-    roads.push(road(`field-lane-${String(lane + 1).padStart(2, '0')}`, region,
-      Array.from({ length: laneCount + 1 }, (_, i) => pointAt(lane, i / laneCount))));
-  }
-  const accessPositions = [0.12, 0.32, 0.52, 0.72, 0.92];
-  for (let lane = 0; lane < offsets.length - 1; lane += 1) {
-    accessPositions.forEach((t, index) => {
-      const t2 = Math.max(0.05, Math.min(0.95, t + (index % 2 ? -0.045 : 0.045)));
-      const a = pointAt(lane, t), b = pointAt(lane + 1, t2);
-      const middle = [(a[0] + b[0]) / 2 + (index % 2 ? -42 : 42), (a[1] + b[1]) / 2];
-      roads.push(road(`field-access-${lane + 1}-${index + 1}`, region, [a, middle, b]));
-    });
+  const rings = [
+    ellipseRoad('farmstead-loop', region, [-3000, -400], 210, 145,
+      { segments: 36, phase: 0.24, roughness: 0.13, eccentricity: 0.12 }),
+    ellipseRoad('orchard-loop-west', region, [-3060, -410], 450, 300,
+      { segments: 40, phase: 0.88, roughness: 0.12, eccentricity: 0.13 }),
+    ellipseRoad('irrigation-loop-north', region, [-2970, -330], 700, 465,
+      { segments: 44, phase: 1.57, roughness: 0.11, eccentricity: 0.14 }),
+    ellipseRoad('harvest-loop-south', region, [-3100, -470], 930, 610,
+      { segments: 48, phase: 2.21, roughness: 0.105, eccentricity: 0.15 }),
+    ellipseRoad('outer-field-lane', region, [-2960, -335], 1160, 760,
+      { segments: 52, phase: 2.83, roughness: 0.095, eccentricity: 0.16 }),
+  ];
+  const roads = [...rings];
+  const spokeCount = 8;
+  const wrap = (index, segmentCount) => (index % segmentCount + segmentCount) % segmentCount;
+
+  for (let spoke = 0; spoke < spokeCount; spoke += 1) {
+    const angle = Math.PI * 2 * spoke / spokeCount + (spoke % 2 ? 0.06 : -0.035);
+    const firstRingSegments = rings[0].points.length - 1;
+    const firstPoint = rings[0].points[wrap(Math.round(angle / (Math.PI * 2) * firstRingSegments), firstRingSegments)];
+    roads.push(road(`farmstead-approach-${String(spoke + 1).padStart(2, '0')}`, region, [center, firstPoint]));
+
+    for (let ringIndex = 0; ringIndex < rings.length - 1; ringIndex += 1) {
+      const from = rings[ringIndex], to = rings[ringIndex + 1];
+      const fromSegments = from.points.length - 1, toSegments = to.points.length - 1;
+      const phase = angle + ringIndex * 0.085;
+      const drift = [0.13, -0.09, 0.17, -0.12, 0.08, -0.16, 0.1, -0.06][spoke];
+      const fromPoint = from.points[wrap(Math.round(phase / (Math.PI * 2) * fromSegments), fromSegments)];
+      const toPoint = to.points[wrap(Math.round((phase + drift) / (Math.PI * 2) * toSegments), toSegments)];
+      const dx = toPoint[0] - fromPoint[0], dz = toPoint[1] - fromPoint[1];
+      const bend = (spoke % 2 ? -1 : 1) * (34 + ringIndex * 9);
+      const middle = [(fromPoint[0] + toPoint[0]) / 2 - dz / Math.hypot(dx, dz) * bend,
+        (fromPoint[1] + toPoint[1]) / 2 + dx / Math.hypot(dx, dz) * bend];
+      roads.push(road(`orchard-connector-${ringIndex + 1}-${String(spoke + 1).padStart(2, '0')}`,
+        region, [fromPoint, middle, toPoint]));
+    }
   }
   return roads;
 }
@@ -182,7 +270,7 @@ function westCapeRoads() {
 }
 
 export const DISTRICT_ROADS = Object.freeze([
-  ...contourNeighborhood('palm-heights', [1300, 200], [150, 285, 430, 585, 745, 895, 1040], 0.72, 0.25, [0, 6, 13, 20, 27, 34]),
+  ...palmHeightsRoads(),
   ...goldenValleyRoads(),
   ...redstoneRoads(),
   ...airportRoads(),

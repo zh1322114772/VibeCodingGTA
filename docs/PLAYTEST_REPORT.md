@@ -1,5 +1,21 @@
 # Playtest report
 
+## Cycle 123 — Palm Heights atlas and house-front review
+
+- At seed 1313034049, 1920×1080, medium quality, pixel ratio 1, I compared the old nested-loop atlas with the 24-road Palm Heights plan. The new streets are irregular, connected and readable as hillside routes, but their tight central loops still make the district busy. The route graph reports 147 edges and 182.9 km; seeded building generation reports 3,080 parcels.
+- At local position (365, 32.68, 1270), yaw 0/pitch 0.19, the daylight view shows the street-facing windows, bay, porch canopy and posts. The clear 21:00 view confirms day/night rendering but still reads as a simple low-detail house with a large untextured walkway. Four nearby point lights are active; nearest pole is 9.53 m away. Console: 0 errors, 0 warnings; browser closed with no tabs.
+- `npm test` passes 93 cases, build and diff check pass. See `cycle-123-palm-heights-atlas-1920x1080.png`, `cycle-123-palm-heights-house-front-day-1920x1080.png`, `cycle-123-palm-heights-house-night-1920x1080.png` and `cycle-123-manifest.json`.
+- **Limits:** This does not clear A05/A06. Palm Heights’ layout and home front improved, but building forms/materials, ground detail, street props and all-region visual review remain well below the spec target.
+
+## Cycle 122 — Golden Valley road topology and regional ground placement
+
+- Golden Valley’s former parallel lanes became uneven field loops and connectors. Regional building, landmark and vegetation placements now sample the same blended height used by walking and camera collision. The resulting atlas is less grid-like; street-level quality remains low.
+- **Limits:** One region and selected Palm Heights parcels were reviewed. No universal no-float claim; road shoulders, facade complexity and A05/A06 remain open.
+
+## Cycle 121 — Sidewalk streetlight day/night sample
+
+- Added 48 m sidewalk-light spacing with land, junction, road and obstruction filters. Palm Heights day/night views and the full atlas were captured. The current 21:00 sample activates four nearby point lights; the closest pole is 9.53 m away.
+- **Limits:** Visible spill and pole placement still need review in every district; no A06 acceptance is claimed.
 ## Cycle 120 — Golden Valley road width and contact
 
 - Replaced the implicit 15 m half-width for untyped roads with explicit class widths: local/farm links 7.6 m total, ordinary connectors 8.4 m, ring roads 9.2 m, truck route 10.4 m, and bridges 9.6 m. Reduced regional road lift from 0.08 m to 0.035 m and lane-marking lift to 0.02 m above pavement/deck.

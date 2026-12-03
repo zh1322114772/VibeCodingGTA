@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createJunctionClearance } from '../src/world/road-markings.mjs';
 import { BRIDGE_MARKING_LIFT, BRIDGE_DECK_OFFSET, ROAD_MARKING_LIFT, ROAD_SURFACE_LIFT, roadHalfWidth } from '../src/world/road-surface.mjs';
+import { generateSidewalkStreetlights } from '../src/world/street-furniture.mjs';
 
 test('junction clearance detects same-grade roads and ignores bridges and the road itself', () => {
   const east = { id: 'east', points: [[-50, 0], [50, 0]] };
@@ -25,4 +26,29 @@ test('regional road ribbons use lane-scale widths by road class', () => {
   assert.ok(ROAD_SURFACE_LIFT < 0.05, 'paved road should follow terrain closely');
   assert.ok(ROAD_MARKING_LIFT > ROAD_SURFACE_LIFT && ROAD_MARKING_LIFT - ROAD_SURFACE_LIFT < 0.03);
   assert.ok(BRIDGE_MARKING_LIFT < 0.03, `lane markings should sit close to the ${BRIDGE_DECK_OFFSET} m bridge deck`);
+});
+
+test('streetlights follow sidewalk roads at stable spacing and clear junctions and obstructions', () => {
+  const roads = [
+    { id: 'palm-contour', kind: 'local', sidewalk: true, points: [[0, 0], [60, 0], [120, 0]] },
+    { id: 'local-westbrook-main', kind: 'local', points: [[0, 20], [120, 20]] },
+    { id: 'farm-track', kind: 'local', points: [[0, 40], [120, 40]] },
+    { id: 'bridge-sidewalk', kind: 'local', sidewalk: true, bridge: true, points: [[0, 60], [120, 60]] },
+  ];
+  const options = {
+    spacing: 40,
+    roadHalfWidth: () => 3.8,
+    nearJunction: (_edge, x) => x === 60,
+    isLand: (_x, z) => z < 25,
+    isClear: (_x, _z, edge, _station, side) => !(edge.id === 'palm-contour' && side === -1),
+  };
+  const sites = generateSidewalkStreetlights(roads, options);
+  assert.equal(sites.length, 6);
+  assert.ok(sites.every(site => site.edgeId !== 'farm-track' && site.edgeId !== 'bridge-sidewalk'));
+  assert.ok(sites.every(site => site.station !== 60));
+  assert.equal(new Set(sites.map(site => site.id)).size, sites.length);
+  for (const site of sites) {
+    const centerlineZ = site.edgeId === 'palm-contour' ? 0 : 20;
+    assert.ok(Math.abs(Math.abs(site.z - centerlineZ) - 4.95) < 1e-9);
+  }
 });

@@ -1,0 +1,79 @@
+{
+  "seed": 1313034049,
+  "browserConsole": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "scenes": [
+    {
+      "sha256": "3591ABD6BB908F48DF7409D84B11F6074334663FDA87794A1950644316F62FC0",
+      "view": "Before Palm Heights redesign",
+      "region": "World atlas",
+      "file": "cycle-121-world-atlas-streetlight-review.png"
+    },
+    {
+      "sha256": "774285190214F175014EDA934ADF2254181BA2D7E7746C2142CA45290F1F2541",
+      "view": "Sidewalk day",
+      "region": "Palm Heights",
+      "file": "cycle-121-palm-heights-sidewalk-day-1920x1080.png"
+    },
+    {
+      "sha256": "182CB390AA2B34C54A4EE951D4B5179E2C691A7E99B68DD0DBF6E597AA59142E",
+      "view": "Sidewalk night",
+      "region": "Palm Heights",
+      "file": "cycle-121-palm-heights-sidewalk-night-1920x1080.png"
+    },
+    {
+      "sha256": "BCB32B90532A4878B47D415818C2F00D68E8BBEC27899442F5D98C9BDED9FFC4",
+      "view": "Organic road plan atlas",
+      "region": "Golden Valley",
+      "file": "cycle-122-golden-valley-atlas-after.png"
+    },
+    {
+      "sha256": "D95787684ECBD2B75A12A63CCE7656F81FD19B915ACF576E3858E8916E2E97C5",
+      "view": "House grounding day",
+      "region": "Palm Heights",
+      "file": "cycle-122-palm-heights-house-grounded-day-1920x1080.png"
+    },
+    {
+      "sha256": "98155923EE91FEBE9C4C4F57DB39FD05B24A8F203C16F78C17767048923F266D",
+      "view": "Streetlight night sample",
+      "region": "Palm Heights",
+      "file": "cycle-122-palm-heights-streetlight-night-1920x1080.png"
+    },
+    {
+      "sha256": "F751E74930D1DBA636427C00E61336D6C06963B5A7642D9D75020B790AAA692C",
+      "view": "Redesigned district atlas",
+      "region": "Palm Heights",
+      "file": "cycle-123-palm-heights-atlas-1920x1080.png"
+    },
+    {
+      "sha256": "63DF40AD39E01DB196AB93BA6B1A7ADBDE9DE72DC3122DCC8F09B2CE9FA11627",
+      "view": "Street-facing house day; local position [365,32.68,1270], yaw 0, pitch 0.19",
+      "region": "Palm Heights",
+      "file": "cycle-123-palm-heights-house-front-day-1920x1080.png"
+    },
+    {
+      "sha256": "418F240F36B93785B75DA6EC2930228249C131276EA8717CA0904871B4860F53",
+      "view": "Street-facing house night, 21:00, clear",
+      "region": "Palm Heights",
+      "file": "cycle-123-palm-heights-house-night-1920x1080.png"
+    }
+  ],
+  "quality": "medium",
+  "shadows": true,
+  "project": "VibeCodingGTA — Neon Coast",
+  "cycle": 123,
+  "world": {
+    "buildingParcels": 3080,
+    "roadEdges": 147,
+    "roadLengthKm": 182.9,
+    "palmHeightsDetachedHouseShare": 0.6566,
+    "palmHeightsParcels": 629
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "pixelRatio": 1
+  }
+}

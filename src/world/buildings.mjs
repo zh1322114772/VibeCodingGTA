@@ -3,7 +3,7 @@ import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 
 export const BUILDING_HUBS = Object.freeze([
   Object.freeze({ id: 'westbrook', center: [-1600, 1000], developmentRadii: [950, 950], style: 'suburban', kits: ['detached-house', 'apartment'] }),
-  Object.freeze({ id: 'palm-heights', center: [1300, 200], developmentRadii: [950, 850], style: 'suburban', kits: ['resort', 'midrise-commercial'] }),
+  Object.freeze({ id: 'palm-heights', center: [1300, 200], developmentRadii: [950, 850], style: 'suburban', kits: ['detached-house', 'detached-house', 'detached-house', 'detached-house', 'apartment', 'resort'] }),
   Object.freeze({ id: 'golden-valley', center: [-3000, -400], developmentRadii: [800, 700], style: 'farm', kits: ['rural', 'rural', 'rural', 'midrise-commercial'] }),
   Object.freeze({ id: 'redstone', center: [-3400, -2600], developmentRadii: [800, 700], style: 'desert', kits: ['art-deco', 'resort'] }),
   Object.freeze({ id: 'san-amaro-airfield', center: [2400, -900], developmentRadii: [800, 900], style: 'industrial', kits: ['industrial', 'industrial', 'office-tower'] }),
@@ -83,7 +83,7 @@ function westbrookLots() {
 }
 
 const FRONTAGE_SPACING = Object.freeze({
-  'palm-heights': 38,
+  'palm-heights': 28,
   'golden-valley': 108,
   redstone: 43,
   'san-amaro-airfield': 74,
@@ -95,7 +95,7 @@ const FRONTAGE_SPACING = Object.freeze({
 });
 
 const FRONTAGE_SETBACK = Object.freeze({
-  'palm-heights': 30,
+  'palm-heights': 28,
   'golden-valley': 54,
   redstone: 34,
   'san-amaro-airfield': 48,
@@ -150,8 +150,8 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
     let lotIndex = 0;
     const candidates = hub.id === 'westbrook' ? westbrookLots() : districtLots(hub);
     for (const candidate of candidates) {
-        const width = 15 + random() * 8;
-        const depth = 15 + random() * 8;
+        const width = hub.id === 'palm-heights' ? 13 + random() * 7 : 15 + random() * 8;
+        const depth = hub.id === 'palm-heights' ? 14 + random() * 6 : 15 + random() * 8;
         const x = candidate.x;
         const z = candidate.z;
         const exclusionRadius = Math.max(width, depth) / 2 + 8;

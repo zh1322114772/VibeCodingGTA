@@ -1,5 +1,27 @@
 # Playtest Iteration Log
 
+## Cycle 123 — Redesign Palm Heights and detail street-facing homes
+
+- **Change:** Replace the repeated concentric contour roads with 24 named, curved hillside streets and connecting estate drives. Palm Heights parcel frontage is 28 m; detached houses use 13–20 m by 14–20 m footprints. Put windows on the street-facing front wing and add a porch canopy, supports and a roof ridge cap.
+- **Evidence:** Atlas changed from nested ovals to uneven residential loops and branches. Palm Heights generates 629 parcels, 65.7% detached houses; all districts generate 3,080 parcels. World roads total 182.9 km across 147 edges. Day and 21:00 clear 1920×1080 street views reviewed. `npm test` passes 93 cases; production build and `git diff --check` pass; browser console 0 errors/warnings; browser closed.
+- **Limits:** The new atlas reads less like a grid but the Palm Heights network is visually busy. The close street view still shows simple wall/ground materials and limited street furnishing; no high-quality-art acceptance is claimed. All-region road contact, house collisions, performance soak and A05 remain open. The existing art spec already sets the intended higher quality; no spec target was lowered.
+- **Evidence manifest:** `artifacts/playtests/cycle-123-manifest.json`.
+- **Git:** Checkpoint pending publication.
+
+
+## Cycle 122 — Break the Golden Valley road grid and align regional placement
+
+- **Change:** Rebuild Golden Valley around irregular farmstead/orchard/irrigation/harvest/field routes and curved connectors. Use the blended terrain height for regional buildings, landmarks and vegetation, matching the player’s ground surface. Keep Palm Heights weighted toward detached houses.
+- **Evidence:** 1920×1080 Golden Valley atlas and Palm Heights day/night views reviewed. Tests and build passed during this pass; the later Cycle 123 suite passes 93 cases and the current world retains 182.9 km/3,080 parcels.
+- **Limits:** The close house view remained box-dominated and the previous Palm street system was too regularly nested. Grounding and road joins are sampled rather than accepted across all regions; A05/A06 remain Partial.
+
+
+## Cycle 121 — Add sidewalk streetlights
+
+- **Change:** Place seeded collision-clear streetlights beside sidewalk streets at 48 m intervals; pool four nearby point lights and use emissive lamps for the rest.
+- **Evidence:** Palm Heights street and atlas views captured in daylight and at night. Cycle 123 nighttime runtime reported four active local lights and the nearest pole 9.53 m from the player. Current console has 0 errors/warnings.
+- **Limits:** One nearby configuration does not clear per-region placement, visible light spill, all road contacts, performance or A06.
+
 ## Cycle 120 — Narrow and ground regional roads
 
 - **Base SHA:** `58e022b`; **requirements:** W03, W06, A06.
