@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 114 — Junction yielding
+
+- Added a closest-approach right-of-way rule for shared Westbrook graph junctions. A two-car setup showed one waiting and then resuming after the other cleared; `artifacts/playtests/cycle-114-junction-yield.png` reviewed. Actual mouse drag and W input exercised nearby controls. Tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** One controlled two-car junction; multi-car conflicts, crossings without shared nodes, signals, pedestrian interactions and long-run deadlocks remain unverified.
+
+
 ## Cycle 113 — Westbrook traffic
 
 - Added 20 road-graph cars and rounder spinning detailed traffic wheels. Setup placed the player ahead of one car; it stopped 4.65 m away and resumed after actual W moved the player clear. Reviewed `artifacts/playtests/cycle-113-westbrook-traffic.png`; tests/build/diff pass, console 0 errors/warnings; browser closed.

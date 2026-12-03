@@ -43,3 +43,19 @@ export function sampleLocalTraffic(state) {
   return { x: from.x + (to.x - from.x) * fraction, z: from.z + (to.z - from.z) * fraction,
     dx: (to.x - from.x) / segment.length, dz: (to.z - from.z) / segment.length };
 }
+
+// Yield to a vehicle already leaving this junction, or to the closest approach.
+// IDs break equal-distance ties so two cars never both decide to wait.
+export function shouldYieldAtJunction(state, peers) {
+  const junction = state.to, distance = state.segment.length - state.distance;
+  if (junction.edges.length < 3 || distance > 14) return false;
+  for (const other of peers) {
+    if (other === state) continue;
+    if (other.from === junction && other.distance < 11) return true;
+    if (other.to !== junction || other.segment === state.segment) continue;
+    const otherDistance = other.segment.length - other.distance;
+    if (otherDistance > 14) continue;
+    if (otherDistance < distance - .1 || (Math.abs(otherDistance - distance) <= .1 && other.id < state.id)) return true;
+  }
+  return false;
+}

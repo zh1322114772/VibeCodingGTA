@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 114 adds shared-node junction priority to Westbrook cars. One two-car setup showed a car wait then resume; `artifacts/playtests/cycle-114-junction-yield.png` reviewed and nearby mouse/W input exercised. Tests/build/diff pass, console 0 errors/warnings. Multi-car junctions, unconnected crossings, signals, pedestrians and long-run deadlocks remain open.
+
+
 - Cycle 113 adds 20 simple Westbrook road-graph cars and rounder detailed traffic wheels. One setup car stopped 4.65 m from the player and resumed after actual W; screenshot `artifacts/playtests/cycle-113-westbrook-traffic.png` reviewed. Tests/build/diff pass; console 0 errors/warnings. Junction priority, pedestrian yielding, smooth turns, takeover, slopes and performance remain open.
 
 
