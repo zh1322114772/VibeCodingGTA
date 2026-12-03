@@ -19,3 +19,12 @@ export function transferStoppedTrafficVehicle(vehicle, traffic) {
   traffic.splice(index, 1);
   return true;
 }
+
+// Numeric fleet IDs depend on procedural selection order. Only suppress a
+// regenerated site if the saved source location still identifies that site.
+export function matchingParkedSource(vehicle, sites, tolerance = 0.5) {
+  const source = vehicle?.sourceSite;
+  if (vehicle?.owner !== 'parked-fleet' || !source || !Number.isFinite(source.x) || !Number.isFinite(source.z)) return null;
+  const site = sites.find(candidate => candidate.id === vehicle.sourceId);
+  return site && Math.hypot(site.x - source.x, site.z - source.z) <= tolerance ? site : null;
+}

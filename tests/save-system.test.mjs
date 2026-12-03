@@ -119,8 +119,9 @@ test('vehicle ownership survives save normalization with source IDs validated by
   save.write({ ...state, vehicle: { ...state.vehicle, owner: 'npc-traffic', sourceId: 'npc-traffic-8' } });
   assert.equal(save.load(context).save.vehicle.owner, 'npc-traffic');
   assert.equal(save.load(context).save.vehicle.sourceId, 'npc-traffic-8');
-  save.write({ ...state, vehicle: { ...state.vehicle, owner: 'parked-fleet', sourceId: 'parked-001' } });
+  save.write({ ...state, vehicle: { ...state.vehicle, owner: 'parked-fleet', sourceId: 'parked-001', sourceSite: { x: 10, z: 20 } } });
   assert.equal(save.load(context).save.vehicle.sourceId, 'parked-001');
+  assert.deepEqual(save.load(context).save.vehicle.sourceSite, { x: 10, z: 20 });
   save.write({ ...state, vehicle: { ...state.vehicle, owner: 'npc-traffic', sourceId: 'parked-001' } });
   assert.equal(save.load(context).save.vehicle.owner, 'saved-player-vehicle');
   assert.equal('sourceId' in save.load(context).save.vehicle, false);

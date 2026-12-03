@@ -17,7 +17,15 @@ import { findSafeVehiclePosition } from '../src/gameplay/vehicle-recovery.mjs';
 import { engineVehiclePerformance, getVehicleClass, nextVehicleClass, roadVehiclePerformance, stepRoadVehicle, vehicleHalfExtents, VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
 import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
 import { getVehicleBodyStyle, VEHICLE_BODY_STYLES } from '../src/gameplay/vehicle-body-styles.mjs';
-import { findNearestStoppedTrafficVehicle, transferStoppedTrafficVehicle } from '../src/gameplay/vehicle-ownership.mjs';
+import { findNearestStoppedTrafficVehicle, matchingParkedSource, transferStoppedTrafficVehicle } from '../src/gameplay/vehicle-ownership.mjs';
+
+test('saved parked-source identity requires the original site location', () => {
+  const sites = [{ id: 'parked-001', x: 10, z: 20 }];
+  assert.equal(matchingParkedSource({ owner: 'parked-fleet', sourceId: 'parked-001', sourceSite: { x: 10, z: 20 } }, sites), sites[0]);
+  assert.equal(matchingParkedSource({ owner: 'parked-fleet', sourceId: 'parked-001', sourceSite: { x: 200, z: 20 } }, sites), null);
+  assert.equal(matchingParkedSource({ owner: 'parked-fleet', sourceId: 'parked-001' }, sites), null);
+  assert.equal(matchingParkedSource({ owner: 'npc-traffic', sourceId: 'parked-001', sourceSite: { x: 10, z: 20 } }, sites), null);
+});
 
 test('parked vehicle fleet contains 150 spaced, off-road sites across the region graph', () => {
   const sites = generateParkedVehicleSites({

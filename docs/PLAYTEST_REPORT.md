@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 102 — Parked-source save guard
+
+- Saved parked-fleet vehicles now include source coordinates. A regenerated numeric ID is hidden only if its location matches; otherwise the owned car is kept as a standalone saved vehicle. A deliberately stale setup save restored a 90%-condition sedan at its saved position without suppressing an unrelated fleet site; fleet count was 150. The prior browser save was restored afterward. Unit tests, build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Legacy saves without coordinates can leave a duplicate at the old site; stable fleet identities and a real-input acquire/drive/reload matching-source check remain open.
+
 ## Cycle 101 — Westbrook entry paths
 
 - Added terrain-following paths from eligible road-facing entries to sidewalks, with junction and road checks and chunk geometry disposal. The Cycle 100 setup viewpoint shows an entry-to-sidewalk path; `artifacts/playtests/cycle-101-westbrook-entry-paths.png` was visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.

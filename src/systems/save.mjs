@@ -53,6 +53,10 @@ function cleanVehicle(value, bounds) {
     : value.owner === 'parked-fleet' ? /^parked-\d{3}$/ : null;
   if (sourcePattern && typeof value.sourceId === 'string' && value.sourceId.length <= 80
     && sourcePattern.test(value.sourceId)) vehicle.sourceId = value.sourceId;
+  if (value.owner === 'parked-fleet' && vehicle.sourceId && Number.isFinite(value.sourceSite?.x) && Number.isFinite(value.sourceSite?.z)
+    && (!bounds || (value.sourceSite.x >= bounds.minX && value.sourceSite.x <= bounds.maxX && value.sourceSite.z >= bounds.minZ && value.sourceSite.z <= bounds.maxZ))) {
+    vehicle.sourceSite = { x: value.sourceSite.x, z: value.sourceSite.z };
+  }
   if (sourcePattern && !vehicle.sourceId) vehicle.owner = 'saved-player-vehicle';
   return vehicle;
 }
