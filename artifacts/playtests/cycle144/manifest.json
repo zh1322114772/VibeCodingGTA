@@ -1,0 +1,48 @@
+{
+  "cycle": 144,
+  "seed": 1313034049,
+  "playerLocalPosition": [863.686, 3.078367, -743.112],
+  "camera": {
+    "mode": "third-person",
+    "yaw": 0,
+    "pitch": 0.42
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "visualQuality": "high",
+  "environment": {
+    "weather": "sunny/dry",
+    "hour": 13
+  },
+  "forecourts": {
+    "eligibleNeonMileCommercialParcels": 288,
+    "selectedParcels": 72,
+    "selectedShare": 0.25,
+    "centeredEntryPathHalfWidthM": 0.7
+  },
+  "runtime": {
+    "activeRegionalParcels": 1555,
+    "rendererCalls": 1652,
+    "triangles": 2806238,
+    "geometries": 696,
+    "textures": 20
+  },
+  "browserConsole": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "validation": {
+    "npmTest": "passed",
+    "npmRunBuild": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "requirements": {
+    "A05": "partial",
+    "A13": "partial",
+    "notes": "One 100 m street view does not complete the six-view survey; boxy building massing and bare residential turf remain. Existing A13 already specifies varied programmed public spaces and a 100 square metre limit, so no spec wording changed."
+  },
+  "evidence": "neon-mile-terrace.jpg",
+  "playwrightTabsAfterReview": 0
+}

@@ -61,3 +61,35 @@ export function createStorefrontPlanters(parcel) {
 
   return Object.freeze([...entryBeds, ...edgeBeds]);
 }
+
+/** Select a minority of Neon Mile storefronts for a tiled public forecourt. */
+export function createNeonMileForecourt(parcel) {
+  if (!parcel || parcel.hub !== 'neon-mile'
+    || !['art-deco', 'midrise-commercial'].includes(parcel.kit)) return null;
+  const { id, width, depth } = parcel;
+  const frontageWidth = parcel.frontageWidth ?? width;
+  if (typeof id !== 'string' || !id || ![width, depth, frontageWidth].every(Number.isFinite)
+    || width < 12 || depth <= 0 || frontageWidth <= 0) {
+    throw new RangeError('Neon Mile forecourts need a stable commercial frontage and usable lot');
+  }
+
+  const hash = stableHash(`${id}:${parcel.palette ?? 0}:stone-forecourt`);
+  if (hash % 4 !== 0) return null;
+
+  const pavingWidth = Math.min(width, frontageWidth) - 1.1;
+  const startZ = depth / 2 + .08;
+  const endZ = depth / 2 + 3;
+  const tileWidth = 2.1 + ((hash >>> 5) % 3) * .25;
+  const tileDepth = .9 + ((hash >>> 8) % 3) * .15;
+  return Object.freeze({
+    treatment: 'stone-terrace',
+    halfWidth: pavingWidth / 2,
+    pathHalfWidth: .7,
+    startZ,
+    endZ,
+    tileWidth,
+    tileDepth,
+    phaseX: ((hash >>> 11) % 2) * tileWidth / 2,
+    phaseZ: ((hash >>> 12) % 2) * tileDepth / 2,
+  });
+}

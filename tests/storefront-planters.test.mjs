@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { blocksWalking } from '../src/world/building-collision.mjs';
-import { createStorefrontPlanters } from '../src/world/storefront-planters.mjs';
+import { createNeonMileForecourt, createStorefrontPlanters } from '../src/world/storefront-planters.mjs';
 
 test('commercial storefronts receive layered planted beds outside the entry and sidewalk paths', () => {
   const commercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
@@ -42,6 +42,28 @@ test('storefront planter variation is deterministic across stone, foliage, and f
 
 test('storefront planter layout rejects invalid frontage dimensions', () => {
   assert.throws(() => createStorefrontPlanters({ id: 'bad', kit: 'art-deco', width: 0, depth: 10 }), RangeError);
+});
+
+test('Neon Mile forecourts add deterministic tiled terraces to a varied minority of storefronts', () => {
+  const commercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
+    && ['art-deco', 'midrise-commercial'].includes(parcel.kit));
+  const selected = commercial.map(parcel => [parcel, createNeonMileForecourt(parcel)])
+    .filter(([, forecourt]) => forecourt);
+  const share = selected.length / commercial.length;
+  assert.ok(share >= .22 && share <= .28, `expected about one quarter of lots to receive terraces, got ${share}`);
+  for (const [parcel, forecourt] of selected) {
+    assert.deepEqual(forecourt, createNeonMileForecourt(parcel));
+    assert.equal(forecourt.treatment, 'stone-terrace');
+    assert.equal(forecourt.pathHalfWidth, .7);
+    assert.ok(forecourt.halfWidth <= Math.min(parcel.width, parcel.frontageWidth ?? parcel.width) / 2 - .55);
+    assert.ok(forecourt.halfWidth > forecourt.pathHalfWidth);
+    assert.ok(forecourt.startZ >= parcel.depth / 2);
+    assert.ok(forecourt.endZ <= parcel.depth / 2 + 3.05);
+    assert.ok(forecourt.tileWidth >= 2.1 && forecourt.tileWidth <= 2.6);
+    assert.ok(forecourt.tileDepth >= .9 && forecourt.tileDepth <= 1.2);
+  }
+  assert.equal(createNeonMileForecourt({ hub: 'rural', kit: 'art-deco' }), null);
+  assert.throws(() => createNeonMileForecourt({ hub: 'neon-mile', id: 'bad', kit: 'art-deco', width: 0, depth: 10 }), RangeError);
 });
 
 test('raised planters are collidable while a player-sized entry route stays clear', () => {

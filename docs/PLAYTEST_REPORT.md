@@ -1,7 +1,13 @@
-Warning: truncated output (original token count: 26485)
-Total output lines: 758
-
 # Playtest report
+
+## Cycle 144 — Neon Mile tiled storefront terraces
+
+- **Setup:** Seed `1313034049`; local `(863.69, 3.08, -743.11)`; third-person yaw `0` / pitch `.42`; 1920×1080; High quality; sunny/dry at 13:00.
+- **Result:** 72 of 288 eligible Neon Mile commercial parcels (25%) receive deterministic warm-stone terrace paving in two bands beside the storefront entry walk. The sampled view shows the tile joints and adjacent planter beds; the centered 1.4 m entry route remains open. The other storefronts retain planted beds.
+- **Runtime:** 1,555 active regional parcels; 1,652 renderer calls, 2,806,238 triangles, 696 geometries, and 20 textures. Browser console errors/warnings: 0/0.
+- **Remaining visual issues:** Building massing still reads boxy and residential turf remains bare in places. This single 1920×1080 view does not complete A13's six-view, 100 m survey; A05/A13 remain Partial.
+- **Evidence:** `artifacts/playtests/cycle144/neon-mile-terrace.jpg` and `manifest.json`.
+- **Browser hygiene:** Closed the review tab; no Playwright tabs remain open.
 
 ## Cycle 143 — Neon Mile storefront frontage planting
 
@@ -309,7 +315,164 @@ Total output lines: 758
 
 - Unit coverage verifies aircraft/boat engine output degrades with condition and clamps condition to 0–100. In the production preview, setup teleport placed the player at the causeway dock; actual E boarded the boat, then actual W/D input carried it into the causeway shoreline. Boat condition dropped to 82%; its performance factors became 0.892 acceleration and 0.937 top speed. The vehicle condition HUD displayed 82% in the reviewed screenshot `artifacts/playtests/cycle-079-boat-condition-impact.png`.
 - Actual E boarded the prop plane at San Amaro Airfield; holding W+Space took it from the runway to 74 m altitude and 164 km/h. Plane condition stayed 100% in this flight check. Aircraft building/tree impact now applies damage in code, while plane impact behavior was not directly exercised.
-- `npm test` passes 43/43; syntax checks, production build, and `git diff -…6485 tokens truncated…rthern peak exceeds 850 m. Road centerlines total 38.3 km, below the 180 km spec target. These are model/unit checks, not route acceptance.
+- `npm test` passes 43/43; syntax checks, production build, and `git diff --check` pass. Browser console: 0 errors and 0 warnings. Production bundle: 731.97 kB; Vite retains its existing >500 kB advisory.
+- **Result/limits:** V07 advances with live boat damage and reduced engine output. Aircraft damage/repair, boat repair, and recovery after an engine stall remain open.
+
+## Cycle 078 — Persist vehicle condition and keep angled cars clear of walls
+
+- In a fresh production-preview context, actual E entered the sedan at `(8,120)`. Actual W input moved along the street; an angled W/D approach to a building then produced real car damage and reduced the condition. On a replay at the wall, the sedan stopped before the facade; after reversing away, the reviewed view showed clear space between body and wall. Screenshot `artifacts/playtests/cycle-078-damaged-clearance.png`.
+- Exited safely with condition 86%; the save held the sedan pose and `condition:86`. Reload and actual Continue restored that pose and condition. Actual E re-entry showed 86% condition and road performance factors 0.923 acceleration / 0.944 top speed. The restored-HUD screenshot `artifacts/playtests/cycle-078-condition-restored.png` was visually reviewed. Browser console: 0 errors and 0 warnings.
+- Actual G repair reset the car to 100%, restored both performance factors to 1, and immediately wrote `condition:100` to localStorage. A second damaged run reached 72%; after reversing from the wall, save/reload restored the damaged state, and G again persisted 100%.
+- Road-car handling now scales acceleration and speed limits by condition; unit assertions verify 100% baseline and reduced performance at 50%. Rotation-aware half-extents now drive both collision checks and save-restoration clearance so a diagonal sedan's body is accounted for.
+- `npm test` passes 42/42; `node --check`, production build and `git diff --check` pass. Main JS bundle: 731.39 kB with Vite's existing >500 kB advisory.
+- **Result/limits:** V03 passes its parked/stopped entry, collision-condition persistence and safe exit gates. V07 advances for car damage/repair. Aircraft/boat damage/repair, failed-condition recovery, and broader rotated-collision shapes/sites remain open.
+
+## Cycle 077 — Persist taken-over vehicle ownership across reload
+
+- Continued from a fresh production-preview context, used setup teleport to place the player ahead of a detailed Sports traffic car, and allowed normal traffic simulation to stop it. Actual E input took over `npc-traffic-8`; actual second E exited and saved the player beside the car.
+- The save stored `{x:-300,z:504.5576,yaw:3.1416,classId:"sports",condition:100,owner:"npc-traffic",sourceId:"npc-traffic-8"}`. Reloading retained the saved position/class/owner/source ID and filtered the same NPC ID from the traffic pool (13 detailed cars). Actual Continue restored the player on foot at the safe exit point `(-297.4494,504.5576)` beside the Sports car. Browser console: 0 errors and 0 warnings. Screenshot `artifacts/playtests/cycle-077-persisted-npc-vehicle.png` was visually reviewed.
+- `npm test` passes 42/42; syntax checks, production build and `git diff --check` pass. The main JS bundle is 731.00 kB with Vite's existing >500 kB advisory.
+- **Result/limits:** V03 advances: NPC car class, location, yaw, ownership and source identity survive reload. Damage-condition runtime persistence remains unverified. Older saves without ownership fields still normalize to the prior saved-player-vehicle behavior.
+
+## Cycle 076 — Take over stopped NPC traffic vehicles
+
+- A fresh production-preview run found detailed NPC vehicle `npc-traffic-8` (Sports) moving at 5 m/s near `(-300,223.75)`. A setup-only teleport placed the player within interaction range; normal traffic simulation yielded and stopped the car at `(-300,224.7)`. The HUD then displayed `E TAKE OVER SPORTS CAR` and `STOPPED NPC VEHICLE`.
+- Actual E input switched to car mode, assigned owner `npc-traffic`, retained source ID `npc-traffic-8`, and reduced the detailed traffic population from 14 to 13. The source car was removed from the NPC pool. Actual second E input exited safely at `(-297.4494,224.7049)`; the Sports car remains the player's current vehicle. Screenshot `artifacts/playtests/cycle-076-npc-vehicle-ownership.png` was visually reviewed.
+- `npm test` passes 41/41; `node --check` passes for `src/main.js`, `src/gameplay/vehicle-ownership.mjs` and `tests/world-grid.test.mjs`; production build and `git diff --check` pass. The main JS bundle is 730.31 kB and Vite emits its existing >500 kB advisory. Browser console: 0 errors and 0 warnings.
+- **Result/limits:** V01 gains stopped-NPC takeover evidence but remains Partial pending its full appearance/handling gates. V03's save format persists the player's current car, but source ownership identity is session-only and transferred NPC vehicle persistence across reload is unverified. Low-detail proxy traffic is not eligible for takeover; parked fleet vehicles remain a separate entry path.
+
+## Cycle 075 — Class-specific vehicle bodies and Starfish Key road grid
+
+- Six body-style profiles now drive unique body/cab/glass/extras proportions for the sedan, compact, sports car, SUV, pickup and delivery van. The same profiles shape the nearby parked instances. Production-preview C input cycled all six class IDs and reported distinct body/cab dimensions; the reviewed sedan, sports-car and van frames show visibly different silhouettes.
+- The land-checked local road grid connects to the Starfish Key causeway endpoint. The runtime fleet probe reports 150 sites across all 14 regions. The world-graph tests sample local edge land/traversability and the fleet test asserts all 14 region IDs.
+- Actual E input entered a parked Compact and reported `mode: car`; a second E exited on foot at `(-25,118.5524)`. Browser console: 0 errors and 0 warnings. Reviewed screenshots: `artifacts/playtests/cycle-075-sedan-body.png`, `cycle-075-sports-body.png`, `cycle-075-van-body.png`, `cycle-075-parked-body.png`.
+- `npm test` passed 40/40; syntax checks, production build and `git diff --check` passed. Main JS bundle is 729.10 kB; Vite reports its existing 500 kB advisory.
+- **Result/limits:** V01 remains Partial: road fleet and class body silhouettes cover all regions, but stopped NPC vehicle ownership/transfer and entry are not implemented. V02 route, drift and surface handling acceptance remains untested.
+
+## Cycle 074 — Roadside parked-vehicle fleet
+
+- Production preview initialized exactly 150 generated slots across 13 regions. The nearest site was a Pickup at `(10.192,40.769)`; screenshot `artifacts/playtests/cycle-074-parked-fleet.png` shows the instantiated vehicle grounded beside the road and the in-range `E GET IN PICKUP` prompt.
+- After setup teleporting within 3 m of that site, actual E input entered it (`mode: car`, `PICKUP ACQUIRED`). A second E input exited to on-foot at `(7.641,40.040)`, 2.65 m from the site. The existing starter sedan also still entered and exited with E. Browser console: 0 errors and 0 warnings.
+- `npm test` passed 39/39; syntax checks, production build and `git diff --check` passed. Main JS bundle is 726.87 kB; Vite reports its existing 500 kB advisory.
+- **Result/limits:** V01 advances for population and interaction, but remains Partial because Starfish Key has no non-bridge road sites, and fully unique bodies and NPC ownership/transfer are unfinished. The generator test verifies deterministic count, spacing, road/land exclusions, valid classes and broad region distribution.
+
+## Cycle 073 — Road vehicle save and restore
+
+- In a fresh production-preview context, started on foot at `(8,120)`, selected Sports car with C, entered with E and opened Pause with Escape to save while driving. The stored record contained a safe return point `(8,117.4494)` and a vehicle `{x:8,z:120,yaw:-1.571,classId:"sports",condition:100}`.
+- Reloaded and selected Continue. The player restored on foot at the saved exit point and the vehicle probe retained its Sports class, position, yaw, dimensions and engine profile. Browser console: 0 errors and 0 warnings.
+- Save tests verify vehicle round-trip, invalid class and out-of-bounds rejection, condition clamping, and compatibility with saves that lack a vehicle property. `npm test` passed 38/38; production build and `git diff --check` passed. Main JS bundle is 722.60 kB; Vite reports its 500 kB advisory. Screenshot: `artifacts/playtests/cycle-073-persisted-sports-car.png`.
+- **Result/limits:** V03 advances to Partial. Runtime saving of a non-default damaged condition and entry into stopped NPC vehicles remain unverified.
+
+## Cycle 072 — Road vehicle classes and safe van exit
+
+- In the production preview, used C near the starter vehicle to cycle through compact, sedan, sports car, SUV, pickup and delivery van. Class probes showed distinct scale, paint, wheelbase, mass, handling limits and audio parameters. Actual E/W sports-car input reached approximately 23–25.5 m/s.
+- Entered and exited the delivery van using actual E input. The avatar returned on foot at `(8,117.367)`, 2.633 m from the van center `(8,120)`, visibly outside the body on its camera-facing side. Reviewed `artifacts/playtests/cycle-072-vehicle-classes.png` and `artifacts/playtests/cycle-072-delivery-van-safe-exit.png`.
+- `npm test` passed 37/37, production build passed, `git diff --check` passed and the browser console had 0 errors/warnings. Main JS bundle is 721.66 kB; Vite reports its 500 kB advisory.
+- **Result/limits:** V01 advances from Fail to Partial for the selectable six-class roster and basic handling/audio differences. V04 remains Partial. The shared body model, single parked vehicle, absent NPC ownership, suspension, horn and broader surface tests remain open.
+
+## Cycle 071 — Give the starter sedan responsive wheels and brake lamps
+
+- **Change:** Replaced the sedan's static wheel meshes with wheel assemblies that can spin and steer. Added rear brake lamps that brighten while braking or reversing; left automatic headlights and the existing tail lamps intact.
+- **Validation:** `node --check src/main.js`, `npm test` (35/35), production build and `git diff --check` passed. In the production preview, continued from normal spawn, entered the car with E and held W for 1.2 s; the car moved from x=8 to x=20.09 and the wheel assemblies rotated to -0.60 rad. A/D steering plus Space braking over the next 0.5 s produced front-wheel steering of 0.42 rad, brake-lamp emissive intensity 2.8 (idle is 0.12), and the car continued braking to about 6 km/h. Screenshot `artifacts/playtests/cycle-071-car-controls.png` was reviewed: the headlights illuminate the street and the sedan reads clearly at night, though wheel detail has low contrast in this angle.
+- **Result/limits:** V04 is Partial; lights, wheel motion, steering and braking now have live evidence. Horn/audio and the other vehicle classes remain untested. V01 remains Fail because the project still has only one road-vehicle class.
+
+## Cycle 070 — Aircraft and boat duration routes
+
+- **Aircraft:** In the production preview, boarded the plane and used actual W/Space input to take off. Held a continuous W+A flight route while sampling position, altitude, mode and recovery toast every 100 ms. Over 308.4 seconds, integrated distance was 17,878 m; altitude stayed between 229.3 m and 229.3 m, the player remained in aircraft mode, and no recovery occurred. This verifies V08's five-minute aircraft category; it does not assess landing quality.
+- **Boat:** After setup steering and recovery attempts, began a fresh timed segment at `(365,-397)` with actual W+A input and 100 ms position/mode sampling. The timed sweep lasted 350.2 seconds and integrated to 6,013.6 m. The player remained in boat mode and the sampler logged zero T recovery events. The boat had taken damage during setup before the timed segment; it remained controllable during the measured route. The route ended near `(421,-510)` at approximately 1 km/h after throttle release.
+- **Result/limits:** Together with Cycle 069's 541.3-second car route, all three vehicle categories pass the V08 duration gate without an unrecoverable state. The boat's setup impacts and low speed at the end are disclosed; separate landing, docking, and broader vehicle-handling checks remain open. No screenshot was saved.
+
+## Cycle 069 — Timed normal-spawn route
+
+- Started the production preview at normal car spawn `(8,120)`, entered the starter car, selected Starfish Light in the atlas and drove using actual W/A/D/Space keyboard events. Initial GPS distance was 4.317 km. The HUD reached `ARRIVED · Starfish Light` at 0.0 km.
+- Integrated successive car positions sampled every 100 ms: **4,297.8 m** traveled. Wall-clock time from timer initialization immediately before the first control batch to arrival: **541.3 seconds (9:01.3)**, including Playwright tool/batch delays; inputs were released during those pauses. Nearest region entry tracking recorded **Downtown → Neon Mile → Ocean Drive / Pier Lights → Starfish Key**. The revised causeway guidance crossed all three former obstruction points without a stop or recovery.
+- W04 passes on this measured route. This supplies V08's five-minute car-category evidence; Cycles 070 also verify the aircraft and boat categories. No screenshot was saved; the region transitions use nearest manifest entry points as the region classification method.
+
+## Cycle 068 — Causeway route regression
+
+- Production preview reloaded after the bridge access tolerance and car recovery corridor changes. Started a new game at normal spawn `(8,120)`, entered the starter car, selected Starfish Light through the full atlas, and used actual keyboard W/A/D/Space input. The initial GPS route was 4.317 km; the HUD reached `ARRIVED · Starfish Light` at 0.0 km.
+- The car passed the three prior obstruction locations around `(2142,-1693)`, `(2256,-1828)` and `(2334,-1912)` without stopping or using T. It crossed from Downtown through Neon Mile and Ocean Drive / Pier Lights into Starfish Key. Sampled bridge road access stayed at or below 7.53 m, within the new 7.6 m join threshold and the movement system's 8 m road corridor.
+- Elapsed time and an odometer-based route distance were not recorded, so W04 remains partial. No screenshot or console audit was captured for this run.
+
+## Cycle 067 — Starfish Light route continuation
+
+- Resumed the production preview from the Cycle 066 route state and used actual Playwright W/A/D/Space keyboard events with GPS turn guidance. At GPS 1.2 km, T relocated the stopped vehicle from `(2142.15,-1692.67)` to `(2148.15,-1692.67)`, exactly 6 m. It drove onward and stopped twice more: from `(2255.79,-1828.26)` to `(2261.79,-1828.26)`, then from `(2333.73,-1914.00)` to `(2339.73,-1914.00)`, each a 6 m move.
+- Continued to the destination through Ocean Drive / Pier Lights and Starfish Key. The HUD changed from `FOLLOW ROAD · 0.1 KM` to `ARRIVED · Starfish Light` at `0.0 KM`. Three recovery events were used over the obstruction-heavy segment; recovery enabled progress but the recurring collisions remain a defect.
+- Elapsed time and a single audited end-to-end distance from a clean normal spawn were not recorded, so W04 remains partial. No screenshot or console audit was captured in this continuation.
+
+## Cycle 066 — Move vehicle recovery off the blocked spot
+
+- Finding: the clear-road recovery could select the car's current coordinates. In the route replay the car remained blocked while the recovery toast claimed success.
+- Implemented: car recovery now requires a clear road point at least 6 m from the current position. The search remains bounded to nearby roads with building, tree and traffic clearance.
+- Validation: `npm test` passed 33/33, including a regression that excludes a clear-but-obstructive origin; `npm run build` passed (32 modules). In the production preview, E then T moved the normal-spawn car from `(8,120)` to `(-3.84,121.98)`, a 12 m recovery, with the clear-road toast.
+- Route evidence: a separate normal-spawn Starfish Light replay used live route geometry to steer through actual W/A/D/Space events. It reached GPS 1.1 km after about 3.3 km of route progress, with `FOLLOW ROAD` guidance, and crossed the nearest-region sequence Downtown → Neon Mile → Ocean Drive / Pier Lights. The car then stopped at an obstruction near `(2185,-1751)`; elapsed time and total distance were not captured, and the updated recovery has not yet been exercised at that exact obstruction. W04 remains partial.
+- Limits: the minified JavaScript chunk is 716.41 kB, above Vite's 500 kB advisory. The remaining causeway/arrival and the large dark overhead surface at Starfish Light are still unverified.
+
+## Cycle 065 — Stabilize GPS road joining
+
+- Finding: the live route planner snapped the origin to the single closest road centerline on every frame. Small player movement near a road tie could switch the join road and flip the turn cue.
+- Implemented: regional routes can retain their previous origin road while the player is still off-road. The previous snap is retained only within 3 m of the best candidate and 36 m of the player; after the route reaches road tolerance, normal rerouting resumes. Destination changes clear the preferred snap.
+- Validation: `npm test` passed 32/32, including parallel-road jitter and clear rerouting cases. `npm run build` passed (32 modules); `git diff --check` passed. Production browser selected Starfish Light from the atlas and displayed `JOIN LEFT · 21 M · THEN RIGHT`; real W input moved the car about 0.4 m while retaining the same cue. The browser frame rate was too low for this to count as a road-join or route-completion acceptance run.
+- Limits: W04 remains partial. No total time, full distance or region-transition set was recorded. The production JavaScript chunk is 716.33 kB, above Vite's 500 kB advisory.
+
+## Cycle 064 — Clear-road vehicle recovery and fresh route attempt
+
+- Implemented: vehicle recovery now searches for a walkable road point with clearance for the vehicle body, avoiding buildings, trees and nearby traffic. On-foot recovery keeps its existing safe-ground behavior.
+- Validation: `npm test` passed 31/31; `node --check src/main.js`, `node --check src/gameplay/vehicle-recovery.mjs` and `git diff --check` passed. Production build passed (32 modules). In a clean production browser context, pressing E entered the normal-spawn car, T moved it from `(8, 120)` to `(-3.84, 121.98)` and displayed `Vehicle recovered to a clear road`; real W input moved it to `(-2.91, 121.98)` without further damage. Console errors/warnings and external requests: zero.
+- Route acceptance: a fresh normal-spawn route to Starfish Light began at 4.3 km. Repeated real input produced oscillating join-road guidance and collisions; the attempt did not complete and W04 remains partial. The production recovery smoke is separate from the failed route attempt.
+- Limits: the minified JavaScript chunk is now 715.75 kB, above Vite's 500 kB advisory. Route guidance and driving alignment still need work.
+
+## Cycle 063 — Local production build and asset smoke
+
+- Implemented: pinned the existing Three.js version locally, added Vite dev/build/preview scripts, self-hosted DM Mono and Space Grotesk, and updated the run instructions and license inventory. Production CSS, JavaScript, textures and fonts are emitted to `dist/`.
+- Validation: `npm ci --offline` installed 19 packages from the lockfile; `npm run build` passed (31 modules); `npm test` passed 29/29; `node --check src/main.js`, `node --check src/systems/pulse.js` and `git diff --check` passed. Production preview loaded with zero console errors/warnings and zero external requests; requested font files came from the local preview origin. Continue City followed by real W input moved the player from `(4, 122)` to `(4, 124)`.
+- Screenshot: captured from the production preview with the Playwright browser tool.
+- Limits: Vite reports the minified JavaScript chunk at 714.90 kB, above its 500 kB advisory. A fresh clone on another machine remains unverified. This is an asset/build smoke, not full acceptance.
+
+## Cycle 062 — Starfish Light route arrival
+
+- Date: 2026-12-02 (America/New_York)
+- Base SHA: `ea54002fd2be6eceb0872b681d8fb48a0ca73aa2`.
+- Browser route: `http://localhost:4176/`, continued from the saved normal-play car position at x≈1,418 m, with the selected destination Starfish Light and GPS 2.2 km.
+- Route: Real W/A/S/D and Space input followed the live road guidance, crossed the causeway and reached the selected destination. The HUD displayed `FOLLOW ROAD` during the causeway drive and `GPS 0.0 KM · ARRIVED · STARFISH LIGHT` at arrival; location showed `STARFISH KEY`. A roadside tree collision required T recovery and G service, both normal in-game controls. No developer teleport was used.
+- Screenshot: `artifacts/playtests/cycle-062-starfish-route-arrival.png`, captured after arrival while exploring on foot. Visually reviewed; the screenshot shows the Starfish Key landscape, avatar, nearby roadway, and GPS 0.0 km. At the arrival-area camera angle, a large dark overhead surface obscured much of the scene; rotating the camera improved the framing but left this as a visual defect to investigate.
+- Browser console: 0 errors and 0 warnings.
+- Validation: `npm test` passed 29/29; `node --check src/main.js`, `node --check src/world/routing.mjs`, and `git diff --check` passed. `npm run build` was attempted but failed because `package.json` defines no `build` script; a pinned local runtime/build setup remains required by the spec.
+- Limits: This is a continuation of the persisted normal-play route rather than a freshly timed spawn-to-opposite-side run. Total elapsed time, accumulated distance and region transitions were not recorded. W04 remains partial.
+
+## Cycle 000 — Baseline and state instrumentation
+
+- Date: 2026-12-01 (America/New_York)
+- Base SHA: `06e94e3`; current changes were uncommitted during the run.
+- Browser route: `http://127.0.0.1:4174/` (local Python HTTP server; 4173 returned empty responses in this environment).
+- Viewport: 1037 x 655 CSS px for the reviewed desktop scenes.
+- Scenarios: load and start the city; hold W for 1 second; toggle the atlas with M; read the diagnostic snapshot.
+- Observed: player began at `(4, 0, 120)` and moved to `(4, 0, 125.3)`. Atlas opened and showed the original compact coastal map. Snapshot: 67 building bounds, 60 NPCs, 14 traffic vehicles, 13 scenic spots; 1,484 render calls, 180,034 triangles, 84 geometries and 11 textures in one sampled browser frame.
+- Errors: browser console reported 0 errors and 0 warnings after the updated module loaded.
+- Visual review: skyline/street proportions read clearly, but the city is a small, sparse prototype. Buildings repeat simple box masses, the atlas only covers the existing coastal core, and remote biomes needed by the spec are not present in this view. The initial 390 px check showed the longer project brand colliding with the live clock; shortening the header label and reducing its mobile type/gap fixed the overlap. Final mobile document width stayed at 390 px and brand/meta boxes no longer intersected. On the reviewed phone screenshot, touch controls stayed visible and the start message appeared; touch movement itself was not tested.
+- Evidence: `artifacts/playtests/baseline-spawn.png`, `artifacts/playtests/baseline-city.png`, `artifacts/playtests/baseline-after-input.png` (captured before the title/diagnostics edit), and `artifacts/playtests/cycle-000-mobile.png`. The first images are references, not an art-quality pass.
+- Implemented: project title/brand changed to VibeCodingGTA; read-only `window.__VIBE_DEBUG__.snapshot()` added for current bounds, player/camera/mode, mission/weather, entity counts and renderer counters.
+- Next change: create the versioned world manifest and coordinate transform, then use it to build connected regional terrain/roads while retaining the original city and its activities.
+- Tests: live Playwright route/input and screenshot inspection only; no automated test/build harness exists yet.
+- Git: no commit or push.
+
+## Cycle 001 — Deterministic chunk address contract
+
+- Date: 2026-12-01
+- Base SHA: `06e94e3` plus Cycle 000 workspace changes.
+- Change: pure world-grid address/seed helpers and three focused Node tests; no gameplay world change.
+- Automated checks: `npm test` passed 3/3. The generic `node --test` process runner failed with `spawn EPERM`; the npm script invokes the `node:test` module directly. No third-party package is installed.
+- Browser route: `http://127.0.0.1:4174/index.html?cycle=001-final`.
+- Real input: started the city, held W for 700 ms (player z `120.00→123.81`), then pressed M and observed the atlas open. Debug velocity while moving was `5.17 m/s` forward. Console errors/warnings: 0.
+- Screenshot: `artifacts/playtests/cycle-001-atlas.png`, visually reviewed. It confirms the existing atlas still shows only the compact coastal city; this remains a major world-scale gap.
+- Git: no commit or push.
+
+## Cycle 002 — Macro world, road graph and regional atlas
+
+- Date: 2026-12-01 (America/New_York)
+- Base: `06e94e3` plus uncommitted Cycles 000–001.
+- Implemented: versioned `neon-coast-expanded` manifest with a 10 x 10 km envelope and a transform preserving existing local city coordinates; a sampled coastal land mask, elevation field, 14 region entries, 17 connected regional road edges, rendered macro terrain/roads and a full regional atlas. Added a localhost/debug-only teleport setup helper and expanded the read-only snapshot with manifest measurements. Increased fog range for long sightlines and used the regional atlas for the full map.
+- Model checks: `npm test` passed 7/7. The 100 m sample reports 85.78 km² land; all 14 region centers pass the land mask; the graph is connected and every sampled road centerline is land or road; northern peak exceeds 850 m. Road centerlines total 38.3 km, below the 180 km spec target. These are model/unit checks, not route acceptance.
 - Browser route: local server `http://127.0.0.1:4176/?debug&cycle=macro-3`, 1038 x 655 CSS viewport. Entered the city at normal spawn `(4,0,120)`, then used the explicit debug setup helper to position on the West Cape route at `(-4300, 12.79, -1500)`. The collision probe reported walkable ground and no footprint/traffic overlap. Real Playwright W input for 700 ms moved the player to approximately `z=-1496.26` (3.74 m). M opened the expanded atlas.
 - Visual review: the atlas screenshot shows all 14 region labels, a coherent broad land/water silhouette, Silver Lake, and a connected road sketch; city buildings/markers remain concentrated around the retained legacy core. The West Cape screenshot confirms the macro road and terrain render, but remote scenery is a plain green surface with sparse detail, and the local road mesh appears broad and angular from ground level. The spawn screenshot confirms the legacy street remains present. No claim is made for full-world driving or flight.
 - Runtime: 0 browser page errors and 2 Three.js warnings about textures marked for update with no image data. A sampled frame reported about 1,280 draw calls, 228k triangles, 88 geometries and 12 textures in this browser; this is not a hardware benchmark.
