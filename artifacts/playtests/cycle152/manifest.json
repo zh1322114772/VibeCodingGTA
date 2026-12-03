@@ -1,0 +1,79 @@
+{
+  "cycle": 152,
+  "review": "Fresh New Game in isolated Playwright context",
+  "capturedAtUtc": "2026-12-03T23:06Z",
+  "seed": 1313034049,
+  "quality": "high",
+  "viewportCssPixels": {
+    "width": 1920,
+    "height": 1080
+  },
+  "environment": {
+    "gameTime": "14:00",
+    "weather": "sunny",
+    "temperatureC": 24
+  },
+  "playerAtCapture": {
+    "x": 871.115,
+    "y": 3.834590553596541,
+    "z": -755.529,
+    "mode": "onFoot",
+    "cameraYaw": 0,
+    "cameraPitch": 0.19
+  },
+  "realInputCheck": {
+    "key": "W",
+    "heldMs": 450,
+    "start": {
+      "x": 871.115,
+      "y": 3.834590553596541,
+      "z": -755.529
+    },
+    "end": {
+      "x": 871.115,
+      "y": 3.827110925938582,
+      "z": -753.7961467748206
+    },
+    "distanceMeters": 1.7328532251793831
+  },
+  "frontage": {
+    "neonMileUrbanParcels": 579,
+    "plannedCourts": 498,
+    "treatedPercent": 86,
+    "commercialParcels": 362,
+    "commercialCourts": 281,
+    "commercialTreatedPercent": 77.6,
+    "patterns": {
+      "limestone-ashlar": 172,
+      "terracotta-running-bond": 165,
+      "coral-shell-grid": 161
+    },
+    "plantedOrOpenLawnParcels": 81
+  },
+  "runtime": {
+    "activeRegionalParcels": 1497,
+    "renderCalls": 1953,
+    "triangles": 3688272,
+    "geometries": 671,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "validation": {
+    "focusedStorefrontPlanterTests": "6 passed",
+    "fullSuite": "164 passed across 33 test files",
+    "productionBuild": "passed; JavaScript bundle 1000.29 kB (282.48 kB gzip), Vite >500 kB advisory remains",
+    "mainSyntax": "passed",
+    "diffCheck": "passed"
+  },
+  "visualReview": "The patterned courts render with three deterministic paver treatments and planted beds. Broad plain turf remains around some buildings, and building shells still look simple at street distance. A05/A13 remain partial.",
+  "screenshot": {
+    "path": "artifacts/playtests/cycle152/neon-mile-frontages-1920x1080.jpg",
+    "sha256": "EA2831D2E2D08C1FEF9DCD32EE8719E767BB369F8032C1CBC98067F7CDBD4284"
+  },
+  "browserHygiene": {
+    "temporaryReviewTabClosed": true,
+    "remainingTabs": [
+      "about:blank"
+    ]
+  }
+}

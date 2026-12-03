@@ -1,5 +1,18 @@
 # Playtest Iteration Log
 
+## Cycle 152 — give Neon Mile frontages varied public courts
+
+- **Base SHA:** Local d4dd624e343fd86dc518fe4485e8ced805e12c31; remote master 019a1743a46e96f2f6ea6e31ea25f7c7d218c605 had the same tree before this cycle.
+- **Requirements:** A05, A13.
+- **Change:** Replace the single tiled terrace treatment with three deterministic palettes and paving patterns: limestone ashlar, terracotta running bond and coral shell grid. Apply public courts to all office towers/apartments and to a deterministic 77.6% of commercial fronts; keep the remaining commercial setbacks planted. Vertex-tinted paving is chunk-owned, joints stagger on running-bond courts, and all courts preserve the centered entry path.
+- **Coverage:** 498 of 579 Neon Mile urban parcels receive a planned court (86.0%); this includes all 217 office-tower/apartment parcels and 281 of 362 Art Deco/mid-rise commercial parcels. Counts by pattern: 172 limestone, 165 terracotta and 161 coral-shell. The remaining 81 commercial parcels retain planted open setbacks.
+- **Validation:** Focused storefront/clearance tests pass 6/6; the complete suite passes 164 tests across 33 files. Production build passes at 1,000.29 kB JS (282.48 kB gzip), with the existing Vite chunk-size advisory. node --check src/main.js and git diff --check pass. A real 450 ms W input from normal New Game moved 1.733 m along +Z.
+- **Review:** Fresh isolated New Game, High quality, 1920×1080, seed 1313034049, sunny 14:00 at (871.115, 3.835, -755.529). Screenshot and manifest include the render counters; console errors/warnings are 0/0. The courts appear around the entrance, but the view still has broad plain turf around some buildings and the main shells still read as simple forms. A05/A13 stay Partial.
+- **Evidence:** artifacts/playtests/cycle152/neon-mile-frontages-1920x1080.jpg (SHA-256 EA2831D2E2D08C1FEF9DCD32EE8719E767BB369F8032C1CBC98067F7CDBD4284) and manifest.json.
+- **Spec:** The existing 5.1.1 infill/green-space requirements already cover this treatment. No acceptance target was reduced or changed.
+- **Browser hygiene:** Closed the isolated review tab and verified the pre-existing about:blank tab is the only remaining tab.
+
+
 ## Cycle 151 — extend the mixed-grain city to the waterfront and improve vehicle silhouettes
 
 - **Base SHA:** Local `cca1244b2b01140b24a564409e61b32f8cab717e`; the remote master tree matched before this cycle.

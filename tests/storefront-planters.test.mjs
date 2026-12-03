@@ -63,23 +63,35 @@ test('Downtown and Neon Mile tower and apartment setbacks receive planted entran
     id: 'port-office', width: 20, depth: 18 }), []);
 });
 
-test('Neon Mile forecourts add deterministic tiled terraces to a varied minority of storefronts', () => {
-  const commercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
-    && ['art-deco', 'midrise-commercial'].includes(parcel.kit));
-  const selected = commercial.map(parcel => [parcel, createNeonMileForecourt(parcel)])
+test('Neon Mile mixes three patterned public courts with planted lawn frontages', () => {
+  const urbanFrontages = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
+    && ['art-deco', 'midrise-commercial', 'office-tower', 'apartment'].includes(parcel.kit));
+  const selected = urbanFrontages.map(parcel => [parcel, createNeonMileForecourt(parcel)])
     .filter(([, forecourt]) => forecourt);
-  const share = selected.length / commercial.length;
-  assert.ok(share >= .22 && share <= .28, `expected about one quarter of lots to receive terraces, got ${share}`);
+  const share = selected.length / urbanFrontages.length;
+  assert.ok(share >= .82 && share <= .87, `expected planted courts on towers/apartments and three quarters of shops, got ${share}`);
+  const commercial = urbanFrontages.filter(parcel => ['art-deco', 'midrise-commercial'].includes(parcel.kit));
+  const commercialCourtShare = commercial.filter(parcel => createNeonMileForecourt(parcel)).length / commercial.length;
+  assert.ok(commercialCourtShare >= .71 && commercialCourtShare <= .79,
+    `commercial frontage should retain an open planted share, got ${commercialCourtShare}`);
+  assert.ok(urbanFrontages.filter(parcel => ['office-tower', 'apartment'].includes(parcel.kit))
+    .every(parcel => createNeonMileForecourt(parcel)), 'tower and apartment entries should not open onto featureless turf');
+  assert.ok(urbanFrontages.some(parcel => !createNeonMileForecourt(parcel)),
+    'some commercial forecourts should remain planted open space');
+  const treatments = new Set(selected.map(([, forecourt]) => forecourt.treatment));
+  assert.deepEqual([...treatments].sort(), ['coral-shell-grid', 'limestone-ashlar', 'terracotta-running-bond']);
   for (const [parcel, forecourt] of selected) {
     assert.deepEqual(forecourt, createNeonMileForecourt(parcel));
-    assert.equal(forecourt.treatment, 'stone-terrace');
+    assert.ok(['coral-shell-grid', 'limestone-ashlar', 'terracotta-running-bond'].includes(forecourt.treatment));
+    assert.equal(forecourt.stagger, forecourt.treatment !== 'limestone-ashlar');
+    assert.match(forecourt.color, /^#[0-9a-f]{6}$/i);
     assert.equal(forecourt.pathHalfWidth, .7);
     assert.ok(forecourt.halfWidth <= Math.min(parcel.width, parcel.frontageWidth ?? parcel.width) / 2 - .55);
     assert.ok(forecourt.halfWidth > forecourt.pathHalfWidth);
     assert.ok(forecourt.startZ >= parcel.depth / 2);
     assert.ok(forecourt.endZ <= parcel.depth / 2 + 3.05);
-    assert.ok(forecourt.tileWidth >= 2.1 && forecourt.tileWidth <= 2.6);
-    assert.ok(forecourt.tileDepth >= .9 && forecourt.tileDepth <= 1.2);
+    assert.ok(forecourt.tileWidth >= 1.7 && forecourt.tileWidth <= 2.79);
+    assert.ok(forecourt.tileDepth >= .68 && forecourt.tileDepth <= 1.2);
   }
   assert.equal(createNeonMileForecourt({ hub: 'rural', kit: 'art-deco' }), null);
   assert.throws(() => createNeonMileForecourt({ hub: 'neon-mile', id: 'bad', kit: 'art-deco', width: 0, depth: 10 }), RangeError);

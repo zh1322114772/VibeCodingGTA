@@ -4,6 +4,7 @@ const PLANTER_BLOOMS = Object.freeze(['#d38d75', '#c7a36b', '#e1c59e', '#c98192'
 const STOREFRONT_KITS = new Set(['art-deco', 'midrise-commercial']);
 const CORE_FRONTAGE_KITS = new Set(['office-tower', 'apartment']);
 const CORE_HUBS = new Set(['downtown', 'neon-mile']);
+const NEON_MILE_PUBLIC_KITS = new Set(['office-tower', 'apartment', 'art-deco', 'midrise-commercial']);
 
 function stableHash(value) {
   let hash = 2166136261;
@@ -66,10 +67,9 @@ export function createStorefrontPlanters(parcel) {
   return Object.freeze([...entryBeds, ...edgeBeds]);
 }
 
-/** Select a minority of Neon Mile storefronts for a tiled public forecourt. */
+/** Select varied paved frontage courts while retaining planted lawns. */
 export function createNeonMileForecourt(parcel) {
-  if (!parcel || parcel.hub !== 'neon-mile'
-    || !['art-deco', 'midrise-commercial'].includes(parcel.kit)) return null;
+  if (!parcel || parcel.hub !== 'neon-mile' || !NEON_MILE_PUBLIC_KITS.has(parcel.kit)) return null;
   const { id, width, depth } = parcel;
   const frontageWidth = parcel.frontageWidth ?? width;
   if (typeof id !== 'string' || !id || ![width, depth, frontageWidth].every(Number.isFinite)
@@ -78,21 +78,36 @@ export function createNeonMileForecourt(parcel) {
   }
 
   const hash = stableHash(`${id}:${parcel.palette ?? 0}:stone-forecourt`);
-  if (hash % 4 !== 0) return null;
+  const selection = hash % 4;
+  const towerOrApartment = ['office-tower', 'apartment'].includes(parcel.kit);
+  if (!towerOrApartment && selection === 3) return null;
 
   const pavingWidth = Math.min(width, frontageWidth) - 1.1;
   const startZ = depth / 2 + .08;
   const endZ = depth / 2 + 3;
-  const tileWidth = 2.1 + ((hash >>> 5) % 3) * .25;
-  const tileDepth = .9 + ((hash >>> 8) % 3) * .15;
+  const treatment = ['limestone-ashlar', 'terracotta-running-bond', 'coral-shell-grid'][(hash >>> 4) % 3];
+  const tileWidth = treatment === 'limestone-ashlar' ? 2.1 + ((hash >>> 5) % 3) * .25
+    : treatment === 'terracotta-running-bond' ? 1.7 + ((hash >>> 5) % 3) * .2
+      : 2.35 + ((hash >>> 5) % 3) * .22;
+  const tileDepth = treatment === 'limestone-ashlar' ? .9 + ((hash >>> 8) % 3) * .15
+    : treatment === 'terracotta-running-bond' ? .72 + ((hash >>> 8) % 3) * .12
+      : .68 + ((hash >>> 8) % 3) * .1;
+  const palettes = {
+    'limestone-ashlar': ['#b9ad98', '#c2b59e', '#afa28d', '#c8bca5'],
+    'terracotta-running-bond': ['#a87968', '#b28370', '#986f61', '#bb8a73'],
+    'coral-shell-grid': ['#b6a492', '#c0ad9a', '#a89585', '#c7b49f'],
+  };
+  const colors = palettes[treatment];
   return Object.freeze({
-    treatment: 'stone-terrace',
+    treatment,
     halfWidth: pavingWidth / 2,
     pathHalfWidth: .7,
     startZ,
     endZ,
     tileWidth,
     tileDepth,
+    color: colors[(hash >>> 11) % colors.length],
+    stagger: treatment !== 'limestone-ashlar',
     phaseX: ((hash >>> 11) % 2) * tileWidth / 2,
     phaseZ: ((hash >>> 12) % 2) * tileDepth / 2,
   });
