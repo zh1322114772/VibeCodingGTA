@@ -6,7 +6,7 @@
 - **Change:** Save the original parked-site coordinates with an acquired fleet vehicle. On reload, suppress a regenerated numeric site ID only when its location matches the saved source. Missing or mismatched sources retain the owned car as a standalone saved vehicle rather than hiding a potentially unrelated fleet car.
 - **Evidence:** Unit tests cover matching, mismatched and missing source locations and save normalization; `npm test`, production build, syntax and diff checks pass. A deliberately stale setup save restored the sedan at (8,120) with 90% condition, switched its owner to `saved-player-vehicle`, and reported 150 fleet sites. Browser console: 0 errors/warnings; the prior browser save was restored after the check.
 - **Limits:** Legacy saves without source coordinates use the standalone fallback and can leave a duplicate at an old source site. Regeneration can still change fleet IDs/locations; stable identity across all future world changes and real-input acquire/drive/reload with a matching source remain open.
-- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+- **Git:** Feature/evidence checkpoint `58914cfee72e62dc76abdf50b93d358dd4746147` was pushed to `origin/master` and confirmed through the GitHub API.
 
 ## Cycle 101 — Connect Westbrook entrances to sidewalks
 
