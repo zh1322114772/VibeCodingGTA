@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 134 — balcony depth on Neon Mile commercial fronts
+
+- **Base SHA:** `161b59f` (Cycle 133 documentation checkpoint).
+- **Requirements:** A05, A06, T01, E01, E02.
+- **Change:** Add deterministic upper-floor balconies to eligible Neon Mile Art Deco and mid-rise commercial parcels. Chunk-owned instancing groups decks and rails; each balcony also receives a framed pair of tinted sliding-door panes aligned to the facade.
+- **Results:** 119 of 168 eligible fronts receive 186 balconies. Balcony widths are 2.35–2.91 m; depths are 0.95–1.13 m. The door frames fit within the balcony frontage. The street view confirms the assembled rail, glazing and facade placement; repeated square windows, flat walls and simple massing remain.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Neon Mile position (858.3826, 3.1379, -399.5123), first person, camera yaw 2.676 radians and pitch 0.19. Console errors/warnings: 0/0. Original localStorage values were restored and Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 119 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 813.20 kB; Vite emits its over-500 kB advisory.
+- **Artifacts:** `artifacts/playtests/cycle134/neon-mile-balconies-after-1920x1080.png` (SHA-256 `94c8ce8a42e8912772580c699330926ed854ad1e1e5a6e1a65fb56e627762ee4`). The manifest records counts, conditions, position and review.
+- **Spec review:** Added a balcony-and-access-door threshold of 40% for eligible Neon Mile commercial fronts. The broad regional high-quality target is unchanged.
+- **Git:** Code/spec/evidence checkpoint `6256e91afc1e6c7549d124cefdaa268b09f24386` was pushed to `origin/master` and verified with `git ls-remote`.
+
 ## Cycle 133 — planted commercial storefront approaches
 
 - **Base SHA:** `827f3d4` (Cycle 132 documentation checkpoint).

@@ -66,6 +66,12 @@ Evidence: `artifacts/playtests/cycle129/manifest.json` includes the 1920×1080 a
 
 Verified checkpoint `c2ba0d1` was pushed successfully to `origin/master` without rewriting remote history.
 
+## Cycle 134 — balcony depth on Neon Mile commercial fronts
+
+Neon Mile's eligible Art Deco and mid-rise commercial parcels now add balconies on 119 of 168 fronts. Each frontage gets one or two deterministic layouts selected from its stable parcel ID; 186 balconies total use chunk-owned instanced decks and rails. Each includes a pair of tinted sliding-door panes and a pale frame aligned behind the railing. The new 5.1.1 gate requires this physical detail on at least 40% of eligible fronts and does not count a rail without its access door.
+
+The high-quality 1920×1080 capture shows the balcony and framed glazing. It also makes the remaining issue clear: the block still has repeated square windows, flat wall stretches and boxy massing. This is one facade-detail family, not a finished city or pass for the visual-quality gate; A05/A06 remain Partial. Tests, build and browser evidence are in `artifacts/playtests/cycle134/manifest.json`.
+
 ## Cycle 133 — planted commercial storefront approaches
 
 The 168 Neon Mile Art Deco and mid-rise commercial fronts receive paired low planters beside their entry paths: 336 raised beds, 1,008 shrub clumps and 672 flowers. Four deterministic palettes vary the stone, foliage and flowers. The beds and plantings use instanced meshes with the active building chunk. Each planter also has an oriented collision volume registered in the nearby building bounds; a 1.4 m clear center route and 0.6 m sidewalk approach remain open.
