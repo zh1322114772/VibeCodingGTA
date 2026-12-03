@@ -4,7 +4,7 @@
 
 - **Base SHA:** `ade0667`; **requirements:** W03, W06, A05, A10.
 - **Change:** Add terrain-checked foundation plinths on level parcels, storefront awnings and supports, stepped crowns for Art Deco and office buildings, and kit-specific roof silhouette clearance. Reduce the flat roof slab beneath pitched house roofs to a thin inset deck. The existing world-art spec already sets the detailed-city target, so its requirements remain unchanged.
-- **Evidence:** `npm test` passes 89 cases, including roof/crown clearance allowances; `npm run build` and `git diff --check` pass. No street-level browser review was completed for this slice.
+- **Evidence:** `npm test` passes 89 cases, including roof/crown clearance allowances; `npm run build` and `git diff --check` pass. Local browser startup completed with 0 console errors/warnings; browser closed afterward. No street-level visual review was completed for this slice.
 - **Limits:** Building bodies are still mostly box massing; facade detail, roof intersections, road/ground contact and collision behavior need visual review across urban and rural districts. This does not meet the A05 visual acceptance gate.
 
 ## Cycle 118 — Replace district grids and correct lateral controls

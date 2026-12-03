@@ -3,7 +3,7 @@
 ## Cycle 119 — Regional architecture detail pass
 
 - Added checked foundation plinths to sufficiently level parcels, supported storefront awnings on commercial and Art Deco kits, and stepped top profiles on Art Deco and office buildings. Gabled house roofs now use a thin inset deck to avoid a broad flat slab under the pitched roof. Camera/building bounds include roof and crown height.
-- `npm test` passes 89 cases; production build and diff check pass. No browser playtest was run for this renderer change, so visual contact, clearance, night appearance and frame cost remain unverified.
+- `npm test` passes 89 cases; production build and diff check pass. Local browser startup completed with 0 console errors/warnings; the browser was closed afterward. No close street-level review was made, so visual contact, clearance, night appearance and frame cost remain unverified.
 - **Limits:** A05 remains Partial. Building bodies still use broad box forms and this pass is a detail improvement; a fully authored high-quality neighborhood and multi-view review remain necessary.
 
 ## Cycle 118 — Organic district streets, sidewalks and lateral movement
