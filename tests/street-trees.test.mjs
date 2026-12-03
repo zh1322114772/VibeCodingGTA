@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateSidewalkStreetTreeSites } from '../src/world/street-trees.mjs';
+import { generateSidewalkStreetTreeSites, isStreetTreeClearOfBuildings, streetTreeBuildingClearance, streetTreeHeight } from '../src/world/street-trees.mjs';
 
 const roads = [
   { id: 'palm-terrace', from: 'palm-heights', kind: 'local', sidewalk: true, points: [[0, 0], [100, 0]] },
@@ -60,4 +60,22 @@ test('tree sites maintain cross-road clearance when streets converge', () => {
       assert.ok(Math.hypot(sites[i].x - sites[j].x, sites[i].z - sites[j].z) >= 9);
     }
   }
+});
+
+test('dense urban trees can use narrow frontage strips while trunks stay clear of buildings', () => {
+  const building = { x: 0, z: 0, w: 20, d: 16 };
+  assert.equal(streetTreeBuildingClearance('neon-mile'), 1.25);
+  assert.equal(streetTreeBuildingClearance('downtown'), 1.25);
+  assert.equal(streetTreeBuildingClearance('port-azure'), 1.25);
+  assert.equal(streetTreeBuildingClearance('westbrook'), 2.5);
+  assert.equal(isStreetTreeClearOfBuildings(11.3, 0, [building], 'neon-mile'), true);
+  assert.equal(isStreetTreeClearOfBuildings(11.2, 0, [building], 'neon-mile'), false);
+  assert.equal(isStreetTreeClearOfBuildings(11.3, 0, [building], 'westbrook'), false);
+});
+
+test('core street trees stay below the building-canopy scale while regional trees keep their natural height', () => {
+  assert.equal(streetTreeHeight(17, 'neon-mile', 3), 9.5);
+  assert.equal(streetTreeHeight(11, 'downtown', 0), 8.58);
+  assert.ok(Math.abs(streetTreeHeight(17, 'westbrook', 3) - 16.575) < 1e-9);
+  assert.throws(() => streetTreeHeight(0, 'neon-mile', 0), RangeError);
 });

@@ -1,0 +1,45 @@
+{
+  "cycle": 149,
+  "date": "2026-12-03",
+  "review": "Neon Mile street-tree frontage clearance and canopy scale",
+  "seed": 1313034049,
+  "screenshots": [
+    {
+      "file": "neon-mile-street-trees-after-1920x1080.jpg",
+      "sha256": "603ccc8285c1c8fb53cf0e19d87f4bff2ac961dbf2221be2176e3cabffb39c42",
+      "viewport": "1920x1080 CSS pixels",
+      "rendererPixelRatio": 1.75,
+      "quality": "High",
+      "shadows": true,
+      "time": "02:00 PM",
+      "weather": "Sunny, 24\u00b0C",
+      "player": [871.115, 3.835, -755.529],
+      "camera": { "yaw": 0, "pitch": 0.19 },
+      "isolatedContext": true
+    }
+  ],
+  "runtime": {
+    "activeChunks": 393,
+    "activeRegionalParcels": 1420,
+    "activeStreetFurniture": 412,
+    "activeGardenBeds": 2136,
+    "activeTrees": 11163,
+    "streetTrees": 6226,
+    "drawCalls": 1900,
+    "triangles": 3700890,
+    "geometries": 654,
+    "textures": 23
+  },
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "productionBundleKB": 994.78,
+  "productionBundleGzipKB": 280.59,
+  "buildWarning": "Vite's bundle size advisory above 500 kB",
+  "requirements": {
+    "A05": "Partial",
+    "A06": "Partial",
+    "A13": "Partial",
+    "A15": "Pass"
+  },
+  "notes": "The core districts now accept tree trunks 1.25 m from building envelopes, compared with 2.5 m elsewhere; the trunk itself remains collision-clear. Core street-tree height is capped at 9.5 m and Neon Mile uses a green canopy mix instead of tall cypress. The street review shows foliage within the developed frontage, but broad turf strips remain and the six-view A13 survey is still open."
+}

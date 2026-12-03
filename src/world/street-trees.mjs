@@ -1,6 +1,31 @@
 const DEFAULT_SPACING = 19;
 const DEFAULT_SIDEWALK_OFFSET = 3.7;
 const MIN_SITE_DISTANCE = 9;
+const URBAN_TREE_REGIONS = new Set(['downtown', 'neon-mile', 'port-azure']);
+const URBAN_STREET_TREE_MAX_HEIGHT = 9.5;
+
+/** Keep street-tree trunks clear while making room for canopy in dense frontages. */
+export function streetTreeBuildingClearance(regionId) {
+  return URBAN_TREE_REGIONS.has(regionId) ? 1.25 : 2.5;
+}
+
+export function streetTreeHeight(archetypeHeight, regionId, variant) {
+  if (!Number.isFinite(archetypeHeight) || archetypeHeight <= 0
+      || !Number.isInteger(variant) || variant < 0 || variant > 3) {
+    throw new RangeError('Street-tree height needs a valid archetype and variant');
+  }
+  const height = archetypeHeight * (0.78 + variant * 0.065);
+  return URBAN_TREE_REGIONS.has(regionId) ? Math.min(height, URBAN_STREET_TREE_MAX_HEIGHT) : height;
+}
+
+export function isStreetTreeClearOfBuildings(x, z, buildingBounds, regionId) {
+  if (!Number.isFinite(x) || !Number.isFinite(z) || !Array.isArray(buildingBounds)) {
+    throw new TypeError('Street-tree building clearance needs a position and building bounds');
+  }
+  const clearance = streetTreeBuildingClearance(regionId);
+  return !buildingBounds.some(building => Math.abs(x - building.x) < building.w / 2 + clearance
+    && Math.abs(z - building.z) < building.d / 2 + clearance);
+}
 
 function hashUnit(value, salt = 0) {
   let hash = (2166136261 ^ salt) >>> 0;
