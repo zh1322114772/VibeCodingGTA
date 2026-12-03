@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 146 — give central city kits distinct main-shell massing
+
+- **Base SHA:** Local `6b5e45d`; remote master `7e1b8c19aa7fed797572412461ad51b79dd5b21e` before this cycle.
+- **Change:** Replace one shared rectangular shell for office towers, Art Deco, mid-rise commercial and apartment buildings with deterministic, kit-specific stepped shells. Main wall sections have distinct width/depth profiles; facade windows, Art Deco panels, facade relief, balconies, roof surfaces, parapets, crowns and rooftop equipment align to those sections. Existing parcel footprints and collision envelopes are unchanged.
+- **Coverage:** 788 eligible Downtown/Neon Mile parcels (292 Downtown; 496 Neon Mile), with profiles also applied to 1,604 matching parcels across all hubs.
+- **Spec:** Add an urban-core main-shell massing gate and make A05 refer to both the shell-massing and rooftop-profile gates. Rooftop decoration and material variation alone do not meet the architecture target.
+- **Validation:** Added deterministic profile and triangle-winding checks, plus profile-aligned facade, balcony and roof bounds. `npm test`, `npm run build`, and `git diff --check` pass. The production JavaScript bundle is 837.42 kB; Vite reports its existing >500 kB advisory.
+- **Review:** 1920×1080 browser viewport at DPR 1; Neon Mile street-level view. Console errors/warnings: `0/0`. The view confirms the game renders without runtime errors but does not show enough roofline to pass A05; repeated facade surfaces and bare setback lawns remain. A05/A13 stay Partial.
+- **Evidence:** `artifacts/playtests/cycle146/neon-mile-massing-street.jpg` and `manifest.json`.
+- **Browser hygiene:** Closed the review browser after capture; verified no tabs remain open.
+- **Git:** Feature/test/spec/evidence checkpoint `a7983f45789ef593a6dad2909e87014e749609f4` was published through the GitHub API and verified as the remote master head. The documentation follow-up is prepared for publication immediately after this entry.
+
 ## Cycle 145 — add round rooftop machinery and tanks
 
 - **Base SHA:** Local `6dbdbfb`; remote master `4d82f4688fb3e19878bf5eb54bd75e6eb13f77e3` before this cycle.
