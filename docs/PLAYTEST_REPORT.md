@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 108 — Westbrook crossings
+
+- Intersection approach geometry produces 56 zebra crossings. One setup view `artifacts/playtests/cycle-108-crosswalk.png` shows markings on the road; actual A input moved 7.59 m through the marked area. Nearby streetlights still loaded, with 0 active at noon. Tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** The walk did not cover the full crossing end to end. Other approaches, slopes, sidewalk continuity, traffic yielding and curb ramps need verification or implementation.
+
+
 ## Cycle 107 — Flower placeholders
 
 - Replaced solid faceted flower lumps with an instanced three-stem, petal-shaped cluster. The same Westbrook setup location shows smaller flower shapes in `artifacts/playtests/cycle-107-flower-clusters.png`. Tests/build/syntax/diff pass; browser closed.

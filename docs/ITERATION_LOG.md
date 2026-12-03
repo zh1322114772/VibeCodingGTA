@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 108 — Mark Westbrook crossings
+
+- **Base SHA:** `97551fc` (Cycle 107 documentation confirmation); **requirements:** A-01, A-12 and street-level verification.
+- **Change:** Generate zebra crossings on local Westbrook approaches to same-grade intersections, following road polylines and excluding bridges, shallow-angle intersections, nearby competing roads and duplicate candidates. Render terrain-following stripes with the regional markings. Added crossing tests.
+- **Evidence:** `npm test`, production build and diff checks pass. At a setup location, `artifacts/playtests/cycle-108-crosswalk.png` shows one marked approach; actual A input moved 7.59 m through its marked area. Runtime reports 56 crossings, 342 streetlights and no active local lights at noon. Console: 0 errors/warnings; browser closed.
+- **Limits:** Only one crossing was visually sampled; placement on bends and slopes, full sidewalk continuity, complete end-to-end walking and traffic behavior remain unverified. There are no curb ramps or crossing signals. The Vite large-chunk warning remains.
+- **Git:** Feature/evidence checkpoint pending.
+
+
 ## Cycle 107 — Replace faceted flower placeholders
 
 - **Base SHA:** `9bfdd30` (Cycle 106 documentation confirmation).
