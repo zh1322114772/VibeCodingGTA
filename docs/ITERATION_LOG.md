@@ -6,7 +6,7 @@
 - **Change:** Attach the generated world-space UVs to terrain meshes, including clipped boundary vertices. Replace the first visibly striped procedural pattern with tileable multi-scale noise and use a 48 m texture period.
 - **Evidence:** A setup view after actual W movement of 3.07 m was visually reviewed at `artifacts/playtests/cycle-112-terrain-texture.png`; the previously missing texture now produces subtle variation. Tests/build/diff pass, console 0 errors/warnings; browser closed. At the same setup location, short 120-frame browser samples reported baseline median/p95 13.0/16.9 ms and final 16.6/17.0 ms, with 420 chunks and 1,334 draw calls in both; these samples are not controlled performance proof.
 - **Limits:** Terrain remains visually flat and lacks close grass detail. UV seams and different biomes were not visually audited, startup cost and sustained frame time remain unmeasured, and 420 active chunks remain a streaming concern. Vite reports a large-chunk warning.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `b3f83e94fcc4aa24de412fb717c48d73674bc43d` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 111 — Add residential planting beds
