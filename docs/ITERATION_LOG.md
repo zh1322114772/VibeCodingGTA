@@ -10,6 +10,7 @@
 - **Validation:** `npm test` passes all 113 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 807.46 kB; Vite emits its over-500 kB advisory.
 - **Artifacts:** `artifacts/playtests/cycle132/neon-mile-storefront-signs-after-1920x1080.png` (SHA-256 `4df9ef245100dbffb3b10459281428c01022d501e3aa18895b7d9d25a0247cf1`). The manifest records sign counts, conditions, viewport and review.
 - **Spec review:** Added a measurable sign-identity gate for Neon Mile commercial fronts without weakening the broader architectural and city-art targets.
+- **Git:** Code/evidence checkpoint `0e5fd14dc39c436da0c059f37f2bff3fda31d6d6` pushed to `origin/master` and verified with `git ls-remote`.
 
 ## Cycle 131 — compact Neon Mile storefront frontage
 
