@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 116 — Traffic turn transitions
+
+- Lane offset and visible heading blend over seven meters after a graph node. A 90-degree continuity unit test passes; one controlled shallow turn showed at most 0.17 m position step across 223 sampled frames, with the other car yielding and later resuming. Reviewed `artifacts/playtests/cycle-116-traffic-turn.png`; tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** The screenshot view is partly obstructed. Sharp turns, U-turns, road-edge clearance and vehicle collision remain open; this is not steering physics.
+
+
 ## Cycle 115 — Arterial traffic crossings
 
 - Same-grade intersections split the local traffic graph, which now includes four nearby arterials and four additional cars. At one setup crossing, an arterial car waited for a local car then both continued. Reviewed `artifacts/playtests/cycle-115-mixed-junction.png`; actual mouse/W controls exercised; tests/build/diff pass, console 0 errors/warnings; browser closed.

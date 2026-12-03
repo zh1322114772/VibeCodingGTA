@@ -51,6 +51,8 @@ export function advanceLocalTraffic(state, distance) {
     const available = state.segment.length - state.distance;
     if (remaining < available) { state.distance += remaining; break; }
     remaining -= available;
+    state.distance = state.segment.length;
+    const incoming = sampleLocalTrafficPose(state);
     const junction = state.to, candidates = junction.edges.filter(edge => edge !== state.segment &&
       (!state.localOnly || edge.inWestbrook !== false));
     const next = candidates.length ? candidates[(state.id + state.turns++) % candidates.length] : state.segment;
@@ -58,8 +60,24 @@ export function advanceLocalTraffic(state, distance) {
     state.to = next.a === junction ? next.b : next.a;
     state.segment = next;
     state.distance = 0;
+    state.incoming = { dx: incoming.dx, dz: incoming.dz };
   }
   return state;
+}
+
+// Smooth the lane offset and visual heading over the first metres after a node.
+// The centerline state remains authoritative for routing and junction priority.
+export function sampleLocalTrafficPose(state, laneOffset = 1.6, transitionLength = 7) {
+  const p = sampleLocalTraffic(state);
+  let angle = Math.atan2(p.dz, p.dx);
+  if (state.incoming && transitionLength > 0) {
+    const previous = Math.atan2(state.incoming.dz, state.incoming.dx);
+    const delta = Math.atan2(Math.sin(angle - previous), Math.cos(angle - previous));
+    const t = Math.max(0, Math.min(1, state.distance / transitionLength));
+    angle = previous + delta * t * t * (3 - 2 * t);
+  }
+  const dx = Math.cos(angle), dz = Math.sin(angle);
+  return { x: p.x + dz * laneOffset, z: p.z - dx * laneOffset, dx, dz };
 }
 
 export function sampleLocalTraffic(state) {

@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 116 blends Westbrook traffic lane offset and heading after junctions; a 90-degree unit test and one controlled shallow visual turn passed, with a maximum 0.17 m position step in 223 frames. Screenshot `artifacts/playtests/cycle-116-traffic-turn.png` reviewed; tests/build/diff pass, console 0 errors/warnings. Sharp turns, U-turns, road clearance and vehicle collision remain open.
+
+
 - Cycle 115 splits traffic graph segments at same-grade crossings and adds four arterials/four cars; neighborhood cars remain within a broad district boundary. One controlled local/arterial crossing showed yielding then continuation; screenshot `artifacts/playtests/cycle-115-mixed-junction.png` reviewed. Tests/build/diff pass, console 0 errors/warnings. Smooth turns, population continuity, multi-car behavior, performance and unified GPS remain open.
 
 

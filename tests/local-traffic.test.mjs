@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLocalTrafficGraph, createLocalTrafficState, advanceLocalTraffic, sampleLocalTraffic, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
+import { createLocalTrafficGraph, createLocalTrafficState, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
 
 test('local traffic follows connected polyline segments without position jumps', () => {
   const graph = createLocalTrafficGraph([{ id: 'a', points: [[0, 0], [10, 0], [10, 10]] }]);
@@ -9,6 +9,20 @@ test('local traffic follows connected polyline segments without position jumps',
   assert.deepEqual(sampleLocalTraffic(car), { x: 10, z: 2, dx: 0, dz: 1 });
   advanceLocalTraffic(car, 8);
   assert.deepEqual(sampleLocalTraffic(car), { x: 10, z: 10, dx: 0, dz: -1 });
+});
+
+test('lane position and heading remain continuous at a turn', () => {
+  const graph = createLocalTrafficGraph([{ id: 'a', points: [[0, 0], [20, 0], [20, 20]] }]);
+  const car = createLocalTrafficState(graph.segments[0], 0, 0);
+  advanceLocalTraffic(car, 19.99);
+  const before = sampleLocalTrafficPose(car);
+  advanceLocalTraffic(car, .02);
+  const after = sampleLocalTrafficPose(car);
+  assert.ok(Math.hypot(after.x - before.x, after.z - before.z) < .1);
+  assert.ok(Math.hypot(after.dx - before.dx, after.dz - before.dz) < .01);
+  advanceLocalTraffic(car, 7);
+  const finished = sampleLocalTrafficPose(car);
+  assert.ok(Math.abs(finished.dx) < 1e-8 && Math.abs(finished.dz - 1) < 1e-8);
 });
 
 test('shared road coordinates connect and separate roads stay separate', () => {

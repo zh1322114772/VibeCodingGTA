@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 116 — Smooth traffic lane transitions
+
+- **Base SHA:** `3caf3bb`; **requirements:** traffic turn behavior and motion quality.
+- **Change:** Preserve the incoming travel direction across graph nodes and blend the visual lane offset and heading over seven meters. Junction decisions still use the centerline state. Debug setup chooses a non-straight route for repeatable inspection.
+- **Evidence:** Unit tests cover lane/heading continuity at a 90-degree turn. Tests/build/diff pass. At a controlled mixed junction, 223 sampled browser frames included a shallow turn with max 0.17 m position step and 0.0039 rad heading step; the other vehicle yielded and later resumed. `artifacts/playtests/cycle-116-traffic-turn.png` was visually reviewed; actual mouse drag/W movement worked; console 0 errors/warnings; browser closed.
+- **Limits:** The visual scene had only a shallow turn and the building partly obscured it. Sharp turns, short successive segments, U-turns, road-edge clearance, vehicle collisions, high speeds and long-run performance remain unverified. The smoothing is a visual lane/heading blend, not full steering physics; the city still looks simple. Vite retains its large-chunk warning.
+- **Git:** Feature/evidence checkpoint pending.
+
+
 ## Cycle 115 — Connect traffic at arterial crossings
 
 - **Base SHA:** `75e455a`; **requirements:** shared road geometry and traffic junction behavior.
