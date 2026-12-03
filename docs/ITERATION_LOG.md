@@ -6,7 +6,7 @@
 - **Change:** Lamp emissive brightness now follows the day/night cycle. Four reusable, unshadowed point lights select nearby Westbrook poles twice per second and turn off during daylight and indoors. A local debug hour override supports repeatable checks.
 - **Evidence:** At a setup location near a pole, debug time 12:00 reported 0 active lights and 23:00 reported 3; the night view `artifacts/playtests/cycle-106-westbrook-night.png` was visually reviewed. Tests, production build, syntax and diff checks pass. Browser closed after inspection.
 - **Limits:** The screenshot shows simple buildings and sparse surroundings. Other placements, light transitions while traveling, interior transitions, real-input pole collision, and frame-time/streaming performance remain unverified. The build retains the Vite large-chunk warning.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `3fab02f6fe2af6afb5aff9c42a968e59eebae666` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 105 — Add Westbrook streetlights
