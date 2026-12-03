@@ -1,0 +1,63 @@
+{
+  "cycle": 135,
+  "title": "Break up repeated urban window grids with projecting bay windows",
+  "baseSha": "17937a4",
+  "seed": 1313034049,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "quality": "high"
+  },
+  "conditions": {
+    "time": "12:00 PM",
+    "weather": "sunny",
+    "browser": "Playwright"
+  },
+  "streetView": {
+    "region": "Neon Mile",
+    "position": {
+      "x": 786.9728,
+      "y": 1.58,
+      "z": -452.561
+    },
+    "cameraYawRadians": 2.292,
+    "cameraPitchRadians": -0.05,
+    "firstPerson": true,
+    "visibleDetail": "Projecting upper-floor bay windows with deep caps and sills among flush windows, plus a balcony and storefront entry"
+  },
+  "urbanWindowBays": {
+    "suitableDowntownAndNeonMileParcels": 400,
+    "eligibleUpperFloorWindowSlots": 30000,
+    "projectingBayWindows": 6027,
+    "coveragePercent": 20.09,
+    "instancedWithOwningBuildingChunk": true,
+    "floorZeroShopWindowsRemainFlat": true
+  },
+  "validation": {
+    "npmTestCases": 122,
+    "npmTestPasses": 122,
+    "productionBuild": "pass",
+    "productionBundleKb": 814.54,
+    "viteBundleAdvisory": true,
+    "syntaxChecks": "pass",
+    "gitDiffCheck": "pass",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "localStorageEntriesRestored": 3,
+    "playwrightTabsAfterClose": 0,
+    "performanceSoakMeasured": false
+  },
+  "artifacts": [
+    {
+      "file": "neon-mile-bay-windows-after-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1681362,
+      "sha256": "897749eb472eb6ae2cd55881f20445587c46440bb3f3087ee0bc6c20e9c7d5e2"
+    }
+  ],
+  "review": {
+    "observed": "The reviewed mixed mid-rise block shows upper-floor bays projecting from the plaster wall, with deeper caps and sills. Flush windows remain between bays, and ground-floor entries stay open.",
+    "remaining": "The district still has broad flat wall surfaces and boxy overall massing. The bay pass reduces the repeated window grid but does not satisfy the high-quality city target; distinctive block silhouettes, dense street life and all-region review remain open."
+  }
+}

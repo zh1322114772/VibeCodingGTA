@@ -62,6 +62,8 @@ Neon Mile storefront planting gate: at least 80% of reviewed commercial entrance
 
 Neon Mile commercial facade depth gate: on at least 40% of eligible Art Deco and mid-rise commercial fronts in a reviewed slice, add a physically modeled upper-floor balcony with a railing and a matching glazed access door. Keep the balcony within its parcel, above the public route and aligned to the facade; stream its instanced parts with the owning building chunk. Review the balcony, door and adjacent windows together in a 1920×1080 high-quality street-level view. Do not count a rail without an integrated door as a complete balcony.
 
+Urban upper-floor window-depth gate: on at least 17% of suitable mid-rise commercial, office-tower and apartment upper-floor window openings in a reviewed Downtown/Neon Mile slice, use a projecting bay with a deep sill and cap or equivalent physical window treatment. Keep ground-floor shop windows and doors clear, vary the selection deterministically by parcel and opening, and instance the detail with its building chunk. The purpose is to interrupt the repeated flat window grid; texture-only frames do not count.
+
 Rebuild in reviewable regional slices. Before changing a slice, capture atlas and street-level views and identify its road topology, land use, public spaces and access points. Generate or author parcels from those streets, rather than populating an unrelated global lattice; preserve stable identities or provide explicit save migration. Validate real-input travel, intersections, collisions and entrances before expanding the approach. Counts and aggregate coverage do not satisfy this gate if the result still resembles repeated placeholder grids.
 
 ### 5.2 Generation pipeline and streaming
