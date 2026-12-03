@@ -1,4 +1,4 @@
-Warning: truncated output (original token count: 85183)
+Warning: truncated output (original token count: 85192)
 Total output lines: 2033
 
 # Playtest Iteration Log
@@ -13,7 +13,7 @@ Total output lines: 2033
 - **Validation:** The full `npm test` chain passes, including the new topology/frontage test. `npm run build` passes with a 829.46 kB production JS bundle and Vite's existing >500 kB advisory; `git diff --check` passes. Browser console errors/warnings: `0/0`.
 - **Evidence:** `artifacts/playtests/cycle142/neon-mile-lantern-row-after.png`, `neon-mile-atlas-infill-after.png`, and `manifest.json`.
 - **Browser hygiene:** Console errors/warnings `0/0`; closed the isolated Playwright tab and left the pre-existing `about:blank` tab untouched.
-- **Git:** Feature, spec, test and evidence checkpoint will be published to `origin/master` and API-verified under the automatic publishing requirement in `docs/spec/01-mission-and-workflow.md`.
+- **Git:** Feature, spec, test and evidence checkpoint 6ba9af47a2b857e13da96e85b70757958b7244ff was published to `origin/master` and API-verified under the automatic publishing requirement in `docs/spec/01-mission-and-workflow.md`.
 
 ## Cycle 141 — urban lane rhythm and sidewalk fixtures
 
@@ -119,7 +119,137 @@ Total output lines: 2033
 - **Change:** Add two low stone planter beds to each Neon Mile Art Deco and mid-rise commercial entrance, with deterministic stone, foliage and bloom palettes. Instance the box, soil, shrubs and flowers with the building chunk. Add oriented planter collision bounds to the nearby building index so the beds block walking without narrowing the center entry path.
 - **Results:** 168 of 168 eligible storefronts receive a paired set: 336 beds, 1,008 shrub clumps and 672 flower clusters. Each set leaves a 1.4 m entry route and at least 0.6 m before the sidewalk. The live view shows the ORCHID CLUB sign, planting and clear entrance; repeated upper-floor facade patterns and simple box massing remain.
 - **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Neon Mile position (885.90, 3.22, -388.20), camera yaw 0. Console errors/warnings: 0/0. Original localStorage values were restored and Playwright closed with no open tabs.
-- **Validation:** `npm test` passes all 116 tests; `npm ru…76183 tokens truncated…he opposite side; W04 and end-to-end U02 remain partial. The one-tab timing explains that earlier multi-tab browser drives were performance-confounded, but does not establish reliable cross-map driving. Atlas pan/zoom remains open.
+- **Validation:** `npm test` passes all 116 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 810.10 kB; Vite emits its over-500 kB advisory.
+- **Artifacts:** `artifacts/playtests/cycle133/neon-mile-storefront-planters-after-1920x1080.png` (SHA-256 `68e312ee8028741bf7fb187e14a78884e1d517205fd4cccb01f4771cb8b0c4f9`). The manifest records counts, conditions, clearance and review.
+- **Spec review:** Added a paired-planter gate with collision and entry/sidewalk clearance requirements, preserving the broader city art target.
+- **Git:** Code/evidence checkpoint `693587b561156112125bc581bd54cb12c9a2b9f8` pushed to `origin/master` and verified with `git ls-remote`.
+
+## Cycle 132 — give Neon Mile storefronts visible identities
+
+- **Base SHA:** `fd27e5f` (Cycle 131 documentation checkpoint).
+- **Requirements:** A05, T01, E01, E02.
+- **Change:** Add 32 original shop names on one generated sign atlas. Place a deterministic sign and contrasting physical backing above each Neon Mile Art Deco or mid-rise commercial entrance. Combine panels by active terrain chunk and dispose their geometry when chunks unload.
+- **Results:** All 168 eligible Neon Mile commercial façades receive signs. The 1920×1080 high-quality street view shows a readable `ORCHID CLUB` sign above the entrance. The atlas view from Cycle 131 shows the regional road patterns; the close street view still exposes repeated upper-floor windows, boxy massing and sparse public-space dressing.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Neon Mile position (885.90, 3.22, -388.20), camera yaw 0. Console errors/warnings: 0/0. Original localStorage values were restored after review and Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 113 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 807.46 kB; Vite emits its over-500 kB advisory.
+- **Artifacts:** `artifacts/playtests/cycle132/neon-mile-storefront-signs-after-1920x1080.png` (SHA-256 `4df9ef245100dbffb3b10459281428c01022d501e3aa18895b7d9d25a0247cf1`). The manifest records sign counts, conditions, viewport and review.
+- **Spec review:** Added a measurable sign-identity gate for Neon Mile commercial fronts without weakening the broader architectural and city-art targets.
+- **Git:** Code/evidence checkpoint `0e5fd14dc39c436da0c059f37f2bff3fda31d6d6` pushed to `origin/master` and verified with `git ls-remote`.
+
+## Cycle 131 — compact Neon Mile storefront frontage
+
+- **Base SHA:** `9abe6d6` (Cycle 130 documentation checkpoint).
+- **Requirements:** A05, A06, T01, E01, E02.
+- **Change:** Tighten Neon Mile road-derived frontage spacing from 46 m to 36 m and widen generated commercial parcels to fill most of each interval. Derive each lot setback from its source road width, sidewalk width and actual building depth, leaving a consistent 3.2 m paved forecourt gap. Add rotated rectangle overlap checks for parcel placement. Use the visible rotated footprint for generated building collision and pedestrian placement; this fixes false collisions that had stopped a player on the sidewalk in front of an angled facade.
+- **Results:** 274 Neon Mile parcels (up from 224), 638 metropolitan parcels total and 3,768 generated parcels. All 274 generated storefront facades sit 3.2 m behind the sidewalk outer edge; seven candidates without a road-clear entry path were omitted. Metropolitan parcel footprint overlap checks find zero overlaps. The atlas keeps the Downtown grid local to its core and shows the mixed urban and regional patterns. Every retained entrance has a paved route to the sidewalk that clears each road class width. The close screenshot shows the shorter storefront setback, connected entrance paving and walkable sidewalk. Building silhouettes and street-level dressing still need a larger art pass; A05/A06 remain Partial.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Storefront view at local (885.90, 3.22, -388.26), camera yaw 5.916 rad. Actual W input moved 1.57 m in 0.6 s toward the entrance after the collision fix. Console errors/warnings: 0/0. Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 109 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. Vite emits its existing bundle-size advisory (803.10 kB).
+- **Artifacts:** `artifacts/playtests/cycle131/neon-mile-storefront-after-1920x1080.png` (SHA-256 `cb35fba6ee647b318e57299cbce51475a3b23f1d720ac13801fa48426c212062`); `artifacts/playtests/cycle131/regional-atlas-after-1920x1080.png` (SHA-256 `6cd4b59094ed04db7c73a3ec82759b0c822ecbecc684a27e71d442356b296dad`). Viewport, counts, conditions and review are in the Cycle 131 manifest.
+- **Spec review:** Section 5.1.1 already rejects repeated grid layouts and requires city patterns to reflect neighborhood use. Added a measurable Neon Mile frontage and entrance-path gate without lowering the broader city art target.
+- **Git:** Code/evidence checkpoint `b910b333ddda85d5616892bc3da9c7a958c388a8` pushed to `origin/master` and verified with `git ls-remote`.
+
+## Cycle 130 — detail the Neon Mile Art Deco frontage
+
+- **Base SHA:** `97cc27d` (Cycle 129 metropolitan streets and terrain support).
+- **Requirements:** A05, A06, T01, E01, E02.
+- **Change:** Reuse the existing Art Deco facade texture on generated Neon Mile Art Deco buildings as four physically tiled, UV-scaled facade panels. Generic window meshes are omitted on those faces to avoid duplicate windows. Narrow the Art Deco entrance awning to a six-metre maximum so it no longer runs across most of the facade.
+- **Browser evidence:** At 1920×1080, high quality, sunny/noon, seed 1313034049, the sidewalk view at local (958, 10.17, -590), camera yaw 1.575 rad, visibly shows the texture and entrance detail. The same view still contains broad empty turf and untextured box buildings; A05/A06 remain Partial. Actual W input advanced +2.46 m on X in 0.9 s at east-facing yaw; this checks direction, not speed acceptance. Console errors/warnings: 0/0. Playwright closed with no open tabs.
+- **Validation:** `npm test`, `npm run build`, `node --check src/main.js`, `node --check src/world/facade-panels.mjs`, and `git diff --check` pass. Vite still reports its bundle-size advisory (800.80 kB).
+- **Artifact:** `artifacts/playtests/cycle130/neon-mile-art-deco-1920x1080.png` (SHA-256 `f3ff1136d0604fc91e45c29c57c3362e5bceac3ce373269b6fe01efad1a4af50`); viewport, coordinates, conditions, and review are in the Cycle 130 manifest.
+- **Spec review:** No spec change was needed; sections 5.1.1 and 6.2–6.4 already require varied city blocks, detailed facades, grounded streets, and street-level visual review. The high-quality city target is not met yet.
+- **Git:** Code/evidence checkpoint `3a6defe510591703b5b93ba2a838938e53378f29` pushed to origin/master and verified with `git ls-remote`.
+
+## Cycle 124 - Palm Heights materials and entry-yard detail
+
+- **Change:** Add stronger procedural plaster color/bump texture, staggered roof shingles, detached-house trim/pilasters/gable vent, expanded raised garden beds with edging and fuller shrubs. Keep the path-joint, mailbox and shell/porch shadow work in the same quality slice.
+- **Evidence:** True 1920x1080 day and 21:00 views at seed 1313034049, medium quality, DPR 1.25, position (365, 32.68, 1270). npm test passes 93 cases; production build, node --check src/main.js and git diff --check pass. Clean page console has 0 errors/warnings. Active stream snapshot: 969 parcels and 796 garden beds; render sample: 1.13M triangles.
+- **Limits:** House massing is still simple and low-poly; ground remains broad and empty. No distinct streetlamp spill is evident in the close night view. Bundle is 781.46 kB with Vite advisory; no frame-rate acceptance is claimed. A05 remains Partial.
+- **Artifacts:** artifacts/playtests/cycle-124-palm-heights-textured-roof-day-1920x1080.png, cycle-124-palm-heights-textured-roof-night-1920x1080.png, cycle-124-manifest.json.
+- **Git:** Code/evidence checkpoint 0526390203ef989b9685c08c6710d5fdf1b4458f is pushed to origin/master and verified with git ls-remote.
+
+## Cycle 123 — Redesign Palm Heights and detail street-facing homes
+
+- **Change:** Replace the repeated concentric contour roads with 24 named, curved hillside streets and connecting estate drives. Palm Heights parcel frontage is 28 m; detached houses use 13–20 m by 14–20 m footprints. Put windows on the street-facing front wing and add a porch canopy, supports and a roof ridge cap.
+- **Evidence:** Atlas changed from nested ovals to uneven residential loops and branches. Palm Heights generates 629 parcels, 65.7% detached houses; all districts generate 3,080 parcels. World roads total 182.9 km across 147 edges. Day and 21:00 clear 1920×1080 street views reviewed. `npm test` passes 93 cases; production build and `git diff --check` pass; browser console 0 errors/warnings; browser closed.
+- **Limits:** The new atlas reads less like a grid but the Palm Heights network is visually busy. The close street view still shows simple wall/ground materials and limited street furnishing; no high-quality-art acceptance is claimed. All-region road contact, house collisions, performance soak and A05 remain open. The existing art spec already sets the intended higher quality; no spec target was lowered.
+- **Evidence manifest:** `artifacts/playtests/cycle-123-manifest.json`.
+- **Git:** Feature/evidence checkpoint `43b0a0b5bf7fb41972bceb49a81628f073f67ccb` was pushed to `origin/master` and verified with `git ls-remote`.
+
+
+## Cycle 122 — Break the Golden Valley road grid and align regional placement
+
+- **Change:** Rebuild Golden Valley around irregular farmstead/orchard/irrigation/harvest/field routes and curved connectors. Use the blended terrain height for regional buildings, landmarks and vegetation, matching the player’s ground surface. Keep Palm Heights weighted towa…71192 tokens truncated…facts/playtests/cycle-051-boat-direct-route.png`.
+- Limits: The staged checks validate mode switching and route display, not a completed flight/boat trip or destination arrival. U02 remains partial.
+- Next: Verify direct guidance in boat mode, exercise the route through real flight movement, then continue the remaining world, transport and acceptance gates.
+- Git: Feature/evidence checkpoint `fce11e2d09d5e61e78dac408113fcc76c113f05b` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records that verified SHA.
+
+## Cycle 052 — High altitude clearance for regional flight
+
+- Base SHA: `4bf494145c2b46bbac12d7b97b891b20ddf1aa98`.
+- Requirements: W05, T01, E01, E02.
+- Change: Replaced the aircraft's 95 m ceiling and 13 m/s climb with a 1,100 m flight ceiling and 22 m/s controlled climb. Extracted altitude stepping into `src/systems/aircraft-flight.mjs` for regression coverage.
+- Validation: `npm test` passes 28/28, including a 200 m sample of regional terrain and a >=100 m ceiling clearance assertion. Syntax checks and `git diff --check` pass. In a reloaded browser, real W/Space input took the plane from the runway to 262.8 m altitude while moving 929 m; the GPS distance decreased from 5.4 to 5.0 km, no collision/recovery occurred, and the console had 0 errors/warnings. Evidence: `artifacts/playtests/cycle-052-high-altitude-flight.png`.
+- Limits: This confirms climb above the former ceiling and a short regional flight, not the full-map out-and-back or broad terrain/skyline coverage. W05 remains partial.
+- Next: Fly across the full envelope and back, inspect mountain clearance and skyline, then continue open road, streaming and stability acceptance routes.
+- Git: Feature/evidence checkpoint `7fe1e4d001b22bce9c6ad7ff529d5b7143817775` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records that verified SHA.
+
+## Cycle 053 — Full-map flight out and back
+
+- Base SHA: `65af70316cad5096d17e66cfd6bc97b7ef8eb72d`.
+- Requirements: W05, U02, E01, E02.
+- Change: No code change. Exercised the aircraft with real keyboard input across the complete north-south world span and returned to the northern boundary; used the Low quality setting to keep the browser responsive during the long route.
+- Validation: From `z=-3700`, flew to `z=6300` (10.05 km) and back to `z=-3700` (10.22 km), covering 20.27 km boundary-to-boundary and return. Maximum altitude was about 1,100 m; minimum at the southern edge was 904.9 m. The Northern Range crossing produced no terrain recovery. The console had 0 errors/warnings. Reviewed edge screenshots; the ground and skyline remained rendered without major holes. Evidence: `artifacts/playtests/cycle-053-northern-boundary.png`, `artifacts/playtests/cycle-053-southern-boundary.png`, `artifacts/playtests/cycle-053-north-return.png`.
+- Limits: This validates the north-south flight path at the Low quality preset. Other weather/quality combinations and east-west flight remain untested. W05 passes for the required full-map out-and-back route.
+- Next: Complete the normal-spawn east-west road drive, then continue terrain seam, vehicle stability and soak checks.
+- Git: Evidence checkpoint `a6d61d2f44cfe19e1146f9dd3baa5bfd8258069d` pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 054 — Heading-aware vehicle GPS guidance
+
+- Base SHA: `a6d61d2f44cfe19e1146f9dd3baa5bfd8258069d`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Vehicle guidance now considers the car's current yaw when choosing how to join the road and align with the first route segment. The initial world-Z conversion and turn-label assumption from this cycle were corrected in Cycle 055 after a clean-spawn browser check.
+- Validation: `npm test` passes 29/29; `node --check src/main.js`, `node --check src/world/routing.mjs`, and `git diff --check` pass. A live Playwright run showed a direction-aware `JOIN RIGHT` cue and accepted real D/W input. The car left the road and contacted a building (condition 86%); visual review confirms the drive did not complete and W04 remains partial. Screenshot: `artifacts/playtests/cycle-054-heading-aware-driving.png`.
+- Limits: This improves steering cues but does not establish reliable road following or destination arrival. W04 and U02 remain partial.
+- Next: Retest from a clean normal-spawn state and complete the cross-map road route; investigate the road-access/obstacle behavior seen in this drive.
+- Git: Feature/evidence checkpoint `d7a28022d725bb0a2f7a59f0737267060d1601c4` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 055 — Correct GPS access alignment and intersection cue
+
+- Base SHA: `1687f8a64001bcd8ecdf2626ffe327a144689e02`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Corrected heading conversion for routes stored in reflected world coordinates and car yaw stored in legacy coordinates. Vehicles now keep a join-road cue while still more than 2 m from road access, even when already pointed toward it; near the road, heading alignment uses the first actual road segment rather than the short access connector.
+- Validation: `npm test` passes 29/29 with checks for reflected-world heading, left/right alignment, aligned access at 4 m and the road turn immediately after a 1 m connector. Syntax and diff checks pass. A clean normal-spawn browser session showed the car aligned north at yaw -0.041 and `JOIN ROAD · 20 M`; screenshot visually reviewed: `artifacts/playtests/cycle-055-road-access-guidance.png`.
+- Limits: This confirms the cue and alignment states, not successful completion of the cross-map drive. W04 and U02 remain partial.
+- Next: Continue the real-input route from the clean spawn and verify the road join, intersection turn and opposite-side arrival.
+- Git: Feature/evidence checkpoint `7bced90fa59f8d87954eb1bfd7d7a8c3879678ab` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 056 — Preview the turn after joining a road
+
+- Base SHA: `7bced90fa59f8d87954eb1bfd7d7a8c3879678ab`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: While the car is more than 2 m from road access, GPS now previews a sharp turn at the road entry in addition to the join direction and distance. For example, the aligned normal-spawn route reports `JOIN ROAD · 20 M · THEN RIGHT`.
+- Validation: `npm test` passes 29/29; main/routing syntax checks and `git diff --check` pass. A clean normal-spawn Playwright session selected Starfish Light, aligned the vehicle north with real A+Space input, and rendered the join/turn preview. The screenshot was visually reviewed: `artifacts/playtests/cycle-056-route-turn-preview.png`.
+- Limits: A later real-input approach reached the first intersection but did not complete the turn or cross-map route; W04 remains partial. The new preview is verified at the normal spawn and in unit cases for both turn directions.
+- Next: Follow the early turn preview with active braking, pass the first road intersection and complete the east-west drive without a developer teleport.
+- Git: Feature/evidence checkpoint `7d844b2a4953906d150e9f259d8e45cf0a4115f1` was pushed to `origin/master` and confirmed through the GitHub API. This documentation follow-up records the verified SHA.
+
+## Cycle 057 — Make close road-access prompts immediate
+
+- Base SHA: `05683b93e2534d1075498252e761baf038d5a8a0`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Road-access prompts below 15 m now say `JOIN … NOW` instead of showing a countdown too short to react to. Longer approaches retain the distance and next-turn preview.
+- Validation: `npm test` passes 29/29; main/routing syntax checks and `git diff --check` pass. In the normal-spawn real-keyboard run, the car travelled about 0.77 km and route distance fell from 4.3 km to 3.5 km, but missed the first junction and needed a recovery maneuver. A separate atlas/UI check placed the on-foot marker 10 m from road access, selected Starfish Light, and displayed `JOIN ROAD NOW · THEN RIGHT`; screenshot `artifacts/playtests/cycle-057-close-road-access-now.png` was visually reviewed. A 66 m approach still displays `JOIN ROAD · 66 M · THEN LEFT`.
+- Limits: W04 and end-to-end U02 remain partial. The real-input run did not complete the turn or reach the opposite side; atlas pan/zoom remains open. The close-cue screenshot is a separate UI validation and does not count toward W04.
+- Next: Restart at normal spawn and use the close-range `NOW` cue with braking through the first intersection; continue to opposite-side arrival without a developer teleport.
+- Git: Feature checkpoint `30f1552d628c8b425ee7b3915851279c735ec484` and screenshot/acceptance checkpoint `69ae644954cb5f1666703775ac771bdc7fbc52bd` were pushed to `origin/master` and verified through the GitHub API.
+
+## Cycle 058 — Tune low-speed driving control
+
+- Base SHA: `2f2c50e2d008170020fc5a3711f917032219133a`.
+- Requirements: U02, W04, T01, E01, E02.
+- Change: Increased low-speed steering response and made Space braking decelerate more quickly so the driver can approach local-road turns with finer control.
+- Validation: `npm test` passes 29/29; `node --check src/main.js` and `git diff --check` pass. With a single Playwright game tab, the browser ran near 61 FPS. In a normal-spawn real-keyboard route (no developer teleport), the car covered about 0.77 km from spawn and the selected route decreased from 4.3 km to 3.5 km. Braking brought speed down to 1 km/h at a junction, where the HUD displayed `JOIN LEFT NOW · THEN RIGHT`; steering input changed the cue to `JOIN RIGHT NOW · THEN LEFT`, showing the car had not yet completed the road join. Screenshot: `artifacts/playtests/cycle-058-low-speed-turn-guidance.png`.
+- Limits: The route remains 3.5 km and the car has not completed the junction or reached the opposite side; W04 and end-to-end U02 remain partial. The one-tab timing explains that earlier multi-tab browser drives were performance-confounded, but does not establish reliable cross-map driving. Atlas pan/zoom remains open.
 - Next: Continue the normal-input route at the junction and determine why join guidance changes as the car turns; then drive through the remaining route to the opposite side. Keep the confirmed low-speed tuning if it remains controllable on the next straight and turn.
 - Git: Feature/evidence checkpoint `e1ed2b71eb9107af676f4cb20ef2c981b762c440` and documentation checkpoint `7445193376f714941ec8473e8084dd96f6e95d64` were pushed to `origin/master` and confirmed through the GitHub API.
 
