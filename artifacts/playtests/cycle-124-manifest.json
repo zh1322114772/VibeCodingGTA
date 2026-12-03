@@ -1,0 +1,88 @@
+{
+  "cycle": 124,
+  "date": "2026-12-03",
+  "worldSeed": 1313034049,
+  "view": {
+    "viewportPixels": [
+      1920,
+      1080
+    ],
+    "quality": "medium",
+    "devicePixelRatio": 1.25,
+    "position": {
+      "x": 365,
+      "y": 32.6799,
+      "z": 1270
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0.19,
+      "mode": "third-person"
+    },
+    "weather": "clear",
+    "hours": [
+      12,
+      21
+    ]
+  },
+  "changes": [
+    "Added high-frequency procedural plaster color and bump variation to regional building shells.",
+    "Added a deterministic staggered shingle texture and bump relief to regional roof panels.",
+    "Detailed detached-house fronts with base and belt trim, corner pilasters and gable vent.",
+    "Expanded raised entry garden beds, added stone edging and increased shrub scale.",
+    "Cycle 124 also includes paver joints, mailbox details and building/porch shadow casting."
+  ],
+  "validation": {
+    "npmTest": {
+      "passed": true,
+      "testCases": 93
+    },
+    "productionBuild": {
+      "passed": true,
+      "jsBundleKb": 781.46,
+      "viteChunkAdvisory": true
+    },
+    "nodeCheck": true,
+    "gitDiffCheck": true,
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "browserClosedAfterReview": true,
+    "streamingSnapshot": {
+      "activeRegionalParcels": 969,
+      "activeGardenBeds": 796
+    },
+    "renderSnapshot": {
+      "calls": 952,
+      "triangles": 1129826,
+      "geometries": 531,
+      "textures": 16
+    }
+  },
+  "observations": [
+    "The 1920x1080 day view confirms the new roof texture, wall grain, frontage trim, path joints and raised beds render in the Palm Heights slice.",
+    "The 21:00 view renders without console errors; four nearby streetlight fixtures were active, but no distinct lamp spill is clearly visible from this camera."
+  ],
+  "limitations": [
+    "The street view remains visibly low-poly with simple box-massed houses and broad empty ground. The user-requested high-quality city target is not met; A05 remains Partial.",
+    "This is one local parcel and one district lighting sample, not an all-city visual acceptance pass.",
+    "No sustained frame-rate result is claimed; the streamed render snapshot exceeded 1.1 million triangles."
+  ],
+  "evidence": [
+    {
+      "file": "artifacts/playtests/cycle-124-palm-heights-textured-roof-day-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "sizeBytes": 1461275,
+      "sha256": "2374733c71a40115eb63cf46e1be81ab61a7439c8f6089654f8a0749731dd1d2"
+    },
+    {
+      "file": "artifacts/playtests/cycle-124-palm-heights-textured-roof-night-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "sizeBytes": 1491296,
+      "sha256": "327069596a16a0c92d6566a19e6d72209fdf0ff1c751f48fbaea5557a80fddf1"
+    }
+  ]
+}
