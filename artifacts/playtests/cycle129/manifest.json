@@ -1,0 +1,72 @@
+{
+  "cycle": 129,
+  "capturedAt": "2026-12-03",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "world": {
+    "id": "neon-coast-expanded",
+    "seed": 1313034049,
+    "roadEdges": 196,
+    "roadLengthKm": 212.4,
+    "regionalParcels": 3757
+  },
+  "review": {
+    "quality": "medium",
+    "pixelRatio": 1,
+    "shadows": true,
+    "time": "12:00 PM",
+    "weather": "sunny",
+    "firstPerson": false,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "notes": "Neon Mile street view compares the missing terrain before/after; Downtown view shows the current sparse low-poly art limitation."
+  },
+  "screenshots": [
+    {
+      "source": "atlas-final.png",
+      "file": "atlas.png",
+      "view": "Regional atlas",
+      "coordinates": {
+        "x": 0,
+        "z": 0
+      },
+      "heading": 0,
+      "sha256": "d6fa972721f9205d87129ed437737c37e168b8bf82935763e42dffc696fbe8c6"
+    },
+    {
+      "source": "downtown-street.png",
+      "file": "downtown-street.png",
+      "view": "Downtown street",
+      "coordinates": {
+        "x": 0,
+        "z": 0
+      },
+      "heading": 0,
+      "sha256": "28dc1d733b57881b99e96529eef89cbd9b05c2949db7b1234695737653630f5b"
+    },
+    {
+      "source": "neon-mile-street.png",
+      "file": "neon-mile-before-groundfix.png",
+      "view": "Neon Mile before ground fix",
+      "coordinates": {
+        "x": 770,
+        "z": -500
+      },
+      "heading": 0,
+      "sha256": "cb2a27bdff30e65cb10b352f8fd8ca2f88da465142b1759555f2b45c937190f8"
+    },
+    {
+      "source": "neon-mile-ground-fix.png",
+      "file": "neon-mile-after-groundfix.png",
+      "view": "Neon Mile after ground fix",
+      "coordinates": {
+        "x": 770,
+        "z": -500
+      },
+      "heading": 0,
+      "sha256": "a7cdd3cc731d5f31e104ddb56c8b396a322fa77166400aaa3aed9414f7cfb38f"
+    }
+  ]
+}\n

@@ -2,6 +2,9 @@ import { WORLD_MANIFEST, ROAD_EDGES, isWorldLand, isWorldRoad, worldToLegacy } f
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 
 export const BUILDING_HUBS = Object.freeze([
+  Object.freeze({ id: 'downtown', center: [1000, 1300], developmentRadii: [850, 780], style: 'urban', kits: ['office-tower', 'midrise-commercial', 'midrise-commercial', 'apartment', 'art-deco'] }),
+  Object.freeze({ id: 'neon-mile', center: [2000, 2000], developmentRadii: [760, 760], style: 'artdeco', kits: ['office-tower', 'art-deco', 'art-deco', 'midrise-commercial', 'apartment'] }),
+  Object.freeze({ id: 'port-azure', center: [0, 3300], developmentRadii: [560, 460], style: 'industrial', kits: ['industrial', 'industrial', 'industrial', 'midrise-commercial'] }),
   Object.freeze({ id: 'westbrook', center: [-1600, 1000], developmentRadii: [950, 950], style: 'suburban', kits: ['detached-house', 'apartment'] }),
   Object.freeze({ id: 'palm-heights', center: [1300, 200], developmentRadii: [950, 850], style: 'suburban', kits: ['detached-house', 'detached-house', 'detached-house', 'detached-house', 'apartment', 'resort'] }),
   Object.freeze({ id: 'golden-valley', center: [-3000, -400], developmentRadii: [800, 700], style: 'farm', kits: ['rural', 'rural', 'rural', 'midrise-commercial'] }),
@@ -83,6 +86,9 @@ function westbrookLots() {
 }
 
 const FRONTAGE_SPACING = Object.freeze({
+  downtown: 48,
+  'neon-mile': 46,
+  'port-azure': 72,
   'palm-heights': 28,
   'golden-valley': 108,
   redstone: 43,
@@ -95,6 +101,9 @@ const FRONTAGE_SPACING = Object.freeze({
 });
 
 const FRONTAGE_SETBACK = Object.freeze({
+  downtown: 25,
+  'neon-mile': 28,
+  'port-azure': 34,
   'palm-heights': 22,
   'golden-valley': 54,
   redstone: 34,
@@ -150,12 +159,19 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
     let lotIndex = 0;
     const candidates = hub.id === 'westbrook' ? westbrookLots() : districtLots(hub);
     for (const candidate of candidates) {
-        const width = hub.id === 'palm-heights' ? 13 + random() * 7 : 15 + random() * 8;
-        const depth = hub.id === 'palm-heights' ? 14 + random() * 6 : 15 + random() * 8;
+        const width = hub.id === 'palm-heights' ? 13 + random() * 7
+          : hub.id === 'downtown' ? 19 + random() * 9
+            : hub.id === 'neon-mile' ? 21 + random() * 9
+              : hub.id === 'port-azure' ? 24 + random() * 14 : 15 + random() * 8;
+        const depth = hub.id === 'palm-heights' ? 14 + random() * 6
+          : hub.id === 'downtown' ? 18 + random() * 8
+            : hub.id === 'neon-mile' ? 20 + random() * 8
+              : hub.id === 'port-azure' ? 20 + random() * 12 : 15 + random() * 8;
         const x = candidate.x;
         const z = candidate.z;
         const exclusionRadius = Math.max(width, depth) / 2 + 8;
-        if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius) || inLegacyCore(x, z)) continue;
+        const replacesLegacyCity = ['downtown', 'neon-mile', 'port-azure'].includes(hub.id);
+        if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius) || (!replacesLegacyCity && inLegacyCore(x, z))) continue;
         const cellX = Math.floor(x / cellSize);
         const cellZ = Math.floor(z / cellSize);
         const radius = Math.hypot(width, depth) / 2;

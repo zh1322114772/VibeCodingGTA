@@ -37,7 +37,7 @@ test('regional street plans replace generated square grids and stay on land', ()
 });
 
 test('pedestrian sidewalks are authored only on the urban district streets that need them', () => {
-  const sidewalkRegions = new Set(['palm-heights', 'redstone', 'starfish-key', 'west-cape']);
+  const sidewalkRegions = new Set(['downtown', 'neon-mile', 'port-azure', 'palm-heights', 'redstone', 'starfish-key', 'west-cape']);
   for (const edge of DISTRICT_ROADS) {
     assert.equal(Boolean(edge.sidewalk), sidewalkRegions.has(edge.from), `${edge.id} sidewalk style should match its district`);
   }
@@ -85,6 +85,23 @@ test('Palm Heights uses irregular hillside streets instead of concentric contour
   assert.ok(directions.size >= 14, 'streets should follow several hillside directions');
   assert.ok(nearAxisSegments / segmentCount < 0.48, 'streets should not form a rectilinear pattern');
 });
+
+test('the central city has a connected mixed-grain street plan and distinct urban frontage', () => {
+  const downtown = DISTRICT_ROADS.filter(edge => edge.from === 'downtown');
+  const neonMile = DISTRICT_ROADS.filter(edge => edge.from === 'neon-mile');
+  const portAzure = DISTRICT_ROADS.filter(edge => edge.from === 'port-azure');
+  assert.ok(downtown.length >= 14, 'Downtown needs multiple connected neighborhood streets');
+  assert.ok(neonMile.length >= 7, 'Neon Mile needs its own street pattern');
+  assert.ok(portAzure.length >= 8, 'Port Azure needs a usable local network');
+  assert.ok(downtown.some(edge => edge.roadClass === 'boulevard'));
+  assert.ok(downtown.some(edge => edge.roadClass === 'street'));
+  assert.ok(downtown.every(edge => edge.sidewalk));
+  assert.ok(BUILDING_PARCELS.some(parcel => parcel.hub === 'downtown' && parcel.kit === 'office-tower'));
+  assert.ok(BUILDING_PARCELS.some(parcel => parcel.hub === 'neon-mile' && parcel.kit === 'art-deco'));
+  assert.ok(BUILDING_PARCELS.some(parcel => parcel.hub === 'port-azure' && parcel.kit === 'industrial'));
+  assert.ok(BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub)).length >= 500,
+    'the metropolitan core needs dense frontage across its distinct districts');
+});
 test('each regional street joins the shared route graph from its named district center', () => {
   for (const region of REGIONS) {
     const roads = ROAD_EDGES.filter(edge => edge.from === region.id && edge.kind === 'local');
@@ -107,7 +124,7 @@ test('district buildings are seeded road-front parcels across the regional settl
   assert.deepEqual(generateBuildingParcels(), BUILDING_PARCELS);
   assert.ok(BUILDING_PARCELS.length >= 3_000);
   assert.equal(new Set(BUILDING_PARCELS.map(parcel => parcel.id)).size, BUILDING_PARCELS.length);
-  assert.equal(BUILDING_HUBS.length, 10);
+  assert.equal(BUILDING_HUBS.length, 13);
 
   const roadsById = new Map(ROAD_EDGES.map(edge => [edge.id, edge]));
   for (const parcel of BUILDING_PARCELS) {

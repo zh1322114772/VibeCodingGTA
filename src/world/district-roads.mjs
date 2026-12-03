@@ -1,12 +1,13 @@
 // Authored regional centerlines. Each network has its own land-use pattern;
 // these routes feed the atlas, navigation, collision, traffic and parcels.
-const SIDEWALK_REGIONS = new Set(['palm-heights', 'redstone', 'starfish-key', 'west-cape']);
+const SIDEWALK_REGIONS = new Set(['downtown', 'neon-mile', 'port-azure', 'palm-heights', 'redstone', 'starfish-key', 'west-cape']);
 
-const road = (id, region, points) => Object.freeze({
+const road = (id, region, points, roadClass = 'local') => Object.freeze({
   id: `local-${region}-${id}`,
   from: region,
   to: region,
   kind: 'local',
+  roadClass,
   sidewalk: SIDEWALK_REGIONS.has(region),
   points: Object.freeze(points.map(point => Object.freeze(point))),
 });
@@ -47,7 +48,7 @@ function contourNeighborhood(region, center, radii, zScale, phase, spokeIndices)
 }
 
 
-function curvedRoad(id, region, controls, stepsPerSpan = 5) {
+function curvedRoad(id, region, controls, stepsPerSpan = 5, roadClass = 'local') {
   const points = [];
   for (let segment = 0; segment < controls.length - 1; segment += 1) {
     const p0 = controls[Math.max(0, segment - 1)];
@@ -63,7 +64,68 @@ function curvedRoad(id, region, controls, stepsPerSpan = 5) {
     }
   }
   points.push(controls.at(-1));
-  return road(id, region, points);
+  return road(id, region, points, roadClass);
+}
+
+function downtownRoads() {
+  const region = 'downtown';
+  return [
+    curvedRoad('city-hall-crescent', region, [[1000,1300],[890,1220],[810,1080],[830,940],[950,830],[1110,790],[1270,850],[1380,980],[1360,1130],[1210,1250],[1000,1300]], 6, 'collector'),
+    curvedRoad('waterfront-parkway', region, [[470,1450],[650,1480],[820,1435],[930,1340],[1000,1300],[1160,1370],[1330,1460],[1500,1430]], 7, 'boulevard'),
+    curvedRoad('market-avenue', region, [[1000,1300],[850,1210],[720,1080],[650,920],[700,760],[850,640]], 7, 'boulevard'),
+    curvedRoad('university-row', region, [[850,640],[1020,610],[1180,690],[1270,850]], 6, 'collector'),
+    curvedRoad('museum-quarter-loop', region, [[950,830],[900,700],[930,570],[1080,500],[1240,550],[1320,680],[1270,850]], 6, 'collector'),
+    curvedRoad('garden-quarter-road', region, [[720,1080],[590,1040],[500,1120],[510,1270],[620,1380],[820,1435]], 6, 'collector'),
+    curvedRoad('civic-square-link', region, [[830,940],[700,900],[560,820],[480,700],[540,590],[690,540],[850,640]], 6, 'collector'),
+    curvedRoad('theatre-row', region, [[950,830],[1100,930],[1210,1090],[1210,1250],[1160,1370]], 6, 'street'),
+    curvedRoad('east-boulevard', region, [[1270,850],[1450,790],[1590,850],[1640,1010],[1580,1170],[1450,1270],[1330,1460],[1500,1430]], 7, 'boulevard'),
+    curvedRoad('old-market-lane', region, [[500,1120],[620,1130],[720,1080],[810,1080],[890,1220]], 6, 'street'),
+    curvedRoad('museum-steps', region, [[930,570],[1080,550],[1190,610],[1180,690]], 5, 'street'),
+    curvedRoad('civic-center-drive', region, [[1000,1300],[1080,1190],[1110,1080],[1100,930]], 6, 'collector'),
+    curvedRoad('east-market-lane', region, [[1360,1130],[1510,1210],[1660,1200],[1760,1090],[1640,1010]], 6, 'street'),
+    curvedRoad('arts-quarter-link', region, [[1210,1250],[1370,1320],[1500,1430]], 6, 'collector'),
+    curvedRoad('southwest-esplanade', region, [[470,1450],[450,1320],[510,1270],[620,1380]], 5, 'street'),
+    curvedRoad('neon-mile-connector', region, [[1500,1430],[1660,1540],[1810,1700],[2000,2000]], 8, 'boulevard'),
+    curvedRoad('bayview-market-link', region, [[510,1270],[640,1180],[780,1140],[890,1220]], 6, 'street'),
+    curvedRoad('grand-theatre-avenue', region, [[950,830],[1040,760],[1180,690],[1270,850]], 6, 'collector'),
+    curvedRoad('academy-street', region, [[700,760],[850,720],[1020,610]], 6, 'street'),
+    curvedRoad('central-bridge-street', region, [[720,1080],[830,940],[950,1000],[1100,930],[1210,1090]], 6, 'collector'),
+    curvedRoad('civic-park-approach', region, [[930,570],[850,640],[700,760]], 6, 'street'),
+    curvedRoad('harbor-market-avenue', region, [[820,1435],[810,1350],[900,1260],[1000,1300]], 6, 'collector'),
+    curvedRoad('east-wharf-street', region, [[1450,1270],[1530,1370],[1500,1430]], 5, 'street'),
+  ];
+}
+
+function neonMileRoads() {
+  const region = 'neon-mile';
+  return [
+    curvedRoad('theatre-boulevard', region, [[2000,2000],[1870,1890],[1740,1870],[1710,1970],[1690,2110],[1730,2250],[1900,2320],[2050,2280],[2110,2140],[2000,2000]], 7, 'boulevard'),
+    curvedRoad('neon-crescent-east', region, [[2000,2000],[2140,1900],[2300,1910],[2430,2030],[2480,2200],[2400,2350],[2220,2410],[2050,2280]], 7, 'collector'),
+    curvedRoad('studio-row', region, [[1740,1870],[1810,1740],[1950,1680],[2100,1720],[2210,1830],[2300,1910]], 6, 'collector'),
+    curvedRoad('music-quarter-loop', region, [[1730,2250],[1660,2400],[1760,2540],[1940,2610],[2140,2580],[2290,2470],[2220,2410]], 7, 'collector'),
+    curvedRoad('night-market-link', region, [[1690,2110],[1710,2220],[1715,2330],[1730,2250]], 6, 'street'),
+    curvedRoad('canal-side-drive', region, [[2110,2140],[2270,2150],[2410,2240],[2480,2200]], 6, 'street'),
+    curvedRoad('grand-arcade', region, [[1900,2320],[1920,2440],[2030,2530],[2140,2580]], 6, 'street'),
+    curvedRoad('arts-district-avenue', region, [[2000,2000],[2040,2140],[2050,2280],[1940,2440],[1760,2540]], 7, 'boulevard'),
+    curvedRoad('harbor-approach-east', region, [[2430,2030],[2580,1970],[2720,2030],[2810,2170],[2790,2320],[2680,2440],[2480,2400],[2400,2350]], 7, 'collector'),
+    curvedRoad('cinema-street', region, [[1950,1680],[1960,1870],[2000,2000]], 6, 'street'),
+    curvedRoad('night-market-boulevard', region, [[1730,2250],[1900,2190],[2110,2140],[2270,2150]], 6, 'collector'),
+    curvedRoad('eastside-ramp', region, [[2300,1910],[2260,2070],[2270,2150]], 6, 'street'),
+    curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2430,2030]], 6, 'street'),
+    curvedRoad('arts-quarter-crossing', region, [[1660,2400],[1850,2370],[2050,2280]], 6, 'collector'),
+    curvedRoad('midtown-connector', region, [[1810,1700],[1860,1800],[1870,1890]], 6, 'collector'),
+  ];
+}
+
+function portAzureRoads() {
+  const region = 'port-azure';
+  const ring = ellipseRoad('container-terminal-loop', region, [-30,3280], 440, 260,
+    { segments: 48, phase: .42, roughness: .07, eccentricity: .09 });
+  const connectors = spokeRoads(region, [0,3300], [ring], [2,8,14,20,26,32,38,44], 'yard-connector');
+  return [ring, ...connectors,
+    curvedRoad('customs-approach', region, [[0,3300],[-110,3410],[-250,3480],[-410,3440]], 6, 'boulevard'),
+    curvedRoad('pier-service-road', region, [[0,3300],[120,3200],[255,3150],[390,3190]], 6, 'collector'),
+  ];
 }
 
 function palmHeightsRoads() {
@@ -270,6 +332,9 @@ function westCapeRoads() {
 }
 
 export const DISTRICT_ROADS = Object.freeze([
+  ...downtownRoads(),
+  ...neonMileRoads(),
+  ...portAzureRoads(),
   ...palmHeightsRoads(),
   ...goldenValleyRoads(),
   ...redstoneRoads(),

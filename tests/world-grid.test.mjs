@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import './save-system.test.mjs';
 import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
-import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
+import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, hasRenderableWorldTerrain, isLegacyGroundWorldArea, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
 import { BUILDING_PARCELS, generateBuildingParcels, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
@@ -237,6 +237,14 @@ test('world origin transform preserves local metre scale and round-trips old coo
   }
   assert.equal(WORLD_MANIFEST.envelope.maxX - WORLD_MANIFEST.envelope.minX, 10_000);
   assert.deepEqual(LEGACY_WORLD_BOUNDS, { minX: -6000, maxX: 4000, minZ: -3700, maxZ: 6300 });
+});
+
+test('expanded-city roads receive a terrain mesh outside the legacy ground plane', () => {
+  assert.equal(isLegacyGroundWorldArea(1000, 1300), true);
+  assert.equal(hasRenderableWorldTerrain(1000, 1300), false);
+  assert.equal(isWorldLand(1770, 1800), true);
+  assert.equal(isLegacyGroundWorldArea(1770, 1800), false);
+  assert.equal(hasRenderableWorldTerrain(1770, 1800), true);
 });
 
 test('all fourteen regional entries are on land and the sampled land target clears 60 km2', () => {
@@ -590,8 +598,8 @@ test('regional parcels provide forty deterministic facade and roof combinations'
   const facades = new Set(BUILDING_PARCELS.map(parcel => parcel.facadeVariant));
   const roofs = new Set(BUILDING_PARCELS.map(parcel => parcel.roofVariant));
   const kits = new Set(BUILDING_PARCELS.map(parcel => parcel.kit));
-  assert.equal(facades.size, 20);
-  assert.equal(roofs.size, 40);
+  assert.equal(facades.size, 30);
+  assert.equal(roofs.size, 60);
   assert.deepEqual([...kits].sort(), ['apartment', 'art-deco', 'detached-house', 'industrial', 'midrise-commercial', 'office-tower', 'resort', 'rural']);
   const kitHeightRanges = {
     apartment: [12, 25], 'art-deco': [14, 27], 'detached-house': [5, 9], industrial: [8, 21],
@@ -599,8 +607,8 @@ test('regional parcels provide forty deterministic facade and roof combinations'
   };
   assert.deepEqual(generateBuildingParcels(WORLD_MANIFEST.seed), BUILDING_PARCELS);
   for (const parcel of BUILDING_PARCELS) {
-    assert.match(parcel.facadeVariant, /^(suburban|farm|desert|industrial)-[1-5]$/);
-    assert.match(parcel.roofVariant, /^(suburban|farm|desert|industrial)-[1-5]-(parapet|service)$/);
+    assert.match(parcel.facadeVariant, /^(suburban|farm|desert|industrial|urban|artdeco)-[1-5]$/);
+    assert.match(parcel.roofVariant, /^(suburban|farm|desert|industrial|urban|artdeco)-[1-5]-(parapet|service)$/);
     assert.ok(kits.has(parcel.kit));
     assert.ok(parcel.height >= kitHeightRanges[parcel.kit][0] && parcel.height < kitHeightRanges[parcel.kit][1]);
   }

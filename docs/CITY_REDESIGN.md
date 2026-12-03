@@ -53,3 +53,13 @@ The atlas confirms that outer districts have different route patterns; the Downt
 4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05/A06 Partial until those views meet the visual target.
 
 Do not claim a high-quality city from map counts, a successful build, or one screenshot.
+
+## Cycle 129 — metropolitan street network and missing ground
+
+Replaced the central city's hard-coded square streets, blocks, and fixed building rows with the shared authored road graph. Downtown now connects its civic core, market, museum, garden, and waterfront blocks through 23 mixed-grain streets; Neon Mile has 15 entertainment-district streets; Port Azure has 11 service and terminal roads. These districts generate 588 deterministic road-front parcels, and the city's atlas, radar, GPS, crossings, collisions, traffic, sidewalk furniture, and parcels use the shared centerlines. Added 12 city traffic vehicles and architectural facade courses and pilasters to office, apartment, commercial, and Art Deco kits. The regional atlas now shows three connected but distinct urban networks.
+
+Street review found that the terrain system still excluded the entire legacy city bounds, including areas outside the actual grass ground plane. That left Neon Mile roads and building lots over the water sheet. Terrain exclusion now matches the rendered legacy ground footprint, so surrounding land is generated and supports those streets. A regression check covers the Neon Mile point at world coordinate (1770, 1800); the matched street captures show the water-through-ground issue before and after the change.
+
+Evidence: `artifacts/playtests/cycle129/manifest.json` includes the 1920×1080 atlas, Downtown, and Neon Mile before/after ground captures with coordinates, seed, settings, and SHA-256 hashes. The atlas no longer shows the old uniform road grid. Its Downtown and Neon Mile networks still read as compact, loop-heavy districts, and the Downtown street-level frame has large empty foreground blocks; building facades also remain visibly low-poly. The high-quality city gate is therefore still unmet, and A05/A06 remain Partial.
+
+`npm test` passes 51 world-grid checks plus the remaining road, control, gameplay, collision, and traffic suites. `npm run build`, `node --check src/main.js`, and `git diff --check` pass. The 1920×1080 medium-quality browser review logged no console errors or warnings; no sustained frame-time result was measured. The spec's art targets remain unchanged; this cycle adds the ground-support regression criterion to prevent the city from regressing to floating or water-covered streets.

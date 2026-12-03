@@ -50,7 +50,7 @@ const ARTERIAL_ROADS = Object.freeze([
   Object.freeze({ id: 'pinewood-airfield', from: 'pinewood', to: 'san-amaro-airfield', points: [[2000, -2800], [2320, -2250], [2520, -1550], [2400, -900]] }),
   Object.freeze({ id: 'airfield-palm-heights', from: 'san-amaro-airfield', to: 'palm-heights', points: [[2400, -900], [2050, -530], [1660, -130], [1300, 200]] }),
   Object.freeze({ id: 'palm-heights-downtown', from: 'palm-heights', to: 'downtown', points: [[1300, 200], [1050, 560], [960, 920], [1000, 1300]] }),
-  Object.freeze({ id: 'downtown-neon-mile', from: 'downtown', to: 'neon-mile', points: [[1000, 1300], [900, 950], [1700, 950], [2000, 2000]] }),
+  Object.freeze({ id: 'downtown-neon-mile', from: 'downtown', to: 'neon-mile', points: [[1000, 1300], [1200, 1240], [1380, 1310], [1500, 1430], [1660, 1540], [1810, 1700], [2000, 2000]] }),
   Object.freeze({ id: 'neon-mile-ocean-drive', from: 'neon-mile', to: 'ocean-drive', points: [[2000, 2000], [2300, 2260], [2650, 2500], [2900, 2700]] }),
   Object.freeze({ id: 'ocean-drive-starfish-causeway', from: 'ocean-drive', to: 'starfish-key', points: [[2900, 2700], [3150, 3000], [3450, 3330], [3750, 3600], [4000, 3800]], bridge: true }),
   Object.freeze({ id: 'ocean-drive-port-coast-road', from: 'ocean-drive', to: 'port-azure', points: [[2900, 2700], [2250, 3050], [1450, 3320], [750, 3400], [0, 3300]] }),
@@ -72,6 +72,11 @@ export function legacyToWorld(x, z) {
 export function worldToLegacy(x, z) {
   const { worldX, worldZ, localX, localZ, reflectZ } = WORLD_MANIFEST.legacyOrigin;
   return { x: localX + (x - worldX), z: localZ + (reflectZ ? -(z - worldZ) : z - worldZ) };
+}
+
+export function isLegacyGroundWorldArea(x, z) {
+  const local = worldToLegacy(x, z);
+  return local.x >= -810 && local.x <= 810 && local.z >= -260 && local.z <= 1030;
 }
 
 export function isLegacyBay(x, z) {
@@ -101,6 +106,10 @@ export function isWorldLand(x, z) {
   const starfishKey = ((x - STARFISH.x) / STARFISH.radiusX) ** 2 + ((z - STARFISH.z) / STARFISH.radiusZ) ** 2 <= 1;
   const lake = ((x - SILVER_LAKE.x) / SILVER_LAKE.radiusX) ** 2 + ((z - SILVER_LAKE.z) / SILVER_LAKE.radiusZ) ** 2 < 1;
   return (x >= westCoast && x <= eastCoast || starfishKey) && !lake;
+}
+
+export function hasRenderableWorldTerrain(x, z) {
+  return isWorldLand(x, z) && !isLegacyGroundWorldArea(x, z);
 }
 
 function roadLineIsLand(points) {
