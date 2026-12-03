@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 101 — Westbrook entry paths
+
+- Added terrain-following paths from eligible road-facing entries to sidewalks, with junction and road checks and chunk geometry disposal. The Cycle 100 setup viewpoint shows an entry-to-sidewalk path; `artifacts/playtests/cycle-101-westbrook-entry-paths.png` was visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.
+- **Limits:** Other paths, terrain/vegetation clearance, curb transitions, real-input walking and streaming performance remain unverified.
+
 ## Cycle 100 — Westbrook sidewalks
 
 - Added terrain-following two-meter sidewalk strips beside Westbrook local roads, omitting segments near junctions. A setup view shows sidewalks on both sides of the sampled street; actual A input moved 5.16 m across the road area. Screenshot `artifacts/playtests/cycle-100-westbrook-sidewalks.png` visually reviewed. Build, syntax and diff checks pass; console 0 errors/warnings.

@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 101 — Connect Westbrook entrances to sidewalks
+
+- **Base SHA:** `2b72c1d` (Cycle 100 documentation confirmation).
+- **Change:** Added terrain-following paths from eligible road-facing Westbrook entrances to sidewalk edges. Paths are skipped near detected junctions or when their sampled centerline crosses a road; chunk eviction disposes their generated geometry.
+- **Evidence:** The setup view at the Cycle 100 street shows a paved path connecting a house entry to the sidewalk in `artifacts/playtests/cycle-101-westbrook-entry-paths.png`, visually reviewed. Production build, syntax and diff checks pass; browser console: 0 errors/warnings.
+- **Limits:** One view does not establish all path connections. Width, slopes, buildings, vegetation, curb transitions, junction gaps, actual-input walking and streaming performance remain unverified. These paths are an initial visual connection, not a complete pedestrian network.
+- **Git:** Checkpoint SHA to be recorded after push and GitHub API confirmation.
+
 ## Cycle 100 — Add initial Westbrook sidewalks
 
 - **Base SHA:** `94ff097` (Cycle 099 documentation confirmation).
