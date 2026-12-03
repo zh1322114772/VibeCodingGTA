@@ -1,0 +1,55 @@
+const FACE_FRAMES = Object.freeze([
+  Object.freeze({ x: 0, z: 1, yaw: 0, width: 'width' }),
+  Object.freeze({ x: 0, z: -1, yaw: Math.PI, width: 'width' }),
+  Object.freeze({ x: 1, z: 0, yaw: Math.PI / 2, width: 'depth' }),
+  Object.freeze({ x: -1, z: 0, yaw: -Math.PI / 2, width: 'depth' }),
+]);
+
+export function createBuildingFacadePanels(parcel, offset = 0.075) {
+  if (parcel.style !== 'artdeco' || parcel.kit !== 'art-deco') return [];
+  if (!Number.isFinite(offset) || offset < 0) throw new RangeError('Facade offset must be a non-negative number');
+
+  const cos = Math.cos(parcel.rotation), sin = Math.sin(parcel.rotation);
+  const height = Math.max(1, parcel.height - 0.26);
+  const centerY = parcel.y + parcel.height / 2;
+  return FACE_FRAMES.map(face => {
+    const localX = face.x * (face.width === 'width' ? 0 : parcel.width / 2 + offset);
+    const localZ = face.z * (face.width === 'width' ? parcel.depth / 2 + offset : 0);
+    return Object.freeze({
+      x: parcel.x + cos * localX + sin * localZ,
+      y: centerY,
+      z: parcel.z - sin * localX + cos * localZ,
+      yaw: parcel.rotation + face.yaw,
+      width: parcel[face.width],
+      height,
+    });
+  });
+}
+
+export function buildFacadePanelGeometryData(panels, tileWidth = 8, tileHeight = 12) {
+  if (!Array.isArray(panels)) throw new TypeError('Facade panels must be an array');
+  if (!Number.isFinite(tileWidth) || tileWidth <= 0 || !Number.isFinite(tileHeight) || tileHeight <= 0) {
+    throw new RangeError('Facade texture tile dimensions must be positive');
+  }
+
+  const positions = [], uvs = [], indices = [];
+  for (const panel of panels) {
+    const { x, y, z, yaw, width, height } = panel;
+    if (![x, y, z, yaw, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+      throw new RangeError('Facade panel dimensions and transform must be finite and positive');
+    }
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const base = positions.length / 3;
+    for (const [localX, localY, u, v] of [
+      [-width / 2, -height / 2, 0, 0],
+      [width / 2, -height / 2, width / tileWidth, 0],
+      [width / 2, height / 2, width / tileWidth, height / tileHeight],
+      [-width / 2, height / 2, 0, height / tileHeight],
+    ]) {
+      positions.push(x + cos * localX, y + localY, z - sin * localX);
+      uvs.push(u, v);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  return Object.freeze({ positions, uvs, indices });
+}

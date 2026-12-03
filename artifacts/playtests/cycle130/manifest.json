@@ -1,0 +1,55 @@
+{
+  "cycle": 130,
+  "date": "2026-12-03",
+  "baseSha": "97cc27d",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "world": {
+    "id": "neon-coast-expanded",
+    "seed": 1313034049
+  },
+  "location": {
+    "region": "Neon Mile",
+    "playerLocal": {
+      "x": 958,
+      "y": 10.174611,
+      "z": -590
+    },
+    "camera": {
+      "x": 949.600074,
+      "y": 14.914611,
+      "z": -589.964689,
+      "yawRadians": 1.575,
+      "pitchRadians": 0.19
+    },
+    "targetParcel": "parcel-v2-local-neon-mile-cinema-street-4--1"
+  },
+  "conditions": {
+    "time": "12:00",
+    "weather": "sunny",
+    "rain": false,
+    "quality": "high",
+    "pixelRatio": 1,
+    "shadows": true
+  },
+  "screenshot": {
+    "path": "neon-mile-art-deco-1920x1080.png",
+    "bytes": 1832097,
+    "sha256": "f3ff1136d0604fc91e45c29c57c3362e5bceac3ce373269b6fe01efad1a4af50"
+  },
+  "review": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "observed": "The textured Art Deco facade and narrower entrance awning are legible from the sidewalk; the road and lot bases meet the rendered ground at this sample.",
+    "remaining": "The surrounding district still has empty turf and simple untextured box buildings; A05/A06 remain partial.",
+    "input": "With camera yaw 1.575 rad, actual W input moved +2.46 m on X over 0.9 s. This is a direction smoke check, not a movement-speed acceptance result."
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmBuild": "pass (Vite reports the 800.80 kB bundle advisory)",
+    "syntaxChecks": "pass",
+    "gitDiffCheck": "pass"
+  }
+}

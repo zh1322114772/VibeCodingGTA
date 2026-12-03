@@ -10,7 +10,7 @@
     "dev": "vite --host 127.0.0.1 --port 4177 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4178 --strictPort",
-    "test": "node tests/world-grid.test.mjs && node tests/district-roads.test.mjs && node tests/on-foot-controls.test.mjs && node tests/mission-rewards.test.mjs && node tests/vehicle-service.test.mjs && node tests/scenic-spots.test.mjs && node tests/challenge-trials.test.mjs && node tests/player-health.test.mjs && node tests/save-system.test.mjs && node tests/road-markings.test.mjs && node tests/street-trees.test.mjs && node tests/neighborhood-landscape.test.mjs && node tests/entry-path-mask.test.mjs && node tests/crosswalks.test.mjs && node tests/building-collision.test.mjs && node tests/local-traffic.test.mjs"
+    "test": "node tests/world-grid.test.mjs && node tests/facade-panels.test.mjs && node tests/district-roads.test.mjs && node tests/on-foot-controls.test.mjs && node tests/mission-rewards.test.mjs && node tests/vehicle-service.test.mjs && node tests/scenic-spots.test.mjs && node tests/challenge-trials.test.mjs && node tests/player-health.test.mjs && node tests/save-system.test.mjs && node tests/road-markings.test.mjs && node tests/street-trees.test.mjs && node tests/neighborhood-landscape.test.mjs && node tests/entry-path-mask.test.mjs && node tests/crosswalks.test.mjs && node tests/building-collision.test.mjs && node tests/local-traffic.test.mjs"
   },
   "dependencies": {
     "@fontsource/dm-mono": "5.3.0",

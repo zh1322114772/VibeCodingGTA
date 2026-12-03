@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 130 — detail the Neon Mile Art Deco frontage
+
+- **Base SHA:** `97cc27d` (Cycle 129 metropolitan streets and terrain support).
+- **Requirements:** A05, A06, T01, E01, E02.
+- **Change:** Reuse the existing Art Deco facade texture on generated Neon Mile Art Deco buildings as four physically tiled, UV-scaled facade panels. Generic window meshes are omitted on those faces to avoid duplicate windows. Narrow the Art Deco entrance awning to a six-metre maximum so it no longer runs across most of the facade.
+- **Browser evidence:** At 1920×1080, high quality, sunny/noon, seed 1313034049, the sidewalk view at local (958, 10.17, -590), camera yaw 1.575 rad, visibly shows the texture and entrance detail. The same view still contains broad empty turf and untextured box buildings; A05/A06 remain Partial. Actual W input advanced +2.46 m on X in 0.9 s at east-facing yaw; this checks direction, not speed acceptance. Console errors/warnings: 0/0. Playwright closed with no open tabs.
+- **Validation:** `npm test`, `npm run build`, `node --check src/main.js`, `node --check src/world/facade-panels.mjs`, and `git diff --check` pass. Vite still reports its bundle-size advisory (800.80 kB).
+- **Artifact:** `artifacts/playtests/cycle130/neon-mile-art-deco-1920x1080.png` (SHA-256 `f3ff1136d0604fc91e45c29c57c3362e5bceac3ce373269b6fe01efad1a4af50`); viewport, coordinates, conditions, and review are in the Cycle 130 manifest.
+- **Spec review:** No spec change was needed; sections 5.1.1 and 6.2–6.4 already require varied city blocks, detailed facades, grounded streets, and street-level visual review. The high-quality city target is not met yet.
+- **Git:** Verified code/evidence checkpoint pending.
+
 ## Cycle 124 - Palm Heights materials and entry-yard detail
 
 - **Change:** Add stronger procedural plaster color/bump texture, staggered roof shingles, detached-house trim/pilasters/gable vent, expanded raised garden beds with edging and fuller shrubs. Keep the path-joint, mailbox and shell/porch shadow work in the same quality slice.

@@ -65,3 +65,9 @@ Evidence: `artifacts/playtests/cycle129/manifest.json` includes the 1920×1080 a
 `npm test` passes 51 world-grid checks plus the remaining road, control, gameplay, collision, and traffic suites. `npm run build`, `node --check src/main.js`, and `git diff --check` pass. The 1920×1080 medium-quality browser review logged no console errors or warnings; no sustained frame-time result was measured. The spec's art targets remain unchanged; this cycle adds the ground-support regression criterion to prevent the city from regressing to floating or water-covered streets.
 
 Verified checkpoint `c2ba0d1` was pushed successfully to `origin/master` without rewriting remote history.
+
+## Cycle 130 — textured Art Deco frontage
+
+Generated Neon Mile Art Deco parcels now use the existing facade image with UV scale tied to eight-metre facade bays and twelve-metre floor groupings. A dedicated panel is placed on each wall; generic window meshes are skipped on the same faces. The entrance awning is limited to six metres (or 36% of a narrower facade) instead of spanning most of an Art Deco frontage.
+
+The reviewed 1920×1080 high-quality sidewalk capture shows the tiled Art Deco facade, door and awning at local (958, -590), seed 1313034049, sunny/noon. Road and sidewalk meet the ground at this sample. The view still exposes large open turf areas and simple untextured box buildings around the improved frontage. This is a material-detail slice, not a finished city: A05/A06 remain Partial and the high-quality art gate remains open. Sections 5.1.1 and 6.2–6.4 of the existing spec already set this bar, so no requirements were lowered or changed.
