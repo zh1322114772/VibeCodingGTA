@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 140 — Urban intersection review
+
+- **Setup:** Seed `1313034049`; Neon Mile at local `(1000, 12.539, -700)`; third-person yaw 0/pitch 0.19; 1920×1080; High quality; sunny/dry at 13:00.
+- **Result:** Sidewalk returns and 12 cm curbs now connect around shared junctions. Crosswalk stripes span the full road width and each side has a stop bar. The map uses curved, branching roads, while the street view still reads as boxy because building masses remain simple.
+- **Remaining visual issues:** The sampled central junction remains a broad paved area, and the buildings still lack the varied silhouettes and detail expected for the high-quality target. A05/A13 remain Partial; no six-view, 100 m block survey is claimed.
+- **Runtime:** Renderer snapshot after streaming: 1,626 calls, 2,698,250 triangles, 622 geometries and 20 textures. Browser console errors/warnings: 0/0.
+- **Evidence:** `artifacts/playtests/cycle140/neon-mile-before.png`, `neon-mile-after.png` and `manifest.json`.
+- **Browser hygiene:** Closed the isolated review tab and left the pre-existing `about:blank` tab untouched.
+
 ## Cycle 139 — Urban facade relief review
 
 - **Setup:** Seed `1313034049`; Neon Mile at local `(1000, 12.539, -700)`; third-person camera; 1920×1080; High quality; sunny/dry at 13:00.

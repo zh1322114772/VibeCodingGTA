@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 140 — connect urban sidewalk corners and crossings
+
+- **Base SHA:** `331f362a6783ada841b00dbacec3f901235e72a5` (local tree `ed3329afecd9f00d6349c89138d73895ee51853c` matches remote master checkpoint `25704db039346aa8f7b6478047a850729dea8f55`).
+- **Change:** Generate corner paving and 12 cm curb segments from shared same-grade street intersections. Sidewalk ribbons now reach the corner returns, zebra stripes span each road class width, and stop bars sit on both sides of every crossing. The atlas and route graph remain driven by the same road centerlines.
+- **Coverage:** The city network generates 87 corner aprons and 102 crossings in Downtown, 60 aprons and 58 crossings in Neon Mile, and 25 aprons and 27 crossings in Port Azure.
+- **Review:** At the same 1920×1080 High-quality Neon Mile view, the pedestrian corners and crossings are more legible. The center remains a broad asphalt junction and the surrounding building forms still read as simple box masses. A05/A13 remain Partial; the six-view, 100 m infill survey is still open.
+- **Spec:** `docs/spec/02-world-and-art.md` now requires paved sidewalk returns, curbs, and full-width crosswalks at same-grade sidewalk intersections.
+- **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The production JS bundle is 821.41 kB and Vite retains its >500 kB advisory. Browser console errors/warnings: 0/0. The isolated review tab was closed; the pre-existing blank tab remains.
+- **Evidence:** `artifacts/playtests/cycle140/neon-mile-before.png`, `neon-mile-after.png`, and `manifest.json`.
+- **Git:** Feature/evidence checkpoint `ddb6abfe862afb18f5673757eed14de0e4e380c9` was published to `origin/master` through the GitHub API and verified as the remote head.
+
 ## Cycle 139 — four-sided physical relief on urban-core facades
 
 - **Base SHA:** `56ffc1a44ff283aa62b10c75f5fb2719b7f2c6bf` (local tree matches remote master checkpoint `c0732e4139af46c5fec1c964a779db76f91f2e71`).
