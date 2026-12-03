@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 112 — Terrain texture coordinates
+
+- Regional terrain now receives its world-space UVs; a tileable noise texture replaces the first striped preview. Reviewed `artifacts/playtests/cycle-112-terrain-texture.png` after actual W input. Tests/build/diff pass, console 0 errors/warnings; browser closed. A short 120-frame final sample measured 16.6 ms median and 17.0 ms p95 at the Westbrook setup point.
+- **Limits:** One scene only; seams, other biomes, load cost and sustained performance remain open. The ground still lacks convincing close-range grass.
+
+
 ## Cycle 111 — Residential garden beds
 
 - Added instanced planted beds beside eligible Westbrook house entries. A setup view `artifacts/playtests/cycle-111-house-garden.png` shows one pair; actual W reached the porch along the entry path. Tests/build/diff pass, console 0 errors/warnings; browser closed.

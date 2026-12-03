@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 112 attaches regional terrain UVs and uses tileable multi-scale noise after rejecting a visibly striped preview. Screenshot `artifacts/playtests/cycle-112-terrain-texture.png` reviewed after actual W; tests/build/diff pass, console 0 errors/warnings. A short 120-frame Westbrook sample measured 16.6 ms median/17.0 ms p95 with 420 chunks; seams, other biomes and sustained performance remain open.
+
+
 - Cycle 111 adds small instanced planting beds beside eligible Westbrook detached-house entrances, with slope, road and tree clearance checks. Setup screenshot `artifacts/playtests/cycle-111-house-garden.png` reviewed; actual W reached the porch. Tests/build/diff pass, console 0 errors/warnings. Other placements, streaming and performance remain open; visual quality is still below target.
 
 
