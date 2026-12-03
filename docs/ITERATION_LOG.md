@@ -6,7 +6,7 @@
 - **Change:** Walking and camera collision use rotated main-block, wing, porch and bay volumes for Westbrook detached houses; other buildings keep their prior axis-aligned collision. Vehicle, spawn and recovery checks still use conservative bounds.
 - **Evidence:** Unit tests cover recess, wall, porch, rotation, existing building behavior and camera obstruction. Tests, build and diff checks pass. At a setup house, actual W moved from local (6.06,13.50) to (7.70,3.67), stopping at the main facade; screenshot `artifacts/playtests/cycle-110-house-recess.png` shows the player and camera in the recess. At the same house the front approach moved 8.22 m and stopped at the porch. Console 0 errors/warnings; browser closed.
 - **Limits:** One house, one recess and one porch were exercised; roof-camera interaction, other house dimensions, angles, neighboring obstacles, performance and vehicle collision are unverified. Some non-walking systems intentionally retain the larger collision box. Vite reports a large-chunk warning.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `ddea1d9b7853b0255248a9fe7ce9c183ba340f58` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 109 — Step Westbrook house massing
