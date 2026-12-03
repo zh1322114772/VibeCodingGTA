@@ -135,6 +135,8 @@ test('district buildings are seeded road-front parcels across the regional settl
   const homes = palmHeights.filter(parcel => parcel.kit === 'detached-house');
   assert.ok(homes.every(parcel => parcel.width >= 13 && parcel.width < 20 && parcel.depth >= 14 && parcel.depth < 20),
     'Palm Heights houses should keep a human-scale hillside footprint');
+  assert.ok(homes.every(parcel => parcel.frontageSetback === 22),
+    'Palm Heights houses should sit closer to streets to avoid oversized empty front lawns');
   assert.ok(palmHeights.some(parcel => parcel.kit === 'apartment') && palmHeights.some(parcel => parcel.kit === 'resort'),
     'Palm Heights should retain some denser and resort buildings');
 });

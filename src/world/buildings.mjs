@@ -95,7 +95,7 @@ const FRONTAGE_SPACING = Object.freeze({
 });
 
 const FRONTAGE_SETBACK = Object.freeze({
-  'palm-heights': 28,
+  'palm-heights': 22,
   'golden-valley': 54,
   redstone: 34,
   'san-amaro-airfield': 48,
@@ -179,6 +179,8 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           style: hub.style,
           kit,
           center: Object.freeze([x, z]),
+          frontageSetback: hub.id === 'westbrook' ? 24 : (FRONTAGE_SETBACK[hub.id] ?? 30),
+          frontageWidth: hub.id === 'westbrook' ? 42 : (FRONTAGE_SPACING[hub.id] ?? 60),
           width,
           depth,
           height: heightMin + random() * (heightMax - heightMin),

@@ -1,0 +1,110 @@
+{
+  "cycle": 127,
+  "capturedAt": "2026-12-03T08:09:30Z",
+  "captures": [
+    {
+      "file": "cycle-125-palm-heights-final-day-1920x1080.png",
+      "label": "Palm Heights street reference before the reduced front setback and street-edge hedge pass.",
+      "region": "Palm Heights",
+      "camera": {
+        "position": [
+          380,
+          36.0864,
+          1226.6
+        ],
+        "yaw": 0,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          380,
+          31.3464,
+          1235
+        ],
+        "mode": "onFoot"
+      },
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "ac7c8d2e86e5511bf5cf0eff5f3f10c182fdd610ac43d69d7c86fbd3b526291d"
+    },
+    {
+      "file": "cycle-127-palm-heights-planted-frontage-day-1920x1080.png",
+      "label": "Palm Heights after reducing the house setback and adding low frontage planting, variable roof pitch, selective chimneys, and aligned upper windows.",
+      "region": "Palm Heights",
+      "camera": {
+        "position": [
+          258.99,
+          31.2084,
+          1156.96
+        ],
+        "yaw": 1.02,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          266.1,
+          26.4684,
+          1161.5
+        ],
+        "mode": "onFoot"
+      },
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "44b9048a85e1842d5da355c992d6e1dac15efff0f6d04408861d55725b5f13d6"
+    },
+    {
+      "file": "cycle-125-world-map-1920x1080.png",
+      "label": "Regional atlas reference showing curved Palm Heights routes, agricultural loops, the Redstone spiral, and the intentionally gridded downtown core.",
+      "region": "World atlas",
+      "mapOverlay": true,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "61b6626bd301d6e285b8e0dbd220a741e00c3d375375146929b70508c90a487d"
+    }
+  ],
+  "review": {
+    "map": "Regional patterns remain intentionally distinct. The downtown grid is a deliberate central-city style; the outer city is no longer made of repeated square street patches.",
+    "street": "Palm Heights houses now sit 6 m closer to the local street centerline, with entry walks sized from each parcel setback and street-facing low planting that leaves a central entrance opening. Detached houses use three roof slopes, selected chimneys, and upper windows on the recessed wall. The screenshot still shows broad turf and simple stylized wall surfaces; high-quality art acceptance is not met.",
+    "runtime": {
+      "triangles": 2486514,
+      "sampledFps": 61,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "openPlaywrightTabsAfterReview": 0
+    },
+    "validation": {
+      "npmTest": "passed",
+      "npmRunBuild": "passed",
+      "nodeSyntax": "passed",
+      "gitDiffCheck": "passed"
+    },
+    "acceptance": {
+      "A05": "partial",
+      "A06": "partial",
+      "visualGate": "open"
+    }
+  }
+}

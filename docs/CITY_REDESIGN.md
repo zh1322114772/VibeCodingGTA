@@ -4,7 +4,7 @@
 
 The December 3, 2026 atlas comparison confirms the generated square street patches are gone from Palm Heights, Golden Valley, Redstone, San Amaro Airfield and Starfish Key. Those regions now have different contour, field-lane, wash-loop, airport-circulation and shoreline-drive plans. Pinewood, Silver Lake, West Cape and Northern Range also have named local routes. The legacy downtown grid remains intentionally distinct.
 
-The shared road graph now has 128 centerlines totaling 180.2 km. Ten regional hubs generate 3,087 deterministic parcels from street frontage. Regional sidewalks follow the same sampled centerlines in Palm Heights, Redstone, Starfish Key and West Cape; route planning, atlas display and road collision continue to use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.
+The shared road graph has 147 edges totaling 182.9 km. Ten regional hubs generate 3,130 deterministic parcels from street frontage. Regional sidewalks follow the same sampled centerlines in Palm Heights, Redstone, Starfish Key and West Cape; route planning, atlas display and road collision continue to use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.
 
 Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. The close views still show boxy buildings and sparse street frontage. The user-requested high-quality GTA-like visual target has not been met.
 
@@ -33,10 +33,14 @@ The atlas patterns and street edge improved, but the street capture still shows 
 
 Cycle 126 begins the building-shell slice with a reusable extruded facade body that has softly profiled edges instead of sharp box geometry. The matched Downtown capture is in `artifacts/playtests/cycle-126-manifest.json`; build, tests and browser console checks pass. The change is subtle at street distance, and the sampled buildings still read as box masses. A06 remains Partial; region-specific silhouette changes, facade depth and stronger yard dressing remain necessary.
 
+Cycle 127 reduces Palm Heights' residential setback from 28 m to 22 m, derives the entry walk length from each parcel's road frontage, and adds a low planted frontage with a clear center opening to detached-house entries. Side-yard planting remains behind the house line. Roof pitches now vary across three slopes, selected homes gain chimneys, and upper windows on stepped houses align with the recessed upper wall instead of the lower porch face. The updated density gate in `docs/spec/02-world-and-art.md` requires a 100 m player-height residential review and frontage detail on 70% of planned urban/suburban lots. The atlas still shows curved and looped regional streets; the central downtown grid remains intentional.
+
+Evidence: `artifacts/playtests/cycle-127-manifest.json` includes the 1920×1080 Palm Heights capture and the Cycle 125 atlas reference. `npm test`, `npm run build`, syntax checks and `git diff --check` pass; the browser review had no console errors or warnings and closed all Playwright tabs. The capture still shows stylized low-poly houses, broad lawn, and simple wall surfaces. This is a frontage and massing slice, not a high-quality-art pass; A05/A06 remain Partial and the visual gate stays open.
+
 ## Next quality slice
 
-1. Extend the profiled shell into region-specific building silhouettes, deeper facade and roof assemblies; verify collision and grade transitions.
-2. Add curb and driveway transitions, crossings, signs, benches and local lamp spill; landscape the open Palm Heights lawns with region-appropriate grouped beds while preserving walking and vehicle clearance.
+1. Extend the profiled shell into region-specific building silhouettes and layered facade materials; verify collision, roof edges and grade transitions.
+2. Connect every entry walk cleanly to the sidewalk and curb; continue landscaping Palm Heights with varied beds and smaller ground details while preserving walking and vehicle clearance.
 3. Replace broad box massing with profiled house shells and varied facade/roof combinations. Review multiple streets from pedestrian and vehicle height in daylight and at night; fix ground contact, roof intersections, empty lots and road-edge gaps before applying the kit elsewhere.
 4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05 Partial until those views meet the visual target.
 
