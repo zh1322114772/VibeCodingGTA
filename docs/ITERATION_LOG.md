@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 135 — projecting bay windows interrupt the facade grid
+
+- **Base SHA:** `17937a4` (Cycle 134 documentation checkpoint).
+- **Requirements:** A05, A06, T01, E01, E02.
+- **Change:** Deterministically select about one in five upper-floor windows on suitable Downtown and Neon Mile mid-rise commercial, office-tower and apartment fronts for a projecting bay shell with a deep sill and cap. Leave shop-level openings flat and instance the detail with its building chunk.
+- **Results:** 6,027 of 30,000 eligible upper-floor openings across 400 parcels receive the bay treatment (20.09%). The close street view confirms depth around the windows. The block still has broad flat stretches and simple box massing.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Neon Mile position (786.9728, 1.58, -452.561), first person, camera yaw 2.292 radians and pitch -0.05. Console errors/warnings: 0/0. Original localStorage values were restored and Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 122 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 814.54 kB; Vite emits its over-500 kB advisory.
+- **Artifacts:** `artifacts/playtests/cycle135/neon-mile-bay-windows-after-1920x1080.png` (SHA-256 `897749eb472eb6ae2cd55881f20445587c46440bb3f3087ee0bc6c20e9c7d5e2`). The manifest records counts, conditions, position and review.
+- **Spec review:** Added a 17% minimum bay-depth threshold for suitable urban upper-floor openings; no full-city target was lowered.
+- **Git:** Code/spec/evidence checkpoint `701220a4d30f225a8719b501cc47ced3f18fe016` was pushed to `origin/master` and verified with `git ls-remote`.
+
 ## Cycle 134 — balcony depth on Neon Mile commercial fronts
 
 - **Base SHA:** `161b59f` (Cycle 133 documentation checkpoint).

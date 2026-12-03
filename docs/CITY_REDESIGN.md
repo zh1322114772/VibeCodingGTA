@@ -66,6 +66,12 @@ Evidence: `artifacts/playtests/cycle129/manifest.json` includes the 1920×1080 a
 
 Verified checkpoint `c2ba0d1` was pushed successfully to `origin/master` without rewriting remote history.
 
+## Cycle 135 — dimensional windows interrupt the urban facade grid
+
+The regional atlas review shows that Downtown and Neon Mile already use district-specific curved streets, loops and connectors; the road graph is not a single square grid. The closer city view shows why the block still reads as repetitive: suitable mid-rise commercial, office-tower and apartment buildings reuse flat square windows and broad wall surfaces.
+
+Across 400 suitable Downtown and Neon Mile parcels, 6,027 of 30,000 deterministic upper-floor window slots now use projecting bay shells with deeper caps and sills (20.09%). Flush windows remain between bays, and ground-floor shop openings stay flat. Chunk-owned instancing keeps the extra depth details with the streamed building. The high-quality street capture shows the bays among existing balconies, signs and planting. The broader block still has boxy silhouettes and repeated wall stretches, so A05/A06 remain Partial. Evidence and the new 5.1.1 window-depth gate are in `artifacts/playtests/cycle135/manifest.json`.
+
 ## Cycle 134 — balcony depth on Neon Mile commercial fronts
 
 Neon Mile's eligible Art Deco and mid-rise commercial parcels now add balconies on 119 of 168 fronts. Each frontage gets one or two deterministic layouts selected from its stable parcel ID; 186 balconies total use chunk-owned instanced decks and rails. Each includes a pair of tinted sliding-door panes and a pale frame aligned behind the railing. The new 5.1.1 gate requires this physical detail on at least 40% of eligible fronts and does not count a rail without its access door.
