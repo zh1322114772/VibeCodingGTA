@@ -1,5 +1,6 @@
 import { WORLD_GRID } from './grid.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
+import { DISTRICT_ROADS } from './district-roads.mjs';
 
 export const WORLD_MANIFEST = Object.freeze({
   id: 'neon-coast-expanded',
@@ -102,14 +103,6 @@ export function isWorldLand(x, z) {
   return (x >= westCoast && x <= eastCoast || starfishKey) && !lake;
 }
 
-const LOCAL_ROAD_GRIDS = Object.freeze([
-  Object.freeze({ id: 'palm-heights', center: [1300, 200], region: 'palm-heights' }),
-  Object.freeze({ id: 'golden-valley', center: [-3000, -400], region: 'golden-valley' }),
-  Object.freeze({ id: 'redstone', center: [-3400, -2600], region: 'redstone' }),
-  Object.freeze({ id: 'san-amaro-airfield', center: [2400, -900], region: 'san-amaro-airfield' }),
-  Object.freeze({ id: 'starfish-key', center: [4000, 3800], region: 'starfish-key', extent: 500, spacing: 250 }),
-]);
-
 function roadLineIsLand(points) {
   for (let segment = 1; segment < points.length; segment += 1) {
     const [ax, az] = points[segment - 1];
@@ -123,35 +116,10 @@ function roadLineIsLand(points) {
   return true;
 }
 
-function localRoadGrid({ id, center: [cx, cz], region: regionId, extent = 1000, spacing = 250 }) {
-  const edges = [];
-  const sampledLine = (x1, z1, x2, z2) => {
-    const length = Math.hypot(x2 - x1, z2 - z1);
-    const count = Math.ceil(length / 100);
-    return Array.from({ length: count + 1 }, (_, i) => [x1 + (x2 - x1) * i / count, z1 + (z2 - z1) * i / count]);
-  };
-  for (let offset = -extent; offset <= extent; offset += spacing) {
-    for (const [axis, points] of [
-      ['e', sampledLine(cx + offset, cz - extent, cx + offset, cz + extent)],
-      ['n', sampledLine(cx - extent, cz + offset, cx + extent, cz + offset)],
-    ]) {
-      if (!roadLineIsLand(points)) continue;
-      edges.push(Object.freeze({
-        id: `local-${id}-${axis}-${offset + extent}`,
-        from: regionId,
-        to: regionId,
-        kind: 'local',
-        points: Object.freeze(points.map(point => Object.freeze(point))),
-      }));
-    }
-  }
-  return edges;
-}
-
 export const ROAD_EDGES = Object.freeze([
   ...ARTERIAL_ROADS,
   ...WESTBROOK_STREETS,
-  ...LOCAL_ROAD_GRIDS.flatMap(localRoadGrid),
+  ...DISTRICT_ROADS.filter(edge => roadLineIsLand(edge.points)),
 ]);
 
 const ROAD_BOUNDS = Object.freeze(ROAD_EDGES.map(edge => Object.freeze({

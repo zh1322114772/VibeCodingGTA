@@ -2,16 +2,21 @@
 
 ## Current evidence
 
-On December 2, 2026, the regional atlas shows six isolated rectangular street grids. Westbrook, Golden Valley, Redstone, Palm Heights and the airfield use the same 2 km square pattern, while Starfish Key uses a smaller square. At street level Westbrook consists largely of evenly spaced boxes surrounded by empty lawns. These are placeholders and do not satisfy the visual direction in `spec/02-world-and-art.md`.
+The December 3, 2026 atlas comparison confirms the generated square street patches are gone from Palm Heights, Golden Valley, Redstone, San Amaro Airfield and Starfish Key. Those regions now have different contour, field-lane, wash-loop, airport-circulation and shoreline-drive plans. Pinewood, Silver Lake, West Cape and Northern Range also have named local routes. The legacy downtown grid remains intentionally distinct.
 
-The pattern is structural: `src/world/manifest.mjs` generates long parallel local road edges from a common square grid, and `src/world/buildings.mjs` places parcels on an independent 50 m lattice. Rendering more props or changing the atlas alone will not make the road network or neighborhood layout plausible. The current developed-area metric measures zoned land rather than a detailed, coherent neighborhood and must not be used as evidence of visual quality.
+The shared road graph now has 128 centerlines totaling 180.2 km. Ten regional hubs generate 3,087 deterministic parcels from street frontage. Regional sidewalks follow the same sampled centerlines in Palm Heights, Redstone, Starfish Key and West Cape; route planning, atlas display and road collision continue to use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.
 
-## First regional slice: Westbrook
+Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. The close views still show boxy buildings and sparse street frontage. The user-requested high-quality GTA-like visual target has not been met.
 
-1. Survey the existing arterials, land, slope, landmarks, destinations and save-sensitive locations; capture reproducible atlas and ground-level before views.
-2. Replace the uniform local grid with a connected set of irregular blocks, collector streets, curved residential streets, a shopping corridor and public open spaces that transition into the surrounding landscape. Keep the existing arterial connections and use a single road model for rendering, navigation, traffic and collision.
-3. Generate road-facing parcels with varied setbacks, dimensions and orientation, excluding intersections, paths, water and landmark entrances. Preserve stable IDs where possible and document any migration needed for saved vehicles, destinations or other state.
-4. Build recognizable house, apartment and shop massing with entrances, roofs, windows, storefronts and street-facing detail. Add sidewalks, crosswalks, driveways, planted verges and street furniture without blocking movement.
-5. Compare atlas and multiple street-level before/after views; drive and walk the connections using normal controls. Check road contact, collision, navigation, landmarks, frame time and save/reload. Fix visible gaps and repeated patterns before using the approach in other districts.
+Cycle 118 also corrected the on-foot lateral basis: at camera yaw 0, a live A hold moved x by -0.0396 m and D moved x by +0.0396 m over 0.9 seconds. Three movement-direction regression tests pass. The Playwright preview produced about 1.28 frames/second in a 1.56 second sample, so movement speed and sustained performance remain open; that automation sample is not a hardware performance result.
 
-This is the first slice of the full specification, not a replacement for the other regions or acceptance gates. Do not claim a high-quality city based on counts or a single screenshot.
+The existing `docs/spec/02-world-and-art.md` already requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Its acceptance target does not need to be lowered or rewritten.
+
+## Next quality slice
+
+1. Choose one walkable urban neighborhood and replace the remaining box-dominated building silhouettes with authored, region-specific house, apartment and shop profiles. Detail foundations, roof intersections, entrances, facade depth and material variation.
+2. Complete the street experience there with continuous sidewalks, curb transitions, crossings, driveways, street trees, signs and furniture while preserving walking and vehicle clearance.
+3. Review multiple streets from pedestrian and vehicle height in daylight and at night. Fix visible ground contact, roof/house intersections, repeated facades, empty lots and road-edge gaps before applying the kit elsewhere.
+4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05 Partial until those views meet the visual target.
+
+Do not claim a high-quality city from map counts, a successful build, or one screenshot.

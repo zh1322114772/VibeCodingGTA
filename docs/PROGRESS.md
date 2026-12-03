@@ -1,8 +1,11 @@
 # VibeCodingGTA progress
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 ## Current state
+
+- Cycle 118 replaces five generated square district networks with land-use street plans across ten hubs and 3,087 street-facing parcels; district sidewalks follow terrain. It also fixes the reversed on-foot A/D basis and smooths vehicle wheels. `npm test` passes 88 cases, build and syntax checks pass, and browser console has 0 errors/warnings. Atlas comparison is improved; street-level buildings remain visibly low-poly and performance/speed acceptance is not cleared. See Cycle 118 evidence and limits below.
+
 
 - Cycle 117 replaces detailed traffic boxes with shaped bodies, sloped glazing and trim using shared merged geometry. One setup car stopped for the player and resumed after W; screenshot `artifacts/playtests/cycle-117-traffic-coachwork.png` reviewed. Tests/build/diff pass, console 0 errors/warnings. Vehicle diversity, proxy appearance, night lights, contact and performance remain open.
 

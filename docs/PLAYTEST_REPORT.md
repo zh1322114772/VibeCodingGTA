@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 118 — Organic district streets, sidewalks and lateral movement
+
+- Removed the generated square grids from Palm Heights, Golden Valley, Redstone, San Amaro Airfield and Starfish Key; added named regional routes in Pinewood, Silver Lake, West Cape and Northern Range. Ten hubs now generate 3,087 stable street-front parcels. Sidewalk geometry is terrain-conformed and clipped to land and junction approaches in Palm Heights, Redstone, Starfish Key and West Cape.
+- Fixed the on-foot camera-relative strafe basis. At yaw 0, actual A and D input moved the player in the expected directions at an unobstructed debug location; A changed x by -0.0396 m and D by +0.0396 m during 0.9 second holds. Three direction tests pass. Player and traffic wheel cylinders increased from 24 to 40 radial segments.
+- Atlas before/after and close views: `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png`, `cycle-118-redstone-sidewalks-after.png`. `npm test` passes 88 cases; production build, syntax and diff checks pass. Browser console: 0 errors, 0 warnings.
+- **Limits:** The close views still show blocky building massing, sparse frontage and simple materials. The Playwright page reported 1.28 FPS during one 1.56 second sample; no sustained performance or normal-play movement speed claim is made. Roof contact, terrain road contact and facade detail remain open. Vite retains the 500 kB chunk advisory.
+
+
 ## Cycle 117 — Detailed traffic car shape
 
 - Detailed traffic cars have a shaped body, sloped glazing, roof, bumpers, mirrors and pillars. A setup car stopped 4.65 m from the player and resumed after actual W; `artifacts/playtests/cycle-117-traffic-coachwork.png` reviewed. Tests/build/diff pass, console 0 errors/warnings; browser closed.

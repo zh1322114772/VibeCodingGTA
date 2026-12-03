@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 118 — Replace district grids and correct lateral controls
+
+- **Base SHA:** `4367bc4`; **requirements:** W02, W03, W06, A05 and P01.
+- **Change:** Replace the generated local grids in five districts with named contour, field, desert, airport and island street plans, and add routes to four more rural/coastal hubs. Generate stable parcels by road frontage across ten hubs. Render terrain-following sidewalk ribbons for four marked urban districts. Correct on-foot left/right input and raise player/traffic wheel roundness to 40 radial segments.
+- **Evidence:** Road graph has 128 centerlines and 180.2 km; seeded generation returns 3,087 parcels; regional area sample is 16.7025 km² land with 15.6769 km² outside the paved-road allowance. A/D actual input moved in expected directions by 0.0396 m during 0.9 second holds at yaw 0. `npm test` passes 88 cases; build, syntax and diff checks pass. Console 0 errors/warnings. Atlas and street screenshots are referenced in `PLAYTEST_REPORT.md`.
+- **Limits:** The sample move distance is frame-limited in the automation environment; no movement-speed acceptance is claimed. The ground-level views still show box-like buildings, sparse street dressing and simple materials. Road/roof contact across all cities and sustained performance remain open. Vite reports a 773.02 kB JavaScript chunk.
+- **Next:** Complete one full high-quality neighborhood slice with sculpted regional building silhouettes, foundations, detailed facades, coherent sidewalks and furniture; test collisions and performance at street level before expanding it.
+- **Git:** Verified code and evidence checkpoint will be pushed to `origin/master` under the automatic publishing rule; SHA to be recorded after confirmation.
+
+
 ## Cycle 117 — Shape detailed traffic cars
 
 - **Base SHA:** `9d06091`; **requirements:** recognizable vehicle body panels, glazing and detail.

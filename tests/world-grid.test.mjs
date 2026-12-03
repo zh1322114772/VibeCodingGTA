@@ -257,7 +257,7 @@ test('regional road graph connects every region and its centerlines are physical
   assert.equal(new Set(ROAD_EDGES.map(({ points }) => centerlineKey(points))).size, ROAD_EDGES.length);
   for (const regionId of new Set(ROAD_EDGES.filter(edge => edge.kind === 'local').map(edge => edge.from))) {
     const hub = REGIONS.find(region => region.id === regionId);
-    assert.ok(hub && isWorldRoad(...hub.center), `${regionId} local grid must join at its regional center`);
+    assert.ok(hub && isWorldRoad(...hub.entry), `${regionId} local streets must join at its accessible regional entry`);
   }
   for (const edge of ROAD_EDGES) {
     for (let segment = 1; segment < edge.points.length; segment += 1) {
