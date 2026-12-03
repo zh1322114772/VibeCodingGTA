@@ -1,5 +1,10 @@
 # Playtest report
 
+## Cycle 103 — Entry-path vegetation clearance
+
+- Added a spatial mask for potential Westbrook entry corridors without regenerating seeded vegetation IDs. The current data audit identified 0 tree trunks, 0 shrubs and 2 flower clusters in the mask; the tree collision set uses the same filtered trees as rendering. A setup preview of the Cycle 101 path loaded without console errors/warnings. Tests/build/syntax/diff pass.
+- **Limits:** The conservative mask includes some corridors where paths are omitted. Logical manifest counts are not reduced; this is not a complete visual clearance or streaming-performance audit.
+
 ## Cycle 102 — Parked-source save guard
 
 - Saved parked-fleet vehicles now include source coordinates. A regenerated numeric ID is hidden only if its location matches; otherwise the owned car is kept as a standalone saved vehicle. A deliberately stale setup save restored a 90%-condition sedan at its saved position without suppressing an unrelated fleet site; fleet count was 150. The prior browser save was restored afterward. Unit tests, build, syntax and diff checks pass; console 0 errors/warnings.
