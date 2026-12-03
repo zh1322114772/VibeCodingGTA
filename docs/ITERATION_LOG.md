@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 148 — texture core facades and start new games in the city
+
+- **Base SHA:** Remote master `211ed6c9d8c478b113ddb211772ba9b93c3f0f3c`; local tree matched the remote tree before this cycle.
+- **Requirements:** A05, A13, A15, P01, V03.
+- **Change:** Add face-oriented UVs to stepped urban shells and distinct mapped finishes for office towers, Art Deco, mid-rise commercial and apartments. Move the fresh-save player and starter sedan from the empty `(4,120)` field start to a clear Neon Mile street frontage; terrain height and car heading follow the sampled street.
+- **Validation:** `npm test`, `npm run build`, syntax checks, and `git diff --check` pass. The production bundle is 994.25 kB (280.44 kB gzip); Vite reports its >500 kB advisory.
+- **Review:** In an isolated empty-save context at 1920×1080, DPR 1, seed `1313034049`, High quality, sunny 14:00, new game starts at `(871.115, 3.835, -755.529)` on the Neon Mile sidewalk. The sedan is aligned to the adjoining road at `(867.126, 3.448, -755.239)`, 4.0 m away. Actual E input entered the vehicle and exited on foot at `(869.649, 3.689, -755.056)`. Console errors/warnings: `0/0`. The view now opens on a detailed street; the broader city still needs more architectural and landscape variety. A15 passes; A05/A13 remain Partial.
+- **Runtime:** 393 active chunks, 1,420 active parcels, 1,871 renderer calls, 3,682,494 triangles, 659 geometries, 24 textures.
+- **Evidence:** `artifacts/playtests/cycle148/neon-mile-facade-materials.jpg`, `neon-mile-new-game-start.jpg`, and `manifest.json`.
+- **Spec:** Add a first-run urban frontage requirement and A15 acceptance check; no visual or scope target was reduced.
+- **Browser hygiene:** Closed the isolated fresh-save contexts and review tab; Playwright reports no open tabs.
+
 ## Cycle 147 — landscape core apartment and tower frontages
 
 - **Base SHA:** Local `2418011`; remote master `0cef3dc0f55d01b1c54cea66df9b221b1249c8d7` before this cycle.
