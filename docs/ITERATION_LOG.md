@@ -3,6 +3,7 @@
 ## Cycle 151 — extend the mixed-grain city to the waterfront and improve vehicle silhouettes
 
 - **Base SHA:** Local `cca1244b2b01140b24a564409e61b32f8cab717e`; the remote master tree matched before this cycle.
+- **GitHub checkpoint:** Feature/evidence commit `4827f272b9a5e8b0fbc0fb5c21fd83c855130a72` is on remote master. GitHub tree `a52e5f15f080cdcae14eb26eff6fb47da273265f` matches the staged local feature tree.
 - **Requirements:** A05, A13, A14, V01.
 - **Change:** Add four sidewalk links between the Downtown arterial and Neon Mile blocks, plus five connected marina/waterfront roads. Introduce six distinct beveled player vehicle body/cabin profiles, shaped side windows and front/rear glazing, 48 radial tire segments, rims, and wheel centers aligned to the road plane. Traffic body shells reuse the beveled sedan profile. Existing road IDs remain stable.
 - **Coverage:** Neon Mile now has 32 local roads over 14.67 km and 579 deterministic frontage parcels; the connected Downtown/Neon Mile/Port Azure core has 939. The nine new roads create 109 parcels. The original eight irregular links still create 81 parcels.
