@@ -6,7 +6,7 @@
 - **Evidence:** Atlas changed from nested ovals to uneven residential loops and branches. Palm Heights generates 629 parcels, 65.7% detached houses; all districts generate 3,080 parcels. World roads total 182.9 km across 147 edges. Day and 21:00 clear 1920×1080 street views reviewed. `npm test` passes 93 cases; production build and `git diff --check` pass; browser console 0 errors/warnings; browser closed.
 - **Limits:** The new atlas reads less like a grid but the Palm Heights network is visually busy. The close street view still shows simple wall/ground materials and limited street furnishing; no high-quality-art acceptance is claimed. All-region road contact, house collisions, performance soak and A05 remain open. The existing art spec already sets the intended higher quality; no spec target was lowered.
 - **Evidence manifest:** `artifacts/playtests/cycle-123-manifest.json`.
-- **Git:** Checkpoint pending publication.
+- **Git:** Feature/evidence checkpoint `43b0a0b5bf7fb41972bceb49a81628f073f67ccb` was pushed to `origin/master` and verified with `git ls-remote`.
 
 
 ## Cycle 122 — Break the Golden Valley road grid and align regional placement
