@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 111 adds small instanced planting beds beside eligible Westbrook detached-house entrances, with slope, road and tree clearance checks. Setup screenshot `artifacts/playtests/cycle-111-house-garden.png` reviewed; actual W reached the porch. Tests/build/diff pass, console 0 errors/warnings. Other placements, streaming and performance remain open; visual quality is still below target.
+
+
 - Cycle 110 aligns on-foot and camera collision with stepped Westbrook house volumes. A setup walk crossed a recess to the wall and another stopped at the porch; screenshot `artifacts/playtests/cycle-110-house-recess.png` reviewed. Tests/build/diff pass, console 0 errors/warnings. Other layouts, roof-camera contact, vehicle collision and performance need validation.
 
 

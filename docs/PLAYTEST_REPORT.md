@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 111 — Residential garden beds
+
+- Added instanced planted beds beside eligible Westbrook house entries. A setup view `artifacts/playtests/cycle-111-house-garden.png` shows one pair; actual W reached the porch along the entry path. Tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** One house sampled; slope contact, vegetation overlap, streaming and performance remain open. The beds and surrounding lawns remain simple.
+
+
 ## Cycle 110 — House recess collision
 
 - Walking and camera checks now use the stepped house volumes. Setup plus actual W crossed the previously solid front recess and stopped at the visible main wall; `artifacts/playtests/cycle-110-house-recess.png` shows the player and camera there. A separate W approach stopped at the porch. Unit tests/build/diff pass, console 0 errors/warnings; browser closed.

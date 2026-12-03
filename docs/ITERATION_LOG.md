@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 111 — Add residential planting beds
+
+- **Base SHA:** `df05735`; **requirements:** A-01, A-12 and residential entrance landscaping.
+- **Change:** Eligible Westbrook detached houses receive instanced soil beds with small shrubs and flowers on either side of the entry. Placement checks local slope, road clearance and nearby tree trunks; beds use chunk-scoped instancing and leave the central entry path clear.
+- **Evidence:** Setup view `artifacts/playtests/cycle-111-house-garden.png` was visually reviewed. Actual W moved 8.22 m from the sidewalk toward the porch and stopped at collision; 364 beds existed across currently active chunks. Tests, build and diff checks pass; console 0 errors/warnings; browser closed.
+- **Limits:** One entrance was viewed and walked. Bed contact on other slopes, plant overlap, unloading, frame time, nighttime appearance and vehicle views remain unverified. Beds are small and repeated and the lawns remain sparse; this does not meet the visual-quality target. Vite retains its large-chunk warning.
+- **Git:** Feature/evidence checkpoint pending.
+
+
 ## Cycle 110 — Match house walking and camera collision to massing
 
 - **Base SHA:** `3526f45`; **requirements:** movement collision and camera obstruction.
