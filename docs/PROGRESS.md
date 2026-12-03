@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 109 gives Westbrook detached houses a recessed main block and a lower gabled front wing. Setup screenshot `artifacts/playtests/cycle-109-stepped-house.png` reviewed; actual W reached the entrance area and stopped on the conservative collision bounds. Tests/build/diff pass; console 0 errors/warnings. Other houses, joins, slopes and side/rear collision remain open.
+
+
 - Cycle 108 adds 56 Westbrook zebra crossings using same-grade road intersections and approach clearance. One screenshot `artifacts/playtests/cycle-108-crosswalk.png` reviewed; actual A input traversed 7.59 m through the marked area. Tests/build/diff pass and console 0 errors/warnings. Other crossings, curb ramps, connected sidewalks, traffic yielding and full crossing remain open.
 
 

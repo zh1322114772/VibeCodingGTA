@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 109 — Westbrook detached house massing
+
+- A lower front wing and its own gable now break up the detached-house rectangle. A setup view `artifacts/playtests/cycle-109-stepped-house.png` was reviewed; actual W moved 6.72 m toward the entrance before collision stopped movement. Tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** Single sampled house and approach. The conservative collision envelope still covers some empty recesses; other geometry joins, slopes and collision approaches need checking.
+
+
 ## Cycle 108 — Westbrook crossings
 
 - Intersection approach geometry produces 56 zebra crossings. One setup view `artifacts/playtests/cycle-108-crosswalk.png` shows markings on the road; actual A input moved 7.59 m through the marked area. Nearby streetlights still loaded, with 0 active at noon. Tests/build/diff pass, console 0 errors/warnings; browser closed.

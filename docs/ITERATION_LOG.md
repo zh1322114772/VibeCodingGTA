@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 109 — Step Westbrook house massing
+
+- **Base SHA:** `1cc246a`; **requirements:** A-01, A-12, building massing and street-level visual review.
+- **Change:** Westbrook detached houses now have a narrower-depth main volume and a lower projecting front wing with its own pitched roof and gable. Main windows follow the recessed walls and the entrance remains at the road-facing wing. Existing conservative parcel collision bounds are retained.
+- **Evidence:** Tests, build and diff checks pass. Setup view `artifacts/playtests/cycle-109-stepped-house.png` was visually reviewed; actual W input moved 6.72 m toward the entrance before collision stopped movement. Nearby crossing count remained 56; console 0 errors/warnings; browser closed.
+- **Limits:** One house and one approach were checked; roofs, windows, contact with sloped ground, collision from other directions and different sizes remain unverified. The scene still has plain walls and sparse landscaping. The conservative old collision box includes empty recessed space. Vite still reports a large-chunk warning.
+- **Git:** Feature/evidence checkpoint pending.
+
+
 ## Cycle 108 — Mark Westbrook crossings
 
 - **Base SHA:** `97551fc` (Cycle 107 documentation confirmation); **requirements:** A-01, A-12 and street-level verification.
