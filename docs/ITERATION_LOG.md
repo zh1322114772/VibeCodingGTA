@@ -10,7 +10,7 @@
 - **Validation:** `npm test` passes all 126 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 815.86 kB; Vite emits its over-500 kB advisory.
 - **Artifacts:** `artifacts/playtests/cycle136/neon-mile-rooftop-profile-review-1920x1080.png`; the manifest records counts, camera and console conditions.
 - **Spec review:** Added a 60% per-district roof-coverage gate and four-profile minimum; the structural count passes, while the broader visual review remains open.
-- **Git:** Code/spec/evidence checkpoint pending.
+- **Git:** Code/spec/evidence checkpoint `96c64d7c771e907c23b6392bf0c81f89d4e9aa5f` was pushed to `origin/master` and verified with `git ls-remote`.
 
 ---
 
