@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 147 — landscape core apartment and tower frontages
+
+- **Base SHA:** Local `2418011`; remote master `0cef3dc0f55d01b1c54cea66df9b221b1249c8d7` before this cycle.
+- **Change:** Extend the existing deterministic entry-court planter layout to Downtown and Neon Mile apartment and office-tower parcels. Each frontage receives two entry beds and two street-edge beds; other districts retain their existing frontage treatment.
+- **Coverage:** 327/327 eligible frontages (119 Downtown; 208 Neon Mile), totaling 1,308 new raised beds. The layout remains deterministic and clears the centered entrance and sidewalk margin.
+- **Spec review:** Existing landscape requirements already call for residential entrance flowerbeds and downtown planter boxes; no target change was needed.
+- **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The production JavaScript bundle is 837.54 kB; Vite reports its >500 kB advisory.
+- **Review:** 1920×1080, DPR 1, High quality, shadows on, Neon Mile at 09:36 PM during coastal rain at 21°C; seed `1313034049`. Console errors/warnings: `0/0`. The beds are visible in context, but broad turf setbacks remain. This single view does not meet A05 or the six-view A13 gate; both remain Partial.
+- **Evidence:** `artifacts/playtests/cycle147/neon-mile-frontage-gardens.jpg` and `manifest.json`.
+- **Browser hygiene:** Closed the review browser after capture; verified no tabs remain open.
+
 ## Cycle 146 — give central city kits distinct main-shell massing
 
 - **Base SHA:** Local `6b5e45d`; remote master `7e1b8c19aa7fed797572412461ad51b79dd5b21e` before this cycle.
