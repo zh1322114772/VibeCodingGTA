@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 132 — give Neon Mile storefronts visible identities
+
+- **Base SHA:** `fd27e5f` (Cycle 131 documentation checkpoint).
+- **Requirements:** A05, T01, E01, E02.
+- **Change:** Add 32 original shop names on one generated sign atlas. Place a deterministic sign and contrasting physical backing above each Neon Mile Art Deco or mid-rise commercial entrance. Combine panels by active terrain chunk and dispose their geometry when chunks unload.
+- **Results:** All 168 eligible Neon Mile commercial façades receive signs. The 1920×1080 high-quality street view shows a readable `ORCHID CLUB` sign above the entrance. The atlas view from Cycle 131 shows the regional road patterns; the close street view still exposes repeated upper-floor windows, boxy massing and sparse public-space dressing.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Neon Mile position (885.90, 3.22, -388.20), camera yaw 0. Console errors/warnings: 0/0. Original localStorage values were restored after review and Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 113 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 807.46 kB; Vite emits its over-500 kB advisory.
+- **Artifacts:** `artifacts/playtests/cycle132/neon-mile-storefront-signs-after-1920x1080.png` (SHA-256 `4df9ef245100dbffb3b10459281428c01022d501e3aa18895b7d9d25a0247cf1`). The manifest records sign counts, conditions, viewport and review.
+- **Spec review:** Added a measurable sign-identity gate for Neon Mile commercial fronts without weakening the broader architectural and city-art targets.
+
 ## Cycle 131 — compact Neon Mile storefront frontage
 
 - **Base SHA:** `9abe6d6` (Cycle 130 documentation checkpoint).

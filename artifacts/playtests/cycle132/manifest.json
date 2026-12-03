@@ -1,0 +1,59 @@
+{
+  "cycle": 132,
+  "title": "Deterministic Neon Mile storefront identity",
+  "baseSha": "fd27e5f",
+  "seed": 1313034049,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "quality": "high"
+  },
+  "conditions": {
+    "time": "12:00 PM",
+    "weather": "sunny",
+    "browser": "Playwright"
+  },
+  "streetView": {
+    "region": "Neon Mile",
+    "position": {
+      "x": 885.9,
+      "y": 3.223070154617976,
+      "z": -388.2
+    },
+    "cameraYawRadians": 0,
+    "visibleSign": "ORCHID CLUB"
+  },
+  "storefrontSigns": {
+    "neonMileCommercialFronts": 168,
+    "neonMileSignedFronts": 168,
+    "originalLabelVariants": 32,
+    "rendering": "shared canvas atlas and per-chunk combined sign geometry"
+  },
+  "validation": {
+    "npmTestCases": 113,
+    "npmTestPasses": 113,
+    "productionBuild": "pass",
+    "productionBundleKb": 807.46,
+    "viteBundleAdvisory": true,
+    "syntaxChecks": "pass",
+    "gitDiffCheck": "pass",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "localStorageEntriesRestored": 3,
+    "playwrightTabsAfterClose": 0,
+    "performanceSoakMeasured": false
+  },
+  "artifacts": [
+    {
+      "file": "neon-mile-storefront-signs-after-1920x1080.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2201085,
+      "sha256": "4df9ef245100dbffb3b10459281428c01022d501e3aa18895b7d9d25a0247cf1"
+    }
+  ],
+  "review": {
+    "observed": "A distinct ORCHID CLUB fascia sign is legible above the Neon Mile entrance, with a contrasting plaque, border and original label. The sign appears on commercial façades in the live 1920x1080 high-quality view.",
+    "remaining": "Repeated upper-floor facade patterns, placeholder box massing, sparse street furniture, and featureless grass strips remain. This adds storefront identity but does not meet the full-city high-quality target."
+  }
+}

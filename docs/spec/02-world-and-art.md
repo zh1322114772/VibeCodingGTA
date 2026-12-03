@@ -56,6 +56,8 @@ Metropolitan acceptance covers Downtown, Neon Mile and Port Azure as one reachab
 
 Neon Mile compact frontage gate: generate at least 250 deterministic street-front parcels. On at least 70% of ordinary non-park frontages, the facade must sit no more than 6 m behind the sidewalk outer edge, measured from the shared road centerline using its road-class width and the parcel's actual depth. Storefront entries need a clear paved connection to the sidewalk. Larger gaps must be intentional cinema forecourts, plazas, courtyards or parks; vacant featureless turf does not count as a public space. Preserve safe road, sidewalk and entrance clearance while meeting the density target.
 
+Neon Mile storefront identity gate: at least 90% of Art Deco and mid-rise commercial street fronts in a reviewed slice need an original, deterministic shop sign aligned with the entrance. Use at least 16 legible sign variants. Check the sign and entrance together in a 1920×1080 high-quality street-level view; signage must fit its frontage and keep doors and wayfinding clear.
+
 Rebuild in reviewable regional slices. Before changing a slice, capture atlas and street-level views and identify its road topology, land use, public spaces and access points. Generate or author parcels from those streets, rather than populating an unrelated global lattice; preserve stable identities or provide explicit save migration. Validate real-input travel, intersections, collisions and entrances before expanding the approach. Counts and aggregate coverage do not satisfy this gate if the result still resembles repeated placeholder grids.
 
 ### 5.2 Generation pipeline and streaming

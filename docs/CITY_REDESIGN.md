@@ -6,11 +6,11 @@ The December 3, 2026 atlas comparison confirms the generated square street patch
 
 The shared road graph has 196 edges totaling 212.4 km. Ten regional hubs generate 3,768 deterministic parcels, including 638 across Downtown, Neon Mile and Port Azure. Regional sidewalks follow sampled centerlines; route planning, atlas display and road collision use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.
 
-Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. The Cycle 118 close views show boxy buildings and sparse frontage; Cycle 131 adds a denser Neon Mile storefront sample, but simple building silhouettes and broader visual acceptance remain open. The user-requested high-quality GTA-like visual target has not been met.
+Before/after atlas and ground views are in `artifacts/playtests/cycle-118-city-atlas-before.png`, `cycle-118-city-after-atlas.png`, `cycle-118-city-spawn-before.png`, `cycle-118-city-after-spawn.png`, `cycle-118-golden-valley-walk.png` and `cycle-118-redstone-sidewalks-after.png`. Cycle 131 tightens Neon Mile frontage; Cycle 132 adds varied readable shop signs. The close views still show repeated upper-floor facades, boxy massing and sparse street furniture. The user-requested high-quality GTA-like visual target has not been met.
 
 Cycle 118 also corrected the on-foot lateral basis: at camera yaw 0, a live A hold moved x by -0.0396 m and D moved x by +0.0396 m over 0.9 seconds. Three movement-direction regression tests pass. The Playwright preview produced about 1.28 frames/second in a 1.56 second sample, so movement speed and sustained performance remain open; that automation sample is not a hardware performance result.
 
-The existing `docs/spec/02-world-and-art.md` requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Cycle 131 adds a measurable Neon Mile frontage gate while keeping the broader art target unchanged.
+The existing `docs/spec/02-world-and-art.md` requires varied road patterns, detailed human-scale massing, region-specific architecture, grounded roads and street-level visual review. Cycles 131 and 132 add measurable frontage-spacing and sign-identity gates while keeping the broader art target unchanged.
 
 Cycle 119 adds foundations on level lots, supported commercial awnings, stepped Art Deco/office crowns, and roof silhouette clearance; gabled roofs use a thinner inset deck. Automated tests and the production build pass, but this renderer pass has not been visually reviewed in a browser. Building bodies are still mostly box-massed and the A05 gate remains open.
 
@@ -65,6 +65,12 @@ Evidence: `artifacts/playtests/cycle129/manifest.json` includes the 1920×1080 a
 `npm test` passes 51 world-grid checks plus the remaining road, control, gameplay, collision, and traffic suites. `npm run build`, `node --check src/main.js`, and `git diff --check` pass. The 1920×1080 medium-quality browser review logged no console errors or warnings; no sustained frame-time result was measured. The spec's art targets remain unchanged; this cycle adds the ground-support regression criterion to prevent the city from regressing to floating or water-covered streets.
 
 Verified checkpoint `c2ba0d1` was pushed successfully to `origin/master` without rewriting remote history.
+
+## Cycle 132 — visible shop identities in Neon Mile
+
+Neon Mile's 168 Art Deco and mid-rise commercial parcels now receive deterministic shop signs drawn from 32 original names. A shared canvas atlas keeps sign texture cost bounded; per-chunk geometry and sign backing boxes stream with the corresponding buildings. The reviewed street view makes the `ORCHID CLUB` sign readable above the entrance. Repeated upper-floor window patterns, placeholder box massing, empty grass strips and sparse street furniture are still visible, so the signage pass is one local detail family rather than a finished neighborhood.
+
+The spec now requires at least 90% of eligible Neon Mile commercial fronts in a reviewed slice to show a readable, original sign above the entrance. Cycle 132 passes with 168 of 168 eligible fronts signed and 32 available labels. Test/build/browser evidence is in `artifacts/playtests/cycle132/manifest.json`. A05 remains Partial.
 
 ## Cycle 131 — denser Neon Mile frontage and walkable storefront access
 
