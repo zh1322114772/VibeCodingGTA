@@ -2,6 +2,8 @@
 
 ## Current evidence
 
+Cycle 136 adds six deterministic stepped roof profiles across Downtown and Neon Mile. Crowns fit the existing building silhouette allowance and use chunk-owned instanced architecture details. The data gate passes at 68.9% of eligible Downtown roofs and 71.7% of eligible Neon Mile roofs. The street-level review does not show the new steps strongly enough to count as visual acceptance; the broader city still has repetitive boxy massing, and A05 remains Partial.
+
 The December 3, 2026 atlas comparison confirms the generated square street patches are gone from Palm Heights, Golden Valley, Redstone, San Amaro Airfield and Starfish Key. Those regions now have different contour, field-lane, wash-loop, airport-circulation and shoreline-drive plans. Pinewood, Silver Lake, West Cape and Northern Range also have named local routes. The legacy downtown grid remains intentionally distinct.
 
 The shared road graph has 196 edges totaling 212.4 km. Ten regional hubs generate 3,768 deterministic parcels, including 638 across Downtown, Neon Mile and Port Azure. Regional sidewalks follow sampled centerlines; route planning, atlas display and road collision use the shared roads; simulated traffic remains on the Westbrook road graph. This is a structural layout improvement, not evidence of a finished city.

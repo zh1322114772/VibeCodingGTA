@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { BUILDING_PARCELS, roofSilhouetteAllowance } from '../src/world/buildings.mjs';
+import { createUrbanRooftopCrown } from '../src/world/urban-rooftop-crowns.mjs';
+
+const eligible = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile'].includes(parcel.hub)
+  && ['art-deco', 'office-tower'].includes(parcel.kit) && parcel.height >= 10);
+
+test('Art Deco and office-tower roofs receive deterministic stepped crowns', () => {
+  const crowned = eligible.filter(parcel => createUrbanRooftopCrown(parcel).length > 0);
+  assert.ok(eligible.length >= 100);
+  assert.ok(crowned.length / eligible.length >= .65);
+  for (const parcel of crowned) {
+    const tiers = createUrbanRooftopCrown(parcel);
+    assert.deepEqual(tiers, createUrbanRooftopCrown(parcel));
+    assert.ok(parcel.kit === 'art-deco' ? [3, 4].includes(tiers.length) : [2, 3].includes(tiers.length));
+    let previousTop = parcel.height;
+    for (const tier of tiers) {
+      assert.ok(tier.width > 0 && tier.width < parcel.width);
+      assert.ok(tier.depth > 0 && tier.depth < parcel.depth);
+      assert.ok(tier.baseY >= previousTop - 1e-6);
+      previousTop = tier.baseY + tier.height;
+      assert.ok(previousTop <= parcel.height + roofSilhouetteAllowance(parcel) + 1e-6,
+        `${parcel.id} crown must fit the roof clearance envelope`);
+      assert.match(tier.color, /^#[0-9a-f]{6}$/i);
+    }
+  }
+  for (const hub of ['downtown', 'neon-mile']) {
+    const district = eligible.filter(parcel => parcel.hub === hub);
+    const districtCrowned = district.filter(parcel => createUrbanRooftopCrown(parcel).length > 0);
+    const profiles = new Set(districtCrowned.map(parcel => `${parcel.kit}:${createUrbanRooftopCrown(parcel)
+      .map(tier => (tier.width / parcel.width).toFixed(2)).join(',')}`));
+    assert.ok(districtCrowned.length / district.length >= .6, `${hub} roofs meet the coverage gate`);
+    assert.ok(profiles.size >= 4, `${hub} uses several stable crown profiles`);
+    for (const kit of ['art-deco', 'office-tower']) {
+      const kitProfiles = new Set(districtCrowned.filter(parcel => parcel.kit === kit)
+        .map(parcel => createUrbanRooftopCrown(parcel).map(tier => (tier.width / parcel.width).toFixed(2)).join(',')));
+      assert.ok(kitProfiles.size >= 2, `${hub} ${kit} roofs vary their profiles`);
+    }
+  }
+});
+
+test('residential and unsupported roofs keep their own silhouette families', () => {
+  assert.deepEqual(createUrbanRooftopCrown({ kit: 'detached-house' }), []);
+  assert.deepEqual(createUrbanRooftopCrown({ kit: 'rural' }), []);
+  assert.deepEqual(createUrbanRooftopCrown({ kit: 'hangar' }), []);
+});
+
+test('midrise commercial and apartment roofs keep a valid single-tier profile', () => {
+  const lowerRise = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile'].includes(parcel.hub)
+    && ['midrise-commercial', 'apartment'].includes(parcel.kit) && parcel.height >= 10);
+  assert.ok(lowerRise.length > 0);
+  const crowned = lowerRise.filter(parcel => createUrbanRooftopCrown(parcel).length > 0);
+  assert.ok(crowned.length > 0);
+  for (const parcel of lowerRise) {
+    const tiers = createUrbanRooftopCrown(parcel);
+    assert.ok(tiers.length <= 1);
+    assert.deepEqual(tiers, createUrbanRooftopCrown(parcel));
+    for (const tier of tiers) {
+      assert.ok(tier.baseY + tier.height <= parcel.height + roofSilhouetteAllowance(parcel) + 1e-6);
+    }
+  }
+});
+
+test('urban roof-crown layout rejects invalid supported parcels', () => {
+  assert.throws(() => createUrbanRooftopCrown({ id: 'bad', kit: 'office-tower',
+    width: 0, depth: 12, height: 30 }), RangeError);
+});

@@ -64,6 +64,8 @@ Neon Mile commercial facade depth gate: on at least 40% of eligible Art Deco and
 
 Urban upper-floor window-depth gate: on at least 17% of suitable mid-rise commercial, office-tower and apartment upper-floor window openings in a reviewed Downtown/Neon Mile slice, use a projecting bay with a deep sill and cap or equivalent physical window treatment. Keep ground-floor shop windows and doors clear, vary the selection deterministically by parcel and opening, and instance the detail with its building chunk. The purpose is to interrupt the repeated flat window grid; texture-only frames do not count.
 
+Downtown and Neon Mile rooftop-profile gate: in each district, at least 60% of Art Deco and office-tower parcels at least 10 m tall must receive a deterministic stepped rooftop form. Show at least four distinct tier-width profiles per district, including variation within both kits. Keep every tier inside the roof silhouette/collision allowance and stream the instanced detail with its owning building chunk. Verify the skyline at normal play scale; aggregate counts alone do not satisfy the broader visual-quality gate.
+
 Rebuild in reviewable regional slices. Before changing a slice, capture atlas and street-level views and identify its road topology, land use, public spaces and access points. Generate or author parcels from those streets, rather than populating an unrelated global lattice; preserve stable identities or provide explicit save migration. Validate real-input travel, intersections, collisions and entrances before expanding the approach. Counts and aggregate coverage do not satisfy this gate if the result still resembles repeated placeholder grids.
 
 ### 5.2 Generation pipeline and streaming

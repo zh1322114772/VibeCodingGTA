@@ -1,5 +1,19 @@
 # Playtest Iteration Log
 
+## Cycle 136 — varied stepped urban roof profiles
+
+- **Base SHA:** `123ac91` (Cycle 135 documentation checkpoint).
+- **Requirements:** A05, T01, E01, E02.
+- **Change:** Add deterministic 3/4-tier Art Deco crowns and 2/3-tier office-tower crowns, with three stable profiles per kit. Keep every crown within the building's roof silhouette allowance and instance the geometry in its owning streamed chunk.
+- **Results:** Downtown crowns 84/122 eligible roofs (68.9%); Neon Mile 114/159 (71.7%). Each district contains all six kit/profile signatures. The 1920×1080 street review confirms the Art Deco facade and surrounding block but does not show the steps clearly enough to pass the visual roofline gate. Repeated massing remains; A05 stays Partial.
+- **Browser evidence:** Seed 1313034049; sunny, noon, high quality; 1920×1080. Neon Mile player position (929.4, 6.17, -405.6), first person, camera position (929.4, 7.75, -405.6), yaw -0.261 radians and pitch -0.05. Console errors/warnings: 0/0 after a fresh browser review. Original localStorage values were restored and Playwright closed with no open tabs.
+- **Validation:** `npm test` passes all 126 tests; `npm run build`, changed-module syntax checks and `git diff --check` pass. The JS bundle is 815.86 kB; Vite emits its over-500 kB advisory.
+- **Artifacts:** `artifacts/playtests/cycle136/neon-mile-rooftop-profile-review-1920x1080.png`; the manifest records counts, camera and console conditions.
+- **Spec review:** Added a 60% per-district roof-coverage gate and four-profile minimum; the structural count passes, while the broader visual review remains open.
+- **Git:** Code/spec/evidence checkpoint pending.
+
+---
+
 ## Cycle 135 — projecting bay windows interrupt the facade grid
 
 - **Base SHA:** `17937a4` (Cycle 134 documentation checkpoint).

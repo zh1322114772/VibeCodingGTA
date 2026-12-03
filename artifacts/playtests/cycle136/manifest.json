@@ -1,0 +1,62 @@
+{
+  "cycle": 136,
+  "seed": 1313034049,
+  "review": {
+    "url": "http://127.0.0.1:4177/",
+    "date": "2026-12-03",
+    "time": "12:00",
+    "weather": "sunny",
+    "quality": "high",
+    "viewport": [1920, 1080],
+    "district": "Neon Mile",
+    "playerPosition": [929.4, 6.17, -405.6],
+    "camera": {
+      "position": [929.4, 7.75198, -405.6],
+      "yawRadians": -0.261,
+      "pitchRadians": -0.05,
+      "mode": "first person"
+    },
+    "visualAssessment": "The Art Deco facade and surrounding block render, but the rooftop steps do not read clearly at this street angle. The larger city remains visually repetitive; A05 is still partial."
+  },
+  "rooftopProfiles": {
+    "eligibleKits": ["art-deco", "office-tower"],
+    "minimumHeightMeters": 10,
+    "downtown": {
+      "eligible": 122,
+      "crowned": 84,
+      "coveragePercent": 68.9,
+      "distinctProfiles": 6
+    },
+    "neonMile": {
+      "eligible": 159,
+      "crowned": 114,
+      "coveragePercent": 71.7,
+      "distinctProfiles": 6
+    },
+    "combined": {
+      "eligible": 281,
+      "crowned": 198,
+      "coveragePercent": 70.46
+    },
+    "clearance": "All tested tiers fit roofSilhouetteAllowance and remain chunk-owned instanced geometry."
+  },
+  "validation": {
+    "tests": "126 passed",
+    "productionBuild": "passed",
+    "javascriptBundleKb": 815.86,
+    "viteBundleAdvisory": "The JavaScript bundle exceeds 500 kB after minification.",
+    "syntaxChecks": "passed",
+    "diffCheck": "passed",
+    "browserConsoleErrors": 0,
+    "browserConsoleWarnings": 0,
+    "localStorageRestored": true,
+    "playwrightOpenTabsAfterReview": 0
+  },
+  "screenshot": {
+    "path": "artifacts/playtests/cycle136/neon-mile-rooftop-profile-review-1920x1080.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 2056319,
+    "sha256": "c173a6ed5148770deca930443631ab6a4e6695879b46a12d817d806e588a06c9"
+  }
+}
