@@ -8,7 +8,7 @@
 - **Review:** At the same 1920×1080 High-quality Neon Mile position, the side-wall relief is visible. Large plain surfaces and the unprogrammed green corner gap remain, so A05/A13 are still Partial; this is a focused facade improvement, not a completed city-art pass.
 - **Validation:** `npm test`, `npm run build` and `git diff --check` pass. The production JS bundle is 817.78 kB and Vite retains its >500 kB advisory. Browser console errors/warnings: 0/0. The isolated Playwright review tab was closed; the pre-existing blank tab remains untouched.
 - **Evidence:** `artifacts/playtests/cycle139/neon-mile-relief-review-1920x1080.png`; its manifest records the seed, view, geometry totals and SHA-256.
-- **Git:** Automatic GitHub publishing is pending for this feature/evidence checkpoint.
+- **Git:** Feature/evidence checkpoint `a9b684481fbbb70058d1fd8c22f5def6d16583a7` was pushed to `origin/master` through the GitHub API and verified against the remote master head.
 
 ---
 
