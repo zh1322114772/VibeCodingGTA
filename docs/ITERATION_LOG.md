@@ -6,7 +6,7 @@
 - **Change:** Twenty cars follow a graph built from shared vertices of the authored Westbrook streets, placed at terrain height with basic same-segment following and braking for the player. Player-car impact checks include these cars. Detailed traffic wheels now use 24-sided cylinders with hubs and rotate with speed.
 - **Evidence:** Unit tests cover connected segment traversal and shared vertices. Tests/build/diff pass. A setup placed the player ahead of a car moving 7.6 m/s; it stopped 4.65 m away, then resumed to 7.04 m/s after actual W moved the player clear. Screenshot `artifacts/playtests/cycle-113-westbrook-traffic.png` was visually reviewed; console 0 errors/warnings; browser closed. Sample frame: 1,390 calls / 865,327 triangles.
 - **Limits:** This is basic traffic, not the specified simulation: no intersection priority, crosswalk yielding for NPC pedestrians, smooth lane transitions, takeover, offscreen scheduling or deadlock handling; dead ends reverse abruptly. Cars can collide at junctions and wheel-ground contact across slopes is unverified. On-foot car collision and long-run performance remain open. Vite retains the large-chunk warning.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `f1433074dcca8bd5b8c2661f324f0134a79eeb50` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 112 — Restore regional terrain texture coordinates
