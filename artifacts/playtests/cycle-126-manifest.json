@@ -1,0 +1,86 @@
+{
+  "cycle": 126,
+  "capturedAt": "2026-12-03T07:37:40Z",
+  "captures": [
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "region": "Downtown",
+      "camera": {
+        "position": [
+          1000,
+          22.2937,
+          1291.6
+        ],
+        "yaw": 0,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          1000,
+          17.5537,
+          1300
+        ],
+        "mode": "onFoot"
+      },
+      "file": "cycle-125-downtown-ground-day-1920x1080.png",
+      "label": "Matched Downtown baseline before the profiled regional building shell.",
+      "sha256": "fb364fd155b48694e90bca97e5bba615c69bb853d68a09e4d18c8f98a5964d63"
+    },
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "region": "Downtown",
+      "camera": {
+        "position": [
+          1000,
+          22.2937,
+          1291.6
+        ],
+        "yaw": 0,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          1000,
+          17.5537,
+          1300
+        ],
+        "mode": "onFoot"
+      },
+      "file": "cycle-126-downtown-beveled-shell-day-1920x1080.png",
+      "label": "Downtown after replacing the regional sharp box with a reusable profiled building shell.",
+      "sha256": "17a30ec1825cfeaabbe2802f8436819f54e1d100f5adddd54fb22ed74d20c5ba"
+    }
+  ],
+  "review": {
+    "change": "Regional buildings now share an extruded shell with a small bevel profile instead of sharp unit-box bodies.",
+    "result": "The shell is reusable and builds cleanly; the side-by-side street view shows only a subtle improvement at this distance. Building massing remains box-like, so the art gate stays open.",
+    "runtime": {
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "openPlaywrightTabsAfterReview": 0
+    },
+    "validation": {
+      "npmTest": "passed",
+      "npmRunBuild": "passed",
+      "nodeSyntax": "passed"
+    }
+  }
+}
