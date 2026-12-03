@@ -114,6 +114,17 @@ function neonMileRoads() {
     curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2430,2030]], 6, 'street'),
     curvedRoad('arts-quarter-crossing', region, [[1660,2400],[1850,2370],[2050,2280]], 6, 'collector'),
     curvedRoad('midtown-connector', region, [[1810,1700],[1860,1800],[1870,1890]], 6, 'collector'),
+    // Short, crooked local links break the oversized loop blocks into walkable
+    // commercial streets. They meet existing named road control points so the
+    // same centerlines drive routing, sidewalks, parcels and the map.
+    curvedRoad('lantern-row', region, [[1870,1890],[1840,1970],[1865,2050],[1850,2125],[1900,2190]], 6, 'street'),
+    curvedRoad('studio-cinema-link', region, [[1810,1740],[1785,1775],[1815,1815],[1860,1800]], 6, 'street'),
+    curvedRoad('theatre-market-link', region, [[1690,2110],[1750,2070],[1820,2090],[1875,2140],[1900,2190]], 6, 'street'),
+    curvedRoad('arcade-cut-through', region, [[1900,2320],[1915,2360],[1930,2400],[1940,2440]], 6, 'street'),
+    curvedRoad('arts-quarter-lane', region, [[1730,2250],[1760,2305],[1800,2340],[1850,2370]], 6, 'street'),
+    curvedRoad('music-quarter-link', region, [[1940,2440],[1980,2495],[1995,2550],[1940,2610]], 6, 'street'),
+    curvedRoad('canal-crescent-diagonal', region, [[2110,2140],[2190,2075],[2280,2055],[2365,2030],[2430,2030]], 6, 'street'),
+    curvedRoad('harbor-backstreet', region, [[2480,2200],[2530,2275],[2600,2340],[2680,2440]], 6, 'street'),
   ];
 }
 

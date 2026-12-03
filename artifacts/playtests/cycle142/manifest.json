@@ -1,0 +1,55 @@
+{
+  "cycle": 142,
+  "seed": 1313034049,
+  "region": "Neon Mile",
+  "reviewPosition": {
+    "local": [863.686, 3.0784, -743.112],
+    "camera": {
+      "mode": "third-person",
+      "yaw": 0,
+      "pitch": 0.42
+    }
+  },
+  "render": {
+    "viewport": [1920, 1080],
+    "quality": "high",
+    "weather": "sunny, dry",
+    "hour": "13:00",
+    "roadEdgeCount": 204,
+    "neonMileLocalRoadCount": 23,
+    "neonMileLocalRoadLengthKm": 11.433,
+    "neonMileParcels": 496,
+    "newLinkParcelCount": 65,
+    "metropolitanParcels": 860,
+    "reviewRadiusParcelCount": 12,
+    "activeStreetFurniture": 415,
+    "activeRegionalParcels": 1420,
+    "calls": 991,
+    "triangles": 2931749,
+    "geometries": 459,
+    "textures": 20
+  },
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "visualAssessment": {
+    "verified": [
+      "new connected Lantern Row link street",
+      "shared road centerline and sidewalk rendering",
+      "deterministic storefront parcels on the new links"
+    ],
+    "remaining": [
+      "loop-heavy zoomed-out Neon Mile atlas",
+      "box-like building massing",
+      "unprogrammed green ground",
+      "A13 six-view 100 m infill survey",
+      "full A14 visual topology review"
+    ]
+  },
+  "evidence": [
+    "neon-mile-lantern-row-after.png",
+    "neon-mile-atlas-infill-after.png"
+  ],
+  "browserHygiene": "closed isolated review tab; left pre-existing about:blank tab open"
+}

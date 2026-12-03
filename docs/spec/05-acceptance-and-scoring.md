@@ -33,6 +33,7 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | A11 | Asset provenance/license manifest complete, no unauthorized assets or broken downloads. |
 | A12 | Ambience and surface audio change with environment; mute works. |
 | A13 | In Downtown and Neon Mile, inspect a 100 m commercial street from six eye-level views at 1920×1080 and High quality; no unprogrammed contiguous turf or pavement gap exceeds 100 m², and larger open areas read as deliberately designed public or service space. |
+| A14 | Neon Mile has at least eight deterministic, sidewalk-lined curved/angled links into its established street loops; they join the shared graph and generate at least 45 road-front parcels on the 20 m frontage rhythm. Inspect the atlas and street views to confirm varied block faces rather than dominant concentric loops. |
 | P01 | Walk, run, sprint, jump and land with grounded collision; animation transitions smooth. |
 | P02 | Camera orbits, avoids walls, toggles views, and remains stable on slopes. |
 | P03 | Blur/menu releases controls; no stuck movement or scrolling. |

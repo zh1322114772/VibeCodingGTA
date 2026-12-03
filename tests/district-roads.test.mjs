@@ -25,6 +25,17 @@ function pointAlong(points, fraction) {
   return points.at(-1);
 }
 
+function distanceToRoad(point, points) {
+  let nearest = Infinity;
+  for (let i = 1; i < points.length; i += 1) {
+    const [ax, az] = points[i - 1], [bx, bz] = points[i];
+    const dx = bx - ax, dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((point[0] - ax) * dx + (point[1] - az) * dz) / (dx * dx + dz * dz)));
+    nearest = Math.min(nearest, Math.hypot(point[0] - ax - dx * t, point[1] - az - dz * t));
+  }
+  return nearest;
+}
+
 test('regional street plans replace generated square grids and stay on land', () => {
   assert.equal(DISTRICT_ROADS.length, ROAD_EDGES.filter(edge => edge.id.startsWith('local-') && !edge.id.startsWith('local-westbrook-')).length);
   assert.ok(DISTRICT_ROADS.length >= 90);
@@ -102,6 +113,36 @@ test('the central city has a connected mixed-grain street plan and distinct urba
   assert.ok(BUILDING_PARCELS.some(parcel => parcel.hub === 'port-azure' && parcel.kit === 'industrial'));
   assert.ok(BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub)).length >= 800,
     'the metropolitan core needs dense frontage across its distinct districts');
+});
+
+test('Neon Mile loop blocks gain curved local links and dense road-derived frontage', () => {
+  const names = [
+    'lantern-row', 'studio-cinema-link', 'theatre-market-link', 'arcade-cut-through',
+    'arts-quarter-lane', 'music-quarter-link', 'canal-crescent-diagonal', 'harbor-backstreet',
+  ];
+  const coreRoads = DISTRICT_ROADS.filter(edge => edge.from === 'neon-mile');
+  const links = names.map(name => coreRoads.find(edge => edge.id === `local-neon-mile-${name}`));
+  const linkIds = new Set(links.map(edge => edge?.id));
+  const establishedRoads = coreRoads.filter(edge => !linkIds.has(edge.id));
+  const neonMile = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile');
+  const linkParcels = neonMile.filter(parcel => names.some(name => parcel.id.startsWith(`parcel-v2-local-neon-mile-${name}-`)));
+
+  assert.ok(links.every(Boolean), 'all eight named links should appear in the shared Neon Mile road graph');
+  assert.ok(links.every(edge => edge.sidewalk && edge.roadClass === 'street'));
+  assert.ok(new Set(links.map(edge => Math.round(Math.atan2(
+    edge.points.at(-1)[1] - edge.points[0][1], edge.points.at(-1)[0] - edge.points[0][0],
+  ) * 8))).size >= 6, 'the links should cross the old loops in several directions');
+  for (const edge of links) {
+    for (const endpoint of [edge.points[0], edge.points.at(-1)]) {
+      assert.ok(Math.min(...establishedRoads.map(road => distanceToRoad(endpoint, road.points))) < 0.1,
+        `${edge.id} endpoints should connect to the established street network`);
+    }
+  }
+
+  assert.ok(linkParcels.length >= 45, 'the new local links should add working storefront frontage');
+  assert.ok(neonMile.length >= 490, 'the infill should raise Neon Mile beyond its former 456-parcel plan');
+  assert.ok(neonMile.filter(parcel => Math.hypot(parcel.center[0] - 1900, parcel.center[1] - 2195) < 100).length >= 12,
+    'the reviewed commercial block should gain additional street-front lots');
 });
 
 test('Neon Mile has compact, tightly packed storefront frontages without overlapping buildings', () => {
