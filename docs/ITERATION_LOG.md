@@ -6,7 +6,7 @@
 - **Change:** Eligible Westbrook detached houses receive instanced soil beds with small shrubs and flowers on either side of the entry. Placement checks local slope, road clearance and nearby tree trunks; beds use chunk-scoped instancing and leave the central entry path clear.
 - **Evidence:** Setup view `artifacts/playtests/cycle-111-house-garden.png` was visually reviewed. Actual W moved 8.22 m from the sidewalk toward the porch and stopped at collision; 364 beds existed across currently active chunks. Tests, build and diff checks pass; console 0 errors/warnings; browser closed.
 - **Limits:** One entrance was viewed and walked. Bed contact on other slopes, plant overlap, unloading, frame time, nighttime appearance and vehicle views remain unverified. Beds are small and repeated and the lawns remain sparse; this does not meet the visual-quality target. Vite retains its large-chunk warning.
-- **Git:** Feature/evidence checkpoint pending.
+- **Git:** Feature/evidence checkpoint `f0c577b2d1fff3f9c64a90d1c24f81d1c948efb3` was pushed to `origin/master` and confirmed through the GitHub API.
 
 
 ## Cycle 110 — Match house walking and camera collision to massing
