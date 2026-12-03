@@ -1,0 +1,60 @@
+{
+  "cycle": 138,
+  "baseRevision": "865a040e16030d6623526d78d749c75307ec8534",
+  "playtest": {
+    "url": "http://127.0.0.1:4177/",
+    "seed": 1313034049,
+    "viewport": "1920x1080 CSS pixels",
+    "visualQuality": "High",
+    "weather": "sunny/dry",
+    "hour": "13:00",
+    "playerLocalPosition": {
+      "x": 1000,
+      "y": 12.538719261937766,
+      "z": -700
+    },
+    "camera": {
+      "mode": "third-person",
+      "yaw": 0
+    }
+  },
+  "worldCounts": {
+    "buildingParcels": 3950,
+    "neonMileParcels": 456,
+    "metropolitanCoreParcels": 820,
+    "neonMileCommercialFronts": 267,
+    "frontsWithSigns": 267,
+    "frontsWithPairedPlanters": 267,
+    "commercialBuildingsWithBalconies": 208
+  },
+  "screenshots": [
+    {
+      "path": "artifacts/playtests/cycle137/baseline-neon-mile-day.png",
+      "role": "previous-cycle baseline",
+      "sha256": "f4d3dcb3b37ef85deac1bc5448dbfbde0b1944b8aca60ed4787b559411099d85"
+    },
+    {
+      "path": "artifacts/playtests/cycle138/neon-mile-high-density-1920x1080.png",
+      "role": "after",
+      "sha256": "68708e68e4c644ddd857903711ee5fb73f7ef6cf3accdceeec1e94a971035b1d"
+    }
+  ],
+  "observations": [
+    "The reviewed road intersection follows the rendered terrain without an obvious floating edge.",
+    "The high-quality street capture still shows a large unprogrammed green gap and broad boxy building masses; A05 and A13 remain Partial.",
+    "High is the new first-launch quality preset; existing saved quality preferences are retained."
+  ],
+  "validation": {
+    "tests": "npm test passed",
+    "build": "npm run build passed",
+    "productionBundle": "817.13 kB; Vite emits the existing >500 kB advisory",
+    "diffCheck": "passed",
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "isolatedStorage": "cleared",
+    "isolatedPlaywrightTab": "closed; pre-existing about:blank tab left untouched",
+    "firstLaunchQuality": "High confirmed on a fresh isolated storage context before changing settings"
+  }
+}

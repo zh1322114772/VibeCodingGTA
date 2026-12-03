@@ -23,6 +23,18 @@ test('on-foot forward and strafe directions rotate with the camera', () => {
   close(left.z, 1);
 });
 
+test('on-foot left always moves toward the left side of the camera at every cardinal heading', () => {
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const left = cameraRelativeFootMovement(yaw, { left: true });
+    const right = cameraRelativeFootMovement(yaw, { right: true });
+    const screenLeft = { x: -Math.cos(yaw), z: Math.sin(yaw) };
+    close(left.x, screenLeft.x);
+    close(left.z, screenLeft.z);
+    close(right.x, -screenLeft.x);
+    close(right.z, -screenLeft.z);
+  }
+});
+
 test('opposing movement inputs cancel', () => {
   assert.deepEqual(cameraRelativeFootMovement(0.73, {
     forward: true,

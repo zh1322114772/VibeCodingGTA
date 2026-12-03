@@ -1,5 +1,30 @@
 # Playtest Iteration Log
 
+## Cycle 138 — denser Neon Mile frontages and High first-launch quality
+
+- **Base SHA:** `865a040` (Cycle 136 documentation checkpoint; Cycle 137 changes were still in the working tree).
+- Neon Mile now generates 456 deterministic street-front parcels on a 20 m frontage rhythm, up from 274. Commercial parcels use compact 16–21 m by 14–20 m footprints while retaining the 3.2 m entry forecourt and collision-clear sidewalks. The Downtown/Neon Mile/Port Azure core now has 820 parcels; all 267 Neon Mile commercial fronts receive original signs and paired planters, and 208 receive modeled balconies.
+- High is now the default visual-quality preset on first launch; a fresh isolated storage context confirmed it before any manual setting change. Players can still select Medium or Low, and existing saved settings continue to load as selected.
+- The 1920×1080 sunny High-quality Neon Mile capture uses seed `1313034049`, local position `(1000, 12.539, -700)`, third-person yaw `0`. The reviewed road follows the rendered terrain without an obvious floating edge. The view still contains a large green gap and broad boxy masses, so A05/A13 remain Partial and the city-art goal is not complete.
+- The automated browser reported 0 console errors and 0 warnings. Isolated storage was cleared and the test tab was closed; the pre-existing blank tab was left alone.
+- **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The production JS bundle is about 817 kB and retains Vite's >500 kB advisory.
+- **Evidence:** `artifacts/playtests/cycle138/neon-mile-high-density-1920x1080.png`; the Cycle 137 baseline is in `artifacts/playtests/cycle137/baseline-neon-mile-day.png`. The cycle138 manifest records configuration and limitations.
+- **Git:** Automatic GitHub publishing is pending for this feature/evidence checkpoint.
+
+## Cycle 137 — conform road ribbons to rendered ground and improve foot response
+
+- **Base SHA:** `865a040` (Cycle 136 documentation checkpoint).
+- **Requirements:** W10, P01, P06, A13, T01, E01, E02.
+- **Change:** Sample the exact rendered terrain triangles for dynamic ground height, road edges, sidewalks and markings; remove the 0.12 m terrain sink; subdivide road ribbons to at most 4 m along the route and 3 m across the carriageway. Raise walk/run/sprint to 4/6.5/9 m/s and accelerate/decelerate more promptly.
+- **Results:** The 1920×1080 Neon Mile review shows road surfaces following the nearby terrain at the reviewed intersection with no obvious floating edge. A numerical 100-point terrain/road survey remains outstanding, so W10 stays Partial. Real yaw-0 input moved left 2.265 m and right 2.265 m in 600 ms. After 900 ms of held W, measured speeds were 4.000 m/s walk, 6.500 m/s run and 9.000 m/s sprint. Broad empty green areas and simple boxy building masses remain visible, so A05 stays Partial.
+- **Browser evidence:** Seed 1313034049; Neon Mile at local player position `(1000, 12.539, -700)`, third-person yaw 0 and pitch 0.19, sunny/dry at 13:00, 1920×1080. Baseline and reviewed screenshots plus SHA-256 values are in `artifacts/playtests/cycle137/manifest.json`. Console errors/warnings: 0/0. The isolated test storage was cleared and Playwright closed with no open tabs.
+- **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The JS bundle is 817.09 kB; Vite reports its existing over-500 kB advisory.
+- **Spec review:** `docs/spec/03-gameplay-and-systems.md` now sets responsive foot-speed targets; `docs/spec/05-acceptance-and-scoring.md` adds W10 road/terrain fit, P06 control/speed, and A13 city-block infill gates. A13 comes from the broad unprogrammed grass area in the reviewed street view; the visual bar was not lowered.
+- **Artifacts:** `artifacts/playtests/cycle137/baseline-atlas.png`, `baseline-neon-mile-day.png`, `neon-mile-road-fit-1920x1080.png`, and `manifest.json`.
+- **Git:** This code and evidence are included in the Cycle 138 checkpoint.
+
+---
+
 ## Cycle 136 — varied stepped urban roof profiles
 
 - **Base SHA:** `123ac91` (Cycle 135 documentation checkpoint).

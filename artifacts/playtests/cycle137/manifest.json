@@ -1,0 +1,71 @@
+{
+  "cycle": 137,
+  "baseRevision": "865a040e16030d6623526d78d749c75307ec8534",
+  "playtest": {
+    "seed": 1313034049,
+    "viewport": "1920x1080 CSS pixels",
+    "city": "Neon Mile",
+    "playerPosition": {
+      "x": 1000,
+      "y": 12.538719261937766,
+      "z": -700
+    },
+    "camera": {
+      "mode": "third-person",
+      "yaw": 0,
+      "pitch": 0.19
+    },
+    "weather": "sunny, dry",
+    "time": "13:00",
+    "quality": {
+      "before": "medium",
+      "after": "high"
+    }
+  },
+  "screenshots": [
+    {
+      "file": "baseline-atlas.png",
+      "bytes": 339040,
+      "sha256": "fecb239b73432af847175e992bb549885a105bdb53211c8a4dfd6d0fb6c445c2"
+    },
+    {
+      "file": "baseline-neon-mile-day.png",
+      "bytes": 1928290,
+      "sha256": "f4d3dcb3b37ef85deac1bc5448dbfbde0b1944b8aca60ed4787b559411099d85"
+    },
+    {
+      "file": "neon-mile-road-fit-1920x1080.png",
+      "bytes": 1909927,
+      "sha256": "e86b9b4596baf6d6fca20a2880d9a621054ba94b60c2382852c828bbe4e381da"
+    }
+  ],
+  "observations": {
+    "roadContact": "The road ribbon followed the visible terrain at the reviewed intersection without an obvious floating edge after the terrain-fit/tessellation change. The required 100-point numerical survey is not complete.",
+    "cityArt": "The atlas has varied regional road patterns, but the Neon Mile street view still has broad empty green areas and simple boxy massing; the full high-quality city gate remains partial.",
+    "console": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "input": {
+    "yaw0": {
+      "left600ms": {
+        "deltaX": -2.2652365271535473,
+        "deltaZ": 0
+      },
+      "right600ms": {
+        "deltaX": 2.264820661726958,
+        "deltaZ": 0
+      },
+      "walkSpeed900ms": 3.999996225737812,
+      "runSpeed900ms": 6.499995546400112,
+      "sprintSpeed900ms": 8.999994075269878
+    },
+    "headingCoverage": "cameraRelativeFootMovement unit tests cover all four cardinal headings"
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmBuild": "pass (817.09 kB JS bundle; Vite >500 kB advisory)",
+    "gitDiffCheck": "pass"
+  }
+}

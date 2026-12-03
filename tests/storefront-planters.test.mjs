@@ -7,7 +7,7 @@ import { createStorefrontPlanters } from '../src/world/storefront-planters.mjs';
 test('commercial storefronts receive paired planted beds outside the entry and sidewalk paths', () => {
   const commercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
     && ['art-deco', 'midrise-commercial'].includes(parcel.kit));
-  assert.equal(commercial.length, 168);
+  assert.ok(commercial.length >= 250, 'the denser district should preserve its planted storefront frontages');
   for (const parcel of commercial) {
     const planters = createStorefrontPlanters(parcel);
     assert.equal(planters.length, 2, `${parcel.id} should receive a pair of frontage beds`);

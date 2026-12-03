@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createJunctionClearance } from '../src/world/road-markings.mjs';
-import { BRIDGE_MARKING_LIFT, BRIDGE_DECK_OFFSET, ROAD_MARKING_LIFT, ROAD_SURFACE_LIFT, roadHalfWidth } from '../src/world/road-surface.mjs';
+import { BRIDGE_MARKING_LIFT, BRIDGE_DECK_OFFSET, ROAD_MARKING_LIFT, ROAD_SURFACE_LIFT, roadHalfWidth, roadSurfaceOffsets } from '../src/world/road-surface.mjs';
 import { generateSidewalkStreetlights } from '../src/world/street-furniture.mjs';
 
 test('junction clearance detects same-grade roads and ignores bridges and the road itself', () => {
@@ -26,6 +26,14 @@ test('regional road ribbons use lane-scale widths by road class', () => {
   assert.ok(ROAD_SURFACE_LIFT < 0.05, 'paved road should follow terrain closely');
   assert.ok(ROAD_MARKING_LIFT > ROAD_SURFACE_LIFT && ROAD_MARKING_LIFT - ROAD_SURFACE_LIFT < 0.03);
   assert.ok(BRIDGE_MARKING_LIFT < 0.03, `lane markings should sit close to the ${BRIDGE_DECK_OFFSET} m bridge deck`);
+});
+
+test('road surface tessellation keeps lateral terrain samples within three metres', () => {
+  const offsets = roadSurfaceOffsets(7.8);
+  assert.equal(offsets[0], 7.8);
+  assert.equal(offsets.at(-1), -7.8);
+  assert.ok(offsets.slice(1).every((offset, index) => Math.abs(offsets[index] - offset) <= 3));
+  assert.throws(() => roadSurfaceOffsets(0), RangeError);
 });
 
 test('streetlights follow sidewalk roads at stable spacing and clear junctions and obstructions', () => {

@@ -114,11 +114,11 @@ test('aircraft and boat engine performance degrades with condition and clamps in
 });
 
 test('on-foot walk, run and sprint use separate tuned speeds with sprint priority', () => {
-  assert.deepEqual(ON_FOOT_SPEEDS, { walk: 3, run: 5, sprint: 7 });
+  assert.deepEqual(ON_FOOT_SPEEDS, { walk: 4, run: 6.5, sprint: 9 });
   assert.equal(getOnFootSpeed({ hasInput: false, running: true, sprinting: true }), 0);
-  assert.equal(getOnFootSpeed({ hasInput: true }), 3);
-  assert.equal(getOnFootSpeed({ hasInput: true, running: true }), 5);
-  assert.equal(getOnFootSpeed({ hasInput: true, running: true, sprinting: true }), 7);
+  assert.equal(getOnFootSpeed({ hasInput: true }), 4);
+  assert.equal(getOnFootSpeed({ hasInput: true, running: true }), 6.5);
+  assert.equal(getOnFootSpeed({ hasInput: true, running: true, sprinting: true }), 9);
 });
 
 test('camera arm retracts before crossing terrain or a nearby building', () => {

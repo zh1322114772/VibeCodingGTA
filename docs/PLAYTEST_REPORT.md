@@ -691,3 +691,23 @@
 - `node --check src/main.js`, `npm test` (18/18), and `git diff --check` passed. Actual tab-visibility and scrolling behavior remain open; P03 is partial.
 
 - Git checkpoint `de3dedd3223f9c715fd620a1212be79f6e980ae1` was pushed to `origin/master` and confirmed by remote head lookup.
+
+## Cycle 137 — Road grounding and on-foot response
+
+- Reviewed the atlas and Neon Mile in a 1920×1080 browser at high visual quality, sunny/dry, 13:00, seed `1313034049`. At player position `(1000, 12.539, -700)`, third-person yaw `0`, the road followed the visible terrain at the reviewed intersection without an obvious floating edge after matching road heights to the terrain triangles and increasing road-strip tessellation. A full 100-point numeric fit survey remains unrun; W10 stays Partial.
+- Actual yaw-0 keyboard checks: A moved X by `-2.265 m` and D by `+2.265 m` over 600 ms. Held W reached walk/run/sprint speeds of `4.000/6.500/9.000 m/s` after 900 ms. Unit tests cover all four cardinal camera headings. Real-input integration at other headings remains open (P06 Partial).
+- The street view still has large green gaps and simple boxy masses. The atlas shows more varied roads than the street-level scene, so the broader GTA-like city-art request and A05 remain Partial.
+- This sample reveals an unprogrammed green area larger than the new 100 m² A13 limit. The required six-view reviews in both Downtown and Neon Mile are still outstanding.
+- Console errors/warnings: `0/0`. The isolated test storage was cleared before closing Playwright; the browser reported no open tabs.
+- Evidence: `artifacts/playtests/cycle137/baseline-atlas.png`, `baseline-neon-mile-day.png`, `neon-mile-road-fit-1920x1080.png`, and `manifest.json`.
+- `npm test`, `npm run build` and `git diff --check` pass. Vite reports the 817.09 kB JS chunk advisory. Git checkpoint: pending.
+
+
+## Cycle 138 — denser Neon Mile frontages and High first-launch quality
+
+- Neon Mile parcel count rises from 274 to 456 using a deterministic 20 m frontage rhythm with 16–21 m wide, 14–20 m deep commercial footprints. The three core districts total 820 parcels. All 267 commercial Neon Mile fronts receive signs and paired planted beds; 208 receive modeled balconies. The 3.2 m clear entrance forecourt remains.
+- High is now the default visual preset for first launch. A fresh isolated first-launch check confirms it is selected before changing settings. Existing player quality selections remain respected.
+- Reviewed the 1920×1080 sunny High-quality view at seed `1313034049`, local position `(1000, 12.539, -700)`, yaw `0`. Road-to-ground contact appears aligned at this intersection. The view still has a large green gap and boxy building masses; A05 and A13 remain Partial. Six-view sampling in both Downtown and Neon Mile is not complete.
+- Browser console errors/warnings: `0/0`. Playwright storage was cleared and the isolated test tab closed; the pre-existing blank tab was left alone.
+- Evidence: `artifacts/playtests/cycle138/neon-mile-high-density-1920x1080.png`, manifest `artifacts/playtests/cycle138/manifest.json`; Cycle 137 baseline: `artifacts/playtests/cycle137/baseline-neon-mile-day.png`.
+- `npm test`, `npm run build`, and `git diff --check` pass. The production JS bundle remains about 817 kB with Vite's >500 kB advisory. Git checkpoint: pending.

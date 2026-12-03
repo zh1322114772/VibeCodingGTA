@@ -14,7 +14,8 @@ test('commercial storefront signs are deterministic and add varied shop names', 
   const signs = commercial.map(parcel => createStorefrontSign({
     ...parcel, x: parcel.center[0], z: parcel.center[1], y: 8,
   }));
-  assert.equal(signs.length, 168);
+  assert.ok(signs.length >= 250, 'the denser district should keep a varied sign on every commercial frontage');
+  assert.equal(signs.length, commercial.length);
   assert.ok(signs.every(Boolean));
   assert.ok(new Set(signs.map(sign => STOREFRONT_SIGN_LABELS[sign.labelIndex])).size >= 24);
   for (let index = 0; index < commercial.length; index += 1) {

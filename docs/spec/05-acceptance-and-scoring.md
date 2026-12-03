@@ -19,11 +19,12 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | W07 | >=25 landmarks and >=10 accessible interiors; visit all interiors and sample landmarks. |
 | W08 | Cross all major bridges, both tunnels, 4 interchanges, and test terrain slopes/shorelines. |
 | W09 | Cross >=20 chunk seams at speed, reverse, return and verify deterministic placement/collision. |
+| W10 | Sample >=100 points across non-bridge road surfaces and rendered terrain, including slopes and coast transitions; road-to-ground separation stays <=0.08 m with no systematic floating, holes or water intersections. |
 | A01 | >=35k trees, 12 archetypes, 4 variants each; check seed and placement validity. |
 | A02 | >=60k shrubs and >=180k flower/grass clusters; inspect 20 sampled sites at ground level. |
 | A03 | No systematic plants on roads, runways, water or indoors; validate exclusion masks. |
 | A04 | Close tree/flower meshes look recognizable; LOD transitions and wind inspected. |
-| A05 | 8 building kits and 40 facade/roof combos with actual architectural details and visibly varied city rooflines; evaluate the rooftop-profile gate in 02-world-and-art.md. |
+| A05 | 8 building kits, 40 facade/roof combos, at least 800 deterministic road-front parcels across the metropolitan core and at least 400 in Neon Mile with actual architectural details and visibly varied city rooflines; evaluate the rooftop-profile gate in 02-world-and-art.md. |
 | A06 | Street furniture, curbs, lane paint, crosswalks, signage and varied sidewalks sampled in every urban district. |
 | A07 | Distinct terrain materials and plausible coast, lake, forest, mountain and desert transitions. |
 | A08 | Water, boat wake and shore contact look coherent; no major terrain intersection. |
@@ -31,11 +32,13 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | A10 | Screenshot gallery 3 ground + 1 elevated per region; visual score >=3 mean, none below 2. |
 | A11 | Asset provenance/license manifest complete, no unauthorized assets or broken downloads. |
 | A12 | Ambience and surface audio change with environment; mute works. |
+| A13 | In Downtown and Neon Mile, inspect a 100 m commercial street from six eye-level views at 1920×1080 and High quality; no unprogrammed contiguous turf or pavement gap exceeds 100 m², and larger open areas read as deliberately designed public or service space. |
 | P01 | Walk, run, sprint, jump and land with grounded collision; animation transitions smooth. |
 | P02 | Camera orbits, avoids walls, toggles views, and remains stable on slopes. |
 | P03 | Blur/menu releases controls; no stuck movement or scrolling. |
 | P04 | Safe recovery from stuck terrain and water; valid entry/exit positions. |
 | P05 | Mobile portrait and landscape controls usable; HUD not clipped. |
+| P06 | Walk/run/sprint reach 4/6.5/9 m/s; WASD and arrow left/right match camera-screen directions at four cardinal headings; movement reaches target speed promptly and releases cleanly. |
 | V01 | Six road vehicle classes with distinct geometry and measured handling. |
 | V02 | Drive, reverse, brake, steer and drift without tunneling or uncontrolled spin. |
 | V03 | Enter/exit parked and stopped vehicles; collision and condition persist. |

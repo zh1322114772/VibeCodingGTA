@@ -100,7 +100,7 @@ test('the central city has a connected mixed-grain street plan and distinct urba
   assert.ok(BUILDING_PARCELS.some(parcel => parcel.hub === 'downtown' && parcel.kit === 'office-tower'));
   assert.ok(BUILDING_PARCELS.some(parcel => parcel.hub === 'neon-mile' && parcel.kit === 'art-deco'));
   assert.ok(BUILDING_PARCELS.some(parcel => parcel.hub === 'port-azure' && parcel.kit === 'industrial'));
-  assert.ok(BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub)).length >= 500,
+  assert.ok(BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub)).length >= 800,
     'the metropolitan core needs dense frontage across its distinct districts');
 });
 
@@ -108,13 +108,14 @@ test('Neon Mile has compact, tightly packed storefront frontages without overlap
   const neonMile = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile');
   const metro = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub));
   const roadsById = new Map(ROAD_EDGES.map(edge => [edge.id, edge]));
-  assert.ok(neonMile.length >= 250, 'Neon Mile should read as a dense urban district');
+  assert.ok(neonMile.length >= 400, 'Neon Mile should read as a dense urban district');
 
   for (const parcel of neonMile) {
     const road = [...roadsById.values()].find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
     assert.ok(road, `${parcel.id} should retain its street-derived identity`);
-    assert.ok(parcel.width >= 29 && parcel.width < 34, `${parcel.id} should fill most of its frontage interval`);
-    assert.ok(parcel.depth >= 18 && parcel.depth < 26, `${parcel.id} should keep a compact urban footprint`);
+    assert.ok(parcel.width >= 16 && parcel.width < 21, `${parcel.id} should fill most of its compact frontage interval`);
+    assert.equal(parcel.frontageWidth, 20, `${parcel.id} should use the revised urban lot rhythm`);
+    assert.ok(parcel.depth >= 14 && parcel.depth < 20, `${parcel.id} should keep a compact urban footprint`);
     const sidewalkToFacade = parcel.frontageSetback - parcel.depth / 2 - (roadHalfWidth(road) + 2.15);
     assert.ok(Math.abs(sidewalkToFacade - 3.2) < 1e-6, `${parcel.id} should leave a deliberate 3.2 m storefront forecourt`);
     const start = parcel.depth / 2 + .12, end = parcel.frontageSetback - (roadHalfWidth(road) + 2.15);
@@ -198,7 +199,8 @@ test('district buildings are seeded road-front parcels across the regional settl
       const t = Math.max(0, Math.min(1, ((parcel.center[0] - ax) * dx + (parcel.center[1] - az) * dz) / length2));
       nearest = Math.min(nearest, Math.hypot(parcel.center[0] - ax - dx * t, parcel.center[1] - az - dz * t));
     }
-    assert.ok(nearest >= 18 && nearest <= 58, `${parcel.id} setback ${nearest.toFixed(1)} m should face its street`);
+    const minimumStreetOffset = parcel.hub === 'neon-mile' ? 15 : 18;
+    assert.ok(nearest >= minimumStreetOffset && nearest <= 58, `${parcel.id} setback ${nearest.toFixed(1)} m should face its street`);
   }
 
   const hubs = new Set(BUILDING_PARCELS.map(parcel => parcel.hub));

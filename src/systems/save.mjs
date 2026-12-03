@@ -4,7 +4,7 @@ export const SAVE_VERSION = 1;
 export const SAVE_KEY = 'vibecodinggta-save';
 export const SETTINGS_KEY = 'vibecodinggta-settings-v1';
 export const DEFAULT_CONTROLS = Object.freeze({ forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' });
-export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensitivity: 100, quality: 'medium', reduceMotion: false, reduceMotionAuto: true, controls: DEFAULT_CONTROLS });
+export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensitivity: 100, quality: 'high', reduceMotion: false, reduceMotionAuto: true, controls: DEFAULT_CONTROLS });
 
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;

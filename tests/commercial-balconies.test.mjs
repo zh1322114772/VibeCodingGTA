@@ -8,7 +8,7 @@ const neonCommercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mi
 
 test('Neon Mile commercial facades receive deterministic upper-floor balconies', () => {
   const balconyBuildings = neonCommercial.filter(parcel => createCommercialBalconies(parcel).length > 0);
-  assert.equal(neonCommercial.length, 168);
+  assert.ok(neonCommercial.length >= 250, 'the denser district should retain its balcony-ready storefronts');
   assert.ok(balconyBuildings.length >= 100, 'dimensional balcony detail should break most storefront wall repeats');
   for (const parcel of balconyBuildings) {
     const balconies = createCommercialBalconies(parcel);

@@ -54,7 +54,7 @@ test('legacy saves receive safe settings defaults and malformed settings are nor
   assert.deepEqual(new SaveSystem({ storage }).load(context).save.transports, { plane: null, boat: null });
   assert.equal(new SaveSystem({ storage }).load(context).save.cash, 0);
   new SaveSystem({ storage }).write({ ...state, vehicle: undefined, transports: undefined, cash: undefined, settings: { vehicleVolume: 180, cameraSensitivity: 300, quality: 'ultra', reduceMotion: 'yes', controls: { forward: 'KeyI', back: 'KeyI', left: 'KeyJ', right: 'KeyL' } } });
-  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, cameraSensitivity: 200, quality: 'medium', reduceMotion: false, reduceMotionAuto: false, controls: DEFAULT_CONTROLS });
+  assert.deepEqual(new SaveSystem({ storage }).load(context).save.settings, { vehicleVolume: 100, cameraSensitivity: 200, quality: 'high', reduceMotion: false, reduceMotionAuto: false, controls: DEFAULT_CONTROLS });
   assert.deepEqual(normalizeSettings({ ...DEFAULT_SETTINGS, controls: { forward: 'KeyE', back: 'KeyS', left: 'KeyA', right: 'KeyD' } }).controls, DEFAULT_CONTROLS);
   assert.equal(normalizeSettings({}).reduceMotionAuto, true);
   assert.equal(normalizeSettings({ reduceMotion: false }).reduceMotionAuto, false);

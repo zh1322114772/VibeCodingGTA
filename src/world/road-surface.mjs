@@ -4,6 +4,13 @@ export const ROAD_MARKING_LIFT = 0.055;
 export const BRIDGE_DECK_OFFSET = 4.2;
 export const BRIDGE_MARKING_LIFT = 0.02;
 
+export function roadSurfaceOffsets(halfWidth, maxSpacing = 3) {
+  if (!Number.isFinite(halfWidth) || halfWidth <= 0 || !Number.isFinite(maxSpacing) || maxSpacing <= 0)
+    throw new RangeError('Road surface tessellation needs positive finite dimensions');
+  const segments = Math.max(2, Math.ceil(halfWidth * 2 / maxSpacing));
+  return Array.from({ length: segments + 1 }, (_, index) => halfWidth * (1 - 2 * index / segments));
+}
+
 export function roadHalfWidth(edge) {
   if (edge.bridge) return 4.8;
   if (edge.roadClass === 'boulevard') return 7.8;

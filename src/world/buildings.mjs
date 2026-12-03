@@ -119,7 +119,7 @@ function westbrookLots() {
 
 const FRONTAGE_SPACING = Object.freeze({
   downtown: 48,
-  'neon-mile': 36,
+  'neon-mile': 20,
   'port-azure': 72,
   'palm-heights': 28,
   'golden-valley': 108,
@@ -211,11 +211,11 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
     for (const candidate of candidates) {
         const width = hub.id === 'palm-heights' ? 13 + random() * 7
           : hub.id === 'downtown' ? 19 + random() * 9
-            : hub.id === 'neon-mile' ? 29 + random() * 5
+            : hub.id === 'neon-mile' ? 16 + random() * 5
               : hub.id === 'port-azure' ? 24 + random() * 14 : 15 + random() * 8;
         const depth = hub.id === 'palm-heights' ? 14 + random() * 6
           : hub.id === 'downtown' ? 18 + random() * 8
-            : hub.id === 'neon-mile' ? 18 + random() * 8
+            : hub.id === 'neon-mile' ? 14 + random() * 6
               : hub.id === 'port-azure' ? 20 + random() * 12 : 15 + random() * 8;
         const sourceRoad = candidate.roadId ? roadsById.get(candidate.roadId) : null;
         if (hub.id === 'neon-mile' && (!sourceRoad || !candidate.roadAnchor || !candidate.offsetNormal)) {
@@ -256,6 +256,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         const [heightMin, heightMax] = BUILDING_KIT_HEIGHTS[kit];
         const roofShape = (localIndex + palette) % 2 === 0 ? 'parapet' : 'service';
         const facadeVariant = `${hub.style}-${palette + 1}`;
+        const rotationJitter = random() - 0.5;
         parcels.push(Object.freeze({
           id: `parcel-v2-${candidate.source}`,
           hub: hub.id,
@@ -267,7 +268,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           width,
           depth,
           height: heightMin + random() * (heightMax - heightMin),
-          rotation: candidate.rotation + (random() - 0.5) * 0.025,
+          rotation: candidate.rotation + (hub.id === 'neon-mile' ? 0 : rotationJitter * 0.025),
           palette,
           facadeVariant,
           roofVariant: `${facadeVariant}-${roofShape}`,
