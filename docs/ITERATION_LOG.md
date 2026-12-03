@@ -10,7 +10,7 @@
 - **Review:** 1920×1080 browser viewport at DPR 1; Neon Mile street-level view. Console errors/warnings: `0/0`. The view confirms the game renders without runtime errors but does not show enough roofline to pass A05; repeated facade surfaces and bare setback lawns remain. A05/A13 stay Partial.
 - **Evidence:** `artifacts/playtests/cycle146/neon-mile-massing-street.jpg` and `manifest.json`.
 - **Browser hygiene:** Closed the review browser after capture; verified no tabs remain open.
-- **Git:** Feature/test/spec/evidence checkpoint `a7983f45789ef593a6dad2909e87014e749609f4` was published through the GitHub API and verified as the remote master head. The documentation follow-up is prepared for publication immediately after this entry.
+- **Git:** Feature/test/spec/evidence checkpoint `a7983f45789ef593a6dad2909e87014e749609f4` was published through the GitHub API and API-verified. Documentation checkpoint `6741b2caae2aef22ca648554a1c6ea2ace2011d9` followed it and was also verified as the remote master head.
 
 ## Cycle 145 — add round rooftop machinery and tanks
 
