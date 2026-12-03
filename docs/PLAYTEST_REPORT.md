@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 110 — House recess collision
+
+- Walking and camera checks now use the stepped house volumes. Setup plus actual W crossed the previously solid front recess and stopped at the visible main wall; `artifacts/playtests/cycle-110-house-recess.png` shows the player and camera there. A separate W approach stopped at the porch. Unit tests/build/diff pass, console 0 errors/warnings; browser closed.
+- **Limits:** One house sampled. Roof camera contact, other layouts, vehicle collision and performance remain open; other systems still use conservative parcel bounds.
+
+
 ## Cycle 109 — Westbrook detached house massing
 
 - A lower front wing and its own gable now break up the detached-house rectangle. A setup view `artifacts/playtests/cycle-109-stepped-house.png` was reviewed; actual W moved 6.72 m toward the entrance before collision stopped movement. Tests/build/diff pass, console 0 errors/warnings; browser closed.

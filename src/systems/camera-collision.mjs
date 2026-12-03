@@ -1,3 +1,5 @@
+import { buildingCollisionVolumes } from '../world/building-collision.mjs';
+
 function segmentBoxEntry(start, end, minX, minY, minZ, maxX, maxY, maxZ) {
   const originX = start.x;
   const originY = start.y;
@@ -57,16 +59,19 @@ export function resolveCameraObstruction(anchor, desired, terrainHeight, obstacl
     break;
   }
 
-  for (const obstacle of obstacles) {
+  for (const obstacle of obstacles.flatMap(buildingCollisionVolumes)) {
     if (!(obstacle.w > 0 && obstacle.d > 0 && obstacle.h > 0)) continue;
     const bottom = Number.isFinite(obstacle.y) ? obstacle.y : terrainHeight(obstacle.x, obstacle.z);
-    const entry = segmentBoxEntry(anchor, desired,
-      obstacle.x - obstacle.w / 2 - radius,
+    const cos = Math.cos(obstacle.rotation), sin = Math.sin(obstacle.rotation);
+    const localPoint = point => ({ x: cos * (point.x - obstacle.x) - sin * (point.z - obstacle.z),
+      y: point.y, z: sin * (point.x - obstacle.x) + cos * (point.z - obstacle.z) });
+    const entry = segmentBoxEntry(localPoint(anchor), localPoint(desired),
+      -obstacle.w / 2 - radius,
       bottom - radius,
-      obstacle.z - obstacle.d / 2 - radius,
-      obstacle.x + obstacle.w / 2 + radius,
+      -obstacle.d / 2 - radius,
+      obstacle.w / 2 + radius,
       bottom + obstacle.h + radius,
-      obstacle.z + obstacle.d / 2 + radius,
+      obstacle.d / 2 + radius,
     );
     if (entry === null) continue;
     const buildingSafeFraction = Math.max(0, entry - (radius + 0.04) / (distance || 1));

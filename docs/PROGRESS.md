@@ -4,6 +4,9 @@ Last updated: 2026-12-02
 
 ## Current state
 
+- Cycle 110 aligns on-foot and camera collision with stepped Westbrook house volumes. A setup walk crossed a recess to the wall and another stopped at the porch; screenshot `artifacts/playtests/cycle-110-house-recess.png` reviewed. Tests/build/diff pass, console 0 errors/warnings. Other layouts, roof-camera contact, vehicle collision and performance need validation.
+
+
 - Cycle 109 gives Westbrook detached houses a recessed main block and a lower gabled front wing. Setup screenshot `artifacts/playtests/cycle-109-stepped-house.png` reviewed; actual W reached the entrance area and stopped on the conservative collision bounds. Tests/build/diff pass; console 0 errors/warnings. Other houses, joins, slopes and side/rear collision remain open.
 
 
