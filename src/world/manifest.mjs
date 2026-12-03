@@ -4,7 +4,7 @@ import { DISTRICT_ROADS } from './district-roads.mjs';
 
 export const WORLD_MANIFEST = Object.freeze({
   id: 'neon-coast-expanded',
-  version: 1,
+  version: 2,
   seed: WORLD_GRID.seed,
   envelope: Object.freeze({ minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 }),
   seaLevel: 0,

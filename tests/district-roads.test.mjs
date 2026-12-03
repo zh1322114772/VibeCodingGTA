@@ -115,7 +115,7 @@ test('the central city has a connected mixed-grain street plan and distinct urba
     'the metropolitan core needs dense frontage across its distinct districts');
 });
 
-test('Neon Mile loop blocks gain curved local links and dense road-derived frontage', () => {
+test('Neon Mile forms irregular blocks between its marquee curves', () => {
   const names = [
     'lantern-row', 'studio-cinema-link', 'theatre-market-link', 'arcade-cut-through',
     'arts-quarter-lane', 'music-quarter-link', 'canal-crescent-diagonal', 'harbor-backstreet',
@@ -126,9 +126,13 @@ test('Neon Mile loop blocks gain curved local links and dense road-derived front
   const establishedRoads = coreRoads.filter(edge => !linkIds.has(edge.id));
   const neonMile = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile');
   const linkParcels = neonMile.filter(parcel => names.some(name => parcel.id.startsWith(`parcel-v2-local-neon-mile-${name}-`)));
+  const theatreBoulevard = coreRoads.find(edge => edge.id === 'local-neon-mile-theatre-boulevard');
 
   assert.ok(links.every(Boolean), 'all eight named links should appear in the shared Neon Mile road graph');
   assert.ok(links.every(edge => edge.sidewalk && edge.roadClass === 'street'));
+  assert.ok(Math.hypot(theatreBoulevard.points[0][0] - theatreBoulevard.points.at(-1)[0],
+    theatreBoulevard.points[0][1] - theatreBoulevard.points.at(-1)[1]) > 200,
+  'the theatre avenue should remain an open sweep instead of closing a large city ring');
   assert.ok(new Set(links.map(edge => Math.round(Math.atan2(
     edge.points.at(-1)[1] - edge.points[0][1], edge.points.at(-1)[0] - edge.points[0][0],
   ) * 8))).size >= 6, 'the links should cross the old loops in several directions');
@@ -139,8 +143,8 @@ test('Neon Mile loop blocks gain curved local links and dense road-derived front
     }
   }
 
-  assert.ok(linkParcels.length >= 45, 'the new local links should add working storefront frontage');
-  assert.ok(neonMile.length >= 490, 'the infill should raise Neon Mile beyond its former 456-parcel plan');
+  assert.ok(linkParcels.length >= 70, 'the local street network should add substantial working storefront frontage');
+  assert.ok(neonMile.length >= 490, 'the reshaped frontage should retain dense Neon Mile coverage');
   assert.ok(neonMile.filter(parcel => Math.hypot(parcel.center[0] - 1900, parcel.center[1] - 2195) < 100).length >= 12,
     'the reviewed commercial block should gain additional street-front lots');
 });

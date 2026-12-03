@@ -1,0 +1,50 @@
+{
+  "cycle": 150,
+  "date": "2026-12-03",
+  "title": "Neon Mile mixed-grain road revision",
+  "review": {
+    "browser": "Playwright isolated context",
+    "viewportCss": "1920x1080",
+    "player": {
+      "region": "Neon Mile",
+      "legacyCoordinates": [871.115, -755.529]
+    },
+    "seed": 1313034049,
+    "timeOfDay": "Golden hour",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "temporaryTabClosed": true,
+    "preexistingBlankTabPreserved": true
+  },
+  "world": {
+    "neonMileLocalRoads": 23,
+    "neonMileLocalRoadLengthKm": 11.5,
+    "neonMileParcels": 493,
+    "crookedLinkCount": 8,
+    "crookedLinkParcels": 81,
+    "metroCoreParcels": 857
+  },
+  "validation": {
+    "focusedDistrictTests": "passed",
+    "fullTestSuite": "passed",
+    "productionBuild": "passed",
+    "bundleKb": 994.94,
+    "bundleGzipKb": 280.68,
+    "viteChunkAdvisory": "The JavaScript bundle exceeds 500 kB"
+  },
+  "findings": [
+    "The open Theatre Boulevard sweep and crooked block links appear in the live world atlas.",
+    "The full-world atlas still makes the metropolitan area difficult to read and several other settlements remain loop-shaped.",
+    "The street view still shows broad turf and simple building and vehicle forms; high-fidelity art gates remain incomplete."
+  ],
+  "screenshots": [
+    {
+      "file": "neon-mile-atlas-1920x1080.jpg",
+      "sha256": "146ACA53A4B783B550D7F3EA191B58B79BCAF1E3DEAFEF0C7003DD1F09309A1D"
+    },
+    {
+      "file": "neon-mile-street-1920x1080.jpg",
+      "sha256": "3C2664C42855ADCC4A062B4113A201EA28DB908361065000A83089417E17B759"
+    }
+  ]
+}

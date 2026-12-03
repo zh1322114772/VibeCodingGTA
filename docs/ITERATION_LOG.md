@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 150 — break up Neon Mile's marquee street rings
+
+- **Base SHA:** Local `fe95fbd12aaab17ec12052e4f5d59dd50fb29cb7` (content tree matched remote master before this cycle).
+- **Requirements:** A05, A13, A14, E01.
+- **Change:** Keep the recognizable Neon Crescent and Harbor Approach arcs, open the Theatre Boulevard sweep, and reshape the named diagonal/crooked cross streets through the commercial blocks. Road IDs remain stable and all outputs still derive from the shared centerlines.
+- **Results:** Neon Mile retains 23 local roads and 11.50 km of streets. Its eight named cross links now generate 81 frontage parcels; total Neon Mile frontage is 493 and connected Downtown/Neon Mile/Port Azure frontage is 857. The small decrease from 496 lots reflects removing redundant frontage on the former boulevard loop; the 800 parcel metro gate remains met.
+- **Validation:** Focused district tests and full `npm test` pass, including shared graph routes, parcel collisions, 20 m frontage rhythm and the open boulevard assertion. `npm run build` and `git diff --check` pass. JS bundle is 994.94 kB (280.68 kB gzip); Vite reports its >500 kB advisory.
+- **Review:** Isolated Playwright review at 1920×1080 shows the changed road network in the live atlas and an eye-level Neon Mile street. Browser console errors/warnings: `0/0`. The whole-world atlas still compresses the metro and other loop-heavy settlements; the street view still shows broad turf and simple building/vehicle forms. A05/A13/A14 stay Partial.
+- **Evidence:** `artifacts/playtests/cycle150/neon-mile-atlas-1920x1080.jpg`, `neon-mile-street-1920x1080.jpg`, and `manifest.json`.
+- **Spec:** The existing 5.1.1 map-quality and A14 requirements already define this target. No spec change or lowered acceptance gate was needed.
+- **Browser hygiene:** Closed the isolated review tab and verified only the pre-existing `about:blank` tab remains.
+
 ## Cycle 149 — bring street trees into dense urban frontages
 
 - **Base SHA:** Remote master `bc4745d20cc5de32f2b3c4941344a82c8213a693`; local tree matched remote master before this cycle.

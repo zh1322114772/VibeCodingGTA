@@ -20,6 +20,11 @@ import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites
 import { getVehicleBodyStyle, VEHICLE_BODY_STYLES } from '../src/gameplay/vehicle-body-styles.mjs';
 import { findNearestStoppedTrafficVehicle, matchingParkedSource, transferStoppedTrafficVehicle } from '../src/gameplay/vehicle-ownership.mjs';
 
+test('world manifest versions the current shared road plan', () => {
+  assert.equal(WORLD_MANIFEST.id, 'neon-coast-expanded');
+  assert.equal(WORLD_MANIFEST.version, 2);
+});
+
 test('saved parked-source identity requires the original site location', () => {
   const sites = [{ id: 'parked-001', x: 10, z: 20 }];
   assert.equal(matchingParkedSource({ owner: 'parked-fleet', sourceId: 'parked-001', sourceSite: { x: 10, z: 20 } }, sites), sites[0]);
