@@ -1,4 +1,4 @@
-Warning: truncated output (original token count: 85657)
+Warning: truncated output (original token count: 85667)
 Total output lines: 2044
 
 # Playtest Iteration Log
@@ -12,7 +12,7 @@ Total output lines: 2044
 - **Validation:** `npm test`, `npm run build`, and `git diff --check` pass. The production JavaScript bundle is 829.90 kB, with Vite's existing >500 kB advisory. Browser console errors/warnings: `0/0`.
 - **Evidence:** `artifacts/playtests/cycle143/default-spawn-before.png`, `neon-mile-before.png`, `neon-mile-frontage-after.png`, `neon-mile-map-before.png`, and `manifest.json`.
 - **Browser hygiene:** Closed the isolated visual-review tab and left the pre-existing `about:blank` tab untouched.
-- **Git:** Code, test, and evidence checkpoint will be published to `origin/master` and API-verified under the automatic publishing requirement.
+- **Git:** Code, test, and evidence checkpoint cee88a6f0919cbfec97db8f940d4c257b7aac7f6 was published to `origin/master` through the GitHub API and confirmed as the remote master head.
 
 ## Cycle 142 — break Neon Mile loop blocks into mixed-grain streets
 
@@ -257,7 +257,7 @@ Total output lines: 2044
 - **Base SHA:** `b49af76`; **requirements:** traffic headway and junction behavior.
 - **Change:** Cars approaching a shared graph junction yield to vehicles leaving it or to the closest competing approach, with IDs breaking equal-distance ties. Added a local debug setup for repeatable two-car testing and unit coverage of priority and release.
 - **Evidence:** Tests/build/diff pass. A controlled two-car setup at world (-1430,1110) showed car 1 decelerate and wait while car 0 passed; car 1 then resumed and crossed. Screenshot `artifacts/playtests/cycle-114-junction-yield.png` was reviewed from a clear setup viewpoint. Actual mouse drag and W input moved/rotated the player camera; console 0 errors/warnings; browser closed.
-- **Limits:** One two-car junction scenario only. This rule covers shared graph nodes, not all physical road crossings, signals, pedestrian yielding, multipl…65657 tokens truncated…175f53b7d6006467b7637c4c5b670463ef883b83`.
+- **Limits:** One two-car junction scenario only. This rule covers shared graph nodes, not all physical road crossing…65667 tokens truncated…175f53b7d6006467b7637c4c5b670463ef883b83`.
 - Requirements: T02, T05, E01, E02.
 - Goal: Compare gameplay continuity and rendering across Low, Medium and High from the same test location and world state.
 - Validation: In Chrome 157 at 1280x720, world seed 1313034049, teleported to the same (4, 120) setup point and held real W input for 800 ms per preset. Movement was 4.25 m Low, 4.30 m Medium and 4.20 m High. Each retained 4,963 buildings, 80 traffic vehicles, 180 NPCs and 392 active chunks. Low used pixel ratio 0.85/shadows off; Medium and High were capped at 1.0/shadows on. Renderer snapshots were 1,734 calls/326,185 triangles Low, 1,841/366,381 Medium and 1,890/452,697 High. A 90-frame sample measured Medium median/p95 33.3/33.8 ms and High 33.3/50 ms. The browser exposed ANGLE/NVIDIA GeForce RTX 3080, but the short RAF sample ran around 30 FPS; this is recorded as an observed browser result, not a sustained hardware benchmark or verified performance-target pass. Visual screenshots were reviewed at all three settings. No gameplay divergence observed.
