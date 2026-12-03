@@ -37,11 +37,19 @@ Cycle 127 reduces Palm Heights' residential setback from 28 m to 22 m, derives t
 
 Evidence: `artifacts/playtests/cycle-127-manifest.json` includes the 1920×1080 Palm Heights capture and the Cycle 125 atlas reference. `npm test`, `npm run build`, syntax checks and `git diff --check` pass; the browser review had no console errors or warnings and closed all Playwright tabs. The capture still shows stylized low-poly houses, broad lawn, and simple wall surfaces. This is a frontage and massing slice, not a high-quality-art pass; A05/A06 remain Partial and the visual gate stays open.
 
+## Cycle 128 — residential finish variation and map review
+
+Detached houses now receive deterministic clapboard, plaster, or brick wall materials from their parcel palette. The selected material is shared by each house shell, front wing, and gables so stepped homes do not switch finish between masses. Before/after Palm Heights views and a fresh regional atlas capture are recorded in `artifacts/playtests/cycle-128-manifest.json`.
+
+The atlas confirms that outer districts have different route patterns; the Downtown grid remains intentional. Street review shows the wall finishes are more varied, but homes still read as simple low-poly masses and the foreground still has repeated faceted shrubs and broad turf. The requested high-quality city target remains unmet; A05/A06 are Partial and the visual gate stays open. The spec already contains the no-repeated-grid, detailed-street, and visual-review requirements, so its targets were not lowered or changed.
+
+`npm test`, `npm run build`, syntax checks, and `git diff --check` pass. Browser console errors/warnings were zero; the reviewed medium-quality frame showed 1,740 draw calls and 1,121,340 triangles. No sustained FPS or hardware result was measured. Playwright closed all tabs after review.
+
 ## Next quality slice
 
-1. Extend the profiled shell into region-specific building silhouettes and layered facade materials; verify collision, roof edges and grade transitions.
-2. Connect every entry walk cleanly to the sidewalk and curb; continue landscaping Palm Heights with varied beds and smaller ground details while preserving walking and vehicle clearance.
-3. Replace broad box massing with profiled house shells and varied facade/roof combinations. Review multiple streets from pedestrian and vehicle height in daylight and at night; fix ground contact, roof intersections, empty lots and road-edge gaps before applying the kit elsewhere.
-4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05 Partial until those views meet the visual target.
+1. Replace the remaining repeated house silhouettes with distinct regional kits and deeper facade geometry; verify collision, roof edges and grade transitions.
+2. Connect entry walks cleanly to sidewalks and curbs; replace repeated shrub blobs with varied garden beds, fences, driveways and street furniture while preserving walking and vehicle clearance.
+3. Review multiple streets from pedestrian and vehicle height in daylight and at night. Fix ground contact, roof intersections, empty lots and road-edge gaps before applying the kit elsewhere.
+4. Recheck controls and collision with normal keyboard input, and measure sustained frame time in a foreground local browser. Keep A05/A06 Partial until those views meet the visual target.
 
 Do not claim a high-quality city from map counts, a successful build, or one screenshot.

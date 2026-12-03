@@ -1,0 +1,121 @@
+{
+  "cycle": 128,
+  "capturedAt": "2026-12-03T08:53:04Z",
+  "baselineRevision": "4bc2d1f878be70798db52bc83adcc1ba51cf3824",
+  "captures": [
+    {
+      "file": "cycle-127-palm-heights-planted-frontage-day-1920x1080.png",
+      "label": "Before: low-poly Palm Heights house wall and planting reference.",
+      "region": "Palm Heights",
+      "camera": {
+        "position": [
+          258.99,
+          31.2084,
+          1156.96
+        ],
+        "yaw": 1.02,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          266.1,
+          26.4684,
+          1161.5
+        ],
+        "mode": "onFoot"
+      },
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "44b9048a85e1842d5da355c992d6e1dac15efff0f6d04408861d55725b5f13d6"
+    },
+    {
+      "file": "cycle-128-palm-heights-materials-day-1920x1080.png",
+      "label": "After: deterministic clapboard, plaster, and brick finishes on detached-house shells and matching front wings/gables. The same street view still shows simplified massing and stylized planting.",
+      "region": "Palm Heights",
+      "camera": {
+        "position": [
+          258.9422926156255,
+          31.20842987017551,
+          1157.1037260094856
+        ],
+        "yaw": 1.02,
+        "pitch": 0.19,
+        "firstPerson": false
+      },
+      "player": {
+        "position": [
+          266.1,
+          26.46842987017551,
+          1161.5
+        ],
+        "mode": "onFoot"
+      },
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "9b5136e410012e5f354856f5d6ed6ed71d7137aaa30e12b0adf3d29030f7f7be"
+    },
+    {
+      "file": "cycle-128-world-atlas-1920x1080.png",
+      "label": "Current regional atlas. Outer districts have distinct road shapes; the Downtown grid remains intentional. The atlas is schematic and does not communicate street-level density.",
+      "region": "World atlas",
+      "mapOverlay": true,
+      "player": {
+        "position": [
+          266.1,
+          26.46842987017551,
+          1161.5
+        ],
+        "mode": "onFoot"
+      },
+      "viewport": [
+        1920,
+        1080
+      ],
+      "seed": 1313034049,
+      "quality": "medium",
+      "pixelRatio": 1,
+      "weather": "sunny",
+      "time": "12:00 PM",
+      "sha256": "4c5f83e15b445aa888cb951e5290b63e36dbc17309f98ab4901e9887451317e9"
+    }
+  ],
+  "review": {
+    "map": "The current atlas shows distinct road layouts across Palm Heights, Redstone, Golden Valley, Starfish Key, Westbrook, and the Northern Range/Pinewood corridor. Downtown remains the intentional gridded core. The atlas is a route diagram and does not show building density or parcel detail.",
+    "street": "Detached houses now use three procedural wall finishes selected deterministically from parcel palette, with the front wing and gables sharing the selected finish. The close screenshot shows clearer material variation. Low-poly building silhouettes, repeated faceted shrubs, broad turf, and plain street furnishings remain obvious; A05/A06 and the visual gate remain Partial/Open.",
+    "runtime": {
+      "drawCallsObservedDuringStreetReview": 1740,
+      "trianglesObservedDuringStreetReview": 1121340,
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "openPlaywrightTabsAfterReview": 0,
+      "sampledFps": null,
+      "hardware": null
+    },
+    "validation": {
+      "npmTest": "passed",
+      "npmRunBuild": "passed",
+      "nodeSyntax": "passed",
+      "gitDiffCheck": "passed"
+    },
+    "acceptance": {
+      "A05": "partial",
+      "A06": "partial",
+      "visualGate": "open"
+    }
+  }
+}
