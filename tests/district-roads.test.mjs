@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads, parcelStructureIntersectsRoads } from '../src/world/buildings.mjs';
+import { BUILDING_HUBS, BUILDING_PARCELS, districtLots, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads, parcelStructureIntersectsRoads } from '../src/world/buildings.mjs';
 import { renderedLocalOffsetToWorld, rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
@@ -38,6 +38,20 @@ function distanceToRoad(point, points) {
     nearest = Math.min(nearest, Math.hypot(point[0] - ax - dx * t, point[1] - az - dz * t));
   }
   return nearest;
+}
+
+function distanceToRoadStation(point, points) {
+  let station = 0;
+  let best = { distance: Infinity, station: 0 };
+  for (let index = 1; index < points.length; index += 1) {
+    const [ax, az] = points[index - 1], [bx, bz] = points[index];
+    const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+    const t = Math.max(0, Math.min(1, ((point[0] - ax) * dx + (point[1] - az) * dz) / (length * length)));
+    const distance = Math.hypot(point[0] - ax - dx * t, point[1] - az - dz * t);
+    if (distance < best.distance) best = { distance, station: station + length * t };
+    station += length;
+  }
+  return best.station;
 }
 
 test('regional street plans replace generated square grids and stay on land', () => {
@@ -214,6 +228,47 @@ test('Downtown core lots form compact, sidewalk-close commercial frontages', () 
 
   assert.ok(sidewalkClearances.every(clearance => clearance >= 0 && clearance <= 6),
     'Downtown commercial facades should sit within six metres of the sidewalk outer edge');
+});
+
+test('urban frontage stations vary deterministically while preserving block rhythm', () => {
+  const metroParcels = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub));
+  assert.ok(metroParcels.length >= 1300, `the metropolitan core should retain at least 1,300 parcels (got ${metroParcels.length})`);
+  assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === 'downtown').length >= 500,
+    'Downtown should retain its 500-parcel floor');
+  assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile').length >= 400,
+    'Neon Mile should retain its 400-parcel floor');
+  assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === 'port-azure').length >= 95,
+    'Port Azure should retain its 95-parcel floor');
+
+  for (const [hubId, expectedSpacing] of [['downtown', 24], ['neon-mile', 20]]) {
+    const hub = BUILDING_HUBS.find(candidate => candidate.id === hubId);
+    const candidates = districtLots(hub);
+    assert.deepEqual(candidates, districtLots(hub), `${hubId} frontage variation should be deterministic`);
+    assert.notDeepEqual(candidates.map(item => item.roadAnchor), districtLots(hub, WORLD_MANIFEST.seed + 1)
+      .map(item => item.roadAnchor), `${hubId} should vary frontage stations with the world seed`);
+    const roadIds = new Set(candidates.map(candidate => candidate.roadId));
+    const spacings = [];
+
+    for (const roadId of roadIds) {
+      const anchors = new Map();
+      for (const candidate of candidates.filter(item => item.roadId === roadId)) {
+        anchors.set(candidate.roadAnchor.join(','), candidate.roadAnchor);
+      }
+      const road = ROAD_EDGES.find(edge => edge.id === roadId);
+      const stations = [...anchors.values()].map(anchor => distanceToRoadStation(anchor, road.points))
+        .sort((a, b) => a - b);
+      for (let index = 1; index < stations.length; index += 1) {
+        spacings.push(stations[index] - stations[index - 1]);
+      }
+    }
+
+    assert.ok(spacings.length > 100, `${hubId} should retain a continuous frontage plan`);
+    assert.ok(Math.max(...spacings) - Math.min(...spacings) > 1,
+      `${hubId} should avoid perfectly ruler-spaced building stations`);
+    const meanSpacing = spacings.reduce((sum, value) => sum + value, 0) / spacings.length;
+    assert.ok(Math.abs(meanSpacing - expectedSpacing) < 1.5,
+      `${hubId} should preserve an average ${expectedSpacing} m frontage rhythm (got ${meanSpacing.toFixed(2)} m)`);
+  }
 });
 
 test('Neon Mile forms irregular blocks between its marquee curves', () => {

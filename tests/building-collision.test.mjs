@@ -174,6 +174,8 @@ test('raised lookout bounds block at deck height but leave the ground route belo
 
   assert.equal(blocksWalking(rail, 0, 0, .48, { y: 0, height: 1.8 }), false);
   assert.equal(blocksWalking(rail, 0, 0, .48, { y: 8, height: 1.8 }), true);
+  assert.equal(blocksWalking(rail, 0, 0, .48, { y: 3, height: 1.8 }), false,
+    'an airborne player must pass beneath elevated rail collision instead of being tested at ground height');
   assert.equal(blocksVehicle(rail, 0, 0, sedan, 0, .2, { y: 0, height: 2.2 }), false);
   assert.equal(blocksVehicle(rail, 0, 0, sedan, 0, .2, { y: 8, height: 2.2 }), true);
 });

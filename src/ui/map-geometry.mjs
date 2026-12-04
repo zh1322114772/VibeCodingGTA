@@ -37,3 +37,33 @@ export function polylineIntersectsBounds(points, bounds, margin = 0) {
   }
   return false;
 }
+
+/** Project source-world X/Z coordinates onto a north-up local-map canvas. */
+export function worldToMinimapCanvas(x, z, centerX, centerZ, {
+  center = 158,
+  pixelsPerMeter = 1.12,
+} = {}) {
+  if (![x, z, centerX, centerZ, center, pixelsPerMeter].every(Number.isFinite)
+      || pixelsPerMeter <= 0) {
+    throw new RangeError('Minimap projection needs finite world coordinates and a positive scale');
+  }
+  return [center + (x - centerX) * pixelsPerMeter, center + (z - centerZ) * pixelsPerMeter];
+}
+
+/** Resolve the player marker from local-scene yaw after reflecting legacy Z into world space. */
+export function playerWorldMarkerMapRotation({ mode, yaw, speed }) {
+  if (!['onFoot', 'car', 'plane', 'boat'].includes(mode)) {
+    throw new RangeError('Player marker mode must be onFoot, car, plane, or boat');
+  }
+  if (!Number.isFinite(yaw) || !Number.isFinite(speed)) {
+    throw new RangeError('Player marker yaw and speed must be finite');
+  }
+
+  const vehicle = mode !== 'onFoot';
+  const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+  const direction = reverse ? -1 : 1;
+  const localForward = vehicle ? -1 : 1;
+  const worldX = localForward * direction * Math.sin(yaw);
+  const worldZ = -localForward * direction * Math.cos(yaw);
+  return Math.atan2(worldX, -worldZ);
+}

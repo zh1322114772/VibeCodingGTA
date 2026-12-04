@@ -1,0 +1,84 @@
+{
+  "cycle": 178,
+  "date": "2026-12-04",
+  "startSha": "e73632f242d1071babac075cebb3071aa27fdab4",
+  "branch": "master",
+  "reviewViewport": {
+    "cssPixels": [1536, 682],
+    "quality": "Runtime default; setting not captured",
+    "timeAndWeather": "Clear night / evening; no override"
+  },
+  "routes": [
+    {
+      "name": "Downtown center",
+      "localCoordinates": [0, 0],
+      "sourceWorldCoordinates": [1000, 1300],
+      "setup": "Debug teleport for controlled observation",
+      "images": ["downtown-world-0-0.png", "downtown-minimap-0-0.png"]
+    },
+    {
+      "name": "Civic Plaza edge",
+      "localCoordinates": [24, 18],
+      "sourceWorldCoordinates": [1024, 1282],
+      "setup": "Debug teleport for map/world visual comparison; position overlaps the generated Civic Plaza landmark collider, so the blocked movement is not counted as a reproduced user route",
+      "images": ["downtown-world-24-18.png", "downtown-minimap-24-18.png"]
+    },
+    {
+      "name": "Clear Downtown road sample",
+      "localCoordinates": [-70, 0],
+      "sourceWorldCoordinates": [930, 1300],
+      "setup": "Collision probes clear on foot and sedan; real W movement tested at four cardinal camera yaws",
+      "movement": [
+        {"cameraYaw": 0, "localDelta": [0, 1.42], "sourceDirection": "north"},
+        {"cameraYaw": 1.5708, "localDelta": [1.48, 0], "sourceDirection": "east"},
+        {"cameraYaw": 3.1416, "localDelta": [0, -1.85], "sourceDirection": "south"},
+        {"cameraYaw": -1.5708, "localDelta": [-1.77, 0], "sourceDirection": "west"}
+      ],
+      "images": [
+        "downtown-world-clear-road.png",
+        "downtown-minimap-clear-road.png",
+        "minimap-after-northward-w.png",
+        "downtown-world-final.png",
+        "downtown-minimap-final.png"
+      ]
+    }
+  ],
+  "finalCapture": {
+    "route": "Clear Downtown road sample",
+    "localCoordinates": [-70, 0],
+    "sourceWorldCoordinates": [930, 1300],
+    "viewportCssPixels": [1920, 1080],
+    "quality": "High",
+    "timeAndWeather": "Sunny, 11:00, 24 C",
+    "setup": "Continue City followed by a controlled debug teleport; clear road point, not a traversal route",
+    "images": ["downtown-world-final.png", "downtown-minimap-final.png"],
+    "console": {"errors": 0, "warnings": 0}
+  },
+  "console": {
+    "errors": 0,
+    "warnings": 1,
+    "warningSource": "Canvas2D getImageData notice caused by the review's minimap pixel sampling"
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmRunBuild": "pass; 91 modules, 1081.87 kB JS / 311.22 kB gzip; Vite chunk-size advisory remains",
+    "roadGradeAudit": "pass; 213 centerlines and 5 bridges, no off-land roads, invalid endpoints, or grade violations",
+    "mapGeometry": "12/12",
+    "mapRenderParity": "8/8",
+    "buildingCollision": "16/16",
+    "collisionProbe": "6/6",
+    "urbanBlockFaces": "7/7"
+  },
+  "openGates": [
+    "User's exact barrier routes and approach directions were not supplied; no four-side live car/player reproduction was completed.",
+    "No four-site one-pixel minimap/world fit measurement or all-mode live heading audit was completed.",
+    "No six-view 100 m commercial infill survey was completed. Current images still show broad plain paved/plaza space and simple repeated massing.",
+    "No road-spanning car route, full regional gallery, or final visual-quality rating was completed."
+  ],
+  "diagnosticTeleports": [
+    "The (0,0) and (24,18) image pairs are coordinate-alignment diagnostics, not normal traversal routes. At (24,18), the player overlaps the Civic Plaza landmark collider and camera collision constrains the view; do not use those frames to claim barrier or visual acceptance."
+  ],
+  "git": {
+    "status": "local validation complete; commit and push pending parent review"
+  }
+}

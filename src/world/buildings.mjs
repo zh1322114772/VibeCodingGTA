@@ -374,7 +374,7 @@ function buildingKitsForCandidate(hub, candidate) {
     : ['rural'];
 }
 
-export function districtLots(hub) {
+export function districtLots(hub, seed = WORLD_MANIFEST.seed) {
   const lots = [];
   const spacing = FRONTAGE_SPACING[hub.id] ?? 60;
   const setback = FRONTAGE_SETBACK[hub.id] ?? 30;
@@ -391,7 +391,16 @@ export function districtLots(hub) {
     }
     const count = Math.floor(totalLength / spacing);
     for (let slot = 0; slot < count; slot += 1) {
-      const distance = (slot + 0.5) * totalLength / count;
+      const nominalSpacing = totalLength / count;
+      // Hold the block's average frontage rhythm while shifting individual
+      // lots off a perfect ruler. This gives the urban streets a small,
+      // repeatable variation in lot position without changing IDs, lot count,
+      // or the shared centerline used by maps and navigation.
+      const frontageJitter = ['downtown', 'neon-mile'].includes(hub.id)
+        ? ((stableSeed(seed, `${road.id}:${slot}:frontage`) / 0x1_0000_0000) - 0.5)
+          * Math.min(1.2, spacing * 0.06)
+        : 0;
+      const distance = (slot + 0.5) * nominalSpacing + frontageJitter;
       const segment = segments.find(part => distance <= part.start + part.length) ?? segments.at(-1);
       const stationT = (distance - segment.start) / segment.length;
       // The loop's piecewise-linear tangent changes at every sample point.
@@ -479,7 +488,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
   for (const hub of BUILDING_HUBS) {
     const random = seededRandom(stableSeed(seed, hub.id));
     let lotIndex = 0;
-    const candidates = hub.id === 'westbrook' ? westbrookLots() : districtLots(hub);
+    const candidates = hub.id === 'westbrook' ? westbrookLots() : districtLots(hub, seed);
     for (const candidate of candidates) {
         const width = hub.id === 'palm-heights' ? 13 + random() * 7
           : hub.id === 'downtown' ? 18 + random() * 6

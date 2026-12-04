@@ -1,4 +1,4 @@
-/** Build a small north-up minimap land mask in the local coordinates used by the player. */
+/** Build a north-up land mask in the coordinate frame supplied to the map projection. */
 export function sampleMinimapLandMask({
   centerX,
   centerZ,

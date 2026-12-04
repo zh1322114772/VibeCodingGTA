@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { headingToMapRotation, playerMarkerMapRotation, renderedLocalOffsetToWorld, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { polylineIntersectsBounds } from '../src/ui/map-geometry.mjs';
+import { playerWorldMarkerMapRotation, worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
 import { sampleMinimapLandMask } from '../src/ui/minimap-terrain.mjs';
 import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
 
@@ -53,6 +54,36 @@ test('runtime player marker policy rejects unknown modes and invalid headings', 
   assert.throws(() => playerMarkerMapRotation({ mode: 'airship', yaw: 0, speed: 0 }), RangeError);
   assert.throws(() => playerMarkerMapRotation({ mode: 'car', yaw: Number.NaN, speed: 0 }), RangeError);
   assert.throws(() => playerMarkerMapRotation({ mode: 'boat', yaw: 0, speed: Number.POSITIVE_INFINITY }), RangeError);
+});
+
+test('north-up minimap projection follows source-world X/Z and keeps positive Z south', () => {
+  assert.deepEqual(worldToMinimapCanvas(110, 240, 100, 200), [169.2, 202.8]);
+  assert.deepEqual(worldToMinimapCanvas(100, 190, 100, 200), [158, 146.8]);
+  assert.throws(() => worldToMinimapCanvas(0, 0, 0, 0, { pixelsPerMeter: 0 }), RangeError);
+});
+
+test('north-up player marker points along reflected world travel in every mode', () => {
+  const cardinals = [
+    { yaw: 0, onFoot: [0, -1], vehicle: [0, 1] },
+    { yaw: Math.PI / 2, onFoot: [1, 0], vehicle: [-1, 0] },
+    { yaw: Math.PI, onFoot: [0, 1], vehicle: [0, -1] },
+    { yaw: -Math.PI / 2, onFoot: [-1, 0], vehicle: [1, 0] },
+  ];
+  for (const mode of ['onFoot', 'car', 'plane', 'boat']) {
+    for (const { yaw, onFoot, vehicle: vehicleHeading } of cardinals) {
+      for (const speed of [-2, 0, 2]) {
+        const rotation = playerWorldMarkerMapRotation({ mode, yaw, speed });
+        const arrow = { x: Math.sin(rotation), y: -Math.cos(rotation) };
+        const vehicle = mode !== 'onFoot';
+        const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+        const heading = vehicle ? vehicleHeading : onFoot;
+        const direction = reverse ? -1 : 1;
+        const expected = { x: heading[0] * direction, y: heading[1] * direction };
+        assert.ok(Math.abs(arrow.x - expected.x) < 1e-9, `${mode} yaw=${yaw} speed=${speed} X`);
+        assert.ok(Math.abs(arrow.y - expected.y) < 1e-9, `${mode} yaw=${yaw} speed=${speed} Z`);
+      }
+    }
+  }
 });
 
 test('map footprint corners preserve parcel size and renderer yaw convention', () => {
@@ -172,4 +203,19 @@ test('minimap land mask samples shared world coordinates through reflected local
     [57, 123, 131], [57, 123, 131], [57, 123, 131],
     [57, 123, 131], [57, 123, 131], [57, 123, 131],
   ]);
+});
+
+test('north-up land mask samples source-world Z from top to bottom', () => {
+  const pixels = sampleMinimapLandMask({
+    centerX: 0,
+    centerZ: 0,
+    size: 3,
+    displayWidth: 3,
+    pixelsPerMeter: 1,
+    localToWorld: (x, z) => ({ x, z }),
+    isLand: (_x, z) => z < 0,
+  });
+  const land = [117, 135, 105], water = [57, 123, 131];
+  const colors = Array.from({ length: 9 }, (_, index) => [...pixels.slice(index * 4, index * 4 + 3)]);
+  assert.deepEqual(colors, [land, land, land, water, water, water, water, water, water]);
 });

@@ -10,6 +10,7 @@ import { buildingCollisionVolumes } from '../src/world/building-collision.mjs';
 import { legacyToWorld, WORLD_MANIFEST, worldToLegacy } from '../src/world/manifest.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
+import { worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
 
 const MINIMAP_CENTER = [158, 158];
 const MINIMAP_SCALE = 1.12;
@@ -224,4 +225,27 @@ test('asymmetric detached-house rendered parts appear at the same corners in bot
     }
   }
   assert.deepEqual(mismatches, [], mismatches.join('\n'));
+});
+
+test('local minimap projects reflected legacy parcel corners at their source-world positions', () => {
+  const parcel = BUILDING_PARCELS.find(item => item.kit === 'midrise-commercial'
+    && Math.abs(Math.sin(item.rotation)) > 0.2 && Math.abs(Math.cos(item.rotation)) > 0.2);
+  assert.ok(parcel, 'a generated diagonal commercial parcel exists');
+  const bound = rendererAndMapBound(parcel);
+  const footprint = bound;
+  const localCorners = rotatedFootprintCorners(
+    footprint.x, footprint.z, footprint.width, footprint.depth, footprint.rotation,
+  );
+  const projectedFromScene = localCorners.map(corner => {
+    const world = legacyToWorld(corner.x, corner.z);
+    return worldToMinimapCanvas(world.x, world.z, parcel.center[0], parcel.center[1]);
+  });
+  const projectedFromWorld = rotatedFootprintCorners(
+    parcel.center[0], parcel.center[1], parcel.width, parcel.depth, parcel.rotation,
+  ).map(corner => worldToMinimapCanvas(corner.x, corner.z, parcel.center[0], parcel.center[1]));
+
+  const canonical = points => points.map(([x, y]) => [Number(x.toFixed(6)), Number(y.toFixed(6))])
+    .sort(([ax, ay], [bx, by]) => ax - bx || ay - by);
+  assert.deepEqual(canonical(projectedFromScene), canonical(projectedFromWorld),
+    `${parcel.id}: source-world and rendered parcel corners occupy the same north-up minimap pixels`);
 });

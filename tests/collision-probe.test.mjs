@@ -73,3 +73,16 @@ test('reports a tree blocker using the runtime AABB margin filter', () => {
     dimensions: { width: 1, depth: 2, height: 8 }, rotation: 0, matchedComponentVolumes: [],
   });
 });
+
+test('on-foot collision probe honors an airborne actor height at an elevated obstacle', () => {
+  const rail = { id: 'raised-lookout-rail', source: 'lookout-rail', x: 0, z: 0,
+    w: .5, d: 12.4, y: 8, h: 1.36 };
+  const below = probeCollision({ x: 0, z: 0, mode: 'onFoot', walkable: true,
+    buildings: [rail], actor: { y: 3, height: 1.8 } });
+  const atDeck = probeCollision({ x: 0, z: 0, mode: 'onFoot', walkable: true,
+    buildings: [rail], actor: { y: 8, height: 1.8 } });
+
+  assert.equal(below.blocked, false, 'a player below the raised rail is not blocked');
+  assert.equal(atDeck.blocked, true, 'the same point blocks once the actor reaches the rail height');
+  assert.equal(atDeck.blockers[0].id, 'raised-lookout-rail');
+});
