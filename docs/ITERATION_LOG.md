@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 162 — 2026-12-04 — add grade-separated highway interchanges
+
+- **Start SHA:** `a19b8b00e101fc872b4571e52e373d05b5d890da` (`master`).
+- **Requirements:** W03, W08, P02, V02, T01, E01, E02.
+- **Finding:** The regional road graph had no grade-separated highway access. The user also reported map offsets, invisible barriers, buildings on roads and broad empty/simple city areas; those issues need live, location-specific verification and remain open.
+- **Changes:** Add four authored overpass plans with eight ground-level ramps, preserve source-road IDs through split highway spans for traffic selection, and add ramp land/grade/junction tests. Correct the vehicle travel vector used for diagonal bridge-deck sampling. Clamp the follow camera below an overhead deck when the player anchor is beneath it.
+- **Validation:** Focused bridge/interchange/traffic tests pass 17/17; full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Build bundle: 1,032.38 kB JavaScript / 293.29 kB gzip, with Vite's existing >500 kB advisory. Four 1920×1080 High-quality Playwright views used on-foot debug teleports at Westbrook, Golden Valley field/orchard and Redstone; game time was 14:00. A separate live Westbrook check held W for 700 ms beneath the overpass and moved 2.75 m on foot without losing ground contact. Console errors/warnings were 0/0. All review tabs were closed.
+- **Observation:** The post-fix Westbrook view exposes the street below the overpass; live W input moved the player while it remained under the deck. The field, orchard and Redstone views still show broad empty land and simple shells. This on-foot check does not verify vehicle access, bridge traversal, the map overlay, barrier clearance or city-art gates.
+- **Evidence:** `artifacts/playtests/cycle162/manifest.json` and five PNG captures in the same folder. Runtime seed `1313034049` is recorded; screenshot headings and weather were not recorded.
+- **Remaining:** Drive all four interchanges and the major bridges/tunnels; verify terrain fit and merge behavior. Revisit the user's exact barrier/map/building locations, complete cardinal map-heading and map-to-world alignment checks, and address city infill and massing. Keep W03/W08/P01/P02/V02/U02/A05/A13 Partial.
+- **Git:** Verified feature/evidence checkpoint is pending; publish under the automatic checkpoint rule and record the remote SHA.
+
 ## Cycle 161 — align causeway deck, car, and markings
 
 - **Start SHA:** `238391e2959d12822591906783a859ae2de96e6d` (`master`).

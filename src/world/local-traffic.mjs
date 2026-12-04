@@ -36,6 +36,7 @@ export function createLocalTrafficGraph(roads) {
       const segment = {
         a, b, length,
         roadId: line.road.id,
+        sourceRoadId: line.road.sourceRoadId ?? line.road.id,
         roadClass: line.road.roadClass ?? 'local',
         speedLimitKph: Number.isFinite(line.road.speedLimitKph) ? line.road.speedLimitKph : 30,
         laneCount: Number.isInteger(line.road.laneCount) ? line.road.laneCount : 2,
@@ -44,6 +45,15 @@ export function createLocalTrafficGraph(roads) {
     }
   }
   return { nodes, segments };
+}
+
+/** Select complete authored routes, including split spans and ramps, by stable source ID. */
+export function selectRoadsBySourceIds(roads, roadIds) {
+  if (!Array.isArray(roads) || !Array.isArray(roadIds)) {
+    throw new TypeError('Road selection needs road and source-ID arrays');
+  }
+  const sources = new Set(roadIds);
+  return roads.filter(road => sources.has(road.sourceRoadId ?? road.id));
 }
 
 export function createLocalTrafficState(segment, fraction, id) {

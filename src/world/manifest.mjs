@@ -2,6 +2,7 @@ import { WORLD_GRID } from './grid.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 import { DISTRICT_ROADS } from './district-roads.mjs';
 import { withRoadClass } from './road-classes.mjs';
+import { createHighwayInterchanges, HIGHWAY_INTERCHANGE_PLANS } from './highway-interchanges.mjs';
 
 export const WORLD_MANIFEST = Object.freeze({
   id: 'neon-coast-expanded',
@@ -153,11 +154,13 @@ function roadLineIsLand(points) {
   return true;
 }
 
-export const ROAD_EDGES = Object.freeze([
+const BASE_ROAD_EDGES = Object.freeze([
   ...PROFILED_ARTERIAL_ROADS,
   ...WESTBROOK_STREETS,
   ...DISTRICT_ROADS.filter(edge => roadLineIsLand(edge.points)),
 ]);
+
+export const ROAD_EDGES = createHighwayInterchanges(BASE_ROAD_EDGES, HIGHWAY_INTERCHANGE_PLANS, { isLand: isWorldLand });
 
 const ROAD_BOUNDS = Object.freeze(ROAD_EDGES.map(edge => Object.freeze({
   edge,

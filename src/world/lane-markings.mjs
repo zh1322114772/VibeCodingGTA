@@ -66,7 +66,7 @@ export function createUrbanLaneMarkings(roads, {
     const laneCount = Number.isInteger(road.laneCount) && road.laneCount >= 2
       ? road.laneCount : pattern === 'boulevard' ? 4 : 2;
     const shoulderWidth = Number.isFinite(road.shoulderWidthM) ? road.shoulderWidthM : 0.25;
-    const solidCenter = ['highway', 'arterial', 'boulevard', 'collector', 'industrial', 'mountain'].includes(pattern);
+    const solidCenter = ['highway', 'ramp', 'arterial', 'boulevard', 'collector', 'industrial', 'mountain'].includes(pattern);
     const edgeOffset = Math.max(1, halfWidth - Math.max(shoulderWidth, 0.25));
 
     if (solidCenter) {

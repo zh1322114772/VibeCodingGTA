@@ -11,6 +11,7 @@ export const ROAD_CLASS_PROFILES = Object.freeze({
   highway: profile(15.2, 4, 100, 1.2, 'highway'),
   arterial: profile(14.4, 4, 70, 0.8, 'arterial'),
   'main-street': profile(14.4, 4, 50, 0.4, 'boulevard'),
+  ramp: profile(6.8, 2, 40, 0.3, 'ramp'),
   boulevard: profile(14.4, 4, 50, 0.4, 'boulevard'),
   industrial: profile(10.4, 2, 50, 1, 'arterial'),
   collector: profile(11, 2, 40, 0.5, 'collector'),

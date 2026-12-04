@@ -1,0 +1,95 @@
+{
+  "cycle": 162,
+  "startSha": "a19b8b00e101fc872b4571e52e373d05b5d890da",
+  "purpose": "Add four grade-separated regional highway interchanges and fix diagonal bridge-height sampling and the under-deck follow-camera view.",
+  "url": "http://localhost:4177/?debug=1",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "captureSettings": {
+    "qualityPreset": "High",
+    "gameTime": "14:00 for captures; 18:03 during live movement check",
+    "weather": "rain off; other weather not recorded",
+    "worldSeed": 1313034049,
+    "cameraHeading": "not recorded"
+  },
+  "captures": [
+    {
+      "file": "westbrook-camera-before.png",
+      "sha256": "7f1f21da72b9b19c49b576f0488ea2efe5b55578d4633c7e1238bd512bedb984",
+      "site": "westbrook-south-suburban-interchange",
+      "positionXZ": [-1857.067669, 841.804511],
+      "mode": "on-foot debug teleport",
+      "observation": "Follow-camera view before bridge-deck clearance correction; the overhead deck occludes most of the street."
+    },
+    {
+      "file": "westbrook-camera-after.png",
+      "sha256": "03bd6d3ccd274426fc2591e2473becd01658e6df866f36a6b8aa3dcb44f8dd89",
+      "site": "westbrook-south-suburban-interchange",
+      "positionXZ": [-1857.067669, 841.804511],
+      "mode": "on-foot debug teleport",
+      "observation": "Street view after camera was clamped below the deck."
+    },
+    {
+      "file": "golden-valley-field.png",
+      "sha256": "a79a9e218d75c37ad6a68a0fabf222a3d1fd2cee40a40ec5faf47d8b9263635f",
+      "site": "golden-valley-field-interchange",
+      "positionXZ": [-2443.203176, 422.897089],
+      "mode": "on-foot debug teleport"
+    },
+    {
+      "file": "golden-valley-orchard.png",
+      "sha256": "a0423d6f45f97adab02f3137ed83a2767579552a4eae74a2839a7a4cb2f7089f",
+      "site": "golden-valley-orchard-interchange",
+      "positionXZ": [-2914.938396, -144.815187],
+      "mode": "on-foot debug teleport"
+    },
+    {
+      "file": "redstone-main-street.png",
+      "sha256": "856f5a56368fa14240105270c1cf05f5698acdc697cee6f7546cfcd3549916c7",
+      "site": "redstone-main-street-interchange",
+      "positionXZ": [-3457.119228, -1988.00827],
+      "mode": "on-foot debug teleport"
+    }
+  ],
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "liveInteraction": {
+    "setup": "Continue city, then on-foot debug teleport beneath the Westbrook south suburban interchange at legacy scene x=-2857.067669, z=458.195489.",
+    "input": "Real Playwright W key hold for 700 ms, released before reading state; 150 ms observation interval.",
+    "before": {
+      "position": [-2857.067669, 15.647011, 458.195489],
+      "cameraY": 19.397011
+    },
+    "after": {
+      "position": [-2857.067669, 15.620827, 460.947100],
+      "cameraY": 19.370827
+    },
+    "deltaMeters": {
+      "x": 0,
+      "z": 2.751611
+    },
+    "result": "On-foot movement registered beneath the overpass and the player stayed grounded. This is not vehicle traversal of an interchange."
+  },
+  "tests": {
+    "focused": "node --test tests/highway-interchanges.test.mjs tests/road-bridge-ramp.test.mjs tests/local-traffic.test.mjs: 17/17 passed",
+    "npmTest": "passed",
+    "npmRunBuild": "passed; JavaScript bundle 1,032.38 kB (293.29 kB gzip), Vite reports the existing >500 kB advisory",
+    "nodeCheckMain": "passed",
+    "gitDiffCheck": "passed with core.whitespace=cr-at-eol"
+  },
+  "browserTabs": "All review tabs were closed after capture.",
+  "observations": [
+    "The four authored interchange plans render at their intended sites; the post-fix Westbrook camera view exposes the street beneath the overpass.",
+    "The field, orchard and Redstone views still show broad empty land and simple building shells; these are not A05/A13 visual acceptance views.",
+    "Map-to-world building alignment, the reported street barriers, building-road overlap across districts, and vehicle traversal remain unverified."
+  ],
+  "limitations": [
+    "All site images were prepared with on-foot debug teleports; no vehicle drove through an interchange or the causeway in this cycle.",
+    "Camera heading, world seed and weather were not recorded for this screenshot set.",
+    "Four geometry plans do not yet establish the complete highway, arterial, collector, local, rural and mountain road hierarchy."
+  ]
+}

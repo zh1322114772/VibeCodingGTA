@@ -24,7 +24,7 @@ test('authored roads represent the regional hierarchy and land-use network', () 
   const classes = new Set(ROAD_EDGES.map(edge => edge.roadClass));
   for (const roadClass of [
     'highway', 'arterial', 'main-street', 'industrial', 'collector', 'street', 'local',
-    'rural', 'mountain', 'scenic', 'causeway',
+    'rural', 'mountain', 'scenic', 'causeway', 'ramp',
   ]) assert.ok(classes.has(roadClass), `road hierarchy includes ${roadClass}`);
 
   const highway = ROAD_EDGES.find(edge => edge.roadClass === 'highway');

@@ -8,6 +8,7 @@ const colorForRegion = biome => ({
 
 const ROAD_CLASS_STYLES = Object.freeze({
   highway: Object.freeze({ color: '#252b28', width: 6.4 }),
+  ramp: Object.freeze({ color: '#555a50', width: 3.2 }),
   arterial: Object.freeze({ color: '#343c38', width: 5.5 }),
   'main-street': Object.freeze({ color: '#424a45', width: 5.1 }),
   boulevard: Object.freeze({ color: '#424a45', width: 5.1 }),

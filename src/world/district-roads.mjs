@@ -281,7 +281,7 @@ function redstoneRoads() {
   const mainStreet = road('main-street', region, [
     center, [-3540, -2510], [-3670, -2380], [-3760, -2210], [-3680, -2050],
     [-3480, -1980], [-3280, -2050], [-3160, -2200], [-3220, -2370], [-3400, -2600],
-  ]);
+  ], 'main-street');
   return [...rings, ...connectors, mainStreet];
 }
 

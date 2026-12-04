@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLocalTrafficGraph, createLocalTrafficState, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
+import { createLocalTrafficGraph, createLocalTrafficState, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
 
 test('local traffic follows connected polyline segments without position jumps', () => {
   const graph = createLocalTrafficGraph([{ id: 'a', points: [[0, 0], [10, 0], [10, 10]] }]);
@@ -72,6 +72,20 @@ test('traffic graph carries authored road class, lane count and speed limit', ()
   assert.equal(graph.segments[0].roadClass, 'highway');
   assert.equal(graph.segments[0].laneCount, 4);
   assert.equal(graph.segments[0].speedLimitKph, 100);
+});
+
+test('source-road selection preserves every split section under its original route ID', () => {
+  const roads = [
+    { id: 'ring-through-1', sourceRoadId: 'ring', points: [[0, 0], [10, 0]] },
+    { id: 'ring-overpass', sourceRoadId: 'ring', bridge: true, points: [[10, 0], [20, 0]] },
+    { id: 'ring-ramp', sourceRoadId: 'ring', points: [[20, 0], [30, 0]] },
+    { id: 'unrelated', points: [[0, 20], [10, 20]] },
+  ];
+  const selected = selectRoadsBySourceIds(roads, ['ring']);
+  assert.deepEqual(selected.map(road => road.id), ['ring-through-1', 'ring-overpass', 'ring-ramp']);
+  const graph = createLocalTrafficGraph(selected);
+  assert.ok(graph.segments.every(segment => segment.sourceRoadId === 'ring'));
+  assert.throws(() => selectRoadsBySourceIds(roads, null), TypeError);
 });
 
 test('one equal-distance approach yields until the winning car clears the junction', () => {

@@ -1,5 +1,16 @@
 # Playtest report
 
+## Cycle 162 — regional highway interchanges
+
+- **Setup:** Runtime seed `1313034049`; four on-foot debug teleports at Westbrook south suburban, Golden Valley field, Golden Valley orchard and Redstone main street. Capture viewport 1920×1080, High preset, 14:00; weather and camera headings were not recorded. Separate live movement check was at Westbrook beneath the overpass.
+- **Result:** The shared graph now contains four grade-separated overpass plans and eight ground-level access ramps. With real Playwright W input held for 700 ms under Westbrook's overpass, the on-foot player moved 2.75 m along Z and remained grounded. The post-fix camera view exposes the street below the deck.
+- **Runtime:** Console errors/warnings 0/0. Four site views still show broad empty land and simple building shells; these do not satisfy the A05/A13 quality gates. No vehicle traversed an interchange.
+- **Validation:** Focused interchange/bridge/traffic tests pass 17/17; full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Build output is 1,032.38 kB JS / 293.29 kB gzip with Vite's >500 kB advisory.
+- **Remaining:** Drive all interchanges and major bridges/tunnels; verify terrain fit, merges, map alignment, and the user-reported street barriers/building offsets. Continue city infill and massing work. W03/W08/P01/P02/V02/U02/A05/A13 remain Partial.
+- **Evidence:** `artifacts/playtests/cycle162/manifest.json` and the five PNG captures beside it.
+- **Browser hygiene:** Closed all review tabs after the live input check.
+- **Git:** Verified feature/evidence checkpoint is pending under the automatic publishing rule.
+
 ## Cycle 145 — Downtown and Neon Mile rooftop equipment
 
 - **Setup:** Seed `1313034049`; local `(950, 6.88, -380)`; first-person yaw `2.98` / pitch `-.05`; 1920×1080; High quality; sunny/dry at 13:00.
