@@ -1,5 +1,28 @@
 # Playtest Iteration Log
 
+## Cycle 186 — 2026-12-04 — correct foot strafe and dynamic traffic contact
+
+- **Start SHA:** `068acff` (`master`, ten commits ahead of the recorded `origin/master`).
+- **Requirements:** P01, V02, U02. No acceptance status advances; traceability remains 47%.
+- **Findings:** The on-foot camera basis mapped A/left to screen-right, and the existing unit test encoded that reversed frame. Moving-car collision also stopped at a fixed 3.5 m center radius without checking visible footprints, orientation, scale or height, creating likely false barriers beside traffic or across an overpass.
+- **Changes:** Corrected camera-relative strafe vectors. Dynamic traffic contact now uses oriented car footprints derived from the rendered traffic scale and ignores pairs with no vertical overlap. Added a combined movement-to-arrow regression for all four cardinal camera headings and vehicle-contact regressions for clear parallel cars, real overlap and separated elevations. Added both rules to the world/map defect acceptance text.
+- **Validation:** `npm test` passes all 55 modules. Focused on-foot controls pass 4/4, map-render parity passes 13/13 and parked/dynamic vehicle collision passes 5/5. `node --check` passes for changed runtime/test modules. `npm run build` passes with 94 modules (1,115.93 kB JS / 321.51 kB gzip; existing Vite >500 kB advisory). The road-grade audit still reports all 217 centerlines and five bridge profiles within class limits, on land, with valid surfaces/endpoints. CRLF-aware diff check passes.
+- **Playwright/limits:** No live traversal or screenshot was run; the exact user-reported barrier and map sites remain unlocated. The prior disk-full automatic-review block remains, so visual acceptance and remote publication stay open.
+- **Parallel work:** Two GPT-6 Luna audit tasks reviewed map/city topology and traffic collision in parallel. A third Luna spawn was attempted but the platform failed to persist the agent relationship.
+- **Evidence:** `artifacts/playtests/cycle186/manifest.json`.
+- **Git:** Source/spec checkpoint `f0fda02` is committed locally. Not pushed under the existing automatic-review blocker; E02 stays open.
+
+## Cycle 185 — 2026-12-04 — match Port Azure tank collision to its cylinder
+
+- **Start SHA:** `e46d6fb` (`master`, nine commits ahead of the recorded `origin/master`).
+- **Requirements:** P01, V02, W06, T01, E01, E02. No acceptance status advances; traceability remains 47%.
+- **Finding:** Service tanks render as scaled cylinders, but runtime collision used square OBB footprints. Diagonal corners outside the tank shell still blocked on-foot players and cars.
+- **Changes:** Added a circular service-tank collision footprint. Walking uses circle-to-circle clearance; vehicles use circle-to-oriented-rectangle contact. The rendered tank body remains solid while its square-bound corners are passable.
+- **Validation:** Focused building-collision tests pass 20/20. Full `npm test` passes all 55 modules. `node --check` passes for `src/main.js`, `src/world/port-yard-details.mjs`, and `src/world/building-collision.mjs`. `npm run build` passes (93 modules; 1,114.54 kB JS / 321.08 kB gzip; the existing Vite >500 kB advisory remains). CRLF-aware `git diff --check` passes.
+- **Playwright/limits:** No browser action or screenshot was taken. The C: disk-space and automatic-review blocker remains. The user's exact barrier coordinates/routes are still unknown, so this fix has no live four-side traversal evidence.
+- **Evidence:** `artifacts/playtests/cycle185/manifest.json`.
+- **Git:** Local source checkpoint `068acff`; not pushed. The existing push review blocker remains active, and E02 stays open.
+
 ## Cycle 184 — 2026-12-04 — align Port Azure collision poses and preserve probe rotation
 
 - **Start SHA:** `1a9708f` (`master`, eight commits ahead of the recorded `origin/master`).
