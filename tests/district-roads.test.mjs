@@ -209,6 +209,34 @@ test('Neon Mile forms irregular blocks between its marquee curves', () => {
     'the reviewed commercial block should gain additional street-front lots');
 });
 
+test('Neon Mile central hub has a compact main junction with offsets for local streets', () => {
+  const center = [2000, 2000];
+  const hubRoads = ROAD_EDGES.filter(edge => edge.points.some(point =>
+    Math.hypot(point[0] - center[0], point[1] - center[1]) < 0.01));
+  assert.deepEqual(hubRoads.map(edge => edge.id).sort(), [
+    'downtown-neon-mile',
+    'local-neon-mile-arts-district-avenue',
+    'neon-mile-ocean-drive',
+  ].sort(), 'the core should have one three-leg junction without a duplicate corridor');
+  assert.ok(!ROAD_EDGES.some(edge => edge.id === 'local-downtown-neon-mile-connector'),
+    'the duplicate boulevard should not widen the Downtown-to-Neon Mile approach');
+
+  const theatre = ROAD_EDGES.find(edge => edge.id === 'local-neon-mile-theatre-boulevard');
+  const cinema = ROAD_EDGES.find(edge => edge.id === 'local-neon-mile-cinema-street');
+  const oceanDrive = ROAD_EDGES.find(edge => edge.id === 'neon-mile-ocean-drive');
+  const crescent = ROAD_EDGES.find(edge => edge.id === 'local-neon-mile-neon-crescent-east');
+  const artsAvenue = ROAD_EDGES.find(edge => edge.id === 'local-neon-mile-arts-district-avenue');
+  assert.ok(Math.hypot(theatre.points[0][0] - 1940, theatre.points[0][1] - 1950) < 0.01);
+  assert.ok(Math.hypot(cinema.points.at(-1)[0] - 1940, cinema.points.at(-1)[1] - 1950) < 0.01,
+    'Cinema Street should meet the theatre boulevard at an offset T-junction');
+  assert.ok(oceanDrive.points.some(([x, z]) =>
+    Math.hypot(x - crescent.points[0][0], z - crescent.points[0][1]) < 0.01),
+  'the eastern crescent should branch from the ocean route beyond the central hub and garden');
+  assert.ok(artsAvenue.points.some(([x, z]) =>
+    Math.hypot(crescent.points.at(-1)[0] - x, crescent.points.at(-1)[1] - z) < 0.01),
+  'the arts avenue should join the crescent at its southern neighborhood node');
+});
+
 test('Neon Mile connects Downtown to its expanded irregular waterfront frontage', () => {
   const names = [
     'midtown-market-avenue', 'arts-market-esplanade', 'west-market-street', 'arts-market-lane',
@@ -352,8 +380,12 @@ test('road checks use source-world yaw for the Neon Mile ramp parcel and preserv
   assert.ok(safeFrontage, 'the rotated Downtown control parcel should remain generated');
   assert.equal(parcelIntersectsRoads(safeFrontage), false,
     'a current rotated parcel with road clearance should stay clear');
-  const generatedRampParcel = BUILDING_PARCELS.find(parcel => parcel.id === neonRampParcel.id);
-  assert.ok(generatedRampParcel, 'the source-world clear Neon Mile parcel should remain generated');
+  const generatedRampParcel = BUILDING_PARCELS
+    .filter(parcel => parcel.id.includes('local-neon-mile-canal-side-drive-'))
+    .find(parcel => Math.hypot(parcel.center[0] - neonRampParcel.center[0],
+      parcel.center[1] - neonRampParcel.center[1]) < 25);
+  assert.ok(generatedRampParcel,
+    'the ramp-adjacent canal block should retain a generated frontage parcel after junction infill');
   assert.equal(parcelIntersectsRoads(generatedRampParcel, [eastsideRamp], 0), false,
     'the generated source-world footprint should clear the ramp');
 });

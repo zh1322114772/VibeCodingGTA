@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 167 — 2026-12-04 — remove the duplicated Neon Mile hub approach
+
+- **Start SHA:** `774189a39ad8fe6616f63bece381e68869601c44` (`master`).
+- **Requirements:** W03, A05, A13, A14, E01, E02.
+- **Findings:** Seven road centerlines converged at the Neon Mile hub, including a duplicate wide Downtown connector. The new High-quality hub capture still shows broad asphalt and open frontage, so the local topology issue was only one contributor to the visual gap.
+- **Changes:** Remove the duplicate Downtown-to-Neon connector; keep one three-leg main junction; move theatre/cinema and crescent connections to offset street nodes; add sidewalk continuity on the two shared urban trunks; cover the junction and ramp-adjacent parcels with regressions.
+- **Validation:** Focused road and apron tests pass; full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. The build emits 1,039.95 kB JS / 295.98 kB gzip with Vite's existing >500 kB advisory. Runtime console errors/warnings are 0/0. The shared graph has 235 edges / 222.6 km; runtime reports 4,470 building placements.
+- **Playtest:** One isolated 1920×1080 High-quality sunny 10:00 Neon Mile hub view at `[1000, -700]`. It still shows broad pavement and empty frontage; A05/A13 and W03 remain Partial. All Playwright tabs were closed.
+- **Progress:** No requirement statuses changed. The 63-row weighted trace remains 7 Pass, 45 Partial, 10 Not run, 1 Fail: 46.8%, rounded to 47%.
+- **Evidence:** `artifacts/playtests/cycle167/manifest.json`.
+
 ## Cycle 166 — 2026-12-04 — strengthen urban shell and residential frontage variation
 
 - **Start SHA:** `8281e2fb3d3901c643d143f5896220139ca2977b` (`master`).

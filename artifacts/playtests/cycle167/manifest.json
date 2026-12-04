@@ -1,0 +1,55 @@
+{
+  "cycle": 167,
+  "startSha": "774189a39ad8fe6616f63bece381e68869601c44",
+  "purpose": "Remove the duplicate Downtown–Neon Mile road approach and inspect the revised hub against the city-layout acceptance gate.",
+  "url": "http://127.0.0.1:4177/?debug=cycle167-infill-review",
+  "captureSettings": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "qualityPreset": "High",
+    "gameTime": "10:00",
+    "weather": "Sunny",
+    "worldSeed": 1313034049
+  },
+  "captures": [
+    {
+      "file": "neon-mile-hub.png",
+      "sha256": "2087d6332d09daf327233b24ec64f7e32e8a7611b2de1fd0578528961d9e6809",
+      "site": "Neon Mile central hub",
+      "positionXZ": [1000, -700],
+      "cameraYaw": 0,
+      "observation": "The main junction is reduced to three shared trunk legs with local joins offset. The view still has a broad asphalt foreground and large empty frontage; this local topology correction does not meet the visual infill gate."
+    }
+  ],
+  "runtime": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "browserTabs": "All review tabs were closed; no tabs remain open."
+  },
+  "validation": {
+    "focusedRoadTests": "passed: 21/21",
+    "focusedIntersectionApronTests": "passed: 3/3",
+    "npmTest": "passed",
+    "npmRunBuild": "passed; JavaScript bundle 1,039.95 kB (295.98 kB gzip); Vite reports its existing >500 kB advisory",
+    "nodeCheckMain": "passed",
+    "diffCheck": "passed with core.whitespace=cr-at-eol"
+  },
+  "changes": [
+    "Remove the redundant local Downtown-to-Neon Mile connector duplicating the authored arterial corridor.",
+    "Keep a compact three-leg main junction at the Neon Mile hub and move theatre/cinema and crescent joins to offset street nodes.",
+    "Carry sidewalks through the two shared urban trunk roads and add topology/apron regressions."
+  ],
+  "worldMetrics": {
+    "regions": 14,
+    "roadEdges": 235,
+    "roadLengthKm": 222.6,
+    "buildingPlacements": 4470
+  },
+  "limitations": [
+    "The capture still shows broad pavement and unprogrammed-looking open frontage. A05/A13 remain Partial.",
+    "The topology fix covers one Neon Mile junction; the full W03 network hierarchy and terrain fit remain Partial.",
+    "No full minimap-heading, city-wide building/map alignment, road-ground, collision traversal, or six-view infill survey was completed in this cycle."
+  ]
+}

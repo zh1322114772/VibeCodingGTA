@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createIntersectionAprons } from '../src/world/intersection-aprons.mjs';
-import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
-import { isWorldLand } from '../src/world/manifest.mjs';
+import { ROAD_EDGES, isWorldLand } from '../src/world/manifest.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 
 const crossRoads = [
@@ -34,7 +33,7 @@ test('crossings, bridges, and excluded roads do not create pedestrian aprons', (
 });
 
 test('urban district junctions receive deterministic corner paving on land', () => {
-  const neonRoads = DISTRICT_ROADS.filter(edge => edge.from === 'neon-mile');
+  const neonRoads = ROAD_EDGES.filter(edge => edge.from === 'neon-mile' || edge.to === 'neon-mile');
   const aprons = createIntersectionAprons(neonRoads, { roadHalfWidth, isLand: isWorldLand });
   assert.ok(aprons.length >= 40, 'Neon Mile should dress its shared street junctions');
   assert.ok(aprons.every(apron => apron.corners.every(point => isWorldLand(...point))));

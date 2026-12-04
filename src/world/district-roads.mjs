@@ -98,7 +98,6 @@ function downtownRoads() {
     curvedRoad('east-market-lane', region, [[1360,1130],[1510,1210],[1660,1200],[1760,1090],[1640,1010]], 6, 'street'),
     curvedRoad('arts-quarter-link', region, [[1210,1250],[1370,1320],[1500,1430]], 6, 'collector'),
     curvedRoad('southwest-esplanade', region, [[470,1450],[450,1320],[510,1270],[620,1380]], 5, 'street'),
-    curvedRoad('neon-mile-connector', region, [[1500,1430],[1660,1540],[1810,1700],[2000,2000]], 8, 'boulevard'),
     curvedRoad('bayview-market-link', region, [[510,1270],[640,1180],[780,1140],[890,1220]], 6, 'street'),
     curvedRoad('grand-theatre-avenue', region, [[950,830],[1040,760],[1180,690],[1270,850]], 6, 'collector'),
     curvedRoad('academy-street', region, [[700,760],[850,720],[1020,610]], 6, 'street'),
@@ -118,18 +117,18 @@ function neonMileRoads() {
   return [
     // Keep the theatre boulevard's signature sweep, but let it end at the
     // southern arts streets instead of closing a large ring around the core.
-    curvedRoad('theatre-boulevard', region, [[2000,2000],[1870,1890],[1740,1870],[1710,1970],[1690,2110],[1730,2250],[1810,2305],[1900,2320]], 7, 'boulevard'),
-    // The eastern crescent remains the district's one broad marquee curve;
-    // cross streets now cut through it and connect directly to the waterfront.
-    curvedRoad('neon-crescent-east', region, [[2000,2000],[2140,1900],[2300,1910],[2430,2030],[2480,2200],[2400,2350],[2220,2410],[2050,2280]], 7, 'collector'),
+    curvedRoad('theatre-boulevard', region, [[1940,1950],[1870,1890],[1740,1870],[1710,1970],[1690,2110],[1730,2250],[1810,2305],[1900,2320]], 7, 'boulevard'),
+    // Keep the marquee crescent, but branch it from the ocean route beyond
+    // Lantern Garden instead of stacking another approach on the city hub.
+    curvedRoad('neon-crescent-east', region, [[2300,2260],[2430,2030],[2480,2200],[2400,2350],[2220,2410],[2050,2280]], 7, 'collector'),
     curvedRoad('studio-row', region, [[1740,1870],[1810,1740],[1960,1695],[2110,1740],[2195,1825],[2300,1910]], 6, 'collector'),
     curvedRoad('music-quarter-loop', region, [[1730,2250],[1660,2400],[1775,2515],[1960,2605],[2140,2575],[2290,2470],[2220,2410]], 7, 'collector'),
     curvedRoad('night-market-link', region, [[1690,2110],[1730,2140],[1760,2205],[1715,2330],[1730,2250]], 6, 'street'),
     curvedRoad('canal-side-drive', region, [[2110,2140],[2190,2120],[2270,2150],[2390,2195],[2480,2200]], 6, 'street'),
     curvedRoad('grand-arcade', region, [[1900,2320],[1940,2370],[1930,2445],[2030,2530],[2140,2575]], 6, 'street'),
-    curvedRoad('arts-district-avenue', region, [[2000,2000],[2040,2140],[2050,2280],[1940,2440],[1850,2560],[1760,2540]], 7, 'boulevard'),
+    curvedRoad('arts-district-avenue', region, [[2000,2000],[1980,2080],[2040,2140],[2050,2280],[1940,2440],[1850,2560],[1760,2540]], 7, 'boulevard'),
     curvedRoad('harbor-approach-east', region, [[2430,2030],[2580,1970],[2720,2030],[2810,2170],[2790,2320],[2680,2440],[2480,2400],[2400,2350]], 7, 'collector'),
-    curvedRoad('cinema-street', region, [[1950,1680],[1955,1760],[1945,1840],[1970,1920],[2000,2000]], 6, 'street'),
+    curvedRoad('cinema-street', region, [[1950,1680],[1955,1760],[1945,1840],[1970,1920],[1940,1950]], 6, 'street'),
     curvedRoad('night-market-boulevard', region, [[1730,2250],[1900,2190],[2110,2140],[2270,2150]], 6, 'collector'),
     curvedRoad('eastside-ramp', region, [[2300,1910],[2260,2070],[2270,2150]], 6, 'street'),
     curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2430,2030]], 6, 'street'),
