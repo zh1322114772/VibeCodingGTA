@@ -85,6 +85,8 @@ export const VEHICLE_MESH_PROFILES = Object.freeze({
 export const VEHICLE_WHEEL_RADIAL_SEGMENTS = 48;
 export const VEHICLE_WHEEL_RADIUS_METERS = .315;
 export const VEHICLE_WHEEL_CENTER_Y_METERS = VEHICLE_WHEEL_RADIUS_METERS;
+export const VEHICLE_BODY_BEVEL_SIZE = .035;
+export const VEHICLE_BODY_BEVEL_THICKNESS = .028;
 
 export function getVehicleMeshProfile(id) {
   return VEHICLE_MESH_PROFILES[id] ?? VEHICLE_MESH_PROFILES.sedan;

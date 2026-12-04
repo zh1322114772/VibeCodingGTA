@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { VEHICLE_CLASSES, getVehicleClass } from './vehicle-classes.mjs';
 import { getVehicleBodyStyle } from './vehicle-body-styles.mjs';
-import { getVehicleMeshProfile } from './vehicle-mesh-profiles.mjs';
+import {
+  getVehicleMeshProfile,
+  VEHICLE_BODY_BEVEL_SIZE,
+  VEHICLE_BODY_BEVEL_THICKNESS,
+} from './vehicle-mesh-profiles.mjs';
 
 function vehicleProfileGeometry(points, width) {
   const shape = new THREE.Shape();
@@ -12,7 +16,8 @@ function vehicleProfileGeometry(points, width) {
   }
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: width, bevelEnabled: true, bevelSegments: 3,
-    steps: 1, bevelSize: .035, bevelThickness: .028, curveSegments: 4,
+    steps: 1, bevelSize: VEHICLE_BODY_BEVEL_SIZE,
+    bevelThickness: VEHICLE_BODY_BEVEL_THICKNESS, curveSegments: 4,
   });
   geometry.rotateY(Math.PI / 2);
   geometry.translate(-width / 2, 0, 0);

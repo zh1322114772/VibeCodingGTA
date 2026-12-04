@@ -12,14 +12,14 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | B02 | Existing seven missions, old controls, car, plane, boat, camera, atlas and touch features remain functional. |
 | W01 | Manifest measures 10x10 km envelope and >=60 km² traversable land, with documented sampling. |
 | W02 | >=12 km² urban/suburban area; 14 distinct regions actually accessible. |
-| W03 | >=180 km unique connected road centerlines; graph reachability among every major region; verify a visible hierarchy of limited-access highway/ring and ramps, arterials/main streets, collectors/local streets, rural/farm roads and mountain routes, with class-specific widths and speeds and road geometry that follows the terrain. |
+| W03 | >=180 km unique connected road centerlines; graph reachability among every major region; verify a visible hierarchy of limited-access highway/ring and ramps, arterials/main streets, collectors/local streets, rural/farm roads and mountain routes, with class-specific widths and speeds and road geometry that follows the terrain. Review and capture at least one connected drive spanning each road class and its land-use transition; counts, class labels, or repeated loop templates alone do not pass the visual hierarchy gate. |
 | W04 | Drive normal spawn to opposite side using actual input; record distance/time and region transitions. |
 | W05 | Fly across entire map and back; terrain and skyline remain visible without major holes. |
-| W06 | At least 3,000 valid building footprints and 60 named destinations; test rotated footprints against actual nearby road widths, sidewalks and setbacks, with no building or its collision volume in a drivable carriageway. Compare sampled parcels in-game against both map views. |
+| W06 | At least 3,000 valid building footprints and 60 named destinations; test rotated footprints against actual nearby road widths, sidewalks and setbacks, with no building or its collision volume in a drivable carriageway. Compare sampled parcels in-game against both map views at the sites and tolerance defined in 02-world-and-art.md; verify roads and buildings are grounded and no unprogrammed gap is mistaken for a completed city block. |
 | W07 | >=25 landmarks and >=10 accessible interiors; visit all interiors and sample landmarks. |
 | W08 | Cross all major bridges, both tunnels, 4 interchanges, and test terrain slopes/shorelines. |
 | W09 | Cross >=20 chunk seams at speed, reverse, return and verify deterministic placement/collision. |
-| W10 | Sample >=100 points across non-bridge road surfaces and rendered terrain, including slopes and coast transitions; road-to-ground separation stays <=0.08 m with no systematic floating, holes or water intersections. |
+| W10 | Sample >=100 points across non-bridge road surfaces and rendered terrain, including slopes and coast transitions; road-to-ground separation stays <=0.08 m with no systematic floating, holes or water intersections. Inspect representative road surfaces and shoulders in-game; model-only height samples do not close visible grounding defects. |
 | A01 | >=35k trees, 12 archetypes, 4 variants each; check seed and placement validity. |
 | A02 | >=60k shrubs and >=180k flower/grass clusters; inspect 20 sampled sites at ground level. |
 | A03 | No systematic plants on roads, runways, water or indoors; validate exclusion masks. |
@@ -35,14 +35,14 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | A13 | In Downtown and Neon Mile, inspect a 100 m commercial street from six eye-level views at 1920×1080 and High quality; no unprogrammed contiguous turf or pavement gap exceeds 100 m², and larger open areas read as deliberately designed public or service space. |
 | A14 | Neon Mile has at least eight deterministic, sidewalk-lined curved/angled links into its established street loops; they join the shared graph and generate at least 45 road-front parcels on the 20 m frontage rhythm. Inspect the atlas and street views to confirm varied block faces rather than dominant concentric loops. |
 | A15 | With isolated empty save storage at 1920×1080 and High quality, start on a clear developed urban frontage with road-facing buildings visible and the starter vehicle reachable. Use actual input to enter and exit; verify the sidewalk exit is safe. No open-field start. |
-| P01 | Walk, run, sprint, jump and land with grounded collision; animation transitions smooth. Walk through sampled clear streets, door approaches and intended gaps to confirm no invisible barriers; confirm visible walls and props block at their displayed geometry. |
+| P01 | Walk, run, sprint, jump and land with grounded collision; animation transitions smooth. Walk through sampled clear streets, door approaches and intended gaps to confirm no invisible barriers; confirm visible walls and props block at their displayed geometry. At every reproduced user-reported barrier, test approach from four sides with live input and inspect its visible/collision alignment. |
 | P02 | Camera orbits, avoids walls, toggles views, and remains stable on slopes. |
 | P03 | Blur/menu releases controls; no stuck movement or scrolling. |
 | P04 | Safe recovery from stuck terrain and water; valid entry/exit positions. |
 | P05 | Mobile portrait and landscape controls usable; HUD not clipped. |
 | P06 | Walk/run/sprint reach 4/6.5/9 m/s; WASD and arrow left/right match camera-screen directions at four cardinal headings; movement reaches target speed promptly and releases cleanly. |
 | V01 | Six road vehicle classes with distinct, recognizable body/cabin geometry and measured handling. Player, traffic and parked models retain class proportions; all four tires are grounded circles with >=32 radial segments and visible rims. Review glass, lamps, wheel openings, road clearance and house collisions at 1920x1080, High quality. |
-| V02 | Drive, reverse, brake, steer and drift without tunneling or uncontrolled spin. Drive across sampled roads and past rotated parcel corners; verify collision matches visible buildings and no empty road is blocked by oversized or offset bounds. |
+| V02 | Drive, reverse, brake, steer and drift without tunneling or uncontrolled spin. Drive across sampled roads and past rotated parcel corners; verify collision matches visible buildings and no empty road is blocked by oversized or offset bounds. Repeat the four-side live-input barrier check in a car at reproduced locations. |
 | V03 | Enter/exit parked and stopped vehicles; collision and condition persist. |
 | V04 | Headlights, brake lights, wheel rotation, horn and audio reflect state. |
 | V05 | Aircraft takes off, climbs, glides, clears obstacles and lands via normal input. |
@@ -61,7 +61,7 @@ Use Pass / Partial / Fail / Blocked / Not run. Each result must include evidence
 | G05 | Currency, service, health recovery and shops behave consistently. |
 | G06 | 25 discoverables and 3 repeatable challenges accessible. |
 | U01 | HUD displays actual player and mission state; contextual controls correct. |
-| U02 | Atlas pan/zoom, waypoint, GPS route and reroute correspond to the shared road graph. At known locations, verify local radar and full atlas show roads and rotated building footprints aligned with the rendered world; verify the player arrow points in the right direction at four cardinal headings on foot and in a vehicle. |
+| U02 | Atlas pan/zoom, waypoint, GPS route and reroute correspond to the shared road graph. At four or more known locations, verify local radar and full atlas show roads and rotated building-footprint corners within one displayed map pixel of the rendered world; include an angled street, a legacy-to-regional boundary and a rural/terrain road. Verify the player arrow points along actual travel at four cardinal headings on foot and in a vehicle, and that camera-relative left/right input is correct at each heading. Record coordinates, zoom, heading and screenshots. |
 | U03 | Reload restores safe position, mission, currency, discoveries and settings. |
 | U04 | Corrupt save handling, pause, new game confirmation, audio and quality settings. |
 | T01 | Unit tests cover seeded generation, graph, collision, mission state, save migration. |

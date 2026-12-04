@@ -60,7 +60,7 @@ test('pedestrian sidewalks are authored only on the urban district streets that 
   }
 });
 
-test('Golden Valley uses winding field loops and branching lanes instead of a rectangular farm grid', () => {
+test('Golden Valley uses winding field spines and branching lanes instead of a rectangular farm grid', () => {
   const roads = DISTRICT_ROADS.filter(edge => edge.from === 'golden-valley');
   const directions = new Set();
   let nearAxisSegments = 0;
@@ -78,6 +78,23 @@ test('Golden Valley uses winding field loops and branching lanes instead of a re
   assert.ok(roads.length >= 40, 'farm roads should make a connected field network');
   assert.ok(directions.size >= 12, 'the layout should bend through a broad range of directions');
   assert.ok(nearAxisSegments / segmentCount < 0.42, 'farm roads should not be dominated by straight grid lines');
+});
+
+test('Golden Valley field lanes form a deterministic open branch network', () => {
+  const roads = DISTRICT_ROADS.filter(edge => edge.from === 'golden-valley');
+  const spines = roads.filter(edge => /farmstead-loop|orchard-loop-west|irrigation-loop-north|harvest-loop-south|outer-field-lane/.test(edge.id));
+  const branches = roads.filter(edge => edge.id.includes('field-lane-'));
+  assert.equal(roads.length, 41, 'the authored farm road inventory stays stable');
+  assert.equal(spines.length, 5);
+  assert.equal(branches.length, 36);
+  assert.ok(roads.every(edge => edge.points[0][0] !== edge.points.at(-1)[0]
+    || edge.points[0][1] !== edge.points.at(-1)[1]), 'field roads remain open-ended instead of forming concentric loops');
+  assert.deepEqual(spines[0].points, [[-3000,-400],[-2780,-360],[-2550,-270],[-2320,-320],[-2080,-500],[-1840,-450]],
+    'the main farm access spine keeps its authored drainage route');
+  for (const branch of branches) {
+    assert.ok(spines.some(spine => distanceToRoad(branch.points[0], spine.points) < 0.1),
+      `${branch.id} begins at a named field spine junction`);
+  }
 });
 
 test('Palm Heights uses irregular hillside streets instead of concentric contour rings', () => {

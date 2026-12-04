@@ -1,0 +1,73 @@
+{
+  "cycle": 171,
+  "date": "2026-12-04",
+  "baseSha": "fab638b2ab741c97c9d8bc8f0b6f9095632431af",
+  "validationRevision": "Cycle 171 working tree based on baseSha; checkpoint SHA recorded in progress and iteration log after commit",
+  "requirements": ["P01", "V02", "W03", "W06", "A05", "A13", "U02"],
+  "liveReviews": [
+    {
+      "area": "Neon Mile minimap arrow",
+      "context": "isolated cycle171-map",
+      "viewport": [1920, 1080],
+      "worldPosition": [871.115, -755.529],
+      "input": "W held 400 ms, with camera yaw sampled at 0, pi/2, pi, and -pi/2",
+      "observations": [
+        { "cameraYaw": 0, "delta": [0, 1.10259], "arrowRotation": 3.14159, "aligned": true },
+        { "cameraYaw": 1.5708, "delta": [1.47608, 0], "arrowRotation": 1.5708, "aligned": true },
+        { "cameraYaw": 3.14159, "delta": [0, -1.50388], "arrowRotation": 0, "aligned": true },
+        { "cameraYaw": -1.5708, "delta": [-1.26209, 0], "arrowRotation": -1.5708, "aligned": true }
+      ],
+      "consoleErrors": 0,
+      "consoleWarnings": 1,
+      "warningNote": "Canvas2D getImageData readback performance warning caused by repeated pixel reads in the diagnostic; not a game runtime warning from normal play.",
+      "screenshots": [
+        { "file": "neon-mile-street.png", "sha256": "dc960f5830b436848ed2fac5a168d67e60faf1715dfab1ad0fe626ea6a300060" },
+        { "file": "regional-atlas.png", "sha256": "c83bfd60442f7225ef821404c3f92aa6abfdbf433b5aca1cbca15c79de5da68a" }
+      ]
+    },
+    {
+      "area": "Downtown coordinates and visual spot check",
+      "viewport": [1920, 1080],
+      "setup": "Diagnostic teleports only; no live walking or driving barrier test.",
+      "samples": [
+        { "position": [0, 0], "hud": [0, 0], "location": "PALM AVENUE", "playerY": 0, "observation": "Broad dark paved foreground and a small raised rectangular slab/island." },
+        { "position": [24, 18], "hud": [24, 18], "location": "PALM AVENUE", "playerY": 0, "observation": "Nearby apartment blocks, sidewalks, curved and cross streets, planted verge, poles and NPCs; player appears grounded." }
+      ],
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "screenshots": [
+        { "file": "downtown-0-0.png", "sha256": "f928dca5b4e9b3fed47f66a6955d9291492aa1fa631a7e976a201536cb9787e4" },
+        { "file": "downtown-24-18.png", "sha256": "ddcd7f00df598dd66b92f168e8a8c698258aebebfff3079246cda089362a9f6b" }
+      ]
+    }
+  ],
+  "changes": [
+    "Runtime building collision now uses attached visible detached-house components instead of the aggregate AABB, preserving each component's vertical extent.",
+    "Parked-vehicle collision bounds include the same bevel allowance as the rendered body profiles.",
+    "Golden Valley's five nested field loops were replaced by five open spines and 36 deterministic branches joined to the network.",
+    "Acceptance specs add multi-site map tolerances, four-heading input checks, four-side live barrier reviews, road-class drives, and parallel GPT-6 Luna delegation using practical available slots."
+  ],
+  "validation": {
+    "npmTest": "pass; exit code 0",
+    "npmRunBuild": "pass; 88 modules; 1053.54 kB JS / 300.38 kB gzip; existing Vite >500 kB advisory",
+    "syntax": "pass: src/main.js, src/world/building-collision.mjs, src/world/district-roads.mjs",
+    "gitDiffCheck": "pass with Git line-ending notices only"
+  },
+  "remaining": [
+    "The user did not supply exact coordinates/routes for the reported invisible barriers or buildings in road space; reproduce those sites with live walking and driving inputs.",
+    "Verify local radar and atlas road/building alignment at four or more known locations within one displayed map pixel, including a boundary and rural/terrain sites.",
+    "Golden Valley was reshaped, but the atlas still shows loop-heavy road formations elsewhere; connected drives and visible land-use transitions by road class remain open.",
+    "Complete road grounding, road intrusion, empty-lot composition and high-quality frontage reviews; the Downtown pavement slab and broad open spaces need design review."
+  ],
+  "requirementTraceability": {
+    "pass": 7,
+    "partial": 45,
+    "notRun": 10,
+    "fail": 1,
+    "total": 63,
+    "percent": 47,
+    "statusesAdvanced": false,
+    "benchmark100PointScore": "not scored"
+  },
+  "reviewBrowserClosed": true
+}

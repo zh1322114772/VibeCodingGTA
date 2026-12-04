@@ -4,6 +4,25 @@ const WALK_STEP_HEIGHT_METERS = 0.3;
 
 // Match generated parcel collision volumes to the building footprints shown by the renderer.
 export function buildingCollisionVolumes(building) {
+  // Legacy city bounds retain an aggregate AABB for broadphase/map queries,
+  // but may also carry the visible component footprints used by the renderer.
+  // Runtime collision must use those components instead of blocking the gaps
+  // between them with the aggregate rectangle.
+  if (Array.isArray(building.mapFootprints) && building.mapFootprints.length) {
+    const footprints = building.mapFootprints
+      .filter(footprint => footprint
+        && [footprint.x, footprint.z, footprint.width, footprint.depth].every(Number.isFinite)
+        && footprint.width > 0 && footprint.depth > 0)
+      .map(footprint => ({
+        x: footprint.x, z: footprint.z,
+        w: footprint.width, d: footprint.depth,
+        y: Number.isFinite(footprint.y) ? footprint.y : building.y,
+        h: Number.isFinite(footprint.h) ? footprint.h : building.h,
+        rotation: Number.isFinite(footprint.rotation) ? footprint.rotation : 0,
+      }));
+    if (footprints.length) return footprints;
+  }
+
   if (building.kit === 'detached-house' && building.id?.startsWith('parcel-v2-')) {
     const layout = residentialHouseLayout(building);
     const cos = Math.cos(building.rotation), sin = Math.sin(building.rotation);

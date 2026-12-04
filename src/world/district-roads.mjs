@@ -231,43 +231,53 @@ function palmHeightsRoads() {
 function goldenValleyRoads() {
   const region = 'golden-valley';
   const center = [-3000, -400];
-  const rings = [
-    ellipseRoad('farmstead-loop', region, [-3000, -400], 210, 145,
-      { segments: 36, phase: 0.24, roughness: 0.13, eccentricity: 0.12 }),
-    ellipseRoad('orchard-loop-west', region, [-3060, -410], 450, 300,
-      { segments: 40, phase: 0.88, roughness: 0.12, eccentricity: 0.13 }),
-    ellipseRoad('irrigation-loop-north', region, [-2970, -330], 700, 465,
-      { segments: 44, phase: 1.57, roughness: 0.11, eccentricity: 0.14 }),
-    ellipseRoad('harvest-loop-south', region, [-3100, -470], 930, 610,
-      { segments: 48, phase: 2.21, roughness: 0.105, eccentricity: 0.15 }),
-    ellipseRoad('outer-field-lane', region, [-2960, -335], 1160, 760,
-      { segments: 52, phase: 2.83, roughness: 0.095, eccentricity: 0.16 }),
+  // Field access follows two broad drainage swales. Short farm lanes branch
+  // off those spines toward orchard and farmstead plots instead of circling
+  // the district in nested loops.
+  const spines = [
+    { id: 'farmstead-loop', points: [center, [-2780, -360], [-2550, -270], [-2320, -320], [-2080, -500], [-1840, -450]] },
+    { id: 'orchard-loop-west', points: [center, [-3070.823, -234.815], [-3018.908, -204.815], [-2914.938396, -144.815187], [-2810.969, -84.815], [-2759.992, -54.815], [-2700, 100], [-2900, 300], [-3200, 230], [-3560, 110], [-3830, 40]] },
+    { id: 'irrigation-loop-north', points: [center, [-3150, -600], [-3300, -820], [-3560, -910], [-3850, -850]] },
+    { id: 'harvest-loop-south', points: [[-2550, -270], [-2450, -30], [-2260, 160], [-2050, 230], [-1820, 150]] },
+    { id: 'outer-field-lane', points: [[-3180, -230], [-3000, 10], [-2820, 210], [-2560, 300], [-2443.203176, 422.897089], [-2400, 580], [-2250, 650]] },
   ];
-  const roads = [...rings];
-  const spokeCount = 8;
-  const wrap = (index, segmentCount) => (index % segmentCount + segmentCount) % segmentCount;
-
-  for (let spoke = 0; spoke < spokeCount; spoke += 1) {
-    const angle = Math.PI * 2 * spoke / spokeCount + (spoke % 2 ? 0.06 : -0.035);
-    const firstRingSegments = rings[0].points.length - 1;
-    const firstPoint = rings[0].points[wrap(Math.round(angle / (Math.PI * 2) * firstRingSegments), firstRingSegments)];
-    roads.push(road(`farmstead-approach-${String(spoke + 1).padStart(2, '0')}`, region, [center, firstPoint]));
-
-    for (let ringIndex = 0; ringIndex < rings.length - 1; ringIndex += 1) {
-      const from = rings[ringIndex], to = rings[ringIndex + 1];
-      const fromSegments = from.points.length - 1, toSegments = to.points.length - 1;
-      const phase = angle + ringIndex * 0.085;
-      const drift = [0.13, -0.09, 0.17, -0.12, 0.08, -0.16, 0.1, -0.06][spoke];
-      const fromPoint = from.points[wrap(Math.round(phase / (Math.PI * 2) * fromSegments), fromSegments)];
-      const toPoint = to.points[wrap(Math.round((phase + drift) / (Math.PI * 2) * toSegments), toSegments)];
-      const dx = toPoint[0] - fromPoint[0], dz = toPoint[1] - fromPoint[1];
-      const bend = (spoke % 2 ? -1 : 1) * (34 + ringIndex * 9);
-      const middle = [(fromPoint[0] + toPoint[0]) / 2 - dz / Math.hypot(dx, dz) * bend,
-        (fromPoint[1] + toPoint[1]) / 2 + dx / Math.hypot(dx, dz) * bend];
-      roads.push(road(`orchard-connector-${ringIndex + 1}-${String(spoke + 1).padStart(2, '0')}`,
-        region, [fromPoint, middle, toPoint]));
+  const roads = spines.map(({ id, points }) => road(id, region, points));
+  const branches = [
+    [[-2780,-360],[-2730,-520],[-2590,-660]], [[-2550,-270],[-2390,-440],[-2220,-540]],
+    [[-2320,-320],[-2200,-180],[-2040,-120]], [[-2080,-500],[-1940,-670],[-1760,-700]],
+    [[-3180,-230],[-3370,-350],[-3580,-310]], [[-3320,20],[-3450,250],[-3650,340]],
+    [[-3560,110],[-3760,220],[-3980,200]], [[-3830,40],[-4030,-80],[-4160,-250]],
+    [[-3150,-600],[-2980,-780],[-2790,-850]], [[-3300,-820],[-3240,-1040],[-3060,-1170]],
+    [[-3560,-910],[-3740,-1050],[-3960,-1060]], [[-3850,-850],[-4060,-720],[-4230,-760]],
+    [[-2450,-30],[-2570,100],[-2700,160]], [[-2260,160],[-2310,380],[-2460,510]],
+    [[-2050,230],[-1920,420],[-1730,480]], [[-1820,150],[-1660,10],[-1480,-20]],
+    [[-3000,10],[-3150,180],[-3350,260]], [[-2820,210],[-2910,410],[-3080,540]],
+    [[-2560,300],[-2510,500],[-2350,640]], [[-2280,280],[-2130,430],[-1950,480]],
+    [[-2730,-520],[-2800,-690],[-2890,-800]], [[-2390,-440],[-2310,-620],[-2150,-720]],
+    [[-2200,-180],[-2090,-330],[-1930,-360]], [[-1940,-670],[-1810,-850],[-1610,-880]],
+    [[-3370,-350],[-3500,-500],[-3700,-550]], [[-3450,250],[-3410,450],[-3260,570]],
+    [[-3760,220],[-3920,400],[-4130,420]], [[-4030,-80],[-4220,20],[-4380,-50]],
+    [[-2980,-780],[-2800,-990],[-2610,-1010]], [[-3240,-1040],[-3180,-1230],[-3010,-1320]],
+    [[-3740,-1050],[-3890,-1240],[-4110,-1290]], [[-4060,-720],[-4230,-590],[-4390,-610]],
+    [[-2080,-500],[-1970,-300],[-1810,-220]], [[-3830,40],[-4020,300],[-4250,330]],
+    [[-3850,-850],[-3970,-970],[-4180,-960]], [[-2280,280],[-2200,80],[-2030,-20]],
+  ];
+  const joinToSpine = point => {
+    let nearest = null;
+    for (const spine of spines) {
+      for (let index = 1; index < spine.points.length; index += 1) {
+        const [ax, az] = spine.points[index - 1], [bx, bz] = spine.points[index];
+        const dx = bx - ax, dz = bz - az;
+        const t = Math.max(0, Math.min(1, ((point[0] - ax) * dx + (point[1] - az) * dz) / (dx * dx + dz * dz)));
+        const projected = [ax + dx * t, az + dz * t];
+        const distance = Math.hypot(point[0] - projected[0], point[1] - projected[1]);
+        if (!nearest || distance < nearest.distance) nearest = { point: projected, distance };
+      }
     }
-  }
+    return nearest.point;
+  };
+  branches.forEach(([start, ...rest], index) => roads.push(road(
+    `field-lane-${String(index + 1).padStart(2, '0')}`, region, [joinToSpine(start), ...rest])));
   return roads;
 }
 

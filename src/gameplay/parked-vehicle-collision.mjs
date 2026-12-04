@@ -1,6 +1,11 @@
 import { blocksVehicle, blocksWalking } from '../world/building-collision.mjs';
 import { getVehicleBodyStyle } from './vehicle-body-styles.mjs';
 import { getVehicleClass } from './vehicle-classes.mjs';
+import {
+  getVehicleMeshProfile,
+  VEHICLE_BODY_BEVEL_SIZE,
+  VEHICLE_BODY_BEVEL_THICKNESS,
+} from './vehicle-mesh-profiles.mjs';
 
 const COLLISION_MARGIN_METERS = 0.06;
 
@@ -13,6 +18,7 @@ export function parkedVehicleFootprintParts(site) {
 
   const vehicle = getVehicleClass(site.classId);
   const style = getVehicleBodyStyle(vehicle.id);
+  const meshProfile = getVehicleMeshProfile(vehicle.id);
   const { widthScale: w, heightScale: h, lengthScale: l } = vehicle;
   const parts = [];
   const add = (name, x, y, z, width, height, depth) => {
@@ -22,9 +28,18 @@ export function parkedVehicleFootprintParts(site) {
     parts.push({ name, x, y, z, width, height, depth });
   };
 
-  add('body', 0, style.bodyY * h, 0, style.body[0] * w, style.body[1] * h, style.body[2] * l);
-  add('cabin', 0, style.cabinY * h, style.cabinZ * l,
-    style.cabin[0] * w, style.cabin[1] * h, style.cabin[2] * l);
+  const addProfile = (name, points, width) => {
+    const minY = Math.min(...points.map(([, y]) => y));
+    const maxY = Math.max(...points.map(([, y]) => y));
+    const minZ = Math.min(...points.map(([z]) => z));
+    const maxZ = Math.max(...points.map(([z]) => z));
+    add(name, 0, (minY + maxY) * h / 2, (minZ + maxZ) * l / 2,
+      (width + VEHICLE_BODY_BEVEL_THICKNESS * 2) * w,
+      (maxY - minY + VEHICLE_BODY_BEVEL_SIZE * 2) * h,
+      (maxZ - minZ + VEHICLE_BODY_BEVEL_SIZE * 2) * l);
+  };
+  addProfile('body-profile', meshProfile.body, style.body[0]);
+  addProfile('cabin-profile', meshProfile.cabin, style.cabin[0]);
   add('windscreen', 0, style.glassY * h,
     (style.cabinZ - style.cabin[2] / 2 - 0.035) * l,
     style.cabin[0] * 0.82 * w, style.glass[1] * 0.72 * h, 0.06 * l);

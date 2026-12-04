@@ -115,6 +115,39 @@ test('other building collision retains its existing axis-aligned behavior', () =
   assert.equal(blocksWalking(b, 5.4, 0, .3), false);
 });
 
+test('runtime collision uses attached visible footprints and leaves aggregate gaps clear', () => {
+  const building = {
+    id: 'legacy-house-with-visible-parts', x: 0, z: 0, w: 20, d: 20, y: 0, h: 8,
+    mapFootprints: [
+      { x: -6, z: 0, width: 4, depth: 8, rotation: 0 },
+      { x: 6, z: 0, width: 4, depth: 8, rotation: 0 },
+    ],
+  };
+  const actor = { y: 0, height: 1.8 };
+
+  assert.equal(blocksWalking(building, -6, 0, .48, actor), true,
+    'a visible building component blocks the player');
+  assert.equal(blocksWalking(building, 0, 0, .48, actor), false,
+    'the gap between visible components remains walkable despite the aggregate AABB');
+
+  const sedan = { widthScale: 1, lengthScale: 1 };
+  assert.equal(blocksVehicle(building, -6, 0, sedan, 0, .2, actor), true,
+    'a visible building component blocks the vehicle');
+  assert.equal(blocksVehicle(building, 0, 0, sedan, 0, .2, actor), false,
+    'the vehicle can pass through the gap between visible components');
+});
+
+test('attached low component retains its vertical clearance', () => {
+  const building = {
+    id: 'legacy-house-with-low-porch', x: 0, z: 0, w: 20, d: 20, y: 0, h: 8,
+    mapFootprints: [{ x: 0, z: 0, width: 4, depth: 2, y: 0, h: 1, rotation: 0 }],
+  };
+
+  assert.equal(blocksWalking(building, 0, 0, .1, { y: 2, height: 1.8 }), false,
+    'the shallow porch footprint must not inherit the parent building height');
+  assert.deepEqual(buildingCollisionVolumes(building).map(({ y, h }) => ({ y, h })), [{ y: 0, h: 1 }]);
+});
+
 test('walking radius follows a round actor footprint around building corners', () => {
   const b = { id: 'legacy-corner', x: 0, z: 0, w: 10, d: 10 };
 

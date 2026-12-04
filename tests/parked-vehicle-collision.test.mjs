@@ -7,6 +7,9 @@ import {
   parkedVehicleFootprintParts,
 } from '../src/gameplay/parked-vehicle-collision.mjs';
 import { VEHICLE_CLASSES, getVehicleClass } from '../src/gameplay/vehicle-classes.mjs';
+import { getVehicleMeshProfile } from '../src/gameplay/vehicle-mesh-profiles.mjs';
+import { getVehicleBodyStyle } from '../src/gameplay/vehicle-body-styles.mjs';
+import { VEHICLE_BODY_BEVEL_SIZE, VEHICLE_BODY_BEVEL_THICKNESS } from '../src/gameplay/vehicle-mesh-profiles.mjs';
 
 function volumeCenterInVehicleLocalSpace(site, volume) {
   const dx = volume.x - site.x, dz = volume.z - site.z;
@@ -24,7 +27,26 @@ test('parked-car OBB contains every rendered class body, window, accessory, and 
 
     assert.equal(volume.rotation, yaw);
     assert.ok(volume.width > 0 && volume.depth > 0);
-    for (const part of parkedVehicleFootprintParts(site)) {
+    const parts = parkedVehicleFootprintParts(site);
+    const profile = getVehicleMeshProfile(vehicle.id);
+    const style = getVehicleBodyStyle(vehicle.id);
+    for (const [name, points, width] of [
+      ['body-profile', profile.body, style.body[0]],
+      ['cabin-profile', profile.cabin, style.cabin[0]],
+    ]) {
+      const part = parts.find(candidate => candidate.name === name);
+      assert.ok(part, `${vehicle.id} has a ${name} footprint`);
+      const minY = Math.min(...points.map(([, y]) => y));
+      const maxY = Math.max(...points.map(([, y]) => y));
+      const minZ = Math.min(...points.map(([z]) => z));
+      const maxZ = Math.max(...points.map(([z]) => z));
+      assert.ok(part.width / 2 >= (width / 2 + VEHICLE_BODY_BEVEL_THICKNESS) * vehicle.widthScale);
+      assert.ok(part.y - part.height / 2 <= (minY - VEHICLE_BODY_BEVEL_SIZE) * vehicle.heightScale + 1e-9);
+      assert.ok(part.y + part.height / 2 >= (maxY + VEHICLE_BODY_BEVEL_SIZE) * vehicle.heightScale - 1e-9);
+      assert.ok(part.z - part.depth / 2 <= (minZ - VEHICLE_BODY_BEVEL_SIZE) * vehicle.lengthScale + 1e-9);
+      assert.ok(part.z + part.depth / 2 >= (maxZ + VEHICLE_BODY_BEVEL_SIZE) * vehicle.lengthScale - 1e-9);
+    }
+    for (const part of parts) {
       assert.ok(Math.abs(part.x - center.x) + part.width / 2 <= volume.width / 2 + 1e-9,
         `${vehicle.id} ${part.name} extends beyond the parked OBB width`);
       assert.ok(Math.abs(part.z - center.z) + part.depth / 2 <= volume.depth / 2 + 1e-9,
