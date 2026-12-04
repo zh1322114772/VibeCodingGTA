@@ -224,6 +224,41 @@ function makeRecord(face, kind, center, widthM, depthM, heightM, rotation, seed,
   };
 }
 
+/** Convert a planned Port Azure X/Z angle to its Three.js scene yaw. */
+export function portYardSceneYaw(worldYaw) {
+  if (!Number.isFinite(worldYaw)) throw new RangeError('Port yard scene yaw must be finite');
+  // For these centered rectangular plans, reflecting scene Z reverses the
+  // source footprint orientation and Three.js's local-Z convention reverses
+  // it once more. The numeric yaw therefore stays the same for rendering.
+  return worldYaw;
+}
+
+/** Build the legacy-scene collision bounds for a rendered yard feature. */
+export function portYardCollisionBounds(feature, { x, z, y = 0 } = {}) {
+  if (!feature || !feature.id || !feature.kind
+      || ![x, z, y, feature.rotation, feature.widthM, feature.depthM, feature.heightM].every(Number.isFinite)
+      || feature.widthM <= 0 || feature.depthM <= 0 || feature.heightM < 0) {
+    throw new RangeError('Port yard collision bounds need a feature and finite scene coordinates');
+  }
+
+  const rotation = portYardSceneYaw(feature.rotation);
+  const cosine = Math.abs(Math.cos(rotation)), sine = Math.abs(Math.sin(rotation));
+  return {
+    id: feature.id,
+    kit: 'port-yard-detail',
+    kind: feature.kind,
+    hub: 'port-azure',
+    x, z,
+    w: feature.widthM * cosine + feature.depthM * sine,
+    d: feature.widthM * sine + feature.depthM * cosine,
+    width: feature.widthM,
+    depth: feature.depthM,
+    h: feature.heightM,
+    y,
+    rotation,
+  };
+}
+
 function placeSpecials(face, grid, angle, roads, parcels, lanes, containerRecords, groundHeightAt) {
   if (face.area < 5_000) return [];
   const wanted = face.area >= 20_000 ? 3 : face.area >= 12_000 ? 2 : 1;

@@ -43,7 +43,7 @@ function buildingBlocker(building, index, x, z, mode, actor, vehicle, yaw, walki
 
   const matchedComponentVolumes = buildingCollisionVolumes(building).filter(volume => (
     mode === 'onFoot'
-      ? blocksWalking(volume, x, z, walkingRadius, actor)
+      ? blocksWalking({ ...volume, width: volume.w, depth: volume.d }, x, z, walkingRadius, actor)
       : rotatedVehicleVolumeOverlaps(volume, x, z, vehicle, yaw, actor)
   )).map(volumeRecord);
   const dimensions = {

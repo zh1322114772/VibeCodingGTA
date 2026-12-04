@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { buildingCollisionVolumes, blocksWalking, blocksVehicle, blocksVehicleAgainstAny } from '../src/world/building-collision.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
+import { portYardCollisionBounds, portYardSceneYaw } from '../src/world/port-yard-details.mjs';
 import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
 
 function houseOfForm(form) {
@@ -150,6 +151,31 @@ test('open Port Azure canopies and gantries block only at their visible support 
     'the open loading canopy should not collide as a solid box');
   assert.equal(blocksWalking(canopy, 30 - 8 * .43, -5.5 * .42, .35, actor), true,
     'a canopy support should block at its rendered column');
+});
+
+test('rotated Port Azure collision posts follow the rendered scene yaw', () => {
+  const feature = {
+    id: 'angled-yard:gantry', kind: 'gantryCrane',
+    widthM: 11, depthM: 4.5, heightM: 10.5, rotation: .61,
+  };
+  const bounds = portYardCollisionBounds(feature, { x: 30, z: -12, y: 1 });
+  const cosine = Math.cos(feature.rotation), sine = Math.sin(feature.rotation);
+  const actor = { y: 1, height: 1.8 };
+  const posts = buildingCollisionVolumes(bounds);
+
+  assert.equal(portYardSceneYaw(feature.rotation), feature.rotation);
+  assert.equal(bounds.rotation, portYardSceneYaw(feature.rotation),
+    'the collision pose and Three.js InstancedMesh both use the planned yaw in scene coordinates');
+  assert.equal(blocksWalking(bounds, bounds.x, bounds.z, .2, actor), false,
+    'the open gantry span remains passable');
+  for (const localX of [-.43, .43]) for (const localZ of [-.4, .4]) {
+    const x = bounds.x + cosine * localX * feature.widthM + sine * localZ * feature.depthM;
+    const z = bounds.z - sine * localX * feature.widthM + cosine * localZ * feature.depthM;
+    assert.ok(posts.some(post => Math.hypot(post.x - x, post.z - z) < 1e-8),
+      'each collision post should occupy the same transformed position as the rendered support');
+    assert.equal(blocksWalking(bounds, x, z, .1, actor), true,
+      'rendered gantry supports remain solid at their own positions');
+  }
 });
 
 test('runtime collision uses attached visible footprints and leaves aggregate gaps clear', () => {

@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 184 — 2026-12-04 — align Port Azure collision poses and preserve probe rotation
+
+- **Start SHA:** `1a9708f` (`master`, eight commits ahead of the recorded `origin/master`).
+- **Requirements:** P01, V02, W06, U02, T01, E01, E02. No acceptance status advances; traceability remains 47%.
+- **Finding:** The Port Azure planner authors oriented fixtures in source-world coordinates, rendered meshes use that angle in the reflected scene, but generated collision bounds reflected the yaw a second time. Diagonal open gantries/canopies could therefore collide away from their visible posts. The read-only collision audit also found that the diagnostic recheck discarded rotation from extracted on-foot components.
+- **Changes:** Added `portYardCollisionBounds` and use it to create the same oriented bounds used by runtime collision; it preserves the rendered scene yaw. On-foot collision probe matching now retains component width, depth, and rotation. Debug blocker labels identify Port Azure yard fixtures.
+- **Validation:** Focused collision, probe, and yard tests pass 30/30. Full `npm test` passes all 55 modules. `node --check src/main.js` passes. `npm run build` passes (93 modules; 1,114.06 kB JS / 320.92 kB gzip; the existing Vite >500 kB advisory remains). CRLF-aware `git diff --check` passes.
+- **Playwright/limits:** No browser action or screenshot was taken. C: has 0 bytes free and the previous automatic review rejected tab closure and instructed not to bypass it. No tabs were opened this cycle; current tab count is unverified. The new collision pose is source-tested but has not received a live four-side traversal. The user's exact barrier coordinates/routes remain unspecified.
+- **Evidence:** `artifacts/playtests/cycle184/manifest.json`.
+- **Git:** A local source/evidence checkpoint is prepared after static and unit validation; it will not be pushed without the required live review. The existing disk-full automatic-review blocker still prevents a safe push retry; E02 remains open.
+
 ## Cycle 183 — 2026-12-04 — check complete detached-house footprints against the road graph
 
 - **Start SHA:** `3bedf7b` (`master`, ahead of the recorded `origin/master`).

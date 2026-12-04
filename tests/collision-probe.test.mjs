@@ -62,6 +62,25 @@ test('reports a rotated vehicle hit with the matching component volume', () => {
   assert.deepEqual(blocker.matchedComponentVolumes[0].dimensions, { width: 12, depth: 4, height: 8 });
 });
 
+test('reports rotated on-foot component hits with the same orientation as runtime collision', () => {
+  const building = {
+    id: 'angled-wall', x: 0, z: 0, width: 12, depth: 4, w: 4, d: 12,
+    y: 0, h: 8, rotation: Math.PI / 2,
+  };
+  const actor = { y: 0, height: 1.8 };
+  const alongLongSide = probeCollision({ x: 0, z: 5, mode: 'onFoot', walkable: true,
+    buildings: [building], actor, walkingRadius: 0 });
+  const acrossShortSide = probeCollision({ x: 5, z: 0, mode: 'onFoot', walkable: true,
+    buildings: [building], actor, walkingRadius: 0 });
+
+  assert.equal(alongLongSide.blocked, true);
+  assert.equal(alongLongSide.blockers[0].matchedComponentVolumes.length, 1,
+    'the diagnostic must report the same rotated component that caused the hit');
+  assert.equal(alongLongSide.blockers[0].matchedComponentVolumes[0].rotation, Math.PI / 2);
+  assert.equal(acrossShortSide.blocked, false,
+    'the perpendicular side beyond the rotated short edge remains clear');
+});
+
 test('reports an on-foot tree blocker using the rounded trunk and actor-height filter', () => {
   const trees = [{ id: 'oak-7', species: 'oak', x: 3, z: 0, w: 1, d: 2, h: 8 }];
   const result = probeCollision({
