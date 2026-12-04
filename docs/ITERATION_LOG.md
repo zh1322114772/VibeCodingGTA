@@ -11,7 +11,7 @@
 - **Observation:** The Pinewood view still contains broad open land and simple tree/building silhouettes. The review does not verify road-ground contact, a driven interchange, reported street barriers, four-heading arrow accuracy, or detailed map/building placement. The six-view art and road hierarchy gates remain open.
 - **Evidence:** `artifacts/playtests/cycle164/manifest.json`, `map-crossing-player.png` (SHA-256 `a0310e9f63dcd9e1545d7c7c9d67da2aa3b60faa6a9cd44c87b05cb1d43885b`), and `pinewood-highway-south-approach.png` (SHA-256 `49420977c81c5fa729f65a97e2cb74728a4a4b124d5239317d3d17a9244cd823`).
 - **Status:** No requirement status changes; trace remains 8 Pass / 44 Partial / 10 Not run / 1 Fail (48% weighted completion). Keep P01/V02/U02/W03/W06/A05/A13 Partial.
-- **Git:** Verified changes and evidence await checkpoint review.
+- **Git:** Included with Cycle 163 in feature/test/docs/evidence checkpoint `abf348ac0c75b4b4edbd90183b8fdc45872ee368`, pushed to `origin/master` and confirmed with `git ls-remote`.
 
 ## Cycle 163 — 2026-12-04 — respect vertical clearance in shared collision checks
 
@@ -23,7 +23,7 @@
 - **Observation:** The visible lookout rail remains collidable at its tested location, with about 0.74 m center-to-rail clearance. This is a scoped collision regression, not proof that the reported street barriers or car blockers are fixed. Map/building offsets, road/building overlap, broad city gaps and simple massing remain open.
 - **Evidence:** `artifacts/playtests/cycle163/manifest.json` and `lookout-rail-stops-player.png` (1920×1080, SHA-256 `63d0fe24a71e7c9f02cfecacb08a6711923d3ca2e2a4f46ede9feb603c67b615`).
 - **Status:** No requirement status changes; trace remains 8 Pass / 44 Partial / 10 Not run / 1 Fail (48% weighted completion). Keep P01/V02/U02/W03/W06/A05/A13 Partial.
-- **Git:** Verification is complete; feature, tests, evidence, and documentation are awaiting checkpoint review.
+- **Git:** Included with Cycle 164 in feature/test/docs/evidence checkpoint `abf348ac0c75b4b4edbd90183b8fdc45872ee368`, pushed to `origin/master` and confirmed with `git ls-remote`.
 
 ## Cycle 162 — 2026-12-04 — add grade-separated highway interchanges
 
