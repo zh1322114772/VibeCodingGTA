@@ -1,0 +1,49 @@
+{
+  "cycle": 183,
+  "date": "2026-12-04",
+  "startSha": "3bedf7b",
+  "codeCommit": "pending local checkpoint",
+  "reviewType": "full seeded-world source audit and regression hardening; no browser visual review",
+  "finding": "The world-grid acceptance test checked generated parcel rectangles against roads but did not include detached-house wings and porches that extend beyond a parcel. A generated-world audit found 0 conflicts across 3,308 parcels when those structures were included.",
+  "changes": [
+    "The seeded world-grid regression now calls parcelStructureIntersectsRoads for every generated parcel, covering the complete parcel footprint plus detached-house main body, wings, porch, and bay-window pieces.",
+    "The acceptance test name now states the checked scope."
+  ],
+  "sourceAudit": {
+    "seed": 1313034049,
+    "generatedParcels": 3308,
+    "parcelAndDetachedHouseRoadConflicts": 0,
+    "checkedAgainst": "all authored paved road centerlines and widths with the existing 0.5 m clearance",
+    "limitations": "This is a deterministic source geometry audit. It does not compare every rendered commercial attachment, collision bound, or in-game location, and it does not close the user's reported field defect."
+  },
+  "validation": {
+    "worldGrid": "pass; 52/52 tests",
+    "npmTest": "pass; full suite across all 55 test modules",
+    "npmBuild": {
+      "result": "pass",
+      "modules": 93,
+      "javascriptKb": 1113.61,
+      "gzipKb": 320.72,
+      "warning": "Vite reports the existing JavaScript chunk above 500 kB."
+    },
+    "gitDiffCheck": "pending final documentation check",
+    "manifestJson": "valid"
+  },
+  "playwright": {
+    "status": "not run",
+    "reason": "The prior automatic review rejected tab closure because C: had 0 bytes free and instructed not to bypass the rejection.",
+    "currentTabCount": "not rechecked",
+    "visualAcceptance": "not claimed; the source audit is narrower than the in-game road/building alignment gate"
+  },
+  "delegation": {
+    "requestedModel": "GPT-6 Luna",
+    "result": "A parallel map-audit spawn attempt failed before agent creation because the agent relationship could not be persisted. No agent edits were made."
+  },
+  "acceptanceStatusChanges": 0,
+  "traceability": {
+    "percent": 47,
+    "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
+  },
+  "benchmarkScore": "unscored",
+  "publishStatus": "Not pushed. The automatic review has rejected the prior push retry due the full system volume and instructed not to bypass; no retry was attempted."
+}

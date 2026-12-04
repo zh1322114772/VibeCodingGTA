@@ -4,7 +4,7 @@ import './save-system.test.mjs';
 import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
 import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, hasRenderableWorldTerrain, isLegacyGroundWorldArea, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
-import { BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelStructureIntersectsRoads, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
@@ -303,7 +303,7 @@ test('aircraft flight envelope clears sampled regional terrain with margin', () 
   assert.equal(stepAircraftAltitude(20, 1, { lifting: false, descending: true, throttle: true, braking: false, speed: 20 }), 11);
 });
 
-test('seeded regional building parcels exceed the footprint target and avoid roads and water', () => {
+test('seeded regional parcels and detached-house parts exceed the footprint target and avoid roads and water', () => {
   assert.ok(BUILDING_PARCELS.length >= 3000);
   assert.equal(new Set(BUILDING_PARCELS.map(({ id }) => id)).size, BUILDING_PARCELS.length);
   assert.deepEqual(generateBuildingParcels(), BUILDING_PARCELS);
@@ -313,7 +313,7 @@ test('seeded regional building parcels exceed the footprint target and avoid roa
     const roadBuffer = ['downtown', 'neon-mile'].includes(parcel.hub)
       ? parcel.depth / 2 + roadHalfWidth(road) + 0.5
       : Math.max(18, Math.max(parcel.width, parcel.depth) / 2 + 8);
-    return isWorldLand(x, z) && !isWorldRoad(x, z, roadBuffer) && !parcelIntersectsRoads(parcel);
+    return isWorldLand(x, z) && !isWorldRoad(x, z, roadBuffer) && !parcelStructureIntersectsRoads(parcel);
   }));
   const occupiedCells = new Map();
   for (const parcel of BUILDING_PARCELS) {
