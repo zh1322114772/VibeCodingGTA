@@ -10,6 +10,7 @@
 - **Validation:** `npm test`, `npm run build`, `git diff --check`, and `node --check` pass. District road tests pass 12/12. The production bundle is 1,012.77 kB minified (286.30 kB gzip), with Vite's existing 500 kB advisory.
 - **Evidence:** Four High-quality 1920×1080 screenshots and hashes are recorded in `artifacts/playtests/cycle155-post/manifest.json`.
 - **Spec:** No acceptance target changed. A13 remains Partial until the full six-view commercial street survey and gap measurements pass.
+- **GitHub:** Combined Cycle154/155 feature and evidence commit `8e6d8eb92819bb080ff49b067a2d740fac7d677b` is on remote master; tree `98d7e28099443cdac5b1707cee9393143e096bf0` and the uploaded survey manifest were verified through the GitHub API.
 
 ## Cycle 154 — build Neon Mile's Lantern Garden
 
