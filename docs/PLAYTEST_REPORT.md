@@ -9,7 +9,7 @@
 - **Remaining:** Drive all interchanges and major bridges/tunnels; verify terrain fit, merges, map alignment, and the user-reported street barriers/building offsets. Continue city infill and massing work. W03/W08/P01/P02/V02/U02/A05/A13 remain Partial.
 - **Evidence:** `artifacts/playtests/cycle162/manifest.json` and the five PNG captures beside it.
 - **Browser hygiene:** Closed all review tabs after the live input check.
-- **Git:** Verified feature/evidence checkpoint is pending under the automatic publishing rule.
+- **Git:** Feature/test/docs/evidence checkpoint `2df7f42074c6a317e662d3028107daa96fc6fae6` was pushed to `origin/master` and confirmed with `git ls-remote`.
 
 ## Cycle 145 — Downtown and Neon Mile rooftop equipment
 

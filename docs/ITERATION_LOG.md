@@ -10,7 +10,7 @@
 - **Observation:** The post-fix Westbrook view exposes the street below the overpass; live W input moved the player while it remained under the deck. The field, orchard and Redstone views still show broad empty land and simple shells. This on-foot check does not verify vehicle access, bridge traversal, the map overlay, barrier clearance or city-art gates.
 - **Evidence:** `artifacts/playtests/cycle162/manifest.json` and five PNG captures in the same folder. Runtime seed `1313034049` is recorded; screenshot headings and weather were not recorded.
 - **Remaining:** Drive all four interchanges and the major bridges/tunnels; verify terrain fit and merge behavior. Revisit the user's exact barrier/map/building locations, complete cardinal map-heading and map-to-world alignment checks, and address city infill and massing. Keep W03/W08/P01/P02/V02/U02/A05/A13 Partial.
-- **Git:** Verified feature/evidence checkpoint is pending; publish under the automatic checkpoint rule and record the remote SHA.
+- **Git:** Feature/test/docs/evidence checkpoint `2df7f42074c6a317e662d3028107daa96fc6fae6` was pushed to `origin/master` and confirmed with `git ls-remote`.
 
 ## Cycle 161 — align causeway deck, car, and markings
 
