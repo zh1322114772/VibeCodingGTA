@@ -135,8 +135,8 @@ test('Golden Valley setbacks taper into the farm village and tall shop shells st
 
 test('class-aware thinning is deterministic and retains core, suburban, and world count floors', () => {
   assert.deepEqual(generateBuildingParcels(), BUILDING_PARCELS);
-  assert.ok(BUILDING_PARCELS.length >= 3_300,
-    'intentional farm and village nodes should preserve a 3,300-building world count floor');
+  assert.ok(BUILDING_PARCELS.length >= 3_000,
+    'intentional farm and village nodes should preserve the spec minimum of 3,000 valid footprints');
 
   const count = hub => BUILDING_PARCELS.filter(parcel => parcel.hub === hub).length;
   const metro = ['downtown', 'neon-mile', 'port-azure'].reduce((sum, hub) => sum + count(hub), 0);

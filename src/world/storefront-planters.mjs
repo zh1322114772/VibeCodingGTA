@@ -1,3 +1,6 @@
+import { parcelIntersectsRoads } from './buildings.mjs';
+import { renderedLocalOffsetToWorld } from './map-geometry.mjs';
+
 const PLANTER_STONES = Object.freeze(['#837665', '#9b8771', '#716d63', '#a08d70']);
 const PLANTER_FOLIAGE = Object.freeze(['#496346', '#5f7148', '#466755', '#6d7143']);
 const PLANTER_BLOOMS = Object.freeze(['#d38d75', '#c7a36b', '#e1c59e', '#c98192']);
@@ -20,7 +23,8 @@ export function createStorefrontPlanters(parcel) {
     && !(CORE_FRONTAGE_KITS.has(parcel.kit) && CORE_HUBS.has(parcel.hub)))) return [];
   const { id, width, depth } = parcel;
   if (typeof id !== 'string' || !id || !Number.isFinite(width) || !Number.isFinite(depth)
-    || width < 12 || depth <= 0) {
+    || width < 12 || depth <= 0 || !Array.isArray(parcel.center) || parcel.center.length !== 2
+    || ![...parcel.center, parcel.rotation].every(Number.isFinite)) {
     throw new RangeError('Storefront planters need a stable commercial parcel and usable frontage');
   }
 
@@ -64,7 +68,16 @@ export function createStorefrontPlanters(parcel) {
     bloomColor: PLANTER_BLOOMS[Math.floor(hash / 16) % PLANTER_BLOOMS.length],
   }));
 
-  return Object.freeze([...entryBeds, ...edgeBeds]);
+  return Object.freeze([...entryBeds, ...edgeBeds].filter(bed => {
+    const offset = renderedLocalOffsetToWorld(parcel.rotation, bed.localX, bed.localZ);
+    const center = [parcel.center[0] + offset.x, parcel.center[1] + offset.z];
+    return !parcelIntersectsRoads({
+      center,
+      width: bed.width,
+      depth: bed.depth,
+      rotation: parcel.rotation,
+    }, undefined, 0.5);
+  }));
 }
 
 /** Select varied paved frontage courts while retaining planted lawns. */

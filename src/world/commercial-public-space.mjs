@@ -1,4 +1,7 @@
 import { createNeonMileForecourt } from './storefront-planters.mjs';
+import { parcelIntersectsRoads } from './buildings.mjs';
+import { renderedLocalOffsetToWorld } from './map-geometry.mjs';
+import { ROAD_EDGES } from './manifest.mjs';
 
 const ELIGIBLE_HUBS = new Set(['downtown', 'neon-mile']);
 const ELIGIBLE_KITS = new Set(['art-deco', 'midrise-commercial', 'office-tower']);
@@ -77,13 +80,13 @@ function createBoundarySegments(id, width, frontZ, outerZ, pathWidth) {
  * parcels with an existing forecourt are omitted because that plan already
  * owns the same frontage area.
  */
-export function createCommercialPublicSpacePlan(parcel, seed = 0) {
+export function createCommercialPublicSpacePlan(parcel, seed = 0, roads = ROAD_EDGES, roadClearance = 0.5) {
   if (!parcel || !ELIGIBLE_HUBS.has(parcel.hub) || !ELIGIBLE_KITS.has(parcel.kit)) return null;
   const { id, width, depth } = parcel;
   const frontageWidth = parcel.frontageWidth ?? width;
   if (typeof id !== 'string' || !id || !Array.isArray(parcel.center) || parcel.center.length !== 2
-      || ![...parcel.center, width, depth, frontageWidth, parcel.rotation, seed].every(Number.isFinite)
-      || width <= 0 || depth <= 0 || frontageWidth <= 0) {
+      || ![...parcel.center, width, depth, frontageWidth, parcel.rotation, seed, roadClearance].every(Number.isFinite)
+      || width <= 0 || depth <= 0 || frontageWidth <= 0 || roadClearance < 0 || !Array.isArray(roads)) {
     throw new RangeError('Commercial public space needs a stable parcel ID and finite frontage geometry');
   }
   if (parcel.hub === 'neon-mile' && createNeonMileForecourt(parcel)) return null;
@@ -134,6 +137,22 @@ export function createCommercialPublicSpacePlan(parcel, seed = 0) {
     ...boundarySegments.map(segment => Object.freeze({ id: segment.id, x: segment.x, z: segment.z,
       width: segment.length, depth: segment.depth, height: segment.height, yaw: segment.yaw })),
   ]);
+
+  // Corner parcels can sit beside a second street. Keep the whole optional
+  // frontage court inside its lot when any furnishing or boundary piece would
+  // enter a paved corridor; the renderer and collision index consume this
+  // same plan, so neither leaves a visual or invisible road obstruction.
+  const roadConflict = colliders.some(feature => {
+    const offset = renderedLocalOffsetToWorld(parcel.rotation, feature.x, feature.z);
+    const center = [parcel.center[0] + offset.x, parcel.center[1] + offset.z];
+    return parcelIntersectsRoads({
+      center,
+      width: feature.width,
+      depth: feature.depth,
+      rotation: parcel.rotation - (feature.yaw ?? 0),
+    }, roads, roadClearance);
+  });
+  if (roadConflict) return null;
 
   return Object.freeze({
     id: `${id}-public-space`, name: 'Commercial frontage court', regionId: parcel.hub,

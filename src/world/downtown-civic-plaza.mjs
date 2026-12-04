@@ -117,8 +117,7 @@ export function createDowntownCivicPlazaPlan() {
     point: Object.freeze(sceneOffset(...downtownCivicRoundaboutPoint(roundaboutIndex))),
   })));
   const boundarySegments = createBoundarySegments(gates);
-  const beds = Object.freeze([
-    ...Array.from({ length: 8 }, (_, index) => {
+  const beds = Object.freeze(Array.from({ length: 8 }, (_, index) => {
       const angle = Math.PI * 2 * (index + 0.5) / 8;
       return createBed(
         `civic-bed-${index + 1}`,
@@ -128,20 +127,7 @@ export function createDowntownCivicPlazaPlan() {
         index % 2 ? 4.4 : 4.8,
         index % 4,
       );
-    }),
-    ...[15, 33.75, 78.75, 101.25, 123.75, 157.5, 191.25, 213.75, 247.5, 292.5, 315, 337.5]
-      .map((degrees, index) => {
-        const angle = degrees * Math.PI / 180;
-        return createBed(
-          `civic-verge-bed-${index + 1}`,
-          Math.cos(angle) * 62,
-          Math.sin(angle) * 62,
-          4.2,
-          2.4,
-          (index + 2) % 8,
-        );
-      }),
-  ]);
+    }));
   const paths = Object.freeze([
     Object.freeze({ id: 'civic-walk-ring', width: 3.2, role: 'loop', points: circlePoints(34, 48) }),
     Object.freeze({ id: 'civic-verge-walk', width: 3.2, role: 'loop', points: circlePoints(57, 64) }),
@@ -176,8 +162,10 @@ export function createDowntownCivicPlazaPlan() {
     const radialX = gate.point[0] / DOWNTOWN_CIVIC_ROUNDABOUT_RADIUS;
     const radialZ = gate.point[1] / DOWNTOWN_CIVIC_ROUNDABOUT_RADIUS;
     return Object.freeze({
-      x: gate.point[0] * 0.9 - radialZ * 4.3,
-      z: gate.point[1] * 0.9 + radialX * 4.3,
+      // Keep the light inside the garden's outer walk ring. The previous
+      // 0.9-radius placement put posts in the roundabout's paved lane.
+      x: gate.point[0] * 0.66 - radialZ * 4.3,
+      z: gate.point[1] * 0.66 + radialX * 4.3,
     });
   }));
   const colliders = Object.freeze([

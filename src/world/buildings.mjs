@@ -140,8 +140,8 @@ export function parcelIntersectsRoads(parcel, roads = ROAD_EDGES, clearance = 0.
     maxZ: Math.max(...road.points.map(([, z]) => z)),
     halfWidth: roadHalfWidth(road),
   }));
-  for (const { road, minX, maxX, minZ, maxZ, halfWidth } of corridors) {
-    const roadRadius = halfWidth + clearance;
+  for (const { road, minX, maxX, minZ, maxZ, halfWidth: corridorHalfWidth } of corridors) {
+    const roadRadius = corridorHalfWidth + clearance;
     const maxReach = radius + roadRadius;
     if (maxX < centerX - maxReach || minX > centerX + maxReach
         || maxZ < centerZ - maxReach || minZ > centerZ + maxReach) continue;

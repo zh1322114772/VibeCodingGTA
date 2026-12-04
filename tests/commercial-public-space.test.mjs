@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, parcelIntersectsRoads } from '../src/world/buildings.mjs';
 import { createNeonMileForecourt } from '../src/world/storefront-planters.mjs';
 import { createCommercialPublicSpacePlan } from '../src/world/commercial-public-space.mjs';
 import { blocksWalking } from '../src/world/building-collision.mjs';
+import { renderedLocalOffsetToWorld } from '../src/world/map-geometry.mjs';
 
 const KITS = ['art-deco', 'midrise-commercial', 'office-tower'];
 
@@ -41,6 +42,26 @@ test('commercial frontage plans are deterministic, chunk-ready, and immutable', 
     assert.ok(plan.boundarySegments.length >= 4);
     assert.equal(plan.fountain, undefined, 'ordinary frontage courts do not add a fountain');
   }
+});
+
+test('commercial courts with any road-facing obstruction are omitted as a whole', () => {
+  let retained = 0;
+  for (const parcel of urbanParcels()) {
+    const plan = createCommercialPublicSpacePlan(parcel);
+    if (!plan) continue;
+    retained += 1;
+    for (const feature of plan.colliders) {
+      const offset = renderedLocalOffsetToWorld(parcel.rotation, feature.x, feature.z);
+      const center = [parcel.center[0] + offset.x, parcel.center[1] + offset.z];
+      assert.equal(parcelIntersectsRoads({
+        center,
+        width: feature.width,
+        depth: feature.depth,
+        rotation: parcel.rotation - (feature.yaw ?? 0),
+      }, undefined, .5), false, `${feature.id} must remain clear of every paved road`);
+    }
+  }
+  assert.ok(retained > 50, 'road clearance should preserve most planned urban frontage courts');
 });
 
 test('plans stay in the setback, clear storefront entries and sidewalk, and do not cover lots uniformly', () => {
@@ -100,7 +121,10 @@ test('Neon Mile plans yield to existing forecourts and ineligible parcels are om
 });
 
 test('seeded selection changes while parcel identity remains stable', () => {
-  const parcel = urbanParcels().find(item => item.hub === 'downtown' && item.kit === 'office-tower');
+  const parcel = urbanParcels().find(item => item.hub === 'downtown'
+    && ['office-tower', 'midrise-commercial', 'art-deco'].includes(item.kit)
+    && createCommercialPublicSpacePlan(item, 17)
+    && createCommercialPublicSpacePlan(item, 18));
   const first = createCommercialPublicSpacePlan(parcel, 17);
   const repeat = createCommercialPublicSpacePlan(parcel, 17);
   const otherSeed = createCommercialPublicSpacePlan(parcel, 18);
@@ -110,9 +134,8 @@ test('seeded selection changes while parcel identity remains stable', () => {
 });
 
 test('bike-rack collider follows its thin visible profile and leaves the approach clear', () => {
-  const parcel = urbanParcels().find(item => item.hub === 'downtown' && item.kit === 'office-tower');
-  const plan = [17, 18, 19, 20, 21, 22, 23, 24]
-    .map(seed => createCommercialPublicSpacePlan(parcel, seed))
+  const plan = urbanParcels().flatMap(parcel => [17, 18, 19, 20, 21, 22, 23, 24]
+    .map(seed => createCommercialPublicSpacePlan(parcel, seed)))
     .find(item => item?.furnishing.kind === 'bike-rack');
   assert.ok(plan, 'a deterministic bike-rack frontage variant is available');
   const collider = plan.colliders.find(item => item.id.endsWith('-public-furnishing'));

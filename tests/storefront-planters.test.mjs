@@ -1,22 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, parcelIntersectsRoads } from '../src/world/buildings.mjs';
 import { blocksWalking } from '../src/world/building-collision.mjs';
+import { renderedLocalOffsetToWorld } from '../src/world/map-geometry.mjs';
 import { createNeonMileForecourt, createStorefrontPlanters } from '../src/world/storefront-planters.mjs';
 
 test('commercial storefronts receive layered planted beds outside the entry and sidewalk paths', () => {
   const commercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
     && ['art-deco', 'midrise-commercial'].includes(parcel.kit));
   assert.ok(commercial.length >= 250, 'the denser district should preserve its planted storefront frontages');
+  let retainedBeds = 0;
   for (const parcel of commercial) {
     const planters = createStorefrontPlanters(parcel);
-    assert.equal(planters.length, 4, `${parcel.id} should receive entry and street-edge planting beds`);
+    retainedBeds += planters.length;
+    assert.ok(planters.length <= 4, `${parcel.id} should keep its authored planter limit`);
     assert.deepEqual(planters, createStorefrontPlanters(parcel));
-    assert.equal(planters[0].localX, -planters[1].localX);
-    assert.equal(planters[2].localX, -planters[3].localX);
-    assert.deepEqual(planters.map(bed => bed.role), [
-      'entry-left', 'entry-right', 'street-edge-left', 'street-edge-right',
-    ]);
+    assert.ok(planters.length >= 2, `${parcel.id} should retain planting where the road layout permits it`);
     for (const bed of planters) {
       const innerEdge = Math.abs(bed.localX) - bed.width / 2;
       assert.ok(innerEdge >= 1.45, `${parcel.id} bed must leave the 1.4 m center entry path clear`);
@@ -28,7 +27,27 @@ test('commercial storefronts receive layered planted beds outside the entry and 
       assert.match(bed.bloomColor, /^#[0-9a-f]{6}$/i);
     }
   }
+  assert.ok(retainedBeds >= commercial.length * 4 * .95,
+    'road-safe filtering should preserve at least 95% of the intended Neon Mile beds');
   assert.equal(createStorefrontPlanters({ kit: 'detached-house' }).length, 0);
+});
+
+test('every rendered storefront planter clears the paved road corridor', () => {
+  let total = 0;
+  for (const parcel of BUILDING_PARCELS) {
+    for (const bed of createStorefrontPlanters(parcel)) {
+      total += 1;
+      const offset = renderedLocalOffsetToWorld(parcel.rotation, bed.localX, bed.localZ);
+      const center = [parcel.center[0] + offset.x, parcel.center[1] + offset.z];
+      assert.equal(parcelIntersectsRoads({
+        center,
+        width: bed.width,
+        depth: bed.depth,
+        rotation: parcel.rotation,
+      }, undefined, .5), false, `${parcel.id}-${bed.role} must clear every paved road`);
+    }
+  }
+  assert.ok(total > 4_800, 'road clearance should preserve the broad planted frontage network');
 });
 
 test('storefront planter variation is deterministic across stone, foliage, and flowers', () => {
@@ -48,9 +67,11 @@ test('Downtown and Neon Mile tower and apartment setbacks receive planted entran
   const frontages = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile'].includes(parcel.hub)
     && ['office-tower', 'apartment'].includes(parcel.kit));
   assert.ok(frontages.length >= 250);
+  let retainedBeds = 0;
   for (const parcel of frontages) {
     const beds = createStorefrontPlanters(parcel);
-    assert.equal(beds.length, 4, `${parcel.id} gets two entry beds and two street-edge beds`);
+    retainedBeds += beds.length;
+    assert.ok(beds.length >= 2 && beds.length <= 4, `${parcel.id} keeps safe parts of its entrance court`);
     assert.deepEqual(beds, createStorefrontPlanters(parcel));
     for (const bed of beds) {
       assert.ok(Math.abs(bed.localX) - bed.width / 2 >= 1.45,
@@ -59,6 +80,8 @@ test('Downtown and Neon Mile tower and apartment setbacks receive planted entran
         `${parcel.id} stays clear of the sidewalk margin`);
     }
   }
+  assert.ok(retainedBeds >= frontages.length * 4 * .95,
+    'road-safe filtering should preserve at least 95% of Downtown and Neon Mile tower beds');
   assert.deepEqual(createStorefrontPlanters({ kit: 'office-tower', hub: 'port-azure',
     id: 'port-office', width: 20, depth: 18 }), []);
 });

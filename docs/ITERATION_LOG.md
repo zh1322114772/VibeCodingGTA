@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 177 — 2026-12-04 — correct road-footprint overlap checks and clear generated frontage
+
+- **Start SHA:** `7a87d672cdaa0342998babac907d07ac81cc8c38` (`master`, `origin/master`).
+- **Requirements:** P01, V02, W06, A05, A13, U02. No status advances.
+- **Finding:** `parcelIntersectsRoads` shadowed the tested feature's `halfWidth` with each road's half-width. That distorted the tested rotated footprint, affecting regional parcel placement and road-obstruction diagnostics. Storefront and public-space decor also needed to share precise collider geometry with road clearance.
+- **Changes:** Keep the road half-width separate from the tested footprint half-width. Filter each storefront bed against the road corridor; omit a commercial frontage court when its collider plan intrudes into a road; move civic lamps inside the plaza walk ring and remove verge beds on the roundabout edge. Correct local fixture yaw when mapping footprint checks back to source-world coordinates. Align the world-count regression to W06's 3,000-footprint minimum (the generated world has 3,298 parcels).
+- **Validation:** Full `npm test` exits 0. `npm run build` passes (90 modules, 1,075.34 kB JS / 308.93 kB gzip; Vite's >500 kB advisory remains). `npm run audit:road-grades` passes across 213 roads/five bridges with no off-land roads, invalid bridge endpoints or grade violations. `git diff --check` passes.
+- **Playtest:** In isolated context `cycle177-road-collision-fix`, the corrected source-world positions for five previously flagged road centers returned `walkable: true`, `blocked: false`, with empty blocker lists in both on-foot and car probes. At runtime position `(-41.9, -46.6)`, an actual W hold for 500 ms moved the grounded player `+1.42 m` in local Z; the post-move probe remained clear. Console errors/warnings: `0/0`. The 1536×768 screenshot still shows broad dark pavement, large pale surfaces and simple building massing. No actual car traverse, four-side barrier check, four-site local-map comparison, or six-view infill review was completed. Browser context was closed after observation.
+- **Evidence/limits:** `artifacts/playtests/cycle177/waterfront-road-after.png`. The user's exact barrier coordinates remain unknown. Five points do not prove citywide road clearance; keep P01, V02, W06, A05, A13 and U02 open. Requirement traceability remains 47% (7 Pass, 45 Partial, 10 Not run, 1 Fail); the separate 100-point benchmark remains unscored.
+- **Git:** Reviewed local changes are ready for the automatic checkpoint; publish result will be recorded after commit/push.
+
 ## Cycle 176 — 2026-12-04 — invert the displayed regional-atlas projection for clicks
 
 - **Start SHA:** `4f9a81a` (`master`, `origin/master`).

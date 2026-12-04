@@ -451,7 +451,7 @@ test('West Cape house collision checks use the rendered reflected component fram
     'the complete generated house matches its rendered component locations');
 });
 
-test('detached-house structural footprints resample clear of roads', () => {
+test('detached-house structural road checks keep already-clear frontage in place', () => {
   const id = 'parcel-v2-local-westbrook-market-collector-1-0--1';
   const generated = BUILDING_PARCELS.find(parcel => parcel.id === id);
   const westbrookArterial = ROAD_EDGES.find(road => road.id === 'westbrook-downtown-arterial');
@@ -464,18 +464,12 @@ test('detached-house structural footprints resample clear of roads', () => {
   };
   assert.equal(parcelIntersectsRoads(originalPosition, [westbrookArterial]), false,
     'the base parcel at the authored slot is clear');
-  assert.equal(parcelStructureIntersectsRoads(originalPosition, [westbrookArterial]), true,
-    'a rendered house wing at the authored slot crosses the arterial corridor');
+  assert.equal(parcelStructureIntersectsRoads(originalPosition, [westbrookArterial]), false,
+    'a rendered house wing near the arterial remains outside its actual paved corridor');
   assert.equal(parcelStructureIntersectsRoads(generated, [westbrookArterial]), false,
-    'the generated parcel keeps its stable ID and moves to a structurally clear slot');
-  assert.ok(Math.hypot(generated.center[0] - originalPosition.center[0],
-    generated.center[1] - originalPosition.center[1]) > 0.5,
-  'the affected parcel should be resampled along its frontage');
-  const frontageDeltaX = generated.center[0] - originalPosition.center[0];
-  const frontageDeltaZ = generated.center[1] - originalPosition.center[1];
-  assert.ok(Math.abs(frontageDeltaX * Math.sin(generated.rotation)
-    + frontageDeltaZ * Math.cos(generated.rotation)) < 1e-6,
-  'resampling should move along the parcel frontage axis');
+    'the generated parcel stays structurally clear');
+  assert.deepEqual(generated.center, originalPosition.center,
+    'the generator should not shift this safe house frontage because of a false road overlap');
 
   const safeControl = BUILDING_PARCELS.find(parcel =>
     parcel.id === 'parcel-v2-local-starfish-key-resort-lane-03-2-1');

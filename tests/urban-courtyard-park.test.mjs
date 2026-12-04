@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_HUBS, BUILDING_PARCELS, districtLots } from '../src/world/buildings.mjs';
+import { BUILDING_HUBS, BUILDING_PARCELS, districtLots, parcelIntersectsRoads } from '../src/world/buildings.mjs';
 import { LANDMARKS } from '../src/world/landmarks.mjs';
 import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
+import { worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
 import {
@@ -265,5 +266,21 @@ test('Civic Circle Garden paths and building setbacks keep the central space wal
       + (lot.roadAnchor[1] - DOWNTOWN_CIVIC_CENTER[1]) * lot.offsetNormal[1];
     assert.ok(outwardDot > 0 && Math.hypot(lot.x - DOWNTOWN_CIVIC_CENTER[0], lot.z - DOWNTOWN_CIVIC_CENTER[1]) > DOWNTOWN_CIVIC_ROUNDABOUT_RADIUS,
       `${lot.source} faces the outside of the civic island`);
+  }
+});
+
+test('park furnishings and boundaries stay outside every paved road corridor', () => {
+  for (const park of [createDowntownCivicPlazaPlan(), createNeonMileGardenPlan()]) {
+    for (const feature of park.colliders) {
+      const point = parkPoint(park, feature.x, feature.z);
+      const world = legacyToWorld(point.x, point.z);
+      const rotation = worldYawToLegacy(park.rotation + (feature.yaw ?? 0));
+      assert.equal(parcelIntersectsRoads({
+        center: [world.x, world.z],
+        width: feature.width,
+        depth: feature.depth,
+        rotation,
+      }, ROAD_EDGES, .5), false, `${park.id}-${feature.id} must clear the road lanes`);
+    }
   }
 });

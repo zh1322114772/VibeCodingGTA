@@ -1,0 +1,36 @@
+{
+  "cycle": 177,
+  "date": "2026-12-04",
+  "baseSha": "7a87d672cdaa0342998babac907d07ac81cc8c38",
+  "title": "Correct road-footprint overlap checks and clear generated frontage",
+  "requirements": ["P01", "V02", "W06", "A05", "A13", "U02"],
+  "acceptanceStatusChanges": 0,
+  "world": {
+    "generatedBuildingParcels": 3298,
+    "specMinimum": 3000
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmRunBuild": "pass; 90 modules; 1075.34 kB JavaScript (Vite >500 kB advisory)",
+    "roadGradeAudit": "pass; 213 roads and 5 bridges; no off-land roads, invalid bridge endpoints, or grade violations",
+    "gitDiffCheck": "pass"
+  },
+  "playtest": {
+    "isolatedContext": "cycle177-road-collision-fix",
+    "roadCenterProbes": 5,
+    "modes": ["onFoot", "car"],
+    "probeResult": "all five points walkable and unblocked with empty blocker lists",
+    "realInput": "W held 500 ms; player moved +1.42 m in local Z and remained grounded at y=0",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "tabsClosed": true
+  },
+  "evidence": ["artifacts/playtests/cycle177/waterfront-road-after.png"],
+  "open": [
+    "Exact user-reported barrier and road-intrusion routes are not known",
+    "No car was driven through a suspect site",
+    "Four-site local-map/building comparison remains open",
+    "Six-view infill and high-quality visual acceptance remain open; the reviewed frame still shows broad dark pavement and simple massing"
+  ],
+  "traceability": "47% (7 Pass, 45 Partial, 10 Not run, 1 Fail); separate benchmark unscored"
+}
