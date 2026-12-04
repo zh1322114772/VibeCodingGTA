@@ -2,6 +2,7 @@
   "cycle": 156,
   "date": "2026-12-03",
   "baseCommit": "8e6d8eb92819bb080ff49b067a2d740fac7d677b",
+  "githubCommit": "1789eea41f408a42408b6800dee5a7c987d1d25b",
   "title": "Four-district batch review of terrain transitions and building sites",
   "environment": {
     "seed": 1313034049,

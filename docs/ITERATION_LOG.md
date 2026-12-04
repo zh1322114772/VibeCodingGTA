@@ -10,7 +10,7 @@
 - **Validation:** Full `npm test` passes, including terrain-edge (2/2) and building-foundation (3/3) tests. `npm run build` passes at 1,014.62 kB minified JS (286.99 kB gzip); Vite reports its existing >500 kB chunk advisory. `git diff --check` and `node --check src/main.js` pass.
 - **Evidence:** Four 1920×1080 captures and SHA-256 hashes are in `artifacts/playtests/cycle156/manifest.json`. The active browser was closed after capture; the manifest records runtime parcel counts and render calls.
 - **Spec:** The existing spec already rejects dominant grid layouts and requires designed infill on the surveyed urban street. No target was lowered or changed. A07 and A13 remain Partial; the next pass should target the visible open-block frontage and confirm the foundation/terrain changes from six repeatable street views.
-- **GitHub:** Upload this validated feature/evidence checkpoint to remote master after the local evidence and documentation commit tree is prepared.
+- **GitHub:** Feature/evidence commit `1789eea41f408a42408b6800dee5a7c987d1d25b` is on remote master, created against parent `91470bc0128d4465c17a95df0a25d3a40c0ca404`; tree `8d11d3c3711c430542758fe2adacc9ec583dd61f` and branch head were verified through the GitHub API.
 
 ## Cycle 155 — survey four districts and tighten regional parcel placement
 
