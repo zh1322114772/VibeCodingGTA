@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
-import { legacyToWorld } from '../src/world/manifest.mjs';
+import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
+import { legacyToWorld, ROAD_EDGES } from '../src/world/manifest.mjs';
 
 function edge(id, points, options = {}) {
   return { id, kind: 'local', from: 'downtown', to: 'downtown', sidewalk: true, roadClass: 'street', points, ...options };
@@ -108,6 +109,40 @@ test('too-narrow faces do not receive building coverage without street access', 
   assert.equal(face.plan.buildable, false);
   assert.equal(face.plan.accessRequiredMet, false);
   assert.equal(face.plan.buildingAreaTargetM2, 0);
+});
+
+test('existing parcel placements override park and civic labels on occupied faces', () => {
+  const planned = extractUrbanBlockFaces(DISTRICT_ROADS, { minArea: 100 });
+  const publicFace = planned.find(face => face.regionId === 'downtown'
+    && face.program === 'park' && pointInPolygon(face.centroid, face.polygon));
+  assert.ok(publicFace, 'the test graph should expose an intentional Downtown park face');
+
+  const parcel = { hub: publicFace.regionId, center: publicFace.centroid, width: 15, depth: 12 };
+  const occupied = extractUrbanBlockFaces(DISTRICT_ROADS, { minArea: 100, parcels: [parcel] });
+  const revised = occupied.find(face => face.id === publicFace.id);
+  assert.equal(revised.parcelCount, 1);
+  assert.equal(revised.parcelFootprintAreaM2, 180);
+  assert.equal(revised.program, 'building', 'an existing building must take precedence over an empty-park plan');
+  assert.equal(revised.use, 'building');
+  assert.ok(occupied.some(face => face.program === 'park' && face.id !== publicFace.id),
+    'unoccupied designed parks should retain their public-space program');
+});
+
+test('production public faces do not overlap generated parcel centers', () => {
+  const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
+  const publicFaces = faces.filter(face => ['park', 'civic-plaza'].includes(face.program));
+  assert.ok(publicFaces.length > 0, 'the actual road graph should retain designed public spaces');
+  assert.ok(publicFaces.every(face => face.parcelCount === 0),
+    'parks and civic plazas must not be drawn across existing building parcels');
+  assert.ok(faces.some(face => face.parcelFootprintAreaM2 > 0),
+    'render plans should carry the existing footprint area into scene metadata');
+});
+
+test('face extraction rejects malformed parcel occupancy data', () => {
+  assert.throws(() => extractUrbanBlockFaces(dividedSquare, {
+    minArea: 0,
+    parcels: [{ hub: 'downtown', center: [10], width: 12, depth: 9 }],
+  }), TypeError);
 });
 
 test('face extraction respects region filters and area bounds', () => {

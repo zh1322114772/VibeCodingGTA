@@ -135,6 +135,9 @@ function neonMileRoads() {
     curvedRoad('arts-district-avenue', region, [[2000,2000],[1980,2080],[2040,2140],[2050,2280],[1940,2440],[1850,2560],[1760,2540]], 7, 'boulevard'),
     curvedRoad('harbor-approach-east', region, [[2430,2030],[2580,1970],[2720,2030],[2810,2170],[2790,2320],[2680,2440],[2480,2400],[2400,2350]], 7, 'collector'),
     curvedRoad('cinema-street', region, [[1950,1680],[1955,1760],[1945,1840],[1970,1920],[1940,1950]], 6, 'street'),
+    // Break the long cinema/theatre block with a crooked diagonal between
+    // the existing theater corner and the western theater boulevard bend.
+    curvedRoad('lantern-cross-street', region, [[1870,1890],[1830,1905],[1780,1925],[1735,1945],[1690,1970]], 6, 'street'),
     curvedRoad('night-market-boulevard', region, [[1730,2250],[1900,2190],[2110,2140],[2270,2150]], 6, 'collector'),
     curvedRoad('eastside-ramp', region, [[2300,1910],[2260,2070],[2270,2150]], 6, 'street'),
     curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2430,2030]], 6, 'street'),
@@ -170,12 +173,37 @@ function neonMileRoads() {
 
 function portAzureRoads() {
   const region = 'port-azure';
-  const ring = ellipseRoad('container-terminal-loop', region, [-30,3280], 440, 260,
+  const ring = ellipseRoad('container-terminal-loop', region, [-30,3280], 465, 275,
     { segments: 48, phase: .42, roughness: .07, eccentricity: .09 });
-  const connectors = spokeRoads(region, [0,3300], [ring], [2,8,14,20,26,32,38,44], 'yard-connector');
+  const yardCrossStreet = road('yard-cross-street', region, [
+    [-170,3275],[-100,3270],[-40,3300],[0,3300],[50,3310],[100,3290],[170,3285],
+  ], 'local');
+  const containerServiceLane = road('container-service-lane', region, [
+    ring.points[38],[0,3120],[25,3185],[-15,3240],[0,3300],[25,3360],[5,3420],[70,3480],
+  ], 'local');
+  const connectorLayouts = [
+    { ringIndex: 2, junction: [100,3290], bend: [250,3325] },
+    { ringIndex: 8, junction: [25,3360], bend: [115,3435] },
+    { ringIndex: 14, junction: [5,3420], bend: [-95,3490] },
+    { ringIndex: 20, junction: [-40,3300], bend: [-220,3380] },
+    { ringIndex: 26, junction: [-170,3275], bend: [-265,3270] },
+    { ringIndex: 32, junction: [-15,3240], bend: [-150,3140] },
+    { ringIndex: 38, junction: [25,3185], bend: [60,3100] },
+    { ringIndex: 44, junction: [170,3285], bend: [300,3230] },
+  ];
+  const connectors = connectorLayouts.map(({ ringIndex, junction, bend }, index) => curvedRoad(
+    `yard-connector-${String(index + 1).padStart(2, '0')}`,
+    region,
+    [ring.points[ringIndex], bend, junction],
+    5,
+    'local',
+  ));
   return [ring, ...connectors,
-    curvedRoad('customs-approach', region, [[0,3300],[-110,3410],[-250,3480],[-410,3440]], 6, 'boulevard'),
-    curvedRoad('pier-service-road', region, [[0,3300],[120,3200],[255,3150],[390,3190]], 6, 'collector'),
+    yardCrossStreet,
+    containerServiceLane,
+    road('warehouse-loading-road', region, [[50,3310],[170,3390],[260,3420]], 'local'),
+    curvedRoad('customs-approach', region, [[-100,3270],[-160,3350],[-250,3480],[-410,3440]], 6, 'boulevard'),
+    road('pier-service-road', region, [[100,3290],[300,3230],[390,3190]], 'collector'),
   ];
 }
 

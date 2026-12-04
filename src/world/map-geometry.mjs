@@ -37,6 +37,24 @@ export function playerMarkerMapRotation({ mode, yaw, speed }) {
   return headingToMapRotation(yaw, vehicle ? '-z' : '+z', { reverse });
 }
 
+/** Resolve a scene-local player's heading after the legacy Z reflection. */
+export function playerWorldMarkerMapRotation({ mode, yaw, speed }) {
+  if (!['onFoot', 'car', 'plane', 'boat'].includes(mode)) {
+    throw new RangeError('Player marker mode must be onFoot, car, plane, or boat');
+  }
+  if (!Number.isFinite(yaw) || !Number.isFinite(speed)) {
+    throw new RangeError('Player marker yaw and speed must be finite');
+  }
+
+  const vehicle = mode !== 'onFoot';
+  const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+  const direction = reverse ? -1 : 1;
+  const localForward = vehicle ? -1 : 1;
+  const worldX = localForward * direction * Math.sin(yaw);
+  const worldZ = -localForward * direction * Math.cos(yaw);
+  return Math.atan2(worldX, -worldZ);
+}
+
 /** Convert a yaw authored in world X/Z coordinates to the reflected legacy scene. */
 export function worldYawToLegacy(yaw, { reflectZ = true } = {}) {
   if (!Number.isFinite(yaw)) throw new RangeError('World yaw needs a finite angle');

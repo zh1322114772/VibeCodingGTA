@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  createAtlasTerrainCanvas,
   createRegionalAtlasProjection,
   drawRegionalAtlas,
   regionalAtlasRoadWidthPixels,
 } from '../src/world/atlas.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { buildingCollisionVolumes } from '../src/world/building-collision.mjs';
-import { legacyToWorld, WORLD_MANIFEST, worldToLegacy } from '../src/world/manifest.mjs';
+import { legacyToWorld, ROAD_EDGES, WORLD_MANIFEST, worldToLegacy } from '../src/world/manifest.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
-import { worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
+import { playerWorldMarkerMapRotation, worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
 
 const MINIMAP_CENTER = [158, 158];
 const MINIMAP_SCALE = 1.12;
@@ -82,7 +83,7 @@ function captureAtlasBuildingPolygons(bound) {
     closePath() {},
     fill() { if (buildingPath) polygons.push(...path); },
     clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {},
-    stroke() {}, setLineDash() {}, arc() {}, fillText() {},
+    stroke() {}, setLineDash() {}, arc() {}, fillText() {}, translate() {}, rotate() {},
     measureText(text) { return { width: text.length * 7 }; },
   };
   drawRegionalAtlas(ctx, {
@@ -114,14 +115,51 @@ test('regional atlas preserves equal world scale on its square map envelope', ()
   const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
   const west = ATLAS_PROJECTION.project(minX, 0);
   const east = ATLAS_PROJECTION.project(maxX, 0);
-  const north = ATLAS_PROJECTION.project(0, maxZ);
-  const south = ATLAS_PROJECTION.project(0, minZ);
+  const north = ATLAS_PROJECTION.project(0, minZ);
+  const south = ATLAS_PROJECTION.project(0, maxZ);
   const center = ATLAS_PROJECTION.project((minX + maxX) / 2, (minZ + maxZ) / 2);
 
   assert.ok(Math.abs((east[0] - west[0]) - (south[1] - north[1])) < 1e-9,
     'a square world envelope must retain square proportions inside a rectangular canvas');
   assert.deepEqual(center, [ATLAS_SIZE.width / 2, ATLAS_SIZE.height / 2]);
   assert.ok(Math.abs(ATLAS_PROJECTION.pixelsPerMeter - 0.0928) < 1e-9);
+  assert.ok(north[1] < south[1], 'positive world Z is south, lower on the north-up atlas');
+});
+
+test('atlas and minimap both project positive world Z south', () => {
+  const world = { x: 1350, z: 1750 };
+  const minimapOrigin = worldToMinimapCanvas(world.x, world.z, world.x, world.z);
+  const minimapSouth = worldToMinimapCanvas(world.x, world.z + 100, world.x, world.z);
+  const atlasOrigin = ATLAS_PROJECTION.project(world.x, world.z);
+  const atlasSouth = ATLAS_PROJECTION.project(world.x, world.z + 100);
+
+  assert.ok(minimapSouth[1] > minimapOrigin[1]);
+  assert.ok(atlasSouth[1] > atlasOrigin[1]);
+});
+
+test('atlas terrain texture samples north at the top and south at the bottom', () => {
+  let imageData;
+  const documentRef = {
+    createElement() {
+      return {
+        width: 0,
+        height: 0,
+        getContext() {
+          return {
+            createImageData(width, height) {
+              imageData = { data: new Uint8ClampedArray(width * height * 4), width, height };
+              return imageData;
+            },
+            putImageData(image) { imageData = image; },
+          };
+        },
+      };
+    },
+  };
+  createAtlasTerrainCanvas(documentRef, { minX: -50, maxX: 50, minZ: -50, maxZ: 50 }, (_x, z) => z > 0);
+  const pixel = row => Array.from(imageData.data.slice(row * imageData.width * 4, row * imageData.width * 4 + 3));
+  assert.deepEqual(pixel(0), [57, 123, 131], 'the atlas top samples northern negative Z water');
+  assert.deepEqual(pixel(imageData.height - 1), [117, 135, 105], 'the atlas bottom samples southern positive Z land');
 });
 
 test('regional atlas unprojects world corners and canvas clicks through its centered inset', () => {
@@ -156,6 +194,70 @@ test('regional atlas unprojection rejects non-finite canvas positions', () => {
   assert.throws(() => ATLAS_PROJECTION.unproject(0, Number.POSITIVE_INFINITY), RangeError);
 });
 
+test('regional atlas player arrow follows the minimap heading at four cardinals and in reverse', () => {
+  const localPlayer = { x: -431.25, z: 267.5 };
+  const worldPlayer = legacyToWorld(localPlayer.x, localPlayer.z);
+  const expectedPosition = ATLAS_PROJECTION.project(worldPlayer.x, worldPlayer.z);
+  const cases = [];
+  for (const mode of ['onFoot', 'car', 'plane', 'boat']) {
+    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      cases.push({ mode, yaw, speed: 4 });
+      if (mode === 'car' || mode === 'boat') cases.push({ mode, yaw, speed: -4 });
+    }
+  }
+
+  for (const playerMarker of cases) {
+    const translations = [], rotations = [], paths = [];
+    let path = null;
+    const context = {
+      clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {},
+      beginPath() { path = []; paths.push(path); },
+      moveTo(...point) { path.push(['M', ...point]); },
+      lineTo(...point) { path.push(['L', ...point]); },
+      closePath() { path.push(['Z']); },
+      fill() {}, stroke() {}, setLineDash() {}, arc() {}, rect() {}, fillText() {},
+      translate(x, y) { translations.push([x, y]); }, rotate(angle) { rotations.push(angle); },
+      measureText(text) { return { width: text.length * 6 }; },
+    };
+    drawRegionalAtlas(context, {
+      ...ATLAS_SIZE,
+      envelope: WORLD_MANIFEST.envelope,
+      regions: [], roads: [], terrainImage: {}, localToWorld: legacyToWorld,
+      buildingBounds: [], scenicSpots: [], destinations: [],
+      player: localPlayer, playerMarker,
+      car: localPlayer, plane: localPlayer, boat: localPlayer,
+    });
+
+    assert.deepEqual(translations.at(-1), expectedPosition,
+      `${playerMarker.mode} yaw=${playerMarker.yaw} speed=${playerMarker.speed}: player dot and arrow share the projected position`);
+    const expectedRotation = playerWorldMarkerMapRotation(playerMarker);
+    assert.ok(Math.abs(rotations.at(-1) - expectedRotation) < 1e-12,
+      `${playerMarker.mode} yaw=${playerMarker.yaw} speed=${playerMarker.speed}: atlas uses minimap heading`);
+    assert.deepEqual(paths.at(-1), [
+      ['M', 0, -25], ['L', 6, 5], ['L', 0, 1], ['L', -6, 5], ['Z'],
+    ], 'the atlas draws a direction arrow rather than a fixed north stem');
+
+    const renderedTip = [
+      expectedPosition[0] + Math.sin(expectedRotation) * 25,
+      expectedPosition[1] - Math.cos(expectedRotation) * 25,
+    ];
+    const vehicle = playerMarker.mode !== 'onFoot';
+    const reverse = (playerMarker.mode === 'car' || playerMarker.mode === 'boat') && playerMarker.speed < -0.05;
+    const direction = reverse ? -1 : 1;
+    const forwardSign = vehicle ? -1 : 1;
+    const sourceWorldDirection = [
+      forwardSign * direction * Math.sin(playerMarker.yaw),
+      -forwardSign * direction * Math.cos(playerMarker.yaw),
+    ];
+    const expectedTip = [
+      expectedPosition[0] + sourceWorldDirection[0] * 25,
+      expectedPosition[1] + sourceWorldDirection[1] * 25,
+    ];
+    assert.ok(Math.hypot(renderedTip[0] - expectedTip[0], renderedTip[1] - expectedTip[1]) < 1e-9,
+      'the rotated arrow tip follows the projected source-world travel vector');
+  }
+});
+
 test('regional atlas road strokes follow authored pavement width at map scale', () => {
   const local = regionalAtlasRoadWidthPixels({ kind: 'local' }, 0.1);
   const highway = regionalAtlasRoadWidthPixels({ pavedWidthM: 15.2 }, 0.1);
@@ -171,6 +273,7 @@ test('regional atlas waypoint labels use the same centered projection as map con
   const context = {
     clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {}, beginPath() {},
     moveTo() {}, lineTo() {}, stroke() {}, setLineDash() {}, fill() {}, arc() {}, closePath() {}, rect() {},
+    translate() {}, rotate() {},
     measureText(text) { return { width: text.length * 6 }; },
     fillText(text, x, y) { labels.push({ text, x, y }); },
   };
@@ -248,4 +351,80 @@ test('local minimap projects reflected legacy parcel corners at their source-wor
     .sort(([ax, ay], [bx, by]) => ax - bx || ay - by);
   assert.deepEqual(canonical(projectedFromScene), canonical(projectedFromWorld),
     `${parcel.id}: source-world and rendered parcel corners occupy the same north-up minimap pixels`);
+});
+
+test('four representative sites keep rendered roads and building corners within one minimap pixel', () => {
+  const sites = [
+    {
+      name: 'downtown intersection',
+      roadId: 'downtown-neon-mile',
+      roadPoint: [1500, 1430],
+      parcelId: 'parcel-v2-local-downtown-waterfront-parkway-45-1',
+    },
+    {
+      name: 'angled neighborhood street',
+      roadId: 'local-westbrook-east-loop',
+      roadPoint: [-1110, 1050],
+      parcelId: 'parcel-v2-local-westbrook-east-loop-3-2--1',
+    },
+    {
+      name: 'legacy-to-regional boundary',
+      roadId: 'downtown-neon-mile',
+      roadPoint: [1810, 1700],
+      parcelId: 'parcel-v2-local-neon-mile-midtown-market-avenue-10--1',
+    },
+    {
+      name: 'rural road',
+      roadId: 'local-golden-valley-farmstead-loop',
+      roadPoint: [-2780, -360],
+      parcelId: 'parcel-v2-local-golden-valley-farmstead-loop-3-1',
+    },
+  ];
+  const maxErrorPx = 1;
+  const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+  for (const site of sites) {
+    const road = ROAD_EDGES.find(edge => edge.id === site.roadId);
+    assert.ok(road, `${site.name}: authored road exists`);
+    assert.ok(road.points.some(([x, z]) => x === site.roadPoint[0] && z === site.roadPoint[1]),
+      `${site.name}: reference point is on the authored road`);
+
+    const parcel = BUILDING_PARCELS.find(item => item.id === site.parcelId);
+    assert.ok(parcel, `${site.name}: reference parcel exists`);
+    const bound = rendererAndMapBound(parcel);
+    const center = site.roadPoint;
+
+    // Regional roads are authored in source-world coordinates. Rendering them
+    // through the reflected legacy scene and back must preserve their position
+    // under the same north-up minimap projection used for parcel corners.
+    const renderedRoadPoints = road.points.map(([x, z]) => {
+      const local = worldToLegacy(x, z);
+      const recovered = legacyToWorld(local.x, local.z);
+      return worldToMinimapCanvas(recovered.x, recovered.z, center[0], center[1]);
+    });
+    for (let index = 0; index < road.points.length; index += 1) {
+      const [x, z] = road.points[index];
+      const expected = worldToMinimapCanvas(x, z, center[0], center[1]);
+      assert.ok(distance(renderedRoadPoints[index], expected) <= maxErrorPx,
+        `${site.name}: road point ${index} must stay within ${maxErrorPx} map pixel`);
+    }
+
+    // Compare the visible rendered component corners after world conversion
+    // with the map's source-world parcel footprints, at this site's map zoom.
+    const rendered = renderedComponentPolygons(bound, (x, z) => {
+      const world = legacyToWorld(x, z);
+      return worldToMinimapCanvas(world.x, world.z, center[0], center[1]);
+    });
+    const mapped = polygonsFromFootprints(bound, (x, z) => {
+      const world = legacyToWorld(x, z);
+      return worldToMinimapCanvas(world.x, world.z, center[0], center[1]);
+    });
+    assert.equal(mapped.length, rendered.length, `${site.name}: visible component count`);
+    const unmatched = rendered.flatMap(polygon => {
+      const match = mapped.find(candidate => candidate.length === polygon.length
+        && polygon.every(point => candidate.some(other => distance(point, other) <= maxErrorPx)));
+      return match ? [] : [polygon];
+    });
+    assert.deepEqual(unmatched, [], `${site.name}: every rendered corner maps within ${maxErrorPx} pixel`);
+  }
 });

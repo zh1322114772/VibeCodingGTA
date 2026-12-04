@@ -150,6 +150,74 @@ test('the central city has a connected mixed-grain street plan and distinct urba
     'the metropolitan core needs dense frontage across its distinct districts');
 });
 
+test('Port Azure distributes yard access across connected service streets', () => {
+  const portRoads = ROAD_EDGES.filter(edge => edge.from === 'port-azure' && edge.kind === 'local');
+  const ring = portRoads.find(edge => edge.id === 'local-port-azure-container-terminal-loop');
+  const crossStreet = portRoads.find(edge => edge.id === 'local-port-azure-yard-cross-street');
+  const serviceLane = portRoads.find(edge => edge.id === 'local-port-azure-container-service-lane');
+  const connectors = portRoads.filter(edge => /local-port-azure-yard-connector-/.test(edge.id));
+  const customs = portRoads.find(edge => edge.id === 'local-port-azure-customs-approach');
+  const pier = portRoads.find(edge => edge.id === 'local-port-azure-pier-service-road');
+  assert.ok(ring && crossStreet && serviceLane && customs && pier);
+  assert.equal(connectors.length, 8, 'the terminal loop should retain eight named yard access routes');
+
+  const oldHub = [0, 3300];
+  const coincidentHubRoads = portRoads.filter(edge => distanceToRoad(oldHub, edge.points) < 0.1);
+  assert.deepEqual(coincidentHubRoads.map(edge => edge.id).sort(), [crossStreet.id, serviceLane.id].sort(),
+    'the former ten-road convergence should now be a single four-way crossing');
+  const roadsAt = point => portRoads.filter(edge => distanceToRoad(point, edge.points) < 0.1);
+  const pierJunction = roadsAt([100,3290]);
+  assert.deepEqual(pierJunction.map(edge => edge.id).sort(), [
+    crossStreet.id,
+    'local-port-azure-yard-connector-01',
+    pier.id,
+  ].sort(), 'the east pier junction should be a four-arm crossing with separate approaches');
+  for (const connector of connectors) {
+    assert.ok(roadsAt(connector.points.at(-1)).length <= 3,
+      `${connector.id} should meet one internal through street without creating another hub`);
+  }
+  assert.ok(!portRoads.some(edge => [edge.points[0], edge.points.at(-1)]
+    .some(point => Math.hypot(point[0] - oldHub[0], point[1] - oldHub[1]) < 0.1)),
+  'the district hub should not be the shared endpoint of a spoke starburst');
+
+  for (const connector of connectors) {
+    assert.ok(distanceToRoad(connector.points[0], ring.points) < 0.1,
+      `${connector.id} should meet the container-terminal loop`);
+    assert.ok(Math.min(distanceToRoad(connector.points.at(-1), crossStreet.points),
+      distanceToRoad(connector.points.at(-1), serviceLane.points)) < 0.1,
+    `${connector.id} should feed an internal yard street at a staggered junction`);
+    assert.equal(connector.roadClass, 'local');
+    assert.equal(connector.pavedWidthM, 7.6);
+    assert.equal(connector.laneCount, 2);
+  }
+  assert.ok(distanceToRoad(customs.points[0], crossStreet.points) < 0.1,
+    'the customs gate should feed the west side of the yard cross street');
+  assert.ok(distanceToRoad(pier.points[0], crossStreet.points) < 0.1,
+    'the pier road should join at the east service junction');
+  assert.deepEqual([customs.roadClass, customs.pavedWidthM, customs.laneCount], ['boulevard', 14.4, 4]);
+  assert.deepEqual([pier.roadClass, pier.pavedWidthM, pier.laneCount], ['collector', 11, 2]);
+  const warehouseFrontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith('parcel-v2-local-port-azure-warehouse-loading-road-'));
+  assert.ok(warehouseFrontage.some(parcel => parcel.kit === 'industrial'),
+    'the loading lane should seed industrial warehouse frontage');
+
+  for (const edge of portRoads) {
+    const target = pointAlong(edge.points, 0.5);
+    const route = planRegionalRoute(
+      { x: oldHub[0], z: oldHub[1] },
+      { center: target, regionId: 'port-azure' },
+    );
+    assert.ok(route, `${edge.id} should remain reachable from the Port Azure hub`);
+    assert.ok(route.edgeIds.includes(edge.id), `${edge.id} should participate in the service-yard route graph`);
+  }
+  for (const edge of [customs, pier, portRoads.find(candidate => candidate.id === 'local-port-azure-warehouse-loading-road')]) {
+    const route = planRegionalRoute(
+      { x: oldHub[0], z: oldHub[1] },
+      { center: edge.points.at(-1), regionId: 'port-azure' },
+    );
+    assert.ok(route?.edgeIds.includes(edge.id), `${edge.id} terminal endpoint should be connected from the port hub`);
+  }
+});
+
 test('Downtown northeast infill connects to the shared street graph and adds clear frontage', () => {
   const ids = ['gallery-quarter-link', 'east-campus-lane'];
   const additions = ids.map(name => ROAD_EDGES.find(edge => edge.id === `local-downtown-${name}`));
@@ -207,6 +275,30 @@ test('Downtown east arterial and Gallery Quarter collector form a connected hier
   assert.ok(route, 'the east arterial should reach its collector frontage');
   assert.ok(route.edgeIds.includes(arterial.id), 'the route should use the named east arterial');
   assert.ok(route.edgeIds.includes(collector.id), 'the route should continue onto the named collector');
+});
+
+test('Neon Mile lantern cross street breaks an oversized block with connected frontage', () => {
+  const edge = ROAD_EDGES.find(road => road.id === 'local-neon-mile-lantern-cross-street');
+  assert.ok(edge, 'the crooked Lantern cross street should join the Neon Mile plan');
+  assert.equal(edge.roadClass, 'street');
+  assert.equal(edge.sidewalk, true);
+  assert.notDeepEqual(edge.points[0], edge.points.at(-1), 'the cross street should stay open-ended');
+  assert.ok(roadLengthMeters([edge]) >= 100, 'the cross street should form a usable block face');
+  for (const endpoint of [edge.points[0], edge.points.at(-1)]) {
+    assert.ok(Math.min(...ROAD_EDGES.filter(other => other.id !== edge.id)
+      .map(other => distanceToRoad(endpoint, other.points))) < 0.1,
+    `${edge.id} should join an existing centerline at each end`);
+  }
+
+  const frontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
+  assert.ok(frontage.length >= 3, 'the new block face should seed several road-front parcels');
+  assert.ok(frontage.every(parcel => !parcelIntersectsRoads(parcel)),
+    'cross street frontage should clear every paved road corridor');
+  const route = planRegionalRoute(
+    { x: 1870, z: 1890 },
+    { center: pointAlong(edge.points, 0.5), regionId: 'neon-mile' },
+  );
+  assert.ok(route, 'the new diagonal should remain reachable from the connected street network');
 });
 
 test('Downtown core lots form compact, sidewalk-close commercial frontages', () => {
@@ -905,4 +997,90 @@ test('Westbrook residential frontages use a deterministic 32 m rhythm and 22 m s
     'Westbrook frontage metadata should reflect its 32 m spacing');
   assert.ok(westbrook.every(parcel => parcel.frontageSetback === 22),
     'Westbrook houses should keep a 22 m setback for yard depth and road clearance');
+});
+
+test('Westbrook lanes form one irregular hierarchy with T-junctions and bulb dead ends', () => {
+  const localRoads = ROAD_EDGES.filter(edge => edge.from === 'westbrook' && edge.kind === 'local');
+  const externalLinks = ROAD_EDGES.filter(edge => edge.kind !== 'local'
+    && (edge.from === 'westbrook' || edge.to === 'westbrook'));
+  const roads = [...localRoads, ...externalLinks];
+  const centerlinesTouch = (first, second) => {
+    for (let a = 1; a < first.points.length; a += 1) {
+      const [ax, az] = first.points[a - 1], [bx, bz] = first.points[a];
+      const rx = bx - ax, rz = bz - az;
+      for (let b = 1; b < second.points.length; b += 1) {
+        const [cx, cz] = second.points[b - 1], [dx, dz] = second.points[b];
+        const sx = dx - cx, sz = dz - cz;
+        const denominator = rx * sz - rz * sx;
+        if (Math.abs(denominator) < 1e-9) continue;
+        const qx = cx - ax, qz = cz - az;
+        const t = (qx * sz - qz * sx) / denominator;
+        const u = (qx * rz - qz * rx) / denominator;
+        if (t >= -1e-7 && t <= 1 + 1e-7 && u >= -1e-7 && u <= 1 + 1e-7) return true;
+      }
+    }
+    return false;
+  };
+  const adjacent = new Map(roads.map(edge => [edge.id, new Set()]));
+
+  for (let first = 0; first < roads.length; first += 1) {
+    for (let second = first + 1; second < roads.length; second += 1) {
+      const a = roads[first], b = roads[second];
+      const sharedEndpoint = [a.points[0], a.points.at(-1)].some(point => distanceToRoad(point, b.points) < 0.1)
+        || [b.points[0], b.points.at(-1)].some(point => distanceToRoad(point, a.points) < 0.1);
+      if (sharedEndpoint || centerlinesTouch(a, b)) {
+        adjacent.get(a.id).add(b.id);
+        adjacent.get(b.id).add(a.id);
+      }
+    }
+  }
+
+  const visited = new Set();
+  const pending = [roads.find(edge => edge.id === 'local-westbrook-market-collector').id];
+  while (pending.length) {
+    const id = pending.pop();
+    if (visited.has(id)) continue;
+    visited.add(id);
+    pending.push(...adjacent.get(id));
+  }
+  assert.equal(visited.size, roads.length,
+    `all Westbrook roads should feed the connected collector hierarchy; unreachable: ${roads.filter(edge => !visited.has(edge.id)).map(edge => edge.id).join(', ')}`);
+
+  const directions = new Set();
+  let nearAxis = 0, segmentCount = 0;
+  for (const edge of localRoads) {
+    for (let index = 1; index < edge.points.length; index += 1) {
+      const [ax, az] = edge.points[index - 1], [bx, bz] = edge.points[index];
+      let angle = Math.atan2(bz - az, bx - ax) % Math.PI;
+      if (angle < 0) angle += Math.PI;
+      directions.add(Math.round(angle / Math.PI * 16) % 16);
+      if (angle < Math.PI / 12 || angle > Math.PI - Math.PI / 12
+          || Math.abs(angle - Math.PI / 2) < Math.PI / 12) nearAxis += 1;
+      segmentCount += 1;
+    }
+  }
+  assert.ok(directions.size >= 10, 'Westbrook lanes should use varied curved and diagonal bearings');
+  assert.ok(nearAxis / segmentCount < 0.62, 'the neighborhood should not read as a repeated orthogonal grid');
+
+  for (const [name, center] of [
+    ['north-branch', [-2060, 2100]],
+    ['south-branch', [-1180, 200]],
+  ]) {
+    const edge = localRoads.find(candidate => candidate.id === `local-westbrook-${name}`);
+    assert.ok(edge, `${name} should remain a named local lane`);
+    assert.ok(adjacent.get(edge.id).size >= 1, `${name} should feed an existing neighborhood lane`);
+    const parentLanes = localRoads.filter(other => other.id !== edge.id
+      && distanceToRoad(edge.points[0], other.points) < 0.1
+      && Math.hypot(edge.points[0][0] - other.points[0][0], edge.points[0][1] - other.points[0][1]) > 5
+      && Math.hypot(edge.points[0][0] - other.points.at(-1)[0], edge.points[0][1] - other.points.at(-1)[1]) > 5);
+    assert.ok(parentLanes.length >= 1, `${name} should enter an existing lane as a T-junction`);
+    const bulbCenterline = edge.points.slice(-12);
+    assert.ok(bulbCenterline.every(point => Math.abs(Math.hypot(point[0] - center[0], point[1] - center[1]) - 12) < 0.01),
+      `${name} should describe a compact, 12 m turnaround bulb`);
+    assert.ok(Math.hypot(edge.points.at(-1)[0] - edge.points.at(-13)[0], edge.points.at(-1)[1] - edge.points.at(-13)[1]) < 4,
+      `${name} should finish near its bulb entry while remaining an open dead end`);
+    assert.ok(localRoads.filter(other => other.id !== edge.id)
+      .every(other => distanceToRoad(edge.points.at(-1), other.points) > 5),
+    `${name} bulb should have no through street at its terminal end`);
+  }
 });

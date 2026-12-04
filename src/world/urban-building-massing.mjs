@@ -7,9 +7,9 @@ const PROFILES = Object.freeze({
   'office-tower': variants([
     // Four skyline families: a slender tower, a long thin slab, a deep
     // setback tower, and a broad podium under a compact upper volume.
-    [band(0,.08,1,1), band(.08,.64,.67,.78), band(.64,.84,.51,.62), band(.84,1,.36,.44)],
+    [band(0,.08,1,1), band(.08,.64,.67,.78), band(.64,.84,.51,.62), band(.84,.92,.32,.39), band(.92,1,.4,.49)],
     [band(0,.18,1,1), band(.18,.65,.96,.48), band(.65,.84,.78,.4), band(.84,1,.58,.32)],
-    [band(0,.13,1,.86), band(.13,.47,.63,.8), band(.47,.73,.61,.58), band(.73,.9,.43,.49), band(.9,1,.29,.35)],
+    [band(0,.13,1,.86), band(.13,.47,.63,.8), band(.47,.73,.61,.58), band(.73,.9,.43,.49), band(.9,.95,.29,.35), band(.95,1,.36,.42)],
     [band(0,.3,1,1), band(.3,.53,.82,.82), band(.53,.75,.61,.64), band(.75,1,.47,.46)],
   ]),
   'art-deco': variants([
@@ -18,14 +18,14 @@ const PROFILES = Object.freeze({
     [band(0,.08,1,1), band(.08,.5,.8,.72), band(.5,.68,.56,.48), band(.68,.84,.36,.28), band(.84,1,.2,.18)],
     [band(0,.18,1,.78), band(.18,.56,.94,.56), band(.56,.74,.76,.46), band(.74,.89,.56,.36), band(.89,1,.37,.27)],
     [band(0,.1,1,1), band(.1,.43,.96,.84), band(.43,.64,.77,.67), band(.64,.82,.55,.48), band(.82,1,.32,.29)],
-    [band(0,.3,1,.92), band(.3,.56,.8,.8), band(.56,.76,.63,.62), band(.76,.9,.46,.45), band(.9,1,.3,.3)],
+    [band(0,.3,1,.92), band(.3,.56,.8,.8), band(.56,.76,.63,.62), band(.76,.9,.46,.45), band(.9,.95,.3,.3), band(.95,1,.39,.38)],
   ]),
   'midrise-commercial': variants([
     // Mid-rise storefronts include low, slab, deep-block, and tiered forms.
     [band(0,.32,1,1), band(.32,.82,.98,.92), band(.82,1,.76,.68)],
     [band(0,.12,1,.86), band(.12,.62,.96,.62), band(.62,.82,.78,.48), band(.82,1,.52,.35)],
     [band(0,.28,1,1), band(.28,.7,.82,.96), band(.7,1,.62,.84)],
-    [band(0,.14,1,.94), band(.14,.48,.86,.78), band(.48,.76,.68,.62), band(.76,1,.48,.44)],
+    [band(0,.14,1,.94), band(.14,.48,.86,.78), band(.48,.76,.68,.62), band(.76,.9,.48,.44), band(.9,1,.57,.53)],
   ]),
   apartment: variants([
     // Apartment variants range from long balcony slabs to compact courtyard
@@ -33,7 +33,7 @@ const PROFILES = Object.freeze({
     [band(0,.1,1,1), band(.1,.82,.96,.42), band(.82,1,.8,.3)],
     [band(0,.08,1,1), band(.08,.58,.74,.8), band(.58,.82,.5,.58), band(.82,1,.3,.36)],
     [band(0,.12,1,.94), band(.12,.4,.9,.82), band(.4,.82,.88,.58), band(.82,.94,.64,.48), band(.94,1,.44,.34)],
-    [band(0,.1,1,1), band(.1,.55,.8,.82), band(.55,.82,.58,.61), band(.82,1,.4,.4)],
+    [band(0,.1,1,1), band(.1,.55,.8,.82), band(.55,.82,.58,.61), band(.82,.92,.37,.37), band(.92,1,.47,.46)],
   ]),
 });
 
@@ -89,6 +89,8 @@ export function urbanBuildingShellTriangles(kit, variant = 0) {
     const next = profile[index + 1];
     if (next) {
       const inner = rectangle(next, section.end), y = upper.y;
+      // The same ring winding produces an upward ledge when the next tier
+      // recedes and a downward soffit when a crown projects beyond the shaft.
       quad([upper.left,y,upper.front],[upper.right,y,upper.front],[inner.right,y,inner.front],[inner.left,y,inner.front]);
       quad([upper.right,y,upper.back],[upper.left,y,upper.back],[inner.left,y,inner.back],[inner.right,y,inner.back]);
       quad([upper.left,y,upper.back],[upper.left,y,upper.front],[inner.left,y,inner.front],[inner.left,y,inner.back]);

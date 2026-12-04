@@ -20,8 +20,8 @@ test('core city kits use distinct, deterministic stepped massing profiles', () =
     assert.equal(profile.at(-1).end, 1);
     for (let index = 1; index < profile.length; index += 1) {
       assert.equal(profile[index - 1].end, profile[index].start);
-      assert.ok(profile[index].width <= profile[index - 1].width);
-      assert.ok(profile[index].depth <= profile[index - 1].depth);
+      assert.ok(profile[index].width > 0 && profile[index].width <= 1);
+      assert.ok(profile[index].depth > 0 && profile[index].depth <= 1);
     }
     assert.equal(urbanBuildingDimensionsAt(kit, 0).width, 1);
     assert.ok(urbanBuildingDimensionsAt(kit, .999).width < 1);
@@ -46,8 +46,7 @@ test('core city kits use distinct, deterministic stepped massing profiles', () =
       const v = c.map((value, axis) => value - a[axis]);
       const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       assert.ok(Math.hypot(...normal) > 1e-8, `${kit} must not contain degenerate faces`);
-      if (Math.abs(normal[1]) > 1e-8) assert.ok(normal[1] > 0, `${kit} top faces point upward`);
-      else assert.ok(normal[0] * (a[0] + b[0] + c[0]) + normal[2] * (a[2] + b[2] + c[2]) > 0,
+      if (Math.abs(normal[1]) <= 1e-8) assert.ok(normal[0] * (a[0] + b[0] + c[0]) + normal[2] * (a[2] + b[2] + c[2]) > 0,
         `${kit} facade faces point outwards`);
       const uv = geometry.uvs.slice(index / 3 * 2, index / 3 * 2 + 6);
       const uvArea = Math.abs((uv[2] - uv[0]) * (uv[5] - uv[1]) - (uv[3] - uv[1]) * (uv[4] - uv[0]));
@@ -74,11 +73,11 @@ test('each core kit exposes four distinct stable silhouettes', () => {
 
 test('core city kits include slab, tower, podium, and compact block silhouettes', () => {
   const officeSlab = urbanBuildingProfile('office-tower', 1)[1];
-  const officeTowerTop = urbanBuildingProfile('office-tower', 2).at(-1);
+  const officeTowerTop = urbanBuildingProfile('office-tower', 2).at(-2);
   const artDecoPodium = urbanBuildingProfile('art-deco', 3)[0];
   const lowCommercial = urbanBuildingProfile('midrise-commercial', 0);
   const apartmentSlab = urbanBuildingProfile('apartment', 0)[1];
-  const apartmentCompact = urbanBuildingProfile('apartment', 3).at(-1);
+  const apartmentCompact = urbanBuildingProfile('apartment', 3).at(-2);
 
   assert.ok(officeSlab.width / officeSlab.depth >= 1.8,
     'an office tower profile should read as a broad boulevard slab');
@@ -117,7 +116,7 @@ test('urban parcels distribute across profiles with meaningful occupied-mass var
   }
 });
 
-test('every profile variant has valid monotone tiers, shell bounds, UVs and normals', () => {
+test('every profile variant has valid stepped tiers, shell bounds, UVs and normals', () => {
   for (const kit of CITY_KITS) for (let variant = 0; variant < 4; variant += 1) {
     const profile = urbanBuildingProfile(kit, variant);
     assert.equal(profile[0].start, 0);
@@ -127,9 +126,10 @@ test('every profile variant has valid monotone tiers, shell bounds, UVs and norm
       assert.ok([section.start, section.end, section.width, section.depth].every(Number.isFinite));
       assert.ok(section.width > 0 && section.width <= 1 && section.depth > 0 && section.depth <= 1);
       if (index) {
-        assert.equal(profile[index - 1].end, section.start);
-        assert.ok(section.width <= profile[index - 1].width);
-        assert.ok(section.depth <= profile[index - 1].depth);
+        const previous = profile[index - 1];
+        assert.equal(previous.end, section.start);
+        assert.equal(section.width > previous.width, section.depth > previous.depth,
+          `${kit} variant ${variant} tier transitions should stay nested in both axes`);
       }
     }
     const { positions, uvs } = urbanBuildingShellGeometryData(kit, variant);
@@ -141,8 +141,16 @@ test('every profile variant has valid monotone tiers, shell bounds, UVs and norm
       const u = b.map((value, axis) => value - a[axis]), v = c.map((value, axis) => value - a[axis]);
       const normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
       assert.ok(Math.hypot(...normal) > 1e-8, `${kit} variant ${variant} has a degenerate face`);
-      if (Math.abs(normal[1]) > 1e-8) assert.ok(normal[1] > 0);
-      else assert.ok(normal[0] * (a[0] + b[0] + c[0]) + normal[2] * (a[2] + b[2] + c[2]) > 0);
+      if (Math.abs(normal[1]) > 1e-8) {
+        if (normal[1] < 0) {
+          const soffit = profile.slice(1).some((section, sectionIndex) => {
+            const previous = profile[sectionIndex];
+            return section.width > previous.width && section.depth > previous.depth &&
+              Math.abs(a[1] - (previous.end - .5)) < 1e-8;
+          });
+          assert.ok(soffit, `${kit} variant ${variant} has an unexpected downward-facing surface`);
+        }
+      } else assert.ok(normal[0] * (a[0] + b[0] + c[0]) + normal[2] * (a[2] + b[2] + c[2]) > 0);
       const faceUVs = uvs.slice(index / 3 * 2, index / 3 * 2 + 6);
       const uvArea = Math.abs((faceUVs[2] - faceUVs[0]) * (faceUVs[5] - faceUVs[1]) - (faceUVs[3] - faceUVs[1]) * (faceUVs[4] - faceUVs[0]));
       assert.ok(uvArea > 1e-10, `${kit} variant ${variant} face needs non-degenerate UVs`);
@@ -152,6 +160,27 @@ test('every profile variant has valid monotone tiers, shell bounds, UVs and norm
       assert.ok(Math.abs(positions[index]) <= .5 && Math.abs(positions[index + 2]) <= .5);
       assert.ok(positions[index + 1] >= -.5 && positions[index + 1] <= .5);
     }
+  }
+});
+
+test('selected urban silhouettes use aligned projecting crown tiers', () => {
+  for (const [kit, variant] of [['office-tower', 0], ['art-deco', 3], ['midrise-commercial', 3], ['apartment', 3]]) {
+    const profile = urbanBuildingProfile(kit, variant);
+    const crown = profile.at(-1), shoulder = profile.at(-2);
+    assert.ok(crown.width > shoulder.width && crown.depth > shoulder.depth,
+      `${kit} crown should project beyond its upper shaft`);
+    assert.deepEqual(urbanBuildingDimensionsAt(kit, .999, variant), { width: crown.width, depth: crown.depth });
+    const triangles = urbanBuildingShellTriangles(kit, variant);
+    let soffitDown = false, roofUp = false;
+    for (let index = 0; index < triangles.length; index += 9) {
+      const a = triangles.slice(index, index + 3), b = triangles.slice(index + 3, index + 6), c = triangles.slice(index + 6, index + 9);
+      const u = b.map((value, axis) => value - a[axis]), v = c.map((value, axis) => value - a[axis]);
+      const normalY = u[2] * v[0] - u[0] * v[2];
+      if (Math.abs(a[1] - (shoulder.end - .5)) < 1e-8 && normalY < 0) soffitDown = true;
+      if (Math.abs(a[1] - .5) < 1e-8 && normalY > 0) roofUp = true;
+    }
+    assert.ok(soffitDown, `${kit} crown should have a downward-facing soffit`);
+    assert.ok(roofUp, `${kit} crown roof should face upward`);
   }
 });
 

@@ -1,0 +1,261 @@
+const DEFAULT_LIMIT = 10;
+const ROAD_CLEARANCE = .25;
+const ACCESS_HALF_WIDTH = .8;
+const ACCESS_CLEARANCE = .35;
+const FOOTPRINT_MARGIN = .2;
+const FEATURE_GAP = .45;
+
+const FEATURE_SHAPES = Object.freeze({
+  fountain: Object.freeze({ width: 3.2, depth: 3.2, height: .72 }),
+  sculpture: Object.freeze({ width: 1.7, depth: 1.7, height: 2.4 }),
+  raisedBed: Object.freeze({ width: 3.8, depth: 2.1, height: .65 }),
+  tree: Object.freeze({ width: 3.2, depth: 3.2, height: 4.2 }),
+  bench: Object.freeze({ width: 2.1, depth: .85, height: .58 }),
+  lamp: Object.freeze({ width: .65, depth: .65, height: 4.6 }),
+});
+
+function hash(text) {
+  let value = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    value ^= text.charCodeAt(index);
+    value = Math.imul(value, 16777619);
+  }
+  return value >>> 0;
+}
+
+function cross(ax, az, bx, bz) { return ax * bz - az * bx; }
+
+function pointOnSegment(point, a, b, epsilon = 1e-7) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], lengthSquared = dx * dx + dz * dz;
+  if (lengthSquared < epsilon) return Math.hypot(point[0] - a[0], point[1] - a[1]) <= epsilon;
+  const t = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / lengthSquared;
+  if (t < -epsilon || t > 1 + epsilon) return false;
+  return Math.abs(cross(dx, dz, point[0] - a[0], point[1] - a[1])) <= epsilon * Math.sqrt(lengthSquared);
+}
+
+function pointInPolygon(point, polygon) {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const a = polygon[previous], b = polygon[index];
+    if (pointOnSegment(point, a, b)) return true;
+    if ((a[1] > point[1]) !== (b[1] > point[1])
+        && point[0] < (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+
+function orientation(a, b, c) { return cross(b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1]); }
+
+function segmentsIntersect(a, b, c, d) {
+  const abC = orientation(a, b, c), abD = orientation(a, b, d);
+  const cdA = orientation(c, d, a), cdB = orientation(c, d, b);
+  if (abC * abD < -1e-10 && cdA * cdB < -1e-10) return true;
+  return pointOnSegment(a, c, d) || pointOnSegment(b, c, d)
+    || pointOnSegment(c, a, b) || pointOnSegment(d, a, b);
+}
+
+function pointInRectangle(point, rectangle) {
+  const origin = rectangle[0], edgeX = [rectangle[1][0] - origin[0], rectangle[1][1] - origin[1]];
+  const edgeZ = [rectangle[3][0] - origin[0], rectangle[3][1] - origin[1]];
+  const relative = [point[0] - origin[0], point[1] - origin[1]];
+  const x = (relative[0] * edgeX[0] + relative[1] * edgeX[1]) / (edgeX[0] ** 2 + edgeX[1] ** 2);
+  const z = (relative[0] * edgeZ[0] + relative[1] * edgeZ[1]) / (edgeZ[0] ** 2 + edgeZ[1] ** 2);
+  return x > 1e-7 && x < 1 - 1e-7 && z > 1e-7 && z < 1 - 1e-7;
+}
+
+function rectangleAt(x, z, width, depth, rotation) {
+  const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
+    const localX = sx * width / 2, localZ = sz * depth / 2;
+    return [x + cosine * localX - sine * localZ, z + sine * localX + cosine * localZ];
+  });
+}
+
+function footprintInsidePolygon(footprint, polygon) {
+  if (!footprint.every(point => pointInPolygon(point, polygon))) return false;
+  for (let edge = 0; edge < footprint.length; edge += 1) {
+    const a = footprint[edge], b = footprint[(edge + 1) % footprint.length];
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .5));
+    for (let step = 1; step < steps; step += 1) {
+      const t = step / steps;
+      if (!pointInPolygon([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], polygon)) return false;
+    }
+  }
+  for (let edge = 0; edge < polygon.length; edge += 1) {
+    if (pointInRectangle(polygon[edge], footprint)) return false;
+    const a = polygon[edge], b = polygon[(edge + 1) % polygon.length];
+    for (let corner = 0; corner < footprint.length; corner += 1) {
+      if (segmentsIntersect(a, b, footprint[corner], footprint[(corner + 1) % footprint.length])) return false;
+    }
+  }
+  return true;
+}
+
+function pointSegmentDistance(point, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], lengthSquared = dx * dx + dz * dz;
+  const t = lengthSquared ? Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / lengthSquared)) : 0;
+  return Math.hypot(point[0] - a[0] - dx * t, point[1] - a[1] - dz * t);
+}
+
+function segmentDistance(a, b, c, d) {
+  if (segmentsIntersect(a, b, c, d)) return 0;
+  return Math.min(pointSegmentDistance(a, c, d), pointSegmentDistance(b, c, d),
+    pointSegmentDistance(c, a, b), pointSegmentDistance(d, a, b));
+}
+
+function polygonsOverlap(first, second) {
+  for (let a = 0; a < first.length; a += 1) for (let b = 0; b < second.length; b += 1) {
+    if (segmentsIntersect(first[a], first[(a + 1) % first.length], second[b], second[(b + 1) % second.length])) return true;
+  }
+  return pointInPolygon(first[0], second) || pointInPolygon(second[0], first);
+}
+
+function parcelFootprint(parcel) {
+  const center = Array.isArray(parcel.center) ? parcel.center : [parcel.x, parcel.z];
+  const width = parcel.width ?? parcel.w, depth = parcel.depth ?? parcel.d;
+  const rotation = Number.isFinite(parcel.rotation) ? parcel.rotation : 0;
+  if (!center.every(Number.isFinite) || !Number.isFinite(width) || width <= 0
+      || !Number.isFinite(depth) || depth <= 0) return null;
+  return rectangleAt(center[0], center[1], width, depth, rotation);
+}
+
+function publicAccessPaths(face) {
+  const accessPoints = face.plan?.accessPoints ?? [];
+  return accessPoints.flatMap(access => {
+    const start = access.point;
+    if (!Array.isArray(start) || start.length !== 2 || !start.every(Number.isFinite)) return [];
+    const destination = face.centroid;
+    const fits = end => {
+      const dx = end[0] - start[0], dz = end[1] - start[1], length = Math.hypot(dx, dz);
+      if (length < 1) return false;
+      const nx = -dz / length * ACCESS_HALF_WIDTH, nz = dx / length * ACCESS_HALF_WIDTH;
+      for (let step = 0; step <= 16; step += 1) {
+        const t = step / 16, x = start[0] + dx * t, z = start[1] + dz * t;
+        if (!pointInPolygon([x, z], face.polygon)
+            || !pointInPolygon([x + nx, z + nz], face.polygon)
+            || !pointInPolygon([x - nx, z - nz], face.polygon)) return false;
+      }
+      return true;
+    };
+    if (fits(destination)) return [{ a: start, b: destination }];
+    for (let step = 95; step >= 5; step -= 5) {
+      const t = step / 100, candidate = [start[0] + (destination[0] - start[0]) * t,
+        start[1] + (destination[1] - start[1]) * t];
+      if (fits(candidate)) return [{ a: start, b: candidate }];
+    }
+    return [];
+  });
+}
+
+function featureScheme(face) {
+  if (face.program === 'civic-plaza' || face.use === 'civic') {
+    return face.regionId === 'downtown'
+      ? ['fountain', 'sculpture', 'bench', 'lamp', 'raisedBed', 'tree']
+      : ['sculpture', 'raisedBed', 'bench', 'lamp', 'tree'];
+  }
+  if (face.program === 'forecourt' || face.use === 'forecourt') {
+    return face.regionId === 'neon-mile'
+      ? ['raisedBed', 'bench', 'lamp', 'sculpture', 'raisedBed']
+      : ['raisedBed', 'bench', 'lamp', 'tree'];
+  }
+  return face.regionId === 'neon-mile'
+    ? ['raisedBed', 'tree', 'bench', 'lamp', 'sculpture']
+    : ['tree', 'raisedBed', 'bench', 'lamp', 'sculpture'];
+}
+
+function roadSegments(face) {
+  return (face.boundarySegments ?? []).flatMap(segment => (segment.roads ?? []).map(road => ({
+    a: segment.a, b: segment.b,
+    minimumDistance: (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8) + ROAD_CLEARANCE,
+  })));
+}
+
+function clearanceRectangle(feature) {
+  return rectangleAt(feature.position.x, feature.position.z,
+    feature.width + 2 * (FOOTPRINT_MARGIN + FEATURE_GAP / 2),
+    feature.depth + 2 * (FOOTPRINT_MARGIN + FEATURE_GAP / 2), feature.rotation);
+}
+
+function candidateIsClear(face, feature, roads, parcels, paths, placed) {
+  const footprint = clearanceRectangle(feature);
+  if (!footprintInsidePolygon(footprint, face.polygon)) return false;
+  for (const road of roads) for (let edge = 0; edge < footprint.length; edge += 1) {
+    if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], road.a, road.b) < road.minimumDistance) return false;
+  }
+  for (const parcel of parcels) if (polygonsOverlap(footprint, parcel)) return false;
+  for (const path of paths) for (let edge = 0; edge < footprint.length; edge += 1) {
+    if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], path.a, path.b)
+        < ACCESS_HALF_WIDTH + ACCESS_CLEARANCE) return false;
+  }
+  for (const previous of placed) if (polygonsOverlap(footprint, clearanceRectangle(previous))) return false;
+  return true;
+}
+
+function featureCandidates(face) {
+  const xs = face.polygon.map(point => point[0]), zs = face.polygon.map(point => point[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  const seed = hash(face.id), step = 6;
+  const offsetX = (seed % 400) / 100, offsetZ = ((seed >>> 9) % 400) / 100;
+  const candidates = [face.centroid];
+  for (let x = minX + offsetX; x <= maxX; x += step) for (let z = minZ + offsetZ; z <= maxZ; z += step) {
+    if (pointInPolygon([x, z], face.polygon)) candidates.push([x, z]);
+  }
+  return candidates.map((point, index) => ({ point, index,
+    distance: (point[0] - face.centroid[0]) ** 2 + (point[1] - face.centroid[1]) ** 2,
+    rank: hash(`${face.id}:${index}:${point[0].toFixed(2)}:${point[1].toFixed(2)}`),
+  })).sort((a, b) => a.distance - b.distance || a.rank - b.rank);
+}
+
+/** Plan deterministic, collision-checked public-space furnishings in world X/Z coordinates. */
+export function planUrbanBlockFurnishings(faces, {
+  parcels = [],
+  excludedFaceIds = [],
+  maxFeaturesPerFace = DEFAULT_LIMIT,
+  groundHeightAt = () => 0,
+} = {}) {
+  if (!Array.isArray(faces) || !Array.isArray(parcels) || !Array.isArray(excludedFaceIds)
+      || !excludedFaceIds.every(id => typeof id === 'string') || typeof groundHeightAt !== 'function'
+      || !Number.isInteger(maxFeaturesPerFace) || maxFeaturesPerFace < 0 || maxFeaturesPerFace > 32) {
+    throw new TypeError('Urban block furnishings need faces, parcel footprints, a height sampler, and a bounded feature limit');
+  }
+  const excludedFaces = new Set(excludedFaceIds);
+  const parcelFootprints = parcels.map(parcelFootprint).filter(Boolean);
+  const features = [];
+  for (const face of faces) {
+    if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3 || !Array.isArray(face.centroid)
+        || !Number.isFinite(face.area) || !face.id || !face.regionId) throw new TypeError('Urban furnishing faces need identity, polygon, centroid, and area');
+    if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || face.parcelCount > 0
+        || !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use)) continue;
+    const faceParcels = parcelFootprints.filter(parcel => polygonsOverlap(parcel, face.polygon));
+    const roads = roadSegments(face), paths = publicAccessPaths(face), candidates = featureCandidates(face);
+    const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 4 : 3;
+    const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 550 : 900;
+    const desiredCount = Math.min(maxFeaturesPerFace, Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
+    const scheme = featureScheme(face), placed = [];
+    for (const candidate of candidates) {
+      if (placed.length >= desiredCount) break;
+      const kind = scheme[placed.length % scheme.length], shape = FEATURE_SHAPES[kind];
+      const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
+      const rotation = (seed % 4) * Math.PI / 2;
+      const [x, z] = candidate.point;
+      const feature = {
+        id: `${face.id}:furnishing:${placed.length}:${kind}`,
+        seed,
+        kind,
+        district: face.regionId,
+        material: `${face.regionId}-${kind}`,
+        position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
+        rotation,
+        width: shape.width,
+        depth: shape.depth,
+        height: shape.height,
+        footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
+      };
+      if (!candidateIsClear(face, feature, roads, faceParcels, paths, placed)) continue;
+      feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
+      placed.push(Object.freeze(feature));
+    }
+    features.push(...placed);
+  }
+  return Object.freeze(features);
+}

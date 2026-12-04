@@ -1,4 +1,4 @@
-import { rotatedFootprintCorners } from './map-geometry.mjs';
+import { playerWorldMarkerMapRotation, rotatedFootprintCorners } from './map-geometry.mjs';
 import { roadHalfWidth } from './road-surface.mjs';
 
 const colorForRegion = biome => ({
@@ -49,7 +49,7 @@ export function createRegionalAtlasProjection(width, height, envelope, padding =
       if (![x, z].every(Number.isFinite)) throw new RangeError('Atlas coordinates must be finite');
       return [
         left + (x - envelope.minX) * pixelsPerMeter,
-        top + (envelope.maxZ - z) * pixelsPerMeter,
+        top + (z - envelope.minZ) * pixelsPerMeter,
       ];
     },
     unproject(canvasX, canvasY) {
@@ -58,7 +58,7 @@ export function createRegionalAtlasProjection(width, height, envelope, padding =
       }
       return {
         x: envelope.minX + (canvasX - left) / pixelsPerMeter,
-        z: envelope.maxZ - (canvasY - top) / pixelsPerMeter,
+        z: envelope.minZ + (canvasY - top) / pixelsPerMeter,
       };
     },
   });
@@ -74,7 +74,8 @@ export function regionalAtlasRoadWidthPixels(edge, pixelsPerMeter, minimum = 0.7
 
 export function drawRegionalAtlas(ctx, {
   width, height, envelope, regions, roads, terrainImage, localToWorld,
-  buildingBounds, scenicSpots, destinations, player, car, plane, boat, mission, destinationRoute, destinationName,
+  buildingBounds, scenicSpots, destinations, player, playerMarker = { mode: 'onFoot', yaw: 0, speed: 0 },
+  car, plane, boat, mission, destinationRoute, destinationName,
 }) {
   const projection = createRegionalAtlasProjection(width, height, envelope);
   const { bounds } = projection;
@@ -227,8 +228,13 @@ export function drawRegionalAtlas(ctx, {
   const p = point(w.x, w.z);
   ctx.fillStyle = '#c8ff70'; ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#102421'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.strokeStyle = '#f5f0dc'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(p[0], p[1] - 12); ctx.lineTo(p[0], p[1] - 30); ctx.stroke();
+  ctx.save();
+  ctx.translate(p[0], p[1]);
+  ctx.rotate(playerWorldMarkerMapRotation(playerMarker));
+  ctx.fillStyle = '#f5f0dc'; ctx.strokeStyle = '#102421'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, -25); ctx.lineTo(6, 5); ctx.lineTo(0, 1); ctx.lineTo(-6, 5);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
   ctx.fillStyle = '#f5f0dc'; ctx.font = 'bold 11px monospace'; ctx.fillText('N', width - 34, 23);
 }
 
@@ -243,7 +249,7 @@ export function createAtlasTerrainCanvas(documentRef, envelope, isLand) {
   const water = [57, 123, 131];
   const ground = [117, 135, 105];
   for (let row = 0; row < canvas.height; row += 1) {
-    const z = envelope.maxZ - (row + 0.5) * stepZ;
+    const z = envelope.minZ + (row + 0.5) * stepZ;
     for (let column = 0; column < canvas.width; column += 1) {
       const x = envelope.minX + (column + 0.5) * stepX;
       const color = isLand(x, z) ? ground : water;

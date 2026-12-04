@@ -228,7 +228,7 @@ function stableHash(text) {
   return hash >>> 0;
 }
 
-function chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses) {
+function chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses, parcelCount = 0) {
   const names = boundaryRoadIds.join(' ').toLowerCase();
   const classes = new Set(boundaryRoadClasses);
   if (regionId === 'port-azure') {
@@ -237,19 +237,27 @@ function chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses) {
   }
   if (regionId === 'downtown') {
     if (/waterfront-parkway|civic-park-approach|garden-quarter-road|southwest-esplanade/.test(names)
-        && area >= 8_000) return 'park';
-    if (/civic-roundabout|city-hall|civic-center/.test(names)) return 'civic-plaza';
-    if (area >= 25_000) return 'park';
+        && area >= 8_000 && parcelCount === 0) return 'park';
+    if (/civic-roundabout|city-hall|civic-center/.test(names) && parcelCount === 0) return 'civic-plaza';
+    if (area >= 25_000 && parcelCount === 0) return 'park';
     return 'building';
   }
   if (regionId === 'neon-mile') {
-    if (/lantern-row/.test(names) && area >= 2_000) return 'park';
-    if (area >= 25_000) return 'park';
+    if (/lantern-row/.test(names) && area >= 2_000 && parcelCount === 0) return 'park';
+    if (area >= 25_000 && parcelCount === 0) return 'park';
     if (/market|arcade|studio|cinema|theatre/.test(names)) return 'forecourt';
     return 'building';
   }
   if (classes.has('industrial') || /terminal|yard|service/.test(names)) return 'service-yard';
-  return area >= 14_000 ? 'park' : 'building';
+  return area >= 14_000 && parcelCount === 0 ? 'park' : 'building';
+}
+
+function parcelOccupancy(regionId, polygon, parcels) {
+  const contained = parcels.filter(parcel => parcel.hub === regionId && pointInPolygon(parcel.center, polygon));
+  return Object.freeze({
+    parcelCount: contained.length,
+    parcelFootprintAreaM2: Math.round(contained.reduce((area, parcel) => area + parcel.width * parcel.depth, 0)),
+  });
 }
 
 function surfaceUse(program) {
@@ -404,7 +412,7 @@ function allocatePublicPrograms(drafts) {
       boundaryRoadClasses: face.boundaryRoadClasses,
     };
     let plan = createBlockPlan(planInput);
-    if (['building', 'forecourt'].includes(program)
+    if (face.parcelCount === 0 && ['building', 'forecourt'].includes(program)
         && (plan.accessCount === 0 || !plan.dimensionallyBuildable)) {
       program = 'vacant-land';
       plan = createBlockPlan({ ...planInput, program });
@@ -422,10 +430,14 @@ export function extractUrbanBlockFaces(roads, {
   regionIds = DEFAULT_REGIONS,
   minArea = 400,
   maxArea = 90_000,
+  parcels = [],
 } = {}) {
   if (!Array.isArray(roads) || !Array.isArray(regionIds) || !regionIds.every(id => typeof id === 'string')
+      || !Array.isArray(parcels) || parcels.some(parcel => !parcel || typeof parcel.hub !== 'string'
+        || !Array.isArray(parcel.center) || parcel.center.length !== 2 || !parcel.center.every(Number.isFinite)
+        || !Number.isFinite(parcel.width) || parcel.width <= 0 || !Number.isFinite(parcel.depth) || parcel.depth <= 0)
       || !Number.isFinite(minArea) || minArea < 0 || !Number.isFinite(maxArea) || maxArea <= minArea) {
-    throw new TypeError('Urban block faces need roads, region IDs, and a valid area range');
+    throw new TypeError('Urban block faces need roads, valid parcel placements, region IDs, and a valid area range');
   }
   const regions = new Set(regionIds);
   const selected = roads.filter(edge => edge && !edge.bridge && edge.kind === 'local'
@@ -496,7 +508,10 @@ export function extractUrbanBlockFaces(roads, {
           roads: Object.freeze(roads),
         });
       });
-      const program = chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses);
+      const occupancy = parcelOccupancy(regionId, polygon, parcels);
+      const proposedProgram = chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses, occupancy.parcelCount);
+      const program = occupancy.parcelCount > 0 && ['park', 'civic-plaza'].includes(proposedProgram)
+        ? 'building' : proposedProgram;
       const centroid = centroidOf(polygon, area);
       faces.push({
         id: `urban-block-${stableHash(identity).toString(16).padStart(8, '0')}`,
@@ -508,6 +523,7 @@ export function extractUrbanBlockFaces(roads, {
         boundaryRoadIds: Object.freeze(boundaryRoadIds),
         boundaryRoadClasses: Object.freeze(boundaryRoadClasses),
         boundarySegments: Object.freeze(boundarySegments),
+        ...occupancy,
       });
     }
   }

@@ -1,0 +1,146 @@
+{
+  "cycle": 180,
+  "date": "2026-12-04",
+  "baseSha": "5f3bb3e3085f68287c29bbf76d0826b63e0d7acc",
+  "seed": 1313034049,
+  "review": {
+    "phase": "after-cycle-180-local",
+    "url": "http://127.0.0.1:4177/",
+    "viewportCssPx": [1920, 1080],
+    "quality": "high",
+    "weather": "clear sunny",
+    "time": "11:00",
+    "cameraYawRadians": 0,
+    "cameraPitchRadians": 0.22,
+    "teleportUsedForSetup": true,
+    "screenshots": [
+      {
+        "region": "downtown-central-palm-avenue",
+        "file": "review-downtown-civic.png",
+        "sha256": "2B80E30D44BE719EF48AEBED5FF2427A3DA798D35BCDB94F0F5463305E74C3C9",
+        "note": "Capture label is not a verified Civic Plaza location; HUD reads Palm Avenue / central West District."
+      },
+      {
+        "region": "neon-mile",
+        "playerLegacyLocalMeters": { "x": 871.115, "z": -755.529 },
+        "file": "review-neon-frontage.png",
+        "sha256": "9B84F2E66160569A25646F88D610DF1DE1C9E86E6CEFCD43E8587C5FEAFFA149"
+      },
+      {
+        "region": "port-azure-yard",
+        "playerLegacyLocalMeters": { "x": -1000, "z": -2000 },
+        "file": "review-port-azure-yard.png",
+        "sha256": "32320B1F1939E6C1F72AAE5D8D3AFFFFE239EB075AA4317937222F568E8B3DBC"
+      },
+      {
+        "region": "port-azure-container-detail",
+        "playerLegacyLocalMeters": { "x": -1027.64, "z": -2002.75 },
+        "file": "review-port-containers.png",
+        "sha256": "63078B77E182B1F826966099EB082C8995B7DD04B130B138FB282531A2BC8733"
+      },
+      {
+        "region": "port-azure-canopy-detail",
+        "playerLegacyLocalMeters": { "x": -1017.46, "z": -1986.13 },
+        "file": "review-port-yard-detail-close.png",
+        "sha256": "F7FAAD605124423F9CCBB17F0971938678530AE84E7018A6B7C51AE9CDA1A34B"
+      },
+      {
+        "region": "westbrook-road",
+        "playerLegacyLocalMeters": { "x": -2600, "z": 300 },
+        "file": "review-westbrook-road.png",
+        "sha256": "076B9E9C6970D04DF0B32ADA61F7CEB1E42FDD396CFA03566D75F0079B005F7A"
+      },
+      {
+        "region": "westbrook-street",
+        "playerLegacyLocalMeters": { "x": -1870, "z": 900 },
+        "file": "review-westbrook-street.png",
+        "sha256": "BD1D17783D2911F94E6DED384B22B90A63A2B1A34E035E8A865B126C8F1B824E",
+        "note": "Teleport placed the avatar behind/in a tree; excluded from street-quality acceptance."
+      }
+    ],
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "projectReviewTabsOpenAtHandoff": 1,
+    "blankTabsOpenAtHandoff": 1,
+    "browserBlocker": "A Playwright keypress to close the unused tab was rejected before execution by automatic review because C: had 0 bytes free (OS error 112). The tool explicitly said not to bypass the approval check. One about:blank tab and one project review tab therefore remained open at handoff."
+  },
+  "observations": [
+    "Downtown still shows a large plain dark roadway, a broad pale hardscape, and repeated boxy building massing.",
+    "Neon Mile has some storefront frontage detail, but the building silhouettes and street scene remain highly stylized and repetitive.",
+    "Westbrook shows a blank oversized facade, a large unlandscaped green setback, sparse planting, and broad pavement.",
+    "Port Azure shows broad bare asphalt and sidewalk corner pieces detached from the long sidewalk strips, leaving visible gaps.",
+    "The world Z sign was corrected to match the north-up atlas frame and regression tests cover all four headings, but no post-fix live minimap pixel comparison was captured.",
+    "Port Azure road hierarchy was changed from a coincident cluster into two main streets with staggered connectors; the yard now renders cargo stacks, canopies, cranes and tanks. The close screenshot confirms some detail but still exposes large empty asphalt areas and detached sidewalk pieces.",
+    "Open gantry/canopy spans now block only at visible support posts; a live probe found the canopy center clear for a player and sedan and a support post blocked. This does not test the user's unknown barrier route.",
+    "These views do not reproduce the user's exact minimap or barrier coordinates and do not constitute a citywide visual acceptance review."
+  ],
+  "runtimeSamples": {
+    "world": {
+      "regions": 14,
+      "roadCenterlines": 217,
+      "roadLengthKm": 192.5,
+      "sampledLandKm2": 85.78,
+      "developedKm2": 20.13
+    },
+    "renderer": [
+      { "region": "downtown", "drawCalls": 5699, "triangles": 5301128 },
+      { "region": "neon-mile", "drawCalls": 8404, "triangles": 5144022 },
+      { "region": "port-azure", "drawCalls": 11047, "triangles": 3990138 },
+      { "region": "westbrook", "drawCalls": 984, "triangles": 1806083 }
+    ],
+    "movement": [
+      {
+        "region": "westbrook",
+        "mode": "on-foot",
+        "input": "W for 1 s",
+        "startLegacyLocalMeters": { "x": -2600, "z": 300 },
+        "distanceMeters": 2.8954,
+        "reportedSpeedMetersPerSecond": 2.774,
+        "acceptanceNote": "Single sample below the 4 m/s walk target; not enough to generalize or pass P06."
+      },
+      {
+        "region": "port-azure-yard",
+        "mode": "on-foot",
+        "input": "W for 0.8 s",
+        "startLegacyLocalMeters": { "x": -1000, "z": -2010 },
+        "deltaMeters": { "x": 0, "z": 1.9016 }
+      }
+    ],
+    "collisionProbe": {
+      "openCanopyCenter": { "legacyLocalMeters": { "x": -1017.46, "z": -1986.13 }, "foot": "clear", "sedan": "clear" },
+      "visibleGantryPost": { "result": "blocked", "blocker": "urban-block-e057d484:yard:gantryCrane:7c8c3862" }
+    }
+  },
+  "validation": {
+    "npmTest": "pass",
+    "urbanBlockFaces": "12/12 pass",
+    "urbanBlockFurnishings": "4/4 pass",
+    "portYardDetails": "3/3 pass",
+    "mapRenderParity": "12/12 pass",
+    "mapGeometry": "16/16 pass",
+    "districtRoads": "28/28 pass",
+    "frontageClassPolicy": "4/4 pass",
+    "buildingCollision": "18/18 pass",
+    "collisionProbe": "7/7 pass",
+    "intersectionAprons": "5/5 pass",
+    "urbanFacadeSurface": "5/5 pass",
+    "npmBuild": {
+      "result": "pass",
+      "modules": 93,
+      "javascriptKb": 1111.07,
+      "gzipKb": 320.05,
+      "warning": "Vite reports the existing JavaScript chunk above 500 kB."
+    },
+    "roadGradeAudit": "pass; 217 centerlines and 5 bridges; no off-land, endpoint, surface-profile, or grade-limit violations",
+    "roadGroundFit": "pass; 333516 samples, maximum road-to-rendered-ground separation 0.047831 m",
+    "syntaxChecks": "pass for main.js and changed source modules",
+    "gitDiffCheck": "pass with Windows line-ending notices"
+  },
+  "acceptanceStatusChanges": 0,
+  "traceability": {
+    "percent": 47,
+    "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
+  },
+  "benchmarkScore": "unscored",
+  "publishStatus": "Cycle 180 code and evidence checkpoint pending commit/push; no remote update made yet"
+}

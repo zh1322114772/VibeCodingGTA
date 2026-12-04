@@ -12,6 +12,44 @@ function angleDistance(a, b) {
   return Math.min(delta, Math.PI * 2 - delta);
 }
 
+function intersectSidewalkOffsets(node, first, firstOffset, second, secondOffset) {
+  const firstNormal = [-first.uz, first.ux];
+  const secondNormal = [second.uz, -second.ux];
+  const firstPoint = [node.x + firstNormal[0] * firstOffset, node.z + firstNormal[1] * firstOffset];
+  const secondPoint = [node.x + secondNormal[0] * secondOffset, node.z + secondNormal[1] * secondOffset];
+  const dx = secondPoint[0] - firstPoint[0], dz = secondPoint[1] - firstPoint[1];
+  const determinant = first.ux * second.uz - first.uz * second.ux;
+  const alongFirst = (dx * second.uz - dz * second.ux) / determinant;
+  return [firstPoint[0] + first.ux * alongFirst, firstPoint[1] + first.uz * alongFirst];
+}
+
+function pointInPolygon(x, z, corners) {
+  let inside = false;
+  for (let index = 0, previous = corners.length - 1; index < corners.length; previous = index, index += 1) {
+    const [xi, zi] = corners[index], [xj, zj] = corners[previous];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function apronIsOnLand(corners, isLand) {
+  if (!corners.every(([x, z]) => isLand(x, z))) return false;
+  for (let edge = 0; edge < corners.length; edge += 1) {
+    const [ax, az] = corners[edge], [bx, bz] = corners[(edge + 1) % corners.length];
+    const steps = Math.ceil(Math.hypot(bx - ax, bz - az));
+    for (let step = 1; step < steps; step += 1) {
+      const t = step / steps;
+      if (!isLand(ax + (bx - ax) * t, az + (bz - az) * t)) return false;
+    }
+  }
+  const minX = Math.min(...corners.map(([x]) => x)), maxX = Math.max(...corners.map(([x]) => x));
+  const minZ = Math.min(...corners.map(([, z]) => z)), maxZ = Math.max(...corners.map(([, z]) => z));
+  for (let x = minX + .5; x < maxX; x += 1) for (let z = minZ + .5; z < maxZ; z += 1) {
+    if (pointInPolygon(x, z, corners) && !isLand(x, z)) return false;
+  }
+  return true;
+}
+
 /** Build sidewalk corner panels from shared endpoints in the authored road graph. */
 export function createIntersectionAprons(roads, {
   includeRoad = edge => Boolean(edge.sidewalk),
@@ -101,23 +139,21 @@ export function createIntersectionAprons(roads, {
       const sine = Math.sin(angle);
       if (sine < .5) continue;
 
-      // Offset along each road ray far enough to clear the other road's curb.
-      const firstInner = (second.halfWidth + curbInset) / sine;
-      const secondInner = (first.halfWidth + curbInset) / sine;
-      const apronDepth = sidewalkWidth / sine;
-      const firstOuter = firstInner + apronDepth;
-      const secondOuter = secondInner + apronDepth;
-      const corner = (firstDistance, secondDistance) => [
-        node.x + first.ux * firstDistance + second.ux * secondDistance,
-        node.z + first.uz * firstDistance + second.uz * secondDistance,
-      ];
+      // Match the rendered sidewalk strips: each boundary is perpendicular to
+      // its road centerline at half-width + curb inset, then one walk-width out.
+      const firstInner = first.halfWidth + curbInset;
+      const secondInner = second.halfWidth + curbInset;
+      const firstOuter = firstInner + sidewalkWidth;
+      const secondOuter = secondInner + sidewalkWidth;
+      const corner = (firstOffset, secondOffset) =>
+        intersectSidewalkOffsets(node, first, firstOffset, second, secondOffset);
       const corners = [
         corner(firstInner, secondInner),
         corner(firstOuter, secondInner),
         corner(firstOuter, secondOuter),
         corner(firstInner, secondOuter),
       ];
-      if (!corners.every(([x, z]) => isLand(x, z))) continue;
+      if (!apronIsOnLand(corners, isLand)) continue;
       aprons.push(Object.freeze({
         id: `apron-${pointKey(node.x, node.z)}-${index}`,
         center: Object.freeze([node.x, node.z]),

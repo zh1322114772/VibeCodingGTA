@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { headingToMapRotation, playerMarkerMapRotation, renderedLocalOffsetToWorld, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
+import { headingToMapRotation, playerMarkerMapRotation, playerWorldMarkerMapRotation as runtimePlayerWorldMarkerMapRotation, renderedLocalOffsetToWorld, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { polylineIntersectsBounds } from '../src/ui/map-geometry.mjs';
 import { playerWorldMarkerMapRotation, worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
 import { sampleMinimapLandMask } from '../src/ui/minimap-terrain.mjs';
+import { cameraRelativeFootMovement } from '../src/world/on-foot-controls.mjs';
 import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
 
 test('map arrow rotation points along the player forward vector', () => {
@@ -86,6 +87,68 @@ test('north-up player marker points along reflected world travel in every mode',
   }
 });
 
+test('atlas and minimap use the same reflected player marker rotation', () => {
+  for (const mode of ['onFoot', 'car', 'plane', 'boat']) {
+    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      for (const speed of [-4, 0, 4]) {
+        assert.ok(Math.abs(runtimePlayerWorldMarkerMapRotation({ mode, yaw, speed })
+          - playerWorldMarkerMapRotation({ mode, yaw, speed })) < 1e-12,
+        `${mode} yaw=${yaw} speed=${speed}`);
+      }
+    }
+  }
+});
+
+test('runtime minimap arrow follows camera-relative foot travel and signed vehicle motion through the screen projection', () => {
+  const center = { x: 2841.5, z: 2460.25 };
+  const scale = 1.12;
+  const projectTravel = (localX, localZ) => {
+    const worldCenter = legacyToWorld(center.x, center.z);
+    const worldAfter = legacyToWorld(center.x + localX, center.z + localZ);
+    const originPixel = worldToMinimapCanvas(worldCenter.x, worldCenter.z, worldCenter.x, worldCenter.z);
+    const travelPixel = worldToMinimapCanvas(worldAfter.x, worldAfter.z, worldCenter.x, worldCenter.z);
+    return [(travelPixel[0] - originPixel[0]) / scale, (travelPixel[1] - originPixel[1]) / scale];
+  };
+  const markerPixelDirection = (mode, yaw, speed) => {
+    const rotation = playerWorldMarkerMapRotation({ mode, yaw, speed });
+    // This is the tip vector produced by the live Canvas path: rotate a
+    // triangle authored with its tip at (0, -1) around the fixed map center.
+    return [Math.sin(rotation), -Math.cos(rotation)];
+  };
+  const assertDirection = (actual, expected, context) => {
+    const magnitude = Math.hypot(...expected);
+    assert.ok(magnitude > 0, `${context}: nonzero runtime movement`);
+    assert.ok(Math.abs(actual[0] - expected[0] / magnitude) < 1e-9, `${context}: canvas X`);
+    assert.ok(Math.abs(actual[1] - expected[1] / magnitude) < 1e-9, `${context}: canvas Y`);
+  };
+
+  for (const cameraYaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    for (const input of [
+      { forward: true }, { back: true }, { left: true }, { right: true },
+    ]) {
+      const travel = cameraRelativeFootMovement(cameraYaw, input);
+      // main.js sets avatar yaw from the actual input vector before it draws
+      // the marker, then legacyToWorld reflects scene Z into source-world Z.
+      const yaw = Math.atan2(travel.x, travel.z);
+      assertDirection(markerPixelDirection('onFoot', yaw, Math.hypot(travel.x, travel.z)),
+        projectTravel(travel.x, travel.z), `on foot camera=${cameraYaw} input=${JSON.stringify(input)}`);
+    }
+  }
+
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    for (const speed of [4, -4]) {
+      // main.js advances cars along local -Z; negative speed is reverse.
+      const localTravel = [-Math.sin(yaw) * speed, -Math.cos(yaw) * speed];
+      assertDirection(markerPixelDirection('car', yaw, speed),
+        projectTravel(...localTravel), `car yaw=${yaw} speed=${speed}`);
+    }
+  }
+
+  const worldCenter = legacyToWorld(center.x, center.z);
+  assert.deepEqual(worldToMinimapCanvas(worldCenter.x, worldCenter.z, worldCenter.x, worldCenter.z), [158, 158],
+    'the live player position and fixed marker center use the same north-up projection');
+});
+
 test('map footprint corners preserve parcel size and renderer yaw convention', () => {
   const corners = rotatedFootprintCorners(10, 20, 8, 4, 0);
   assert.deepEqual(corners, [
@@ -100,6 +163,17 @@ test('map footprint corners preserve parcel size and renderer yaw convention', (
     assert.ok(Math.abs(corner.x - expected[index].x) < 1e-9);
     assert.ok(Math.abs(corner.z - expected[index].z) < 1e-9);
   });
+});
+
+test('rotated map footprints reject degenerate and non-finite parcel bounds', () => {
+  for (const args of [
+    [0, 0, 0, 4, 0],
+    [0, 0, 4, -1, 0],
+    [0, Number.NaN, 4, 4, 0],
+    [0, 0, 4, 4, Number.POSITIVE_INFINITY],
+  ]) {
+    assert.throws(() => rotatedFootprintCorners(...args), RangeError);
+  }
 });
 
 test('reflected regional parcel footprints keep the same world corners on the legacy scene', () => {
@@ -185,6 +259,24 @@ test('minimap road culling retains crossing segments with distant vertices', () 
   assert.ok(downtownPortSegment.every(point => Math.abs(point.x - player.x) > 190 || Math.abs(point.z - player.z) > 190));
   assert.equal(polylineIntersectsBounds(downtownPortSegment, bounds, 5), true);
   assert.equal(polylineIntersectsBounds([{ x: 500, z: 500 }, { x: 700, z: 700 }], bounds, 5), false);
+});
+
+test('road culling includes exact rectangle edges and expanded-boundary tangencies', () => {
+  const bounds = { minX: 0, maxX: 10, minZ: 0, maxZ: 10 };
+  assert.equal(polylineIntersectsBounds([{ x: -5, z: -5 }, { x: 0, z: 0 }], bounds), true,
+    'a segment ending exactly at a rectangle corner is retained');
+  assert.equal(polylineIntersectsBounds([{ x: -5, z: 0 }, { x: 15, z: 0 }], bounds), true,
+    'a segment running along a rectangle edge is retained');
+  assert.equal(polylineIntersectsBounds([{ x: 2, z: 10 }, { x: 8, z: 10 }], bounds), true,
+    'a segment on the far edge is retained');
+  assert.equal(polylineIntersectsBounds([{ x: 2, z: 12 }, { x: 8, z: 12 }], bounds, 2), true,
+    'a segment tangent to the margin-expanded edge is retained');
+  assert.equal(polylineIntersectsBounds([{ x: 2, z: 12.001 }, { x: 8, z: 12.001 }], bounds, 2), false,
+    'a segment just beyond the expanded edge is culled');
+  assert.equal(polylineIntersectsBounds([{ x: 0, z: 0 }, { x: 0, z: 0 }], bounds), true,
+    'a degenerate segment on the boundary is retained');
+  assert.equal(polylineIntersectsBounds([{ x: Number.NaN, z: 0 }, { x: 12, z: 12 }], bounds), false,
+    'a non-finite segment is ignored');
 });
 
 test('minimap land mask samples shared world coordinates through reflected local Z', () => {

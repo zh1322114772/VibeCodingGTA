@@ -2,6 +2,12 @@ import { residentialHouseLayout } from './residential-architecture.mjs';
 
 const WALK_STEP_HEIGHT_METERS = 0.3;
 
+function usableCollisionVolumes(volumes) {
+  return volumes.filter(volume => volume
+    && [volume.x, volume.z, volume.w, volume.d, volume.rotation].every(Number.isFinite)
+    && volume.w > 0 && volume.d > 0);
+}
+
 // Match generated parcel collision volumes to the building footprints shown by the renderer.
 export function buildingCollisionVolumes(building) {
   // Legacy city bounds retain an aggregate AABB for broadphase/map queries,
@@ -20,7 +26,27 @@ export function buildingCollisionVolumes(building) {
         h: Number.isFinite(footprint.h) ? footprint.h : building.h,
         rotation: Number.isFinite(footprint.rotation) ? footprint.rotation : 0,
       }));
-    if (footprints.length) return footprints;
+    if (footprints.length) return usableCollisionVolumes(footprints);
+  }
+
+  // Port gantries and loading canopies are open structures. Colliding against
+  // their full footprint would create invisible walls beneath roofs and spans;
+  // keep the four visible support posts as separate, accurately sized volumes.
+  if (building.kit === 'port-yard-detail'
+      && (building.kind === 'gantryCrane' || building.kind === 'loadingCanopy')) {
+    const yaw = Number.isFinite(building.rotation) ? building.rotation : 0;
+    const cosine = Math.cos(yaw), sine = Math.sin(yaw);
+    const crane = building.kind === 'gantryCrane';
+    const offsets = crane ? [-.43, .43].flatMap(x => [-.4, .4].map(z => [x, z]))
+      : [-.43, .43].flatMap(x => [-.42, .42].map(z => [x, z]));
+    const postWidth = building.width * .07, postDepth = building.depth * .07;
+    const postHeight = building.h * (crane ? .9 : .88);
+    const posts = offsets.map(([x, z]) => ({
+      x: building.x + cosine * x * building.width + sine * z * building.depth,
+      z: building.z - sine * x * building.width + cosine * z * building.depth,
+      w: postWidth, d: postDepth, y: building.y, h: postHeight, rotation: yaw,
+    }));
+    return usableCollisionVolumes(posts);
   }
 
   if (building.kit === 'detached-house' && building.id?.startsWith('parcel-v2-')) {
@@ -38,21 +64,21 @@ export function buildingCollisionVolumes(building) {
       const bayX = (building.palette % 2 ? 1 : -1) * building.width * .16;
       volumes.push(volume(bayX, building.depth / 2 + .28, 2.8, .56, 2.8));
     }
-    return volumes;
+    return usableCollisionVolumes(volumes);
   }
 
   // Rendered storefront planters and regional parcels carry their real local
   // width/depth/yaw. Preserve those values instead of treating their expanded
   // axis-aligned broadphase bounds as the player's collision shape.
   if (Number.isFinite(building.width) && Number.isFinite(building.depth))
-    return [{ x: building.x, z: building.z, w: building.width, d: building.depth,
-      y: building.y, h: building.h, rotation: Number.isFinite(building.rotation) ? building.rotation : 0 }];
+    return usableCollisionVolumes([{ x: building.x, z: building.z, w: building.width, d: building.depth,
+      y: building.y, h: building.h, rotation: Number.isFinite(building.rotation) ? building.rotation : 0 }]);
 
   if (!(building.id?.startsWith('parcel-v2-')))
-    return [{ x: building.x, z: building.z, w: building.w, d: building.d,
-      y: building.y, h: building.h, rotation: 0 }];
-  return [{ x: building.x, z: building.z, w: building.width, d: building.depth,
-    y: building.y, h: building.h, rotation: building.rotation }];
+    return usableCollisionVolumes([{ x: building.x, z: building.z, w: building.w, d: building.d,
+      y: building.y, h: building.h, rotation: 0 }]);
+  return usableCollisionVolumes([{ x: building.x, z: building.z, w: building.width, d: building.depth,
+    y: building.y, h: building.h, rotation: building.rotation }]);
 }
 
 function overlapsActorHeight(volume, actor) {

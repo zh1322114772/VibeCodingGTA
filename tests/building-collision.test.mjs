@@ -115,6 +115,43 @@ test('other building collision retains its existing axis-aligned behavior', () =
   assert.equal(blocksWalking(b, 5.4, 0, .3), false);
 });
 
+test('malformed footprints cannot become invisible vehicle blockers through NaN SAT bounds', () => {
+  const sedan = { widthScale: 1, lengthScale: 1 };
+  const malformedParcel = {
+    id: 'parcel-v2-bad-footprint', x: 0, z: 0,
+    width: Number.NaN, depth: Number.NaN, rotation: 0,
+    w: 20, d: 20,
+  };
+  const malformedLegacy = { id: 'legacy-bad-footprint', x: 0, z: 0, w: Number.NaN, d: 10 };
+
+  assert.deepEqual(buildingCollisionVolumes(malformedParcel), [],
+    'invalid regional parcel dimensions are excluded before SAT projection');
+  assert.equal(blocksVehicle(malformedParcel, 0, 0, sedan), false);
+  assert.equal(blocksVehicle(malformedLegacy, 0, 0, sedan), false,
+    'NaN projection radii must not make every SAT separation test appear overlapping');
+});
+
+test('open Port Azure canopies and gantries block only at their visible support posts', () => {
+  const actor = { y: 0, height: 1.8 };
+  const crane = {
+    id: 'port-face:yard:gantryCrane:1', kit: 'port-yard-detail', kind: 'gantryCrane',
+    x: 0, z: 0, width: 11, depth: 4.5, w: 11, d: 4.5, rotation: 0, y: 0, h: 10.5,
+  };
+  const canopy = {
+    id: 'port-face:yard:loadingCanopy:2', kit: 'port-yard-detail', kind: 'loadingCanopy',
+    x: 30, z: 0, width: 8, depth: 5.5, w: 8, d: 5.5, rotation: 0, y: 0, h: 4.2,
+  };
+
+  assert.equal(blocksWalking(crane, 0, 0, .35, actor), false,
+    'the open span beneath a gantry should remain passable');
+  assert.equal(blocksWalking(crane, -11 * .43, -4.5 * .4, .35, actor), true,
+    'each crane support should block at its rendered column');
+  assert.equal(blocksWalking(canopy, 30, 0, .35, actor), false,
+    'the open loading canopy should not collide as a solid box');
+  assert.equal(blocksWalking(canopy, 30 - 8 * .43, -5.5 * .42, .35, actor), true,
+    'a canopy support should block at its rendered column');
+});
+
 test('runtime collision uses attached visible footprints and leaves aggregate gaps clear', () => {
   const building = {
     id: 'legacy-house-with-visible-parts', x: 0, z: 0, w: 20, d: 20, y: 0, h: 8,
