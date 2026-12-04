@@ -1,6 +1,7 @@
 {
   "cycle": 157,
   "date": "2026-12-03",
+  "githubCommit": "6d5ccf1e0a4c84fda4ba8690af0a3d333f41a03d",
   "title": "Restore regional buildings in legacy core chunks",
   "requirements": ["A13", "E01", "T01"],
   "environment": {

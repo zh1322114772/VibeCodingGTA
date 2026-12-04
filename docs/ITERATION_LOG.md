@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 157 — restore regional buildings in legacy core chunks
+
+- **Requirements:** A13, E01, T01.
+- **Finding:** Downtown's legacy core supplies its own flat ground, so regional terrain clipping returns no triangles for chunks inside the core. `buildWorldTerrainChunk` returned `null` at that point and skipped all regional buildings and street content even though parcel generation and chunk streaming reported the area as active.
+- **Change:** Always create regional chunk groups and build their content; add the terrain mesh only when clipped triangles exist. Retain a group whenever it has regional terrain or content children. Add a focused helper regression test for content-only core chunks and truly empty chunks.
+- **Validation:** Full `npm test` and `npm run build` pass. The focused chunk-content test passes 1/1; terrain-edge passes 2/2 and building-foundation passes 3/3. Production bundle is 1,014.73 kB minified (287.02 kB gzip), with Vite's existing >500 kB advisory. `node --check src/main.js` and `git diff --check` pass.
+- **Review:** At Downtown Palm Avenue, a High-quality sunny 14:00 view after the fix shows a multi-story facade, canopy, planters, sidewalk and neighboring structures where the pre-fix view showed an empty frontage. Active regional parcels rise from 1,956 to 2,285 and active chunks from 408 to 433 as the previously skipped core content streams in. Browser console errors/warnings are 0/0; the review browser was closed. Evidence and hashes are in `artifacts/playtests/cycle157/manifest.json`.
+- **Remaining gap:** The repaired frontage still has simplified repeated facade detail and broad asphalt. Port Azure and Palm Heights captures likewise show repetitive shells, plain ground and uniform planting. The A13 six-view commercial street and 100 m² gap gate remains open, so A13 stays Partial. No spec acceptance target needed changing for this rendering fix.
+- **GitHub:** Feature/evidence checkpoint `6d5ccf1e0a4c84fda4ba8690af0a3d333f41a03d` is on remote master and was confirmed through the GitHub API. This documentation checkpoint follows with the Cycle 157 manifest and requirement trace.
+
 ## Cycle 156 — batch-review terrain transitions and building sites
 
 - **Base SHA:** Remote master `8e6d8eb92819bb080ff49b067a2d740fac7d677b` (Cycle 154/155 feature and evidence checkpoint).
