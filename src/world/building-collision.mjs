@@ -33,3 +33,36 @@ export function blocksWalking(building, x, z, radius = 0) {
       Math.abs(sin * dx + cos * dz) < volume.d / 2 + radius;
   });
 }
+
+// Test a rotated vehicle footprint against a building footprint using the
+// separating-axis theorem. Parcel width/depth remain local dimensions; `w/d`
+// are only used for legacy axis-aligned bounds that have no raw dimensions.
+export function blocksVehicle(building, x, z, vehicle, yaw = 0, padding = .2) {
+  const buildingWidth = Number.isFinite(building.width) ? building.width : building.w;
+  const buildingDepth = Number.isFinite(building.depth) ? building.depth : building.d;
+  const buildingYaw = Number.isFinite(building.rotation) && Number.isFinite(building.width)
+    ? building.rotation : 0;
+  if (![x, z, yaw, buildingWidth, buildingDepth].every(Number.isFinite)) return false;
+
+  const vehicleHalfWidth = 1.025 * (vehicle?.widthScale ?? 1) + padding;
+  const vehicleHalfLength = 2.05 * (vehicle?.lengthScale ?? 1) + padding;
+  const buildingHalfWidth = buildingWidth / 2, buildingHalfDepth = buildingDepth / 2;
+  const vehicleCos = Math.cos(yaw), vehicleSin = Math.sin(yaw);
+  const buildingCos = Math.cos(buildingYaw), buildingSin = Math.sin(buildingYaw);
+  const dx = x - building.x, dz = z - building.z;
+  const axes = [
+    [vehicleCos, -vehicleSin], [vehicleSin, vehicleCos],
+    [buildingCos, -buildingSin], [buildingSin, buildingCos],
+  ];
+  const vehicleAxes = [[vehicleCos, -vehicleSin], [vehicleSin, vehicleCos]];
+  const buildingAxes = [[buildingCos, -buildingSin], [buildingSin, buildingCos]];
+  for (const [ax, az] of axes) {
+    const centerDistance = Math.abs(dx * ax + dz * az);
+    const vehicleRadius = vehicleHalfWidth * Math.abs(vehicleAxes[0][0] * ax + vehicleAxes[0][1] * az)
+      + vehicleHalfLength * Math.abs(vehicleAxes[1][0] * ax + vehicleAxes[1][1] * az);
+    const buildingRadius = buildingHalfWidth * Math.abs(buildingAxes[0][0] * ax + buildingAxes[0][1] * az)
+      + buildingHalfDepth * Math.abs(buildingAxes[1][0] * ax + buildingAxes[1][1] * az);
+    if (centerDistance >= vehicleRadius + buildingRadius) return false;
+  }
+  return true;
+}

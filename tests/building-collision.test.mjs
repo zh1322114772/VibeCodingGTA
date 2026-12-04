@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildingCollisionVolumes, blocksWalking } from '../src/world/building-collision.mjs';
+import { buildingCollisionVolumes, blocksWalking, blocksVehicle } from '../src/world/building-collision.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
@@ -59,6 +59,22 @@ test('rotated commercial parcels keep their storefront sidewalk and camera clear
   const desired = { x: building.x + Math.sin(angle) * cameraDistance, y: 8,
     z: building.z + Math.cos(angle) * cameraDistance };
   assert.equal(resolveCameraObstruction(anchor, desired, () => 0, [building]).fraction, 1);
+});
+
+test('vehicle collision follows the raw rotated parcel footprint', () => {
+  const angle = Math.PI / 4;
+  const building = { id: 'parcel-v2-rotated-test', x: 100, z: -40,
+    width: 20, depth: 4, rotation: angle,
+    // This is the expanded AABB used by camera and placement queries.
+    w: 16.97, d: 16.97 };
+  const sedan = { widthScale: 1, lengthScale: 1 };
+
+  // 12.5m along the parcel's local width is beyond its 10m half-width plus car.
+  // The former AABB-vs-AABB check treated this clear point as blocked.
+  const clearX = building.x + Math.cos(angle) * 12.5;
+  const clearZ = building.z - Math.sin(angle) * 12.5;
+  assert.equal(blocksVehicle(building, clearX, clearZ, sedan, 0), false);
+  assert.equal(blocksVehicle(building, building.x, building.z, sedan, 0), true);
 });
 
 test('other building collision retains its existing axis-aligned behavior', () => {

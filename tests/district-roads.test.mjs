@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap } from '../src/world/buildings.mjs';
+import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads } from '../src/world/buildings.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
 import { REGIONS, ROAD_EDGES, isWorldLand } from '../src/world/manifest.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
@@ -239,6 +239,20 @@ test('parcel footprint overlap follows rotated rectangles instead of conservativ
   assert.throws(() => parcelFootprintsOverlap(first, { ...first, width: 0 }), RangeError);
 });
 
+test('rotated parcel corners clear curved and crossing road corridors', () => {
+  const parcel = { center: [0, 0], width: 12, depth: 4, rotation: Math.PI / 4 };
+  const curvedApproach = { roadClass: 'boulevard', points: [[8.5, 5.5], [11, 5.5], [12, 7]] };
+  const crossing = { kind: 'local', points: [[-20, -20], [20, 20]] };
+  const safeOffset = { kind: 'local', points: [[0, 12], [0, 20]] };
+
+  assert.equal(parcelIntersectsRoads(parcel, [curvedApproach]), true,
+    'a rotated corner near a bend must keep clear of the boulevard edge');
+  assert.equal(parcelIntersectsRoads(parcel, [crossing]), true,
+    'a centerline crossing the footprint must reject the parcel');
+  assert.equal(parcelIntersectsRoads(parcel, [safeOffset]), false,
+    'a road beyond the footprint and its actual clearance remains safe');
+});
+
 test('each regional street joins the shared route graph from its named district center', () => {
   for (const region of REGIONS) {
     const roads = ROAD_EDGES.filter(edge => edge.from === region.id && edge.kind === 'local');
@@ -273,6 +287,7 @@ test('district buildings are seeded road-front parcels across the regional settl
     const road = [...roadsById.values()].find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
     assert.ok(road, `${parcel.id} must belong to a named street`);
     assert.ok(isWorldLand(...parcel.center), `${parcel.id} must be on land`);
+    assert.equal(parcelIntersectsRoads(parcel), false, `${parcel.id} must clear every paved road corridor`);
     let nearest = Infinity;
     for (let i = 1; i < road.points.length; i += 1) {
       const [ax, az] = road.points[i - 1], [bx, bz] = road.points[i];

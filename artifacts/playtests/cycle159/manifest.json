@@ -1,0 +1,35 @@
+{
+  "cycle": 159,
+  "dateLocal": "2026-12-03",
+  "baseCommit": "b87470123f57f6e800021bb83f99506491144869",
+  "route": "http://localhost:4177/",
+  "viewport": "1920x1080",
+  "state": {
+    "map": "regional atlas open",
+    "playerMode": "on foot",
+    "legacyPosition": { "x": 871.115, "z": -755.529 },
+    "yaw": 0,
+    "consoleErrors": 0
+  },
+  "evidence": [
+    {
+      "file": "regional-atlas-1920x1080.png",
+      "observation": "The map shows connected regional routes and distinct coastline/lake/mountain regions. The urban core still has dense loop-like street patterns and large undeveloped areas between districts; this is an observational capture, not an A10 or A13 pass."
+    },
+    {
+      "file": "neon-mile-street-1920x1080.png",
+      "observation": "Street-level view confirms simple repeated facades, a broad vacant green parcel between buildings, and sparse lane markings. The close view remains below the requested realistic city detail target."
+    }
+  ],
+  "changesReviewed": [
+    "Mode-aware minimap arrow orientation and true rotated parcel footprints in local and regional maps.",
+    "Oriented vehicle-to-building collision checks for driving, save validation and vehicle exit.",
+    "Rotated parcel clearance against shared road corridors, with deterministic frontage resampling to preserve the Downtown count floor."
+  ],
+  "validation": {
+    "npmTest": "pass, including the new map geometry test",
+    "productionBuild": "pass; existing bundle-size advisory remains",
+    "visualReview": "atlas and street screenshots inspected; broad regional layout, vacant lot and facade realism remain open",
+    "browserCleanup": "the single review tab was closed after capture"
+  }
+}

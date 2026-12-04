@@ -1,3 +1,5 @@
+import { rotatedFootprintCorners } from './map-geometry.mjs';
+
 const colorForRegion = biome => ({
   urban: '#879079', 'art-deco': '#b49a79', coast: '#bea984', harbor: '#908d7a',
   suburban: '#738b6f', island: '#7d9771', airfield: '#9d9b88', farmland: '#98a06d',
@@ -89,11 +91,20 @@ export function drawRegionalAtlas(ctx, {
   ctx.fillStyle = 'rgba(240,229,200,.78)';
   ctx.beginPath();
   for (const building of buildingBounds) {
-    const w = localToWorld(building.x, building.z);
-    const p = point(w.x, w.z);
-    const bw = Math.max(1.4, building.w / 10_000 * mapWidth);
-    const bh = Math.max(1.4, building.d / 10_000 * mapHeight);
-    ctx.rect(p[0] - bw / 2, p[1] - bh / 2, bw, bh);
+    if (Number.isFinite(building.width) && Number.isFinite(building.depth)) {
+      const corners = rotatedFootprintCorners(building.x, building.z, building.width, building.depth, building.rotation || 0);
+      corners.forEach((corner, index) => {
+        const w = localToWorld(corner.x, corner.z), p = point(w.x, w.z);
+        if (index === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      });
+      ctx.closePath();
+    } else {
+      const w = localToWorld(building.x, building.z);
+      const p = point(w.x, w.z);
+      const bw = Math.max(1.4, building.w / 10_000 * mapWidth);
+      const bh = Math.max(1.4, building.d / 10_000 * mapHeight);
+      ctx.rect(p[0] - bw / 2, p[1] - bh / 2, bw, bh);
+    }
   }
   ctx.fill();
 

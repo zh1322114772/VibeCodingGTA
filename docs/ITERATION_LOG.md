@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 159 — align maps, parcel collision and road clearance
+
+- **Start SHA:** `b87470123f57f6e800021bb83f99506491144869` (`master`).
+- **Requirements:** U02, P01, V02, W03, W06, A05, A13, E01, T01.
+- **Changes:** Correct the minimap arrow for on-foot versus vehicle forward axes. Render parcel footprints from their actual rotated width/depth in both maps. Use oriented vehicle/building collision for driving, saved vehicle validation and exit checks. Reject parcel footprints crossing shared road corridors and deterministically shift rejected candidates along their authored frontage; keep parcel IDs, road geometry and the Downtown count floor. Clarify road classes, map-to-world alignment, barrier checks and Luna-only parallel subagent workflow in the specs.
+- **Validation:** Full `npm test` passes, including the new map geometry, rotated collision, road-clearance and resampling checks. `npm run build` passes with the existing >500 kB bundle advisory. The Vite app at `http://localhost:4177/` loaded with zero console errors. The 1920×1080 atlas and Neon Mile street captures were visually inspected; the single review tab was closed after capture.
+- **Observation:** Regional roads connect across the map, but the reviewed atlas still shows loop-dominated urban cores and large undeveloped areas. The street view confirms repeated simple facades and an unprogrammed vacant lot. This does not satisfy the detailed city, explicit highway/main/local/rural/mountain road hierarchy, or six-view urban infill gates. The captures are not evidence of a full local-minimap heading, collision-route or district traversal pass.
+- **Remaining:** Play actual routes past the reported blocked streets and compare local map building footprints with visible parcel walls; create distinct road-class profiles and a believable land-use/terrain transition; survey six commercial street views and remove accidental vacant gaps. Keep W03/W06/A05/A13 and runtime portions of U02/P01/V02 open.
+- **Checkpoint:** Implementation, tests and evidence are staged for review; publish after the final combined review.
+
 ## Cycle 158 — add parcel-specific urban building and facade variants
 
 - **Requirements:** A05, A13, E01, T01.
