@@ -2,6 +2,7 @@
   "cycle": 181,
   "date": "2026-12-04",
   "baseSha": "3a0f4c299debdaf2d5e5575eb2f16e9efaa2bd18",
+  "codeCommit": "3efc60f9cbcaef44fc4d969e6abeafbd8b2233c0",
   "reviewType": "source and generated-world audit; no browser or visual acceptance run",
   "finding": "Road-derived block faces used parcel-center containment only. This left 14 empty Downtown/Neon Mile faces labeled as building or vacant land even though some were inaccessible, had no clear fixture footprint, or were otherwise residual spaces.",
   "changes": [
@@ -62,5 +63,6 @@
     "percent": 47,
     "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
   },
-  "benchmarkScore": "unscored"
+  "benchmarkScore": "unscored",
+  "publishStatus": "Committed locally as 3efc60f9cbcaef44fc4d969e6abeafbd8b2233c0; not pushed. The prior approval review rejected retry because C: had 0 bytes free and instructed not to bypass; C: remains full. No push action was attempted in Cycle 181."
 }
