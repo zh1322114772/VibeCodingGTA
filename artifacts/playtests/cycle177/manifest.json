@@ -26,6 +26,12 @@
     "tabsClosed": true
   },
   "evidence": ["artifacts/playtests/cycle177/waterfront-road-after.png"],
+  "git": {
+    "commit": "6b493a4a3138966a049def7c6fb13e3d2dd15545",
+    "branch": "master",
+    "pushed": true,
+    "remoteHeadVerified": true
+  },
   "open": [
     "Exact user-reported barrier and road-intrusion routes are not known",
     "No car was driven through a suspect site",
