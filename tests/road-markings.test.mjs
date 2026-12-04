@@ -15,6 +15,19 @@ test('junction clearance detects same-grade roads and ignores bridges and the ro
   assert.equal(createJunctionClearance([east])(east, 0, 0), false);
 });
 
+test('sidewalk junction cutoff follows each crossing road width', () => {
+  const sidewalkRoad = { id: 'sidewalk', points: [[-40, 0], [40, 0]] };
+  const localCrossing = { id: 'local', pavedWidthM: 7.6, points: [[0, -40], [0, 40]] };
+  const localClearance = createJunctionClearance([sidewalkRoad, localCrossing], edge => roadHalfWidth(edge) + .1);
+  assert.equal(localClearance(sidewalkRoad, 3.8, 5.2), true, 'trim the sidewalk inside the local carriageway');
+  assert.equal(localClearance(sidewalkRoad, 4, 5.2), false, 'resume before the corner apron ends');
+
+  const arterialCrossing = { id: 'arterial', pavedWidthM: 15.2, points: [[0, -40], [0, 40]] };
+  const arterialClearance = createJunctionClearance([sidewalkRoad, arterialCrossing], edge => roadHalfWidth(edge) + .1);
+  assert.equal(arterialClearance(sidewalkRoad, 7.6, 9), true, 'wider road needs a wider carriageway trim');
+  assert.equal(arterialClearance(sidewalkRoad, 7.8, 9), false);
+});
+
 test('regional road ribbons use explicit widths, with non-authored compatibility defaults', () => {
   assert.equal(roadHalfWidth({ roadClass: 'local', pavedWidthM: 7.6 }), 3.8);
   assert.equal(roadHalfWidth({ roadClass: 'highway', pavedWidthM: 13.6 }), 6.8);

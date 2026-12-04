@@ -1,0 +1,44 @@
+{
+  "cycle": 182,
+  "date": "2026-12-04",
+  "startSha": "5ea5d6a",
+  "focus": "Reconnect Port Azure sidewalk strips to intersection corner aprons",
+  "reviewType": "source trace from Cycle 180 screenshot plus deterministic regression tests; no live browser review",
+  "finding": "The renderer suppressed sidewalk strips within a fixed 8 m radius of any same-grade junction, while local-road corner aprons extend only about 6.2 m from the junction. The Cycle 180 Port Azure capture shows detached sidewalk corners consistent with this mismatch.",
+  "changes": [
+    "Junction clearance now accepts a per-road distance callback while preserving the existing numeric form for other callers.",
+    "Sidewalk strips are trimmed to the crossing road half-width plus 0.1 m, limiting the cut to the actual carriageway instead of a fixed 8 m radius.",
+    "Regression coverage checks clearance around both a 7.6 m local road and a 15.2 m arterial."
+  ],
+  "validation": {
+    "npmTest": "pass; full suite, all 55 test modules",
+    "npmBuild": {
+      "result": "pass",
+      "modules": 93,
+      "javascriptKb": 1113.61,
+      "gzipKb": 320.72,
+      "warning": "Vite reports the existing JavaScript chunk above 500 kB."
+    },
+    "roadMarkings": "pass; 5/5",
+    "intersectionAprons": "pass; 5/5",
+    "syntaxChecks": "pass; src/main.js and src/world/road-markings.mjs",
+    "gitDiffCheck": "pass; CRLF-aware diff check"
+  },
+  "playwright": {
+    "status": "not run",
+    "reason": "Cycle 180's tab-close operation was rejected before execution with OS error 112 when C: had 0 bytes free; the automatic review said not to bypass it. C: still reports 0 bytes free.",
+    "currentTabCount": "not rechecked",
+    "visualAcceptance": "not claimed; the existing Cycle 180 screenshot documents the gap but is not post-fix evidence"
+  },
+  "delegation": {
+    "requestedModel": "GPT-6 Luna",
+    "result": "A read-only acceptance-audit spawn attempt failed before agent creation because the agent relationship could not be persisted. No agent edits were made."
+  },
+  "acceptanceStatusChanges": 0,
+  "traceability": {
+    "percent": 47,
+    "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
+  },
+  "benchmarkScore": "unscored",
+  "publishStatus": "Not pushed. Automatic review had already rejected the prior push retry because C: was full and instructed not to bypass; no push was attempted in this cycle."
+}
