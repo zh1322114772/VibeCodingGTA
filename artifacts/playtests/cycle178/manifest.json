@@ -79,6 +79,6 @@
     "The (0,0) and (24,18) image pairs are coordinate-alignment diagnostics, not normal traversal routes. At (24,18), the player overlaps the Civic Plaza landmark collider and camera collision constrains the view; do not use those frames to claim barrier or visual acceptance."
   ],
   "git": {
-    "status": "local validation complete; commit and push pending parent review"
+    "status": "commit 3f71d37892ba7450095174cd113dcc0f9253882a pushed to origin/master; remote head confirmed by git ls-remote"
   }
 }
