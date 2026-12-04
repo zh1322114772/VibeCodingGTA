@@ -34,8 +34,16 @@ export function buildingCollisionVolumes(building) {
     y: building.y, h: building.h, rotation: building.rotation }];
 }
 
-export function blocksWalking(building, x, z, radius = 0) {
+function overlapsActorHeight(volume, actor) {
+  if (!actor || !Number.isFinite(actor.y) || !Number.isFinite(actor.height) || actor.height <= 0) return true;
+  const volumeY = Number.isFinite(volume.y) ? volume.y : 0;
+  const volumeHeight = Number.isFinite(volume.h) && volume.h >= 0 ? volume.h : Infinity;
+  return actor.y < volumeY + volumeHeight && actor.y + actor.height > volumeY;
+}
+
+export function blocksWalking(building, x, z, radius = 0, actor = null) {
   return buildingCollisionVolumes(building).some(volume => {
+    if (!overlapsActorHeight(volume, actor)) return false;
     const cos = Math.cos(volume.rotation), sin = Math.sin(volume.rotation);
     const dx = x - volume.x, dz = z - volume.z;
     return Math.abs(cos * dx - sin * dz) < volume.w / 2 + radius &&
@@ -46,12 +54,13 @@ export function blocksWalking(building, x, z, radius = 0) {
 // Test a rotated vehicle footprint against a building footprint using the
 // separating-axis theorem. Parcel width/depth remain local dimensions; `w/d`
 // are only used for legacy axis-aligned bounds that have no raw dimensions.
-export function blocksVehicle(building, x, z, vehicle, yaw = 0, padding = .2) {
+export function blocksVehicle(building, x, z, vehicle, yaw = 0, padding = .2, actor = null) {
   const buildingWidth = Number.isFinite(building.width) ? building.width : building.w;
   const buildingDepth = Number.isFinite(building.depth) ? building.depth : building.d;
   const buildingYaw = Number.isFinite(building.rotation) && Number.isFinite(building.width)
     ? building.rotation : 0;
   if (![x, z, yaw, buildingWidth, buildingDepth].every(Number.isFinite)) return false;
+  if (!overlapsActorHeight({ y: building.y, h: building.h }, actor)) return false;
 
   const vehicleHalfWidth = 1.025 * (vehicle?.widthScale ?? 1) + padding;
   const vehicleHalfLength = 2.05 * (vehicle?.lengthScale ?? 1) + padding;

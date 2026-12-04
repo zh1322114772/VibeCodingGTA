@@ -27,6 +27,14 @@ export const HIGHWAY_INTERCHANGE_PLANS = Object.freeze([
     crossingRoadId: 'local-redstone-main-street',
     point: Object.freeze([-3457.119228, -1988.00827]),
   }),
+  Object.freeze({
+    id: 'pinewood-east-collector-interchange',
+    highwayId: 'pinewood-airfield',
+    crossingRoadId: 'pinewood-east-collector',
+    point: Object.freeze([2510, -1496]),
+    halfSpanM: 300,
+    rampJoinDistanceM: 220,
+  }),
 ]);
 
 function measurePolyline(points) {

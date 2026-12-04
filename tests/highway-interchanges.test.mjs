@@ -40,8 +40,8 @@ function maximumTerrainGrade(edge) {
   return maximum;
 }
 
-test('four authored interchanges preserve grade separation and have exactly two clean ramp joins', () => {
-  assert.equal(HIGHWAY_INTERCHANGE_PLANS.length, 4);
+test('five authored interchanges preserve grade separation and have exactly two clean ramp joins', () => {
+  assert.equal(HIGHWAY_INTERCHANGE_PLANS.length, 5);
   for (const plan of HIGHWAY_INTERCHANGE_PLANS) {
     const roads = interchangeEdges(plan);
     const overpass = roads.find(edge => edge.interchangeRole === 'overpass');
@@ -63,6 +63,19 @@ test('four authored interchanges preserve grade separation and have exactly two 
         `${ramp.id} joins the surface street exactly once`);
     }
   }
+});
+
+test('the Pinewood highway extension keeps a collector connection to the local forest road network', () => {
+  const highway = ROAD_EDGES.find(edge => edge.id === 'pinewood-airfield');
+  const collector = ROAD_EDGES.find(edge => edge.id === 'pinewood-east-collector');
+  const forestRoad = ROAD_EDGES.find(edge => edge.id === 'local-pinewood-forest-road-south');
+  const plan = HIGHWAY_INTERCHANGE_PLANS.find(item => item.id === 'pinewood-east-collector-interchange');
+  assert.equal(highway?.roadClass, 'highway');
+  assert.equal(collector?.roadClass, 'collector');
+  assert.ok(forestRoad, 'the collector begins on the existing Pinewood forest road');
+  assert.deepEqual(collector.points[0], forestRoad.points[2]);
+  assert.equal(plan?.highwayId, highway.id);
+  assert.equal(plan?.crossingRoadId, collector.id);
 });
 
 test('both ramp approaches at every interchange are routable and stay below an 8 percent terrain grade', () => {

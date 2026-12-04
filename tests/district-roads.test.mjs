@@ -255,7 +255,7 @@ test('parcel footprint overlap follows rotated rectangles instead of conservativ
   assert.equal(parcelFootprintsOverlap(first, { ...first, center: [31, 0] }), true);
   const angle = Math.PI / 4;
   const second = { ...first, rotation: angle };
-  const widthAxis = [-Math.sin(angle), Math.cos(angle)];
+  const widthAxis = [Math.cos(angle), Math.sin(angle)];
   assert.equal(parcelFootprintsOverlap(second, { ...second, center: [34 * widthAxis[0], 34 * widthAxis[1]] }), false);
   assert.throws(() => parcelFootprintsOverlap(first, { ...first, width: 0 }), RangeError);
 });
@@ -272,6 +272,30 @@ test('rotated parcel corners clear curved and crossing road corridors', () => {
     'a centerline crossing the footprint must reject the parcel');
   assert.equal(parcelIntersectsRoads(parcel, [safeOffset]), false,
     'a road beyond the footprint and its actual clearance remains safe');
+});
+
+test('road checks use rendered yaw for the Neon Mile ramp parcel and preserve safe frontage', () => {
+  // This parcel's rendered footprint reaches the eastside ramp. The previous
+  // reflected-angle check treated its yaw as -rotation and missed the overlap.
+  const neonRampParcel = {
+    id: 'parcel-v2-local-neon-mile-canal-side-drive-8--1',
+    center: [2281.0700471416576, 2134.269712284368],
+    width: 16.01871927990578,
+    depth: 19.082249806262553,
+    rotation: -2.766742826616884,
+  };
+  const eastsideRamp = ROAD_EDGES.find(road => road.id === 'local-neon-mile-eastside-ramp');
+  assert.ok(eastsideRamp);
+  assert.equal(parcelIntersectsRoads(neonRampParcel, [eastsideRamp], 0), true,
+    'the renderer-oriented parcel footprint should intersect the ramp');
+
+  const safeFrontage = BUILDING_PARCELS.find(parcel =>
+    parcel.id === 'parcel-v2-local-downtown-museum-quarter-loop-17-1');
+  assert.ok(safeFrontage, 'the rotated Downtown control parcel should remain generated');
+  assert.equal(parcelIntersectsRoads(safeFrontage), false,
+    'a current rotated parcel with road clearance should stay clear');
+  assert.equal(BUILDING_PARCELS.some(parcel => parcel.id === neonRampParcel.id), false,
+    'the colliding Neon Mile parcel should be rejected by generation');
 });
 
 test('each regional street joins the shared route graph from its named district center', () => {
@@ -297,7 +321,7 @@ test('district buildings are seeded road-front parcels across the regional settl
   assert.ok(BUILDING_PARCELS.length >= 3_000);
   assert.equal(new Set(BUILDING_PARCELS.map(parcel => parcel.id)).size, BUILDING_PARCELS.length);
   assert.equal(BUILDING_HUBS.length, 13);
-  for (const [hub, minimum] of Object.entries({ downtown: 340, 'port-azure': 95, westbrook: 425, 'palm-heights': 775 })) {
+  for (const [hub, minimum] of Object.entries({ downtown: 340, 'port-azure': 95, westbrook: 424, 'palm-heights': 775 })) {
     assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === hub).length >= minimum,
       `${hub} needs a minimum road-front parcel density`);
   }

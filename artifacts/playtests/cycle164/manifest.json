@@ -1,0 +1,74 @@
+{
+  "cycle": 164,
+  "startSha": "f1e56d94ade44b4a8b55bef7275aa271bc08ee1f",
+  "purpose": "Correct local-map road visibility and parcel-road rotation, extend limited-access highway access in Pinewood.",
+  "url": "http://localhost:4177/?debug=1",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "captureSettings": {
+    "qualityPreset": "High",
+    "gameTime": "14:00",
+    "weather": "Sunny, 24 C; rain off",
+    "worldSeed": 1313034049,
+    "pixelRatio": 1.25,
+    "shadows": true
+  },
+  "captures": [
+    {
+      "file": "map-crossing-player.png",
+      "sha256": "a0310e9f63dcd9e1545d7c7c9d67da2aa3b60faa6a9cd44c87b05cb1d43885b",
+      "site": "Downtown-Port long road crossing",
+      "positionXZ": [
+        -900,
+        50
+      ],
+      "cameraYaw": 0,
+      "cameraPitch": 0.16,
+      "mode": "on-foot debug teleport",
+      "observation": "The road centerline crossing the player remains visible in the local map even though its segment vertices lie outside the map window."
+    },
+    {
+      "file": "pinewood-highway-south-approach.png",
+      "sha256": "49420977c81c5fa729f65a97e2cb74728a4a4b124d5239317d3d17a9244cd823",
+      "site": "Pinewood-Airfield highway and east collector approach",
+      "positionXZ": [
+        1540,
+        2825
+      ],
+      "cameraYaw": -2.05,
+      "cameraPitch": 0.18,
+      "mode": "on-foot debug teleport",
+      "observation": "The new highway approach is visible across open land; the sparse/simple scene does not satisfy the city-art gate or verify road-ground contact."
+    }
+  ],
+  "runtime": {
+    "roadEdgeCount": 236,
+    "roadLengthKm": 223.7,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "browserTabs": "All tabs closed after review."
+  },
+  "tests": {
+    "focusedMapGeometry": "node tests/map-geometry.test.mjs: 3/3 passed",
+    "focusedDistrictRoads": "node tests/district-roads.test.mjs: 15/15 passed",
+    "focusedBuildingCollision": "node --test tests/building-collision.test.mjs: 10/10 passed",
+    "focusedHighwayInterchanges": "4/4 test cases passed",
+    "npmTest": "passed",
+    "npmRunBuild": "passed; JavaScript bundle 1,033.91 kB (293.84 kB gzip); Vite reports existing >500 kB advisory",
+    "nodeCheckMain": "passed",
+    "diffCheck": "passed with core.whitespace=cr-at-eol"
+  },
+  "observations": [
+    "The map geometry regression protects long segments that cross the window with distant vertices.",
+    "The road-clearance regression rejects the identified Neon Mile apartment parcel that overlapped the eastside ramp under renderer-aligned rotation.",
+    "Pinewood-Airfield now has highway classification, a collector tie-in and a fifth grade-separated interchange with paired ramps.",
+    "The live views still show open green space and simple low-detail forms."
+  ],
+  "limitations": [
+    "No vehicle drove the new interchange or the user's reported blocker locations.",
+    "This did not complete four-heading map-arrow tests or a district-wide rendered-building/map comparison.",
+    "The full highway ring, road-ground contact survey, house-component road clearance and high-fidelity six-view city gallery remain open."
+  ]
+}

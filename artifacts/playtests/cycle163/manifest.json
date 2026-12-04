@@ -1,0 +1,63 @@
+{
+  "cycle": 163,
+  "startSha": "f1e56d94ade44b4a8b55bef7275aa271bc08ee1f",
+  "purpose": "Respect vertical actor clearance in shared on-foot and vehicle/building collision checks.",
+  "url": "http://localhost:4177/?debug=1",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "captureSettings": {
+    "qualityPreset": "High",
+    "gameTime": "approximately 20:55",
+    "weather": "Coastal rain; 21°C",
+    "worldSeed": 1313034049,
+    "cameraHeading": "not recorded"
+  },
+  "captures": [
+    {
+      "file": "lookout-rail-stops-player.png",
+      "sha256": "63d0fe24a71e7c9f02cfecacb08a6711923d3ca2e2a4f46ede9feb603c67b615",
+      "site": "Ridge Lookout west rail",
+      "positionXZ": [-311.737609, 928],
+      "mode": "on-foot debug teleport followed by live movement",
+      "observation": "The player moved to the visible rail and stopped with about 0.74 m center-to-rail clearance. The rail remains collidable."
+    }
+  ],
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "liveInteraction": {
+    "setup": "Continue city, then debug teleport on foot to legacy scene x=-314, z=928 near Ridge Lookout's west rail.",
+    "input": "Real Playwright D key hold for 700 ms, released before observing movement.",
+    "before": {
+      "position": [-314, 15.369092, 928]
+    },
+    "after": {
+      "position": [-311.737609, 15.542, 928]
+    },
+    "deltaMeters": {
+      "x": 2.262391,
+      "z": 0
+    },
+    "result": "The player advanced to the visible rail and stopped at the expected collision boundary. This does not reproduce the user's reported road barrier or verify vehicle clearance."
+  },
+  "tests": {
+    "focused": "node --test tests/building-collision.test.mjs: 10/10 passed",
+    "npmTest": "passed",
+    "npmRunBuild": "passed; JavaScript bundle 1,032.79 kB (293.45 kB gzip), Vite reports the existing >500 kB advisory",
+    "nodeCheckMain": "passed"
+  },
+  "browserTabs": "All review tabs were closed.",
+  "observations": [
+    "Raised bounds do not block walking or vehicle actors when their vertical spans do not overlap; bounds with missing vertical metadata stay conservatively collidable.",
+    "The tested Ridge Lookout rail remains visible and impassable at the expected boundary.",
+    "The reported street barriers, map/building offsets, road/building overlap, and broad city gaps remain open."
+  ],
+  "limitations": [
+    "Only one visible lookout rail was checked live, and the live check was on foot.",
+    "The exact locations of the reported barriers were not provided; this check does not establish those defects are fixed.",
+    "No minimap cardinal-heading, building alignment, road overlap, highway route, or high-fidelity city acceptance gate was run."
+  ]
+}

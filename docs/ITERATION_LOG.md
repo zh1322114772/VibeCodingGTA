@@ -1,5 +1,30 @@
 # Playtest Iteration Log
 
+## Cycle 164 — 2026-12-04 — correct map visibility, road placement, and highway access
+
+- **Start SHA:** `f1e56d94ade44b4a8b55bef7275aa271bc08ee1f` (`master`).
+- **Requirements:** P01, V02, W03, W06, U02, A05, A13, T01, E01, E02.
+- **Findings:** A long road could cross the minimap window and disappear because culling checked only its vertices. Renderer yaw followed by the world Z reflection also made parcel-road checks use the wrong rotation sign, accepting a Neon Mile apartment footprint into an eastside ramp. The user-reported exact barriers and map/building offsets still need to be reproduced in play.
+- **Changes:** Cull local-map roads with segment-to-rectangle intersection and a 5 m drawing margin. Use the renderer-aligned world-frame angle for parcel overlap and road clearance; the known ramp-overlap parcel is now rejected. Extend Pinewood-Airfield as highway, add an east collector that joins the existing forest road, and author a fifth grade-separated interchange with paired ground ramps. Retain the Cycle 163 vertical actor-clearance collision fix.
+- **Validation:** `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. The production bundle is 1,033.91 kB JS / 293.84 kB gzip, with Vite's existing >500 kB advisory. Targeted regressions cover map segment culling, the Neon Mile parcel/ramp overlap, raised collision bounds, and all five interchanges.
+- **Playtest:** Seed 1313034049; 1920×1080, High, sunny 14:00. At on-foot local `(-900, 50)`, a road segment crossing the minimap viewport is visible although its vertices lie outside; at `(1540, 2825)` the new Pinewood-Airfield approach and interchange are in view. Runtime reports 236 shared road edges and 223.7 km. Console errors/warnings are 0/0. All tabs were closed.
+- **Observation:** The Pinewood view still contains broad open land and simple tree/building silhouettes. The review does not verify road-ground contact, a driven interchange, reported street barriers, four-heading arrow accuracy, or detailed map/building placement. The six-view art and road hierarchy gates remain open.
+- **Evidence:** `artifacts/playtests/cycle164/manifest.json`, `map-crossing-player.png` (SHA-256 `a0310e9f63dcd9e1545d7c7c9d67da2aa3b60faa6a9cd44c87b05cb1d43885b`), and `pinewood-highway-south-approach.png` (SHA-256 `49420977c81c5fa729f65a97e2cb74728a4a4b124d5239317d3d17a9244cd823`).
+- **Status:** No requirement status changes; trace remains 8 Pass / 44 Partial / 10 Not run / 1 Fail (48% weighted completion). Keep P01/V02/U02/W03/W06/A05/A13 Partial.
+- **Git:** Verified changes and evidence await checkpoint review.
+
+## Cycle 163 — 2026-12-04 — respect vertical clearance in shared collision checks
+
+- **Start SHA:** `f1e56d94ade44b4a8b55bef7275aa271bc08ee1f` (`master`).
+- **Requirements:** P01, V02, T01, E01.
+- **Finding:** The shared on-foot and vehicle obstacle checks only tested horizontal footprints. Elevated registered bounds could therefore block an actor at ground level even when there was no vertical overlap. The user's reported street barriers still need exact-location reproduction.
+- **Changes:** Add actor-height overlap checks to walking and vehicle/building collision queries and pass the current actor height from NPC/exit checks, walking movement, saved-car validation, and car movement. Missing vertical bound data stays conservatively collidable. Add regressions for raised bounds and unknown vertical metadata.
+- **Validation:** Focused `node --test tests/building-collision.test.mjs` passes 10/10; full `npm test`, `npm run build`, and `node --check src/main.js` pass. Build output is 1,032.79 kB JS / 293.45 kB gzip with Vite's existing >500 kB advisory. A 1920×1080 High-quality Playwright view at Ridge Lookout used real D input for 700 ms; the player moved 2.262 m and stopped at the visible rail edge. Console errors/warnings were 0/0. All browser tabs were closed.
+- **Observation:** The visible lookout rail remains collidable at its tested location, with about 0.74 m center-to-rail clearance. This is a scoped collision regression, not proof that the reported street barriers or car blockers are fixed. Map/building offsets, road/building overlap, broad city gaps and simple massing remain open.
+- **Evidence:** `artifacts/playtests/cycle163/manifest.json` and `lookout-rail-stops-player.png` (1920×1080, SHA-256 `63d0fe24a71e7c9f02cfecacb08a6711923d3ca2e2a4f46ede9feb603c67b615`).
+- **Status:** No requirement status changes; trace remains 8 Pass / 44 Partial / 10 Not run / 1 Fail (48% weighted completion). Keep P01/V02/U02/W03/W06/A05/A13 Partial.
+- **Git:** Verification is complete; feature, tests, evidence, and documentation are awaiting checkpoint review.
+
 ## Cycle 162 — 2026-12-04 — add grade-separated highway interchanges
 
 - **Start SHA:** `a19b8b00e101fc872b4571e52e373d05b5d890da` (`master`).

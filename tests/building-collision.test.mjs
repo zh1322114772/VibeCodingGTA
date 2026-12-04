@@ -94,6 +94,22 @@ test('other building collision retains its existing axis-aligned behavior', () =
   assert.equal(blocksWalking(b, 5.4, 0, .3), false);
 });
 
+test('raised lookout bounds block at deck height but leave the ground route below clear', () => {
+  const rail = { id: 'raised-lookout-rail', x: 0, z: 0, w: .5, d: 12.4, y: 8, h: 1.36 };
+  const sedan = { widthScale: 1, lengthScale: 1 };
+
+  assert.equal(blocksWalking(rail, 0, 0, .48, { y: 0, height: 1.8 }), false);
+  assert.equal(blocksWalking(rail, 0, 0, .48, { y: 8, height: 1.8 }), true);
+  assert.equal(blocksVehicle(rail, 0, 0, sedan, 0, .2, { y: 0, height: 2.2 }), false);
+  assert.equal(blocksVehicle(rail, 0, 0, sedan, 0, .2, { y: 8, height: 2.2 }), true);
+});
+
+test('missing vertical metadata stays conservatively collidable', () => {
+  const legacy = { id: 'legacy-wall', x: 0, z: 0, w: 10, d: 10, h: 6 };
+  assert.equal(blocksWalking(legacy, 0, 0, 0, { y: 0, height: 1.8 }), true);
+  assert.equal(blocksWalking(legacy, 0, 0, 0), true);
+});
+
 test('camera can see out of a house recess but cannot pass through its wing', () => {
   const b = { ...houseOfForm('craftsman'), w: 20, d: 20 };
   const anchor = { x: 8, y: 1.7, z: 8 };

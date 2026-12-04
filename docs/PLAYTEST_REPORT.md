@@ -1,5 +1,26 @@
 # Playtest report
 
+## Cycle 164 — map crossing, parcel clearance, and highway approach
+
+- **Setup:** Seed `1313034049`; two on-foot debug teleports; 1920×1080 viewport, High quality, sunny at 14:00, pixel ratio 1.25 with shadows on. Locations: Downtown-Port route crossing at `(-900, 50)` and Pinewood-Airfield approach at `(1540, 2825)`.
+- **Result:** The local map shows the Downtown-Port road crossing the player even though the polyline vertices are outside the map window. Runtime world data reports 236 shared road edges and 223.7 km. The Pinewood-Airfield route is now classified as highway, with an east collector and fifth grade-separated interchange; the road appears in the view beside broad open land.
+- **Runtime:** Console errors/warnings 0/0. Both captures were reviewed and all browser tabs were closed.
+- **Validation:** Full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Targeted tests cover the map crossing, parcel/ramp rotation overlap, raised collision bounds, and all five interchanges. Build output is 1,033.91 kB JS / 293.84 kB gzip with Vite's existing >500 kB advisory.
+- **Observation:** The screenshots still show open green land and simple silhouettes. They do not verify a driven interchange, road-ground contact, the user's reported blockers, all four map headings, or detailed city quality.
+- **Evidence:** `artifacts/playtests/cycle164/manifest.json`; `map-crossing-player.png` (SHA-256 `a0310e9f63dcd9e1545d7c7c9d67da2aa3b60faa6a9cd44c87b05cb1d43885b`); `pinewood-highway-south-approach.png` (SHA-256 `49420977c81c5fa729f65a97e2cb74728a4a4b124d5239317d3d17a9244cd823`).
+- **Status:** The 63-row trace remains 8 Pass / 44 Partial / 10 Not run / 1 Fail (48% weighted). Keep P01/V02/U02/W03/W06/A05/A13 Partial.
+- **Browser hygiene:** All tabs were closed after the review.
+
+## Cycle 163 — shared collision vertical clearance
+
+- **Setup:** Runtime seed `1313034049`; on-foot debug teleport to Ridge Lookout at legacy `(x=-314, z=928)`; 1920×1080 viewport, High quality. The capture shows Coastal rain, 21°C, and approximately 20:55 in-game time.
+- **Result:** Real Playwright D input held for 700 ms moved the player from about `x=-314` to `x=-311.737609` (`+2.262 m`) at `z=928`, then the player stopped at the visible lookout rail. Player ground height remained about 15.4 m; measured center-to-rail clearance was about 0.74 m. Unit regressions separately confirm an elevated bound does not block an actor below it and missing vertical metadata remains conservative.
+- **Runtime:** Console errors/warnings 0/0. The browser was closed after the check.
+- **Validation:** `node --test tests/building-collision.test.mjs` passes 10/10; full `npm test`, `npm run build`, and `node --check src/main.js` pass. Build output is 1,032.79 kB JS / 293.45 kB gzip with Vite's existing >500 kB advisory.
+- **Limits:** This is a visible rail regression at one site, not a reproduction of the user's reported street barriers and not a vehicle drive. Map offsets, road/building overlap, highway hierarchy and city-art gaps remain unverified/open.
+- **Evidence:** `artifacts/playtests/cycle163/manifest.json`; `artifacts/playtests/cycle163/lookout-rail-stops-player.png` (SHA-256 `63d0fe24a71e7c9f02cfecacb08a6711923d3ca2e2a4f46ede9feb603c67b615`).
+- **Browser hygiene:** Closed the review browser and all tabs.
+
 ## Cycle 162 — regional highway interchanges
 
 - **Setup:** Runtime seed `1313034049`; four on-foot debug teleports at Westbrook south suburban, Golden Valley field, Golden Valley orchard and Redstone main street. Capture viewport 1920×1080, High preset, 14:00; weather and camera headings were not recorded. Separate live movement check was at Westbrook beneath the overpass.

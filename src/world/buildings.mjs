@@ -73,10 +73,12 @@ export function parcelFootprintsOverlap(first, second) {
     throw new RangeError('Parcel footprints need finite centers, dimensions, and rotations');
   }
 
-  // Parcel centers use world coordinates while the renderer reflects world Z
-  // and keeps the legacy parcel rotation. Negating that angle expresses the
-  // visible rectangles in the unreflected world frame for this overlap test.
-  const firstAngle = -first.rotation, secondAngle = -second.rotation;
+  // The renderer applies yaw in legacy coordinates, then legacyToWorld
+  // reflects Z. A local +X axis therefore becomes [cos(yaw), sin(yaw)] in
+  // world coordinates. The local +Z axis becomes [sin(yaw), -cos(yaw)],
+  // which is the opposite of the perpendicular SAT axis and describes the
+  // same rectangle. Keep the authored yaw in this world-frame test.
+  const firstAngle = first.rotation, secondAngle = second.rotation;
   const axes = [
     [Math.cos(firstAngle), Math.sin(firstAngle)],
     [-Math.sin(firstAngle), Math.cos(firstAngle)],
@@ -105,9 +107,11 @@ export function parcelIntersectsRoads(parcel, roads = ROAD_EDGES, clearance = 0.
     throw new RangeError('Parcel road checks need finite centers, dimensions, rotation, and non-negative clearance');
   }
 
-  // Road centerlines and parcel centers are in world space. Renderer Z is
-  // reflected, so the visible parcel rotation is negated in this frame.
-  const angle = -parcel.rotation;
+  // Match the renderer's legacy-yaw-then-world-Z-reflection transform:
+  // local +X points along [cos(yaw), sin(yaw)] in world space. The rectangle
+  // is symmetric across its local +Z axis, so the usual rotated-OBB math uses
+  // the authored yaw directly here.
+  const angle = parcel.rotation;
   const cosine = Math.cos(angle), sine = Math.sin(angle);
   const halfWidth = parcel.width / 2, halfDepth = parcel.depth / 2;
   const radius = Math.max(...[
