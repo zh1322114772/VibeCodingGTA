@@ -1,0 +1,66 @@
+{
+  "cycle": 181,
+  "date": "2026-12-04",
+  "baseSha": "3a0f4c299debdaf2d5e5575eb2f16e9efaa2bd18",
+  "reviewType": "source and generated-world audit; no browser or visual acceptance run",
+  "finding": "Road-derived block faces used parcel-center containment only. This left 14 empty Downtown/Neon Mile faces labeled as building or vacant land even though some were inaccessible, had no clear fixture footprint, or were otherwise residual spaces.",
+  "changes": [
+    "Block occupancy now tests rotated parcel-footprint intersection with each concave face, using a bounding-box broadphase and polygon intersection checks.",
+    "Reachable empty Downtown/Neon Mile faces are proposed as forecourts with open-space coverage and sidewalk access.",
+    "The runtime keeps a proposed forecourt only when the furnishing planner places at least one collision-checked fixture; two narrow faces with no safe placement retain their original program.",
+    "Public-space furnishing candidates use a 3 m deterministic grid and try smaller fixture types when the preferred large fixture does not fit."
+  ],
+  "sourceAudit": {
+    "roadDerivedFaces": 83,
+    "regions": {
+      "downtown": { "faces": 38, "buildingParcels": 571 },
+      "neon-mile": { "faces": 36, "buildingParcels": 646 },
+      "port-azure": { "faces": 9, "buildingParcels": 104 }
+    },
+    "accessibleEmptyFacesProposed": 11,
+    "newForecourtsRetainedWithFixtures": 9,
+    "narrowFacesRetainedWithoutReclassification": 2,
+    "urbanBlockFurnishingsBefore": 29,
+    "urbanBlockFurnishingsAfter": 66,
+    "buildingParcelsTotal": 3308,
+    "notes": [
+      "Counts are deterministic source output for seed 1313034049, not visual acceptance evidence.",
+      "Parcel occupancy may count a footprint in multiple faces when the footprint genuinely crosses their boundaries; this avoids drawing a public-space program through a building footprint."
+    ]
+  },
+  "validation": {
+    "npmTest": "pass; all 55 test modules",
+    "urbanBlockFaces": "15/15 pass",
+    "urbanBlockFurnishings": "4/4 pass",
+    "npmBuild": {
+      "result": "pass",
+      "modules": 93,
+      "javascriptKb": 1113.32,
+      "gzipKb": 320.67,
+      "warning": "Vite reports the existing JavaScript chunk above 500 kB."
+    },
+    "roadGradeAudit": "pass; 217 centerlines and 5 bridges; no off-land roads, invalid endpoints, invalid surface profiles, or grade-limit violations",
+    "roadGroundFit": "pass; 333516 samples, maximum separation 0.0478312479 m",
+    "mainSyntax": "pass",
+    "gitDiffCheck": "pass; CRLF-aware diff check after documentation edits"
+  },
+  "playwright": {
+    "status": "not run",
+    "reason": "C: currently has 0 bytes free. Cycle 180's Playwright close-tab operation was rejected before execution with OS error 112, and automatic review said not to bypass that check.",
+    "lastKnownTabsAtCycle180Handoff": [
+      { "url": "about:blank", "type": "unused blank tab" },
+      { "url": "http://127.0.0.1:4177/", "type": "project review tab" }
+    ],
+    "currentTabCount": "not rechecked"
+  },
+  "delegation": {
+    "requestedModel": "GPT-6 Luna",
+    "result": "spawn attempt failed before an agent was created: failed to persist spawned agent relationship; primary agent completed this bounded slice"
+  },
+  "acceptanceStatusChanges": 0,
+  "traceability": {
+    "percent": 47,
+    "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
+  },
+  "benchmarkScore": "unscored"
+}

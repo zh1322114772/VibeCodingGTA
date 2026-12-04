@@ -252,8 +252,55 @@ function chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses, par
   return area >= 14_000 && parcelCount === 0 ? 'park' : 'building';
 }
 
+function parcelBounds(parcel) {
+  const rotation = Number.isFinite(parcel.rotation) ? parcel.rotation : 0;
+  const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  const halfX = (Math.abs(cosine) * parcel.width + Math.abs(sine) * parcel.depth) / 2;
+  const halfZ = (Math.abs(sine) * parcel.width + Math.abs(cosine) * parcel.depth) / 2;
+  return {
+    minX: parcel.center[0] - halfX, maxX: parcel.center[0] + halfX,
+    minZ: parcel.center[1] - halfZ, maxZ: parcel.center[1] + halfZ,
+  };
+}
+
+function parcelFootprint(parcel) {
+  const rotation = Number.isFinite(parcel.rotation) ? parcel.rotation : 0;
+  const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
+    const localX = sx * parcel.width / 2, localZ = sz * parcel.depth / 2;
+    return [parcel.center[0] + cosine * localX + sine * localZ,
+      parcel.center[1] - sine * localX + cosine * localZ];
+  });
+}
+
+function pointInParcel(point, parcel) {
+  const rotation = Number.isFinite(parcel.rotation) ? parcel.rotation : 0;
+  const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  const dx = point[0] - parcel.center[0], dz = point[1] - parcel.center[1];
+  const localX = cosine * dx - sine * dz, localZ = sine * dx + cosine * dz;
+  return Math.abs(localX) < parcel.width / 2 && Math.abs(localZ) < parcel.depth / 2;
+}
+
+function parcelOverlapsFace(parcel, polygon, faceBounds) {
+  const bounds = parcelBounds(parcel);
+  if (bounds.maxX <= faceBounds.minX || bounds.minX >= faceBounds.maxX
+      || bounds.maxZ <= faceBounds.minZ || bounds.minZ >= faceBounds.maxZ) return false;
+  const footprint = parcelFootprint(parcel);
+  if (footprint.some(point => pointInPolygon(point, polygon))
+      || polygon.some(point => pointInParcel(point, parcel))) return true;
+  for (let first = 0; first < footprint.length; first += 1) {
+    for (let second = 0; second < polygon.length; second += 1) {
+      if (segmentsCross(footprint[first], footprint[(first + 1) % footprint.length],
+        polygon[second], polygon[(second + 1) % polygon.length])) return true;
+    }
+  }
+  return false;
+}
+
 function parcelOccupancy(regionId, polygon, parcels) {
-  const contained = parcels.filter(parcel => parcel.hub === regionId && pointInPolygon(parcel.center, polygon));
+  const xs = polygon.map(point => point[0]), zs = polygon.map(point => point[1]);
+  const bounds = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  const contained = parcels.filter(parcel => parcel.hub === regionId && parcelOverlapsFace(parcel, polygon, bounds));
   return Object.freeze({
     parcelCount: contained.length,
     parcelFootprintAreaM2: Math.round(contained.reduce((area, parcel) => area + parcel.width * parcel.depth, 0)),
@@ -421,6 +468,46 @@ function allocatePublicPrograms(drafts) {
   });
 }
 
+function programAccessibleEmptyCoreFaces(faces) {
+  return faces.map(face => {
+    if (!['downtown', 'neon-mile'].includes(face.regionId) || face.parcelCount > 0
+        || !['building', 'vacant-land'].includes(face.program) || face.area < 400
+        || face.plan.accessCount === 0) return face;
+    const program = 'forecourt';
+    const plan = createBlockPlan({
+      regionId: face.regionId,
+      program,
+      area: face.area,
+      polygon: face.polygon,
+      centroid: face.centroid,
+      boundarySegments: face.boundarySegments,
+      boundaryRoadClasses: face.boundaryRoadClasses,
+    });
+    return Object.freeze({ ...face, program, use: surfaceUse(program), plan });
+  });
+}
+
+/** Keep an empty face's new public-space label only when visible detail fits. */
+export function selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, furnishings) {
+  if (!Array.isArray(originalFaces) || !Array.isArray(designedFaces) || !Array.isArray(furnishings)
+      || furnishings.some(feature => !feature || typeof feature.id !== 'string')) {
+    throw new TypeError('Urban block selection needs original faces, designed faces, and feature plans');
+  }
+  const originalById = new Map(originalFaces.map(face => [face.id, face]));
+  const furnishedIds = new Set();
+  for (const feature of furnishings) {
+    const marker = feature.id.lastIndexOf(':furnishing:');
+    if (marker > 0) furnishedIds.add(feature.id.slice(0, marker));
+  }
+  return Object.freeze(designedFaces.map(face => {
+    const original = originalById.get(face.id);
+    const becameEmptyForecourt = original?.parcelCount === 0
+      && ['building', 'vacant-land'].includes(original.program)
+      && face.program === 'forecourt';
+    return becameEmptyForecourt && !furnishedIds.has(face.id) ? original : face;
+  }));
+}
+
 /**
  * Extract bounded, same-grade urban block faces from shared road centerlines.
  * Input roads are treated as block boundaries; returned coordinates remain in
@@ -431,12 +518,14 @@ export function extractUrbanBlockFaces(roads, {
   minArea = 400,
   maxArea = 90_000,
   parcels = [],
+  designAccessibleEmptyFaces = false,
 } = {}) {
   if (!Array.isArray(roads) || !Array.isArray(regionIds) || !regionIds.every(id => typeof id === 'string')
       || !Array.isArray(parcels) || parcels.some(parcel => !parcel || typeof parcel.hub !== 'string'
         || !Array.isArray(parcel.center) || parcel.center.length !== 2 || !parcel.center.every(Number.isFinite)
         || !Number.isFinite(parcel.width) || parcel.width <= 0 || !Number.isFinite(parcel.depth) || parcel.depth <= 0)
-      || !Number.isFinite(minArea) || minArea < 0 || !Number.isFinite(maxArea) || maxArea <= minArea) {
+      || !Number.isFinite(minArea) || minArea < 0 || !Number.isFinite(maxArea) || maxArea <= minArea
+      || typeof designAccessibleEmptyFaces !== 'boolean') {
     throw new TypeError('Urban block faces need roads, valid parcel placements, region IDs, and a valid area range');
   }
   const regions = new Set(regionIds);
@@ -527,6 +616,8 @@ export function extractUrbanBlockFaces(roads, {
       });
     }
   }
-  return Object.freeze(allocatePublicPrograms(faces)
+  const allocated = allocatePublicPrograms(faces);
+  const designed = designAccessibleEmptyFaces ? programAccessibleEmptyCoreFaces(allocated) : allocated;
+  return Object.freeze(designed
     .sort((a, b) => a.regionId.localeCompare(b.regionId) || a.id.localeCompare(b.id)));
 }

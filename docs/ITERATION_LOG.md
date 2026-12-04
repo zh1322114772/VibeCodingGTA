@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 181 — 2026-12-04 — stop empty parcel footprints from masquerading as completed blocks
+
+- **Start SHA:** `3a0f4c299debdaf2d5e5575eb2f16e9efaa2bd18` (`master`; already two local commits ahead of the remote at the start of this cycle).
+- **Requirements:** W06, A05, A13, U02, P01/V02, T01, E01, E02. No status advances; traceability remains 47%.
+- **Finding:** Urban-face occupancy used only parcel-center containment, so a rotated building crossing a face boundary could be mislabeled as an empty public block. The same source audit found 14 empty Downtown/Neon Mile faces whose program was still building or vacant land; some residual strips were too narrow or obstructed for any furnishing.
+- **Changes:** Use a rotated footprint broadphase plus polygon intersection to count parcel occupancy. Propose forecourt use for reachable empty core faces and retain it only when the actual fixture planner places at least one collision-checked feature. Try smaller fixture types when the preferred large feature cannot fit and sample candidates on a deterministic 3 m grid. The generated furnishing plan now contains 66 fixtures instead of 29, with nine newly programmed forecourts receiving features; two narrow Downtown faces retain their earlier program because no safe fixture fits. The primary agent attempted GPT-6 Luna delegation, but agent creation failed before execution because the spawned-agent relationship could not be persisted; no agent edits were made.
+- **Validation:** Focused block-face tests pass 15/15; furnishing tests 4/4. Full `npm test` passes all 55 modules; `npm run build` passes (93 modules, 1,113.32 kB JS / 320.67 kB gzip; existing Vite chunk advisory). `npm run audit:road-grades` passes across 217 centerlines and five bridges. `road-ground-fit` samples 333,516 points with maximum 0.047831 m separation. `node --check src/main.js` passes.
+- **Playwright/limits:** No browser action or screenshot was taken. C: has 0 bytes free; the previous close-tab operation was rejected before execution with OS error 112 and automatic review said not to bypass the check. Last known from Cycle 180: one project tab and one blank tab; current browser tab count was not rechecked. The source audit does not prove the images look better, close A13, or reproduce the user's exact barriers/building-road conflicts. No acceptance statuses advance.
+- **Evidence:** `artifacts/playtests/cycle181/manifest.json`. Visual acceptance and the separate 100-point benchmark remain open/unscored.
+- **Git:** Changes are source-verified and not yet committed. Cycle 180's `db34294d4e75e8aa78f1a04aa5fb93146f4d1500` and `3a0f4c299debdaf2d5e5575eb2f16e9efaa2bd18` remain local only; publishing still awaits free C: storage and a successful approval/network path. Do not route around the review rejection or force-push.
+
 ## Cycle 180 — 2026-12-04 — correct local map frame, reshape Port Azure, and add bounded street detail
 
 - **Start SHA:** `5f3bb3e3085f68287c29bbf76d0826b63e0d7acc` (`master`, `origin/master`).

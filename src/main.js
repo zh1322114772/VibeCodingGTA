@@ -47,7 +47,7 @@ import { stepAircraftAltitude } from './systems/aircraft-flight.mjs';
 import { MissionSystem } from './systems/mission.js?v=ridge-trail-goal-2';
 import { DEFAULT_SETTINGS, normalizeSettings, SETTINGS_KEY, SaveSystem } from './systems/save.mjs';
 import { createAtlasTerrainCanvas, createRegionalAtlasProjection, drawRegionalAtlas } from './world/atlas.mjs';
-import { extractUrbanBlockFaces } from './world/urban-block-faces.mjs';
+import { extractUrbanBlockFaces, selectFurnishedEmptyBlockFaces } from './world/urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from './world/urban-block-furnishings.mjs';
 import { planPortYardDetails } from './world/port-yard-details.mjs';
 import { playerWorldMarkerMapRotation, rotatedFootprintCorners, worldYawToLegacy } from './world/map-geometry.mjs';
@@ -130,10 +130,13 @@ const REGIONAL_COURTYARD_PLANS = Object.freeze([createDowntownCivicPlazaPlan(), 
       civic:new THREE.MeshStandardMaterial({color:'#a99e8a',roughness:.96}),
       service:new THREE.MeshStandardMaterial({color:'#77746c',roughness:.98}),
     };
-    const urbanBlockFaces=extractUrbanBlockFaces(ROAD_EDGES,{parcels:BUILDING_PARCELS});
+    const originalUrbanBlockFaces=extractUrbanBlockFaces(ROAD_EDGES,{parcels:BUILDING_PARCELS});
+    const designedUrbanBlockFaces=extractUrbanBlockFaces(ROAD_EDGES,{parcels:BUILDING_PARCELS,designAccessibleEmptyFaces:true});
     const insideUrbanFace=(point,polygon)=>{let inside=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside};
-    const authoredCourtyardFaceIds=urbanBlockFaces.filter(face=>REGIONAL_COURTYARD_PLANS.some(park=>{const center=legacyToWorld(park.center[0],park.center[1]);return insideUrbanFace([center.x,center.z],face.polygon)})).map(face=>face.id);
-    const urbanBlockFurnishingPlan=planUrbanBlockFurnishings(urbanBlockFaces,{parcels:BUILDING_PARCELS,excludedFaceIds:authoredCourtyardFaceIds,groundHeightAt:worldElevation});
+    const authoredCourtyardFaceIds=designedUrbanBlockFaces.filter(face=>REGIONAL_COURTYARD_PLANS.some(park=>{const center=legacyToWorld(park.center[0],park.center[1]);return insideUrbanFace([center.x,center.z],face.polygon)})).map(face=>face.id);
+    const proposedUrbanBlockFurnishings=planUrbanBlockFurnishings(designedUrbanBlockFaces,{parcels:BUILDING_PARCELS,excludedFaceIds:authoredCourtyardFaceIds,groundHeightAt:worldElevation});
+    const urbanBlockFaces=selectFurnishedEmptyBlockFaces(originalUrbanBlockFaces,designedUrbanBlockFaces,proposedUrbanBlockFurnishings);
+    const urbanBlockFurnishingPlan=proposedUrbanBlockFurnishings;
     const portYardDetailPlan=planPortYardDetails(urbanBlockFaces,{parcels:BUILDING_PARCELS,groundHeightAt:worldElevation});
     const publicAccessPositions=[];
     const urbanAccessRibbonFits=(a,b,halfWidth,polygon)=>{const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);if(length<1)return false;const nx=-dz/length*halfWidth,nz=dx/length*halfWidth;for(let i=0;i<=16;i++){const t=i/16,x=a[0]+dx*t,z=a[1]+dz*t;if(!insideUrbanFace([x,z],polygon)||!insideUrbanFace([x+nx,z+nz],polygon)||!insideUrbanFace([x-nx,z-nz],polygon))return false}return true};

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
+import { extractUrbanBlockFaces, selectFurnishedEmptyBlockFaces } from '../src/world/urban-block-faces.mjs';
+import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { legacyToWorld, ROAD_EDGES } from '../src/world/manifest.mjs';
@@ -128,6 +129,20 @@ test('existing parcel placements override park and civic labels on occupied face
     'unoccupied designed parks should retain their public-space program');
 });
 
+test('rotated parcel footprints count as block occupancy even when their centers sit across a road-face boundary', () => {
+  const faces = extractUrbanBlockFaces(dividedSquare, {
+    minArea: 0,
+    parcels: [{ hub: 'downtown', center: [52, 20], width: 8, depth: 6, rotation: 0 }],
+  });
+  const touchedWestBlock = faces.find(face => face.centroid[0] < 50 && face.centroid[1] < 40);
+  const adjacentEastBlock = faces.find(face => face.centroid[0] > 50 && face.centroid[1] < 40);
+  assert.equal(touchedWestBlock.parcelCount, 1,
+    'the parcel footprint crosses x=50, so the west face is occupied even though its center is east of the boundary');
+  assert.equal(touchedWestBlock.parcelFootprintAreaM2, 48);
+  assert.equal(adjacentEastBlock.parcelCount, 1,
+    'one parcel may touch both faces; both must suppress a false public-space overlay');
+});
+
 test('production public faces do not overlap generated parcel centers', () => {
   const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
   const publicFaces = faces.filter(face => ['park', 'civic-plaza'].includes(face.program));
@@ -136,6 +151,58 @@ test('production public faces do not overlap generated parcel centers', () => {
     'parks and civic plazas must not be drawn across existing building parcels');
   assert.ok(faces.some(face => face.parcelFootprintAreaM2 > 0),
     'render plans should carry the existing footprint area into scene metadata');
+});
+
+test('reachable empty core faces become furnished forecourts instead of blank building or vacant blocks', () => {
+  const raw = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
+  const designed = extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  });
+  const byId = new Map(raw.map(face => [face.id, face]));
+  const converted = designed.filter(face => {
+    const original = byId.get(face.id);
+    return original?.parcelCount === 0 && ['building', 'vacant-land'].includes(original.program)
+      && face.program === 'forecourt';
+  });
+  assert.ok(converted.length >= 8, `accessible empty core lots should receive a public-space use (got ${converted.length})`);
+  assert.ok(converted.every(face => ['downtown', 'neon-mile'].includes(face.regionId)
+    && face.parcelCount === 0
+    && face.plan.accessCount > 0
+    && face.plan.buildingAreaTargetM2 === 0
+    && face.plan.openSpaceAreaTargetM2 === face.area),
+  'the new forecourts must be unoccupied, reachable, and explicitly planned as open public space');
+  const centralCivicRingFace = designed.find(face => face.id === 'urban-block-9f126685');
+  assert.equal(centralCivicRingFace?.program, 'forecourt',
+    'the previously blank 2,110 m² civic-ring block should not remain labeled as an empty building site');
+  assert.deepEqual(raw, extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS }),
+    'the option must leave existing caller results deterministic and unchanged');
+  assert.throws(() => extractUrbanBlockFaces(ROAD_EDGES, { designAccessibleEmptyFaces: 1 }), TypeError);
+});
+
+test('empty core faces without usable fixture space do not get mislabeled as completed forecourts', () => {
+  const original = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
+  const designed = extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  });
+  const features = planUrbanBlockFurnishings(designed, { parcels: BUILDING_PARCELS });
+  const selected = selectFurnishedEmptyBlockFaces(original, designed, features);
+  const featureIds = new Set(features.map(feature => feature.id.slice(0, feature.id.lastIndexOf(':furnishing:'))));
+  for (const face of selected) {
+    const originalFace = original.find(candidate => candidate.id === face.id);
+    if (originalFace?.parcelCount === 0 && ['building', 'vacant-land'].includes(originalFace.program)
+        && face.program === 'forecourt') {
+      assert.ok(featureIds.has(face.id), `${face.id} should receive actual furnishings before its program changes`);
+    }
+  }
+  assert.deepEqual(selected.find(face => face.id === 'urban-block-91ea5533'),
+    original.find(face => face.id === 'urban-block-91ea5533'),
+    'the narrow City Hall / Theatre Row remnant has no safe fixture placement and keeps its original use');
+  assert.deepEqual(selected.find(face => face.id === 'urban-block-cbf89bc4'),
+    original.find(face => face.id === 'urban-block-cbf89bc4'),
+    'the narrow Old Market Lane remnant has no safe fixture placement and keeps its original use');
+  assert.throws(() => selectFurnishedEmptyBlockFaces(null, [], []), TypeError);
 });
 
 test('face extraction rejects malformed parcel occupancy data', () => {

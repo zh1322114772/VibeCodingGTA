@@ -194,7 +194,10 @@ function candidateIsClear(face, feature, roads, parcels, paths, placed) {
 function featureCandidates(face) {
   const xs = face.polygon.map(point => point[0]), zs = face.polygon.map(point => point[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
-  const seed = hash(face.id), step = 6;
+  // The former 6 m grid could miss narrow residual faces between curved
+  // streets. A 3 m interval stays bounded at the urban face area limit while
+  // finding sidewalk-side pockets for small lights, beds, and benches.
+  const seed = hash(face.id), step = 3;
   const offsetX = (seed % 400) / 100, offsetZ = ((seed >>> 9) % 400) / 100;
   const candidates = [face.centroid];
   for (let x = minX + offsetX; x <= maxX; x += step) for (let z = minZ + offsetZ; z <= maxZ; z += step) {
@@ -234,26 +237,31 @@ export function planUrbanBlockFurnishings(faces, {
     const scheme = featureScheme(face), placed = [];
     for (const candidate of candidates) {
       if (placed.length >= desiredCount) break;
-      const kind = scheme[placed.length % scheme.length], shape = FEATURE_SHAPES[kind];
-      const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
-      const rotation = (seed % 4) * Math.PI / 2;
-      const [x, z] = candidate.point;
-      const feature = {
-        id: `${face.id}:furnishing:${placed.length}:${kind}`,
-        seed,
-        kind,
-        district: face.regionId,
-        material: `${face.regionId}-${kind}`,
-        position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
-        rotation,
-        width: shape.width,
-        depth: shape.depth,
-        height: shape.height,
-        footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
-      };
-      if (!candidateIsClear(face, feature, roads, faceParcels, paths, placed)) continue;
-      feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
-      placed.push(Object.freeze(feature));
+      const firstKindIndex = placed.length % scheme.length;
+      const candidateKinds = [...scheme.slice(firstKindIndex), ...scheme.slice(0, firstKindIndex)];
+      for (const kind of candidateKinds) {
+        const shape = FEATURE_SHAPES[kind];
+        const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
+        const rotation = (seed % 4) * Math.PI / 2;
+        const [x, z] = candidate.point;
+        const feature = {
+          id: `${face.id}:furnishing:${placed.length}:${kind}`,
+          seed,
+          kind,
+          district: face.regionId,
+          material: `${face.regionId}-${kind}`,
+          position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
+          rotation,
+          width: shape.width,
+          depth: shape.depth,
+          height: shape.height,
+          footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
+        };
+        if (!candidateIsClear(face, feature, roads, faceParcels, paths, placed)) continue;
+        feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
+        placed.push(Object.freeze(feature));
+        break;
+      }
     }
     features.push(...placed);
   }
