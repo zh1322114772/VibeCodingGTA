@@ -1,5 +1,25 @@
 # Playtest Iteration Log
 
+## Cycle 155 — survey four districts and tighten regional parcel placement
+
+- **Base SHA:** `df91fad63b6027e7e80a7ff53dc974d6a95b03ec` (Cycle153 on remote master).
+- **Requirements:** A05, A13, E01, T01.
+- **Survey:** Four isolated Playwright tabs reviewed the Downtown edge/Palm Avenue, Port Azure, Palm Heights, and Westbrook at 1920×1080, High quality, sunny 14:00, seed `1313034049`. Each capture uses a sidewalk position calculated from the nearest parcel and road geometry. Console errors/warnings were 0/0 in all four tabs; all tabs were closed after review.
+- **Findings:** The Downtown-edge view still reads as a broad unprogrammed green area beside oversized asphalt; Port Azure has bare green frontages and a junction corner that reads as a hard wedge; Palm Heights has large angular hillside cuts beside homes; Westbrook still has broad turf setbacks around its apartments. A13's six-view and 100 m² infill gates remain open.
+- **Change:** Use exact rotated-rectangle collision checks for parcels in every district, with the final deterministic rotation included before clearance checks and a two-cell neighborhood scan. Densify Downtown, Port Azure, Westbrook, and Palm Heights road-front lots; total parcels rise from 4,069 to 4,383. Retune Neon Mile's deterministic planted/paved selection to keep 498/585 eligible public frontages paved (85.1%), including 269/356 commercial lots (75.6%); every tower and apartment entry remains paved.
+- **Validation:** `npm test`, `npm run build`, `git diff --check`, and `node --check` pass. District road tests pass 12/12. The production bundle is 1,012.77 kB minified (286.30 kB gzip), with Vite's existing 500 kB advisory.
+- **Evidence:** Four High-quality 1920×1080 screenshots and hashes are recorded in `artifacts/playtests/cycle155-post/manifest.json`.
+- **Spec:** No acceptance target changed. A13 remains Partial until the full six-view commercial street survey and gap measurements pass.
+
+## Cycle 154 — build Neon Mile's Lantern Garden
+
+- **Base SHA:** `df91fad63b6027e7e80a7ff53dc974d6a95b03ec` (Cycle153 on remote master).
+- **Requirements:** A13, E01, T01.
+- **Change:** Add a deterministic, chunk-streamed 44×66 m civic garden with a central fountain, three road gates, connected promenades and loop path, six planted beds, eight trees, benches, lamps, stone edging, and colliders. Darken the pavers and reduce flower scale after the first review. Keep garden paths clear of every collider.
+- **Validation:** Garden plan tests pass 4/4, including path clearance sampled every 0.5 m; full suite and production build pass.
+- **Evidence:** `artifacts/playtests/cycle154/after-garden-entry.png` and `manifest.json`.
+- **Limits:** The garden programs one open block; broad turf elsewhere remains. A13 remains Partial and no city-art target changed.
+
 ## Cycle 153 — restore production city textures
 
 - **Base SHA:** `2b30095475434f74ea36fc575fc0a7f06984373e` (local Cycle152 checkpoint; remote tree matched before this change).

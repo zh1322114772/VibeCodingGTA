@@ -262,6 +262,10 @@ test('district buildings are seeded road-front parcels across the regional settl
   assert.ok(BUILDING_PARCELS.length >= 3_000);
   assert.equal(new Set(BUILDING_PARCELS.map(parcel => parcel.id)).size, BUILDING_PARCELS.length);
   assert.equal(BUILDING_HUBS.length, 13);
+  for (const [hub, minimum] of Object.entries({ downtown: 340, 'port-azure': 95, westbrook: 425, 'palm-heights': 775 })) {
+    assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === hub).length >= minimum,
+      `${hub} needs a minimum road-front parcel density`);
+  }
 
   const roadsById = new Map(ROAD_EDGES.map(edge => [edge.id, edge]));
   for (const parcel of BUILDING_PARCELS) {

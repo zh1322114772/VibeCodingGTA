@@ -99,7 +99,7 @@ function westbrookLots() {
     for (let segment = 1; segment < road.points.length; segment += 1) {
       const [ax, az] = road.points[segment - 1], [bx, bz] = road.points[segment];
       const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
-      const count = Math.floor(length / 42);
+      const count = Math.floor(length / 36);
       for (let slot = 0; slot < count; slot += 1) {
         const t = (slot + .5) / count, nx = -dz / length, nz = dx / length;
         for (const side of [-1, 1]) {
@@ -118,10 +118,10 @@ function westbrookLots() {
 }
 
 const FRONTAGE_SPACING = Object.freeze({
-  downtown: 48,
+  downtown: 36,
   'neon-mile': 20,
-  'port-azure': 72,
-  'palm-heights': 28,
+  'port-azure': 60,
+  'palm-heights': 24,
   'golden-valley': 108,
   redstone: 43,
   'san-amaro-airfield': 74,
@@ -210,7 +210,8 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
     const candidates = hub.id === 'westbrook' ? westbrookLots() : districtLots(hub);
     for (const candidate of candidates) {
         const width = hub.id === 'palm-heights' ? 13 + random() * 7
-          : hub.id === 'downtown' ? 19 + random() * 9
+          : hub.id === 'downtown' ? 23 + random() * 9
+            : hub.id === 'westbrook' ? 18 + random() * 7
             : hub.id === 'neon-mile' ? 16 + random() * 5
               : hub.id === 'port-azure' ? 24 + random() * 14 : 15 + random() * 8;
         const depth = hub.id === 'palm-heights' ? 14 + random() * 6
@@ -228,21 +229,20 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         const z = hub.id === 'neon-mile' ? candidate.roadAnchor[1] + candidate.offsetNormal[1] * frontageSetback : candidate.z;
         const exclusionRadius = hub.id === 'neon-mile'
           ? depth / 2 + roadHalfWidth(sourceRoad) + 0.5
-          : Math.max(width, depth) / 2 + 8;
+          : Math.max(18, Math.max(width, depth) / 2 + 8);
         const replacesLegacyCity = ['downtown', 'neon-mile', 'port-azure'].includes(hub.id);
         if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius) || (!replacesLegacyCity && inLegacyCore(x, z))) continue;
         const cellX = Math.floor(x / cellSize);
         const cellZ = Math.floor(z / cellSize);
-        const radius = Math.hypot(width, depth) / 2;
-        const proposedParcel = { center: [x, z], width, depth, rotation: candidate.rotation };
-        const neighborRange = hub.id === 'neon-mile' ? 2 : 1;
+        const parcelRotation = candidate.rotation + (hub.id === 'neon-mile' ? 0
+          : (seededRandom(stableSeed(seed, `${hub.id}:${candidate.source}:rotation`))() - 0.5) * 0.025);
+        const proposedParcel = { center: [x, z], width, depth, rotation: parcelRotation };
+        const neighborRange = 2;
         let overlapsParcel = false;
         for (let dz = -neighborRange; dz <= neighborRange && !overlapsParcel; dz += 1) {
           for (let dx = -neighborRange; dx <= neighborRange && !overlapsParcel; dx += 1) {
             const neighbors = occupiedCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
-            overlapsParcel = neighbors.some(other => hub.id === 'neon-mile'
-              ? parcelFootprintsOverlap(proposedParcel, other)
-              : Math.hypot(x - other.x, z - other.z) < radius + other.radius);
+            overlapsParcel = neighbors.some(other => parcelFootprintsOverlap(proposedParcel, other));
           }
         }
         if (overlapsParcel) continue;
@@ -256,7 +256,8 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         const [heightMin, heightMax] = BUILDING_KIT_HEIGHTS[kit];
         const roofShape = (localIndex + palette) % 2 === 0 ? 'parapet' : 'service';
         const facadeVariant = `${hub.style}-${palette + 1}`;
-        const rotationJitter = random() - 0.5;
+        const height = heightMin + random() * (heightMax - heightMin);
+        random(); // Preserve the seeded palette stream after moving footprint rotation before overlap checks.
         parcels.push(Object.freeze({
           id: `parcel-v2-${candidate.source}`,
           hub: hub.id,
@@ -267,15 +268,15 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           frontageWidth: hub.id === 'westbrook' ? 42 : (FRONTAGE_SPACING[hub.id] ?? 60),
           width,
           depth,
-          height: heightMin + random() * (heightMax - heightMin),
-          rotation: candidate.rotation + (hub.id === 'neon-mile' ? 0 : rotationJitter * 0.025),
+          height,
+          rotation: parcelRotation,
           palette,
           facadeVariant,
           roofVariant: `${facadeVariant}-${roofShape}`,
         }));
         const key = `${cellX},${cellZ}`;
         const cell = occupiedCells.get(key) ?? [];
-        cell.push({ x, z, center: [x, z], width, depth, rotation: candidate.rotation, radius });
+        cell.push({ x, z, center: [x, z], width, depth, rotation: parcelRotation });
         occupiedCells.set(key, cell);
     }
   }

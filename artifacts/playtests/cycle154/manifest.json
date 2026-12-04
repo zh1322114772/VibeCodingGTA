@@ -1,0 +1,19 @@
+{
+  "cycle": 154,
+  "date": "2026-12-03",
+  "baseCommit": "df91fad63b6027e7e80a7ff53dc974d6a95b03ec",
+  "title": "Neon Mile Lantern Garden",
+  "summary": "Adds a chunk-streamed 44 by 66 metre public garden with a central fountain, connected promenades, planted beds, eight trees, benches, lamps, gates, and low boundary walls.",
+  "validation": {
+    "focusedTests": "4/4 pass",
+    "fullSuite": "pass",
+    "productionBuild": "pass",
+    "notes": "Garden-path clearance is checked at 0.5 metre intervals against all colliders. A13 remains Partial; this focused preview is not the required six-view street survey."
+  },
+  "evidence": {
+    "file": "artifacts/playtests/cycle154/after-garden-entry.png",
+    "width": 1920,
+    "height": 1080,
+    "sha256": "1e9cf8f200fafbc668e28cda031c4cdb7321f3c7c14b4c195ad765f2c7cfa0a2"
+  }
+}

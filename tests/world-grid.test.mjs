@@ -312,7 +312,7 @@ test('seeded regional building parcels exceed the footprint target and avoid roa
     const road = ROAD_EDGES.find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
     const roadBuffer = parcel.hub === 'neon-mile'
       ? parcel.depth / 2 + roadHalfWidth(road) + 0.5
-      : Math.max(parcel.width, parcel.depth) / 2 + 8;
+      : Math.max(18, Math.max(parcel.width, parcel.depth) / 2 + 8);
     return isWorldLand(x, z) && !isWorldRoad(x, z, roadBuffer);
   }));
   const occupiedCells = new Map();
@@ -320,19 +320,16 @@ test('seeded regional building parcels exceed the footprint target and avoid roa
     const [x, z] = parcel.center;
     const cellX = Math.floor(x / 50);
     const cellZ = Math.floor(z / 50);
-    const radius = Math.hypot(parcel.width, parcel.depth) / 2;
-    const neighborRange = parcel.hub === 'neon-mile' ? 2 : 1;
+    const neighborRange = 2;
     for (let dz = -neighborRange; dz <= neighborRange; dz += 1) {
       for (let dx = -neighborRange; dx <= neighborRange; dx += 1) {
         const neighbors = occupiedCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
-        assert.ok(neighbors.every(other => parcel.hub === 'neon-mile'
-          ? !parcelFootprintsOverlap(parcel, other)
-          : Math.hypot(x - other.x, z - other.z) >= radius + other.radius), `${parcel.id} overlaps another parcel`);
+        assert.ok(neighbors.every(other => !parcelFootprintsOverlap(parcel, other)), `${parcel.id} overlaps another parcel`);
       }
     }
     const key = `${cellX},${cellZ}`;
     const cell = occupiedCells.get(key) ?? [];
-    cell.push({ x, z, center: [x, z], width: parcel.width, depth: parcel.depth, rotation: parcel.rotation, radius });
+    cell.push({ x, z, center: [x, z], width: parcel.width, depth: parcel.depth, rotation: parcel.rotation });
     occupiedCells.set(key, cell);
   }
 });

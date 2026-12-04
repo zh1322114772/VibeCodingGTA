@@ -1,0 +1,100 @@
+{
+  "cycle": 155,
+  "date": "2026-12-03",
+  "baseCommit": "df91fad63b6027e7e80a7ff53dc974d6a95b03ec",
+  "title": "Four-district city survey and parcel-density repair",
+  "environment": {
+    "seed": 1313034049,
+    "viewport": "1920x1080 CSS pixels",
+    "quality": "High",
+    "pixelRatio": 1.25,
+    "shadows": true,
+    "weather": "sunny and dry",
+    "time": "14:00",
+    "temperatureC": 24
+  },
+  "browser": {
+    "playwrightTabs": 4,
+    "isolatedContexts": true,
+    "closedAfterReview": true,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "captures": [
+    {
+      "area": "Downtown edge / Palm Avenue",
+      "file": "artifacts/playtests/cycle155-post/downtown.png",
+      "playerXZ": [-40.23643, 39.39635],
+      "cameraYaw": 0.559,
+      "cameraPitch": 0.14,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1258644,
+      "sha256": "b0cd0fa493c9b83e89f75c1a6ed73be06e7de75c5d664b3682d92f5cd13feaef",
+      "observation": "The sidewalk view still reads as a wide, unprogrammed green area beside oversized asphalt; dense frontage is not legible from this Palm Avenue block."
+    },
+    {
+      "area": "Port Azure",
+      "file": "artifacts/playtests/cycle155-post/port-azure.png",
+      "playerXZ": [-1026.06576, -2091.78277],
+      "cameraYaw": 2.027,
+      "cameraPitch": 0.14,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1572058,
+      "sha256": "5f87a918a7e1b59ef1c4e09460a004288077696e2cea49e501f73009190b2343",
+      "observation": "The building has a readable entry and planted beds, but a broad bare green frontage remains and some junction paving reads as a hard wedge."
+    },
+    {
+      "area": "Palm Heights",
+      "file": "artifacts/playtests/cycle155-post/palm-heights.png",
+      "playerXZ": [332.41741, 1107.69081],
+      "cameraYaw": 2.25,
+      "cameraPitch": 0.14,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1641078,
+      "sha256": "4b0ccfe7af569b44f69bf1b25433ee722bccd84e1204ac1654bfa55083e39c22",
+      "observation": "The house frontage has porch and planting detail; large angular hillside cuts remain prominent around the residential street."
+    },
+    {
+      "area": "Westbrook Suburbs",
+      "file": "artifacts/playtests/cycle155-post/westbrook.png",
+      "playerXZ": [-2618.51686, 281.05078],
+      "cameraYaw": 2.825,
+      "cameraPitch": 0.14,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1605900,
+      "sha256": "a1b55e3aea300e176ce417adf2407925fda84351472e802f62bd91fa80225ba6",
+      "observation": "The close apartment has a detailed entry facade, but the surrounding lot still has a large plain turf setback."
+    }
+  ],
+  "generatorChanges": {
+    "parcelCountBefore": 4069,
+    "parcelCountAfter": 4383,
+    "countsAfter": {
+      "downtown": 344,
+      "neon-mile": 585,
+      "port-azure": 96,
+      "westbrook": 429,
+      "palm-heights": 777,
+      "golden-valley": 353,
+      "redstone": 668,
+      "san-amaro-airfield": 185,
+      "starfish-key": 187,
+      "pinewood": 237,
+      "silver-lake": 173,
+      "west-cape": 162,
+      "northern-range": 187
+    },
+    "collisionRule": "All districts now reject exact rotated parcel-footprint overlap using the final seeded rotation and a two-cell neighbor search.",
+    "neonMileCourts": "498/585 eligible urban frontages paved (85.1%); 269/356 commercial fronts paved (75.6%), with every tower and apartment entry paved."
+  },
+  "validation": {
+    "fullSuite": "pass",
+    "productionBuild": "pass; 1,012.77 kB minified JavaScript (286.30 kB gzip), with Vite's 500 kB advisory",
+    "districtRoadTests": "12/12 pass",
+    "notes": "This four-location review is not the six-view A13 acceptance survey. A13 remains Partial; open turf, hillside terrain cuts, and junction paving still need work."
+  }
+}
