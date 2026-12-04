@@ -10,7 +10,7 @@
 - **Playtest:** At the west gate (`local [-72,0]`, world `[928,1300]`), actual W at camera yaw `π/2` for 700 ms moved +1.90 m into the entry path. Point collision probes at the gate, walkway, inner ring and sedan gate position found no blockers. Console errors/warnings `0/0`; all Playwright tabs were closed. The 1536×768 CSS frame shows connected paths and a planted circular space, while facades remain simple and the open green areas need broader art review.
 - **Limits/status:** One plaza does not pass A05/A13, the all-region gallery, citywide map/road alignment or the reported arrow, barrier, map-offset and building-in-road defects. No requirement statuses change; 7 Pass / 45 Partial / 10 Not run / 1 Fail yields 46.8%, rounded to 47%. Benchmark remains unscored.
 - **Evidence:** `artifacts/playtests/cycle174/manifest.json` and `downtown-civic-plaza-final.png`.
-- **Git:** Verified and committed as `a30b59d1902dc7b634df205dee2e887509708e67`; automatic push follows the final docs update.
+- **Git:** Feature checkpoint `a30b59d1902dc7b634df205dee2e887509708e67` and final progress record `55632e948431551e079308b07dc2d137ebcfcb1d` are committed and verified on `origin/master`.
 
 ## Cycle 168 — 2026-12-04 — reopen reported map, road, and city defects
 
