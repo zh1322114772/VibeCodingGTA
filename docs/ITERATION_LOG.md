@@ -9,6 +9,7 @@
 - **Observation:** The shared network measures 218.4 km across 215 edges and includes all road classes. Only four edges are classified as highway, and regional/local roads cross them at grade; the required ramp and grade-separated interchange system is not yet implemented or verified. The city still reads loop-heavy with open gaps and simple shells.
 - **Remaining:** Add traversable ramp geometry and grade-separated junctions to the shared road, map, traffic, collision, and vehicle-height systems. Verify highway driving, terrain-following roads and crossings in live play. Continue six-view city infill and high-fidelity building work. Keep W03/W08/V01/A05/A13 Partial; P01 remains open for its separate on-foot collision gate.
 - **Evidence:** `artifacts/playtests/cycle161/manifest.json` and `causeway-underdeck-debug-review.png` (1920×1080, SHA-256 `8fcb897d94df72380839b2e513ee07b87f4014d56d57d216b954c87953306be1`).
+- **Checkpoint:** Feature/evidence commit `e753598eb41149b198f390123ba08eef0287c2c2` was pushed to `origin/master` and confirmed with the GitHub API.
 
 ## Cycle 160 — make road hierarchy visible and usable
 
