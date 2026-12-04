@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildFacadePanelGeometryData, createBuildingFacadePanels } from '../src/world/facade-panels.mjs';
+import { urbanBuildingProfile, urbanBuildingVariantForParcel } from '../src/world/urban-building-massing.mjs';
 
 test('Art Deco parcels receive one facade panel per stepped wall and district-scale UV repeats', () => {
   const parcel = { x: 40, y: 3, z: -12, width: 24, depth: 18, height: 24, rotation: Math.PI / 2, style: 'artdeco', kit: 'art-deco' };
   const panels = createBuildingFacadePanels(parcel);
-  assert.equal(panels.length, 20);
+  assert.equal(panels.length, urbanBuildingProfile(parcel.kit, urbanBuildingVariantForParcel(parcel)).length * 4);
   assert.deepEqual(panels.slice(0, 4).map(panel => panel.width), [24, 24, 18, 18]);
   assert.ok(panels.every(panel => panel.y - panel.height / 2 >= parcel.y));
   assert.ok(panels.every(panel => panel.y + panel.height / 2 <= parcel.y + parcel.height));
@@ -16,6 +17,18 @@ test('Art Deco parcels receive one facade panel per stepped wall and district-sc
   assert.equal(geometry.indices.length, panels.length * 6);
   assert.equal(Math.max(...geometry.uvs.filter((_, index) => index % 2 === 0)), 3);
   assert.ok(Math.max(...geometry.uvs.filter((_, index) => index % 2 === 1)) > .7);
+});
+
+test('Art Deco facade panels follow all four parcel massing variants', () => {
+  const seen = new Set();
+  for (let index = 0; index < 80; index += 1) {
+    const parcel = { id: `panel-variant-${index}`, x: 40, y: 3, z: -12, width: 24, depth: 18, height: 24, rotation: 0, style: 'artdeco', kit: 'art-deco' };
+    const variant = urbanBuildingVariantForParcel(parcel);
+    seen.add(variant);
+    assert.equal(createBuildingFacadePanels(parcel).length, urbanBuildingProfile(parcel.kit, variant).length * 4);
+    assert.deepEqual(createBuildingFacadePanels(parcel), createBuildingFacadePanels(parcel));
+  }
+  assert.deepEqual(seen, new Set([0, 1, 2, 3]));
 });
 
 test('regional non Art Deco buildings keep the shared facade material', () => {

@@ -1,8 +1,12 @@
 const SURFACES = Object.freeze({
-  'office-tower': Object.freeze({ finish: 'curtain-wall', roughness: .38, metalness: .18, bumpScale: .018 }),
-  'art-deco': Object.freeze({ finish: 'limestone-block', roughness: .84, metalness: .02, bumpScale: .028 }),
-  'midrise-commercial': Object.freeze({ finish: 'running-bond-brick', roughness: .94, metalness: .01, bumpScale: .04 }),
-  apartment: Object.freeze({ finish: 'stucco-panel', roughness: .91, metalness: .015, bumpScale: .035 }),
+  'office-tower': Object.freeze({ finish: 'curtain-wall', roughness: .38, metalness: .18, bumpScale: .018,
+    variants: Object.freeze([{ columns: 16, floors: 16 }, { columns: 14, floors: 12 }, { columns: 18, floors: 14 }, { columns: 20, floors: 20 }]) }),
+  'art-deco': Object.freeze({ finish: 'limestone-block', roughness: .84, metalness: .02, bumpScale: .028,
+    variants: Object.freeze([{ courseHeight: 40, blockWidth: 96 }, { courseHeight: 32, blockWidth: 72 }, { courseHeight: 48, blockWidth: 120 }, { courseHeight: 56, blockWidth: 80 }]) }),
+  'midrise-commercial': Object.freeze({ finish: 'running-bond-brick', roughness: .94, metalness: .01, bumpScale: .04,
+    variants: Object.freeze([{ brickWidth: 48, courseHeight: 20 }, { brickWidth: 36, courseHeight: 16 }, { brickWidth: 60, courseHeight: 24 }, { brickWidth: 40, courseHeight: 28 }]) }),
+  apartment: Object.freeze({ finish: 'stucco-panel', roughness: .91, metalness: .015, bumpScale: .035,
+    variants: Object.freeze([{ columns: 8, rows: 10, relief: 'balanced' }, { columns: 6, rows: 8, relief: 'horizontal' }, { columns: 10, rows: 12, relief: 'vertical' }, { columns: 5, rows: 14, relief: 'horizontal' }]) }),
 });
 
 function hash(x, y) {
@@ -11,13 +15,19 @@ function hash(x, y) {
   return (value ^ (value >>> 16)) >>> 0;
 }
 
-export function urbanFacadeSurfaceStyle(kit) {
-  return SURFACES[kit] ?? null;
+export function urbanFacadeSurfaceStyle(kit, variant = 0) {
+  if (!Number.isInteger(variant) || variant < 0 || variant > 3) {
+    throw new RangeError(`Urban facade variant must be an integer from 0 to 3: ${variant}`);
+  }
+  const surface = SURFACES[kit];
+  if (!surface) return null;
+  const { variants, ...base } = surface;
+  return Object.freeze({ ...base, variant, ...variants[variant] });
 }
 
 /** Build a tile sized, neutral facade map; the per-parcel material tint supplies district color. */
-export function createUrbanFacadeTexture(THREE, kit) {
-  const style = urbanFacadeSurfaceStyle(kit);
+export function createUrbanFacadeTexture(THREE, kit, variant = 0) {
+  const style = urbanFacadeSurfaceStyle(kit, variant);
   if (!style) throw new RangeError(`Unsupported urban facade kit: ${kit}`);
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -38,7 +48,7 @@ export function createUrbanFacadeTexture(THREE, kit) {
   context.putImageData(image, 0, 0);
 
   if (style.finish === 'curtain-wall') {
-    const columns = 16, floors = 16;
+    const { columns, floors } = style;
     for (let column = 0; column < columns; column += 1) {
       const left = Math.round(column * size / columns);
       const width = Math.ceil(size / columns);
@@ -55,13 +65,13 @@ export function createUrbanFacadeTexture(THREE, kit) {
       context.fillRect(0, y + 2, size, 1);
     }
   } else if (style.finish === 'limestone-block') {
-    const courseHeight = 40;
+    const { courseHeight, blockWidth } = style;
     for (let row = 0; row <= size / courseHeight; row += 1) {
       const y = row * courseHeight;
       context.fillStyle = 'rgba(64,55,47,.18)';
       context.fillRect(0, y, size, 1.5);
-      const offset = row % 2 ? 48 : 0;
-      for (let x = -96 + offset; x <= size; x += 96) {
+      const offset = row % 2 ? blockWidth / 2 : 0;
+      for (let x = -blockWidth + offset; x <= size; x += blockWidth) {
         context.fillStyle = 'rgba(70,60,50,.13)';
         context.fillRect(x, y, 1.2, courseHeight);
         context.fillStyle = 'rgba(255,255,255,.14)';
@@ -69,7 +79,7 @@ export function createUrbanFacadeTexture(THREE, kit) {
       }
     }
   } else if (style.finish === 'running-bond-brick') {
-    const brickWidth = 48, courseHeight = 20;
+    const { brickWidth, courseHeight } = style;
     for (let row = 0; row <= size / courseHeight; row += 1) {
       const y = row * courseHeight;
       context.fillStyle = 'rgba(67,48,39,.22)';
@@ -83,17 +93,22 @@ export function createUrbanFacadeTexture(THREE, kit) {
       }
     }
   } else {
-    for (let row = 1; row < 10; row += 1) {
-      const y = Math.round(row * size / 10);
+    const { columns, rows, relief } = style;
+    for (let row = 1; row < rows; row += 1) {
+      const y = Math.round(row * size / rows);
       context.fillStyle = 'rgba(75,70,63,.11)';
       context.fillRect(0, y, size, 1.2);
       context.fillStyle = 'rgba(255,255,255,.17)';
       context.fillRect(0, y + 2, size, 1);
     }
-    for (let column = 1; column < 8; column += 1) {
-      const x = Math.round(column * size / 8);
-      context.fillStyle = 'rgba(75,70,63,.08)';
-      context.fillRect(x, 0, 1, size);
+    if (relief !== 'horizontal') {
+      const vertical = relief === 'vertical';
+      const verticalCount = vertical ? columns * 2 : columns;
+      for (let column = 1; column < verticalCount; column += 1) {
+        const x = Math.round(column * size / verticalCount);
+        context.fillStyle = 'rgba(75,70,63,.08)';
+        context.fillRect(x, 0, 1, size);
+      }
     }
   }
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { createCommercialBalconies } from '../src/world/commercial-balconies.mjs';
-import { urbanBuildingDimensionsAt } from '../src/world/urban-building-massing.mjs';
+import { urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from '../src/world/urban-building-massing.mjs';
 
 const neonCommercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
   && ['art-deco', 'midrise-commercial'].includes(parcel.kit));
@@ -16,7 +16,7 @@ test('Neon Mile commercial facades receive deterministic upper-floor balconies',
     assert.deepEqual(balconies, createCommercialBalconies(parcel));
     assert.ok(balconies.length >= 1 && balconies.length <= 2);
     for (const balcony of balconies) {
-      const wall = urbanBuildingDimensionsAt(parcel.kit, balcony.localY / parcel.height);
+      const wall = urbanBuildingDimensionsAt(parcel.kit, balcony.localY / parcel.height, urbanBuildingVariantForParcel(parcel));
       assert.ok(Math.abs(balcony.localX) + balcony.width / 2 < parcel.width * wall.width / 2,
         `${parcel.id} balcony must fit its stepped frontage`);
       assert.ok(balcony.localY > 3 && balcony.localY + balcony.railHeight < parcel.height,
@@ -35,6 +35,22 @@ test('residential and low-rise parcels do not receive commercial balcony hardwar
   assert.deepEqual(createCommercialBalconies({ kit: 'detached-house' }), []);
   assert.deepEqual(createCommercialBalconies({ id: 'short-shop', kit: 'art-deco',
     width: 24, depth: 16, height: 8 }), []);
+});
+
+test('commercial balconies stay within all four deterministic wall profiles', () => {
+  const covered = new Set();
+  for (let index = 0; index < 400; index += 1) {
+    const parcel = { id: `balcony-variant-${index}`, kit: 'art-deco', width: 24, depth: 18, height: 30 };
+    const variant = urbanBuildingVariantForParcel(parcel);
+    const balconies = createCommercialBalconies(parcel);
+    if (!balconies.length) continue;
+    covered.add(variant);
+    for (const balcony of balconies) {
+      const wall = urbanBuildingDimensionsAt(parcel.kit, balcony.localY / parcel.height, variant);
+      assert.ok(Math.abs(balcony.localX) + balcony.width / 2 <= parcel.width * wall.width / 2 + 1e-6);
+    }
+  }
+  assert.deepEqual(covered, new Set([0, 1, 2, 3]));
 });
 
 test('commercial balcony layout rejects invalid parcel dimensions', () => {

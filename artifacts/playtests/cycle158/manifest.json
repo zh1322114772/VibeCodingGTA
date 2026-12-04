@@ -1,0 +1,92 @@
+{
+  "cycle": 158,
+  "date": "2026-12-03",
+  "title": "Add parcel-specific urban building and facade variants",
+  "requirements": ["A05", "A13", "E01", "T01"],
+  "environment": {
+    "seed": 1313034049,
+    "viewport": "1920x1080 CSS pixels",
+    "quality": "High",
+    "pixelRatio": 1.25,
+    "shadows": true,
+    "weather": "sunny and dry",
+    "time": "14:00",
+    "temperatureC": 24
+  },
+  "browser": {
+    "playwrightTabs": 1,
+    "reviewedTogether": false,
+    "closedAfterReview": true,
+    "openTabsAtCompletion": 0,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "change": {
+    "description": "Add four stable parcel-ID-selected shell profiles and matching facade surface patterns for each urban core kit. Use the same parcel variant for shell geometry, windows, facade relief and panels, balconies, roof crowns, and equipment. Instance buffers are grouped by kit and variant; all new tiers stay inside the existing normalized parcel footprint.",
+    "additionalFix": "Select balcony and crown eligibility from higher hash bits so deterministic selection does not systematically exclude one massing variant. The review also found short vertical marks on horizontal apartment relief; remove those marks and retain continuous horizontal courses.",
+    "files": [
+      "src/main.js",
+      "src/world/urban-building-massing.mjs",
+      "src/world/urban-facade-surface.mjs",
+      "src/world/urban-facade-relief.mjs",
+      "src/world/facade-panels.mjs",
+      "src/world/commercial-balconies.mjs",
+      "src/world/urban-rooftop-crowns.mjs",
+      "src/world/urban-roof-equipment.mjs",
+      "tests/urban-building-massing.test.mjs",
+      "tests/urban-facade-surface.test.mjs",
+      "tests/urban-facade-relief.test.mjs",
+      "tests/facade-panels.test.mjs",
+      "tests/commercial-balconies.test.mjs",
+      "tests/urban-rooftop-crowns.test.mjs",
+      "tests/urban-roof-equipment.test.mjs"
+    ]
+  },
+  "captures": [
+    {
+      "area": "Port Azure storefront",
+      "file": "artifacts/playtests/cycle158/port-azure-massing.png",
+      "playerXZ": [-1026.06576, -2091.78277],
+      "cameraPosition": [-1033.606703832082, 15.084250437680227, -2088.082207053449],
+      "cameraYaw": 2.027,
+      "cameraPitch": 0.19,
+      "activeChunks": 354,
+      "activeRegionalParcels": 1176,
+      "renderCalls": 1004,
+      "triangles": 2037081,
+      "geometries": 632,
+      "textures": 37,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1482987,
+      "sha256": "c30b9824b43c4c5cb2eabfe655fa4b585e6691635dd13663958cb89641066182",
+      "observation": "The storefront has a clear entry canopy and beds. The repeated blue-gray window facade and broad plain green setback remain obvious."
+    },
+    {
+      "area": "Downtown / Palm Avenue",
+      "file": "artifacts/playtests/cycle158/downtown-massing.png",
+      "playerXZ": [-147.444876, 82.8931],
+      "cameraPosition": [-142.56696591226756, 5.220000000000001, 89.7316666024393],
+      "cameraYaw": -2.522,
+      "cameraPitch": 0.27,
+      "activeChunks": 433,
+      "activeRegionalParcels": 2285,
+      "renderCalls": 1640,
+      "triangles": 2766965,
+      "geometries": 718,
+      "textures": 38,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1793804,
+      "sha256": "f9b76a864089c0fc21fef1b899bab1982d6121c24df877fa9850f6b628933e21",
+      "observation": "A multi-story frontage with balcony rails, window frames, entry canopy, planters, and sidewalk is visible. The facade still looks repetitive and the wide asphalt road fills most of the foreground."
+    }
+  ],
+  "validation": {
+    "fullSuite": "pass",
+    "productionBuild": "pass; 1,016.66 kB minified JavaScript (287.79 kB gzip), with Vite's >500 kB advisory",
+    "urbanFacadeRegression": "pass; horizontal apartment relief variants contain continuous courses and no partial vertical marks",
+    "staticChecks": "node --check src/main.js, node --check src/world/urban-facade-surface.mjs, and git diff --check pass",
+    "limits": "These two views do not meet the six-view 100 m² A13 gate. Repeated shells and broad unprogrammed-looking surfaces remain; A05 and A13 stay Partial. No spec acceptance target was changed."
+  }
+}

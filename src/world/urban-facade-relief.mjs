@@ -1,4 +1,4 @@
-import { urbanBuildingProfile, urbanBuildingDimensionsAt } from './urban-building-massing.mjs';
+import { urbanBuildingProfile, urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from './urban-building-massing.mjs';
 
 const CITY_CORE_HUBS = new Set(['downtown', 'neon-mile']);
 const DETAIL_KITS = new Set(['office-tower', 'midrise-commercial', 'art-deco', 'apartment']);
@@ -7,6 +7,7 @@ const DETAIL_KITS = new Set(['office-tower', 'midrise-commercial', 'art-deco', '
 export function createUrbanFacadeRelief(parcel) {
   if (!parcel || !CITY_CORE_HUBS.has(parcel.hub) || !DETAIL_KITS.has(parcel.kit)) return [];
   const { width, depth, height } = parcel;
+  const variant = urbanBuildingVariantForParcel(parcel);
   if (![width, depth, height].every(Number.isFinite) || width <= 0 || depth <= 0 || height < 6) {
     throw new RangeError('Urban facade relief needs positive dimensions and at least 6 m of height');
   }
@@ -32,19 +33,17 @@ export function createUrbanFacadeRelief(parcel) {
     yaw: frame.yaw,
     alongX: frame.alongX,
   });
-  const profile = urbanBuildingProfile(parcel.kit);
-
   for (const frame of frames) {
     // Floor belts follow each setback so they stay attached to the stepped walls.
     for (let y = 3.2; y < height - 1; y += 3.2) {
-      const face = faceAt(frame, urbanBuildingDimensionsAt(parcel.kit, y / height));
+      const face = faceAt(frame, urbanBuildingDimensionsAt(parcel.kit, y / height, variant));
       add(face, 0, y, face.length + .12, .075, .18, 'floor-band');
     }
-    const roofFace = faceAt(frame, urbanBuildingDimensionsAt(parcel.kit, .999));
+    const roofFace = faceAt(frame, urbanBuildingDimensionsAt(parcel.kit, .999, variant));
     add(roofFace, 0, height - .18, roofFace.length + .28, .24, .2, 'cornice');
 
     // Piers restart at each setback and fit the wall section they articulate.
-    for (const section of profile) {
+    for (const section of urbanBuildingProfile(parcel.kit, variant)) {
       const face = faceAt(frame, section);
       const sectionHeight = (section.end - section.start) * height;
       if (sectionHeight < .5) continue;

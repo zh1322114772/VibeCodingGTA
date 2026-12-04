@@ -1,5 +1,5 @@
 import { roofSilhouetteAllowance } from './buildings.mjs';
-import { urbanBuildingDimensionsAt } from './urban-building-massing.mjs';
+import { urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from './urban-building-massing.mjs';
 
 const CROWN_KITS = new Set(['art-deco', 'office-tower', 'midrise-commercial', 'apartment']);
 const CROWN_COLORS = Object.freeze(['#d8c8ad', '#c4ad8a', '#9e7e62', '#aaa99b']);
@@ -23,7 +23,7 @@ export function createUrbanRooftopCrown(parcel) {
   }
 
   const hash = stableHash(`${id}:${palette}:urban-crown`);
-  if (hash % 4 === 0 || height < 10) return Object.freeze([]);
+  if ((hash >>> 8) % 4 === 0 || height < 10) return Object.freeze([]);
   const allowance = roofSilhouetteAllowance(parcel);
   const profile = (hash >>> 2) % 3;
   const maximumHeight = Math.min(allowance - .34,
@@ -31,7 +31,8 @@ export function createUrbanRooftopCrown(parcel) {
       : parcel.kit === 'office-tower' ? [1.58, 1.7, 1.64][profile] : .42);
   if (maximumHeight < .2) return Object.freeze([]);
 
-  const roofDimensions = urbanBuildingDimensionsAt(parcel.kit, .999);
+  const variant = urbanBuildingVariantForParcel(parcel);
+  const roofDimensions = urbanBuildingDimensionsAt(parcel.kit, .999, variant);
   const roofWidth = width * roofDimensions.width;
   const roofDepth = depth * roofDimensions.depth;
   const profiles = parcel.kit === 'art-deco'

@@ -1,4 +1,4 @@
-import { urbanBuildingProfile } from './urban-building-massing.mjs';
+import { urbanBuildingProfile, urbanBuildingVariantForParcel } from './urban-building-massing.mjs';
 
 const FACE_FRAMES = Object.freeze([
   Object.freeze({ x: 0, z: 1, yaw: 0, width: 'width' }),
@@ -12,7 +12,8 @@ export function createBuildingFacadePanels(parcel, offset = 0.075) {
   if (!Number.isFinite(offset) || offset < 0) throw new RangeError('Facade offset must be a non-negative number');
 
   const cos = Math.cos(parcel.rotation), sin = Math.sin(parcel.rotation);
-  const profile = urbanBuildingProfile(parcel.kit);
+  const variant = urbanBuildingVariantForParcel(parcel);
+  const profile = urbanBuildingProfile(parcel.kit, variant);
   return profile.flatMap(section => FACE_FRAMES.map(face => {
     const sectionWidth = parcel.width * section.width;
     const sectionDepth = parcel.depth * section.depth;

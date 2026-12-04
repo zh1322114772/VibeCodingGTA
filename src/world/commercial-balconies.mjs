@@ -1,4 +1,4 @@
-import { urbanBuildingDimensionsAt } from './urban-building-massing.mjs';
+import { urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from './urban-building-massing.mjs';
 
 const DECK_COLORS = Object.freeze(['#8b765f', '#9c8a70', '#726e64', '#a38b6f']);
 const RAIL_COLORS = Object.freeze(['#5a5c55', '#555e60', '#6b5345', '#62675c']);
@@ -21,7 +21,8 @@ export function createCommercialBalconies(parcel) {
   }
 
   const hash = stableHash(`${id}:${palette}`);
-  if (hash % 4 === 0 || height < 10) return Object.freeze([]);
+  const variant = urbanBuildingVariantForParcel(parcel);
+  if ((hash >>> 8) % 4 === 0 || height < 10) return Object.freeze([]);
   const usableFloors = Math.max(1, Math.min(3, Math.floor((height - 6.2) / 3.15) + 1));
   const balconyCount = Math.min(1 + ((hash >>> 6) % 2), usableFloors);
   const frontageSlots = [-.24, .24, 0];
@@ -31,7 +32,7 @@ export function createCommercialBalconies(parcel) {
     const slot = (hash >>> (index * 3 + 2)) % frontageSlots.length;
     const floor = (hash + index * 5) % usableFloors;
     const localY = 4.6 + floor * 3.15;
-    const wall = urbanBuildingDimensionsAt(parcel.kit, localY / height);
+    const wall = urbanBuildingDimensionsAt(parcel.kit, localY / height, variant);
     return Object.freeze({
       localX: frontageSlots[slot] * width * wall.width,
       localY,

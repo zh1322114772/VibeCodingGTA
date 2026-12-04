@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createUrbanFacadeRelief } from '../src/world/urban-facade-relief.mjs';
-import { urbanBuildingProfile } from '../src/world/urban-building-massing.mjs';
+import { urbanBuildingProfile, urbanBuildingVariantForParcel } from '../src/world/urban-building-massing.mjs';
 
 test('urban-core facade relief wraps all four walls with deterministic bands and piers', () => {
   const parcel = {
@@ -13,9 +13,25 @@ test('urban-core facade relief wraps all four walls with deterministic bands and
   assert.deepEqual(new Set(details.filter(detail => detail.kind === 'cornice').map(detail => detail.yaw)),
     new Set([0, Math.PI, Math.PI / 2, -Math.PI / 2]));
   assert.equal(details.filter(detail => detail.kind === 'floor-band').length, 4 * 8);
-  assert.ok(details.filter(detail => detail.kind === 'pier').length >= 4 * urbanBuildingProfile(parcel.kit).length * 2);
+  assert.ok(details.filter(detail => detail.kind === 'pier').length >= 4 * urbanBuildingProfile(parcel.kit, urbanBuildingVariantForParcel(parcel)).length * 2);
   assert.ok(details.filter(detail => detail.kind === 'cornice').every(detail => detail.sx < parcel.width + .28));
   assert.ok(details.every(detail => detail.y >= 0 && detail.y + detail.sy / 2 <= parcel.height + .01));
+});
+
+test('facade relief follows each of the four deterministic massing variants', () => {
+  const parcels = Array.from({ length: 80 }, (_, index) => ({
+    id: `relief-variant-${index}`, hub: 'downtown', kit: 'office-tower', width: 24, depth: 18, height: 32,
+  }));
+  const seen = new Set();
+  for (const parcel of parcels) {
+    const variant = urbanBuildingVariantForParcel(parcel);
+    seen.add(variant);
+    const details = createUrbanFacadeRelief(parcel);
+    const roof = urbanBuildingProfile(parcel.kit, variant).at(-1);
+    assert.ok(details.filter(detail => detail.kind === 'cornice').every(detail => detail.sx <= parcel.width * roof.width + .28 + 1e-6));
+    assert.deepEqual(details, createUrbanFacadeRelief(parcel));
+  }
+  assert.deepEqual(seen, new Set([0, 1, 2, 3]));
 });
 
 test('facade relief is limited to Downtown and Neon Mile urban building kits', () => {

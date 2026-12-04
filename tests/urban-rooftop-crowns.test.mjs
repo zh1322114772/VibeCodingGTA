@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_PARCELS, roofSilhouetteAllowance } from '../src/world/buildings.mjs';
 import { createUrbanRooftopCrown } from '../src/world/urban-rooftop-crowns.mjs';
-import { urbanBuildingDimensionsAt } from '../src/world/urban-building-massing.mjs';
+import { urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from '../src/world/urban-building-massing.mjs';
 
 const eligible = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile'].includes(parcel.hub)
   && ['art-deco', 'office-tower'].includes(parcel.kit) && parcel.height >= 10);
@@ -13,7 +13,7 @@ test('Art Deco and office-tower roofs receive deterministic stepped crowns', () 
   assert.ok(crowned.length / eligible.length >= .65);
   for (const parcel of crowned) {
     const tiers = createUrbanRooftopCrown(parcel);
-    const roof = urbanBuildingDimensionsAt(parcel.kit, .999);
+    const roof = urbanBuildingDimensionsAt(parcel.kit, .999, urbanBuildingVariantForParcel(parcel));
     assert.deepEqual(tiers, createUrbanRooftopCrown(parcel));
     assert.ok(parcel.kit === 'art-deco' ? [3, 4].includes(tiers.length) : [2, 3].includes(tiers.length));
     let previousTop = parcel.height;
@@ -62,6 +62,21 @@ test('midrise commercial and apartment roofs keep a valid single-tier profile', 
       assert.ok(tier.baseY + tier.height <= parcel.height + roofSilhouetteAllowance(parcel) + 1e-6);
     }
   }
+});
+
+test('roof crowns fit the top footprint for all four massing variants', () => {
+  const covered = new Set();
+  for (let index = 0; index < 100; index += 1) {
+    const parcel = { id: `crown-variant-${index}`, kit: 'art-deco', width: 24, depth: 20, height: 30, palette: 0 };
+    const variant = urbanBuildingVariantForParcel(parcel);
+    const tiers = createUrbanRooftopCrown(parcel);
+    if (!tiers.length) continue;
+    covered.add(variant);
+    const roof = urbanBuildingDimensionsAt(parcel.kit, .999, variant);
+    assert.ok(tiers.every(tier => tier.width <= parcel.width * roof.width + 1e-6
+      && tier.depth <= parcel.depth * roof.depth + 1e-6));
+  }
+  assert.deepEqual(covered, new Set([0, 1, 2, 3]));
 });
 
 test('urban roof-crown layout rejects invalid supported parcels', () => {

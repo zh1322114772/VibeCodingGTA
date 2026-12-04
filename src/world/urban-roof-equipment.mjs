@@ -1,5 +1,5 @@
 import { roofSilhouetteAllowance } from './buildings.mjs';
-import { urbanBuildingDimensionsAt } from './urban-building-massing.mjs';
+import { urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from './urban-building-massing.mjs';
 
 const ROOF_KITS = new Set(['art-deco', 'office-tower']);
 const CORE_DISTRICTS = new Set(['downtown', 'neon-mile']);
@@ -30,7 +30,8 @@ export function createUrbanRoofEquipment(parcel) {
   const allowance = roofSilhouetteAllowance(parcel);
   const topLimit = allowance - .06;
   if (topLimit < 1.5) return Object.freeze([]);
-  const roofDimensions = urbanBuildingDimensionsAt(parcel.kit, .999);
+  const variant = urbanBuildingVariantForParcel(parcel);
+  const roofDimensions = urbanBuildingDimensionsAt(parcel.kit, .999, variant);
   const roofWidth = width * roofDimensions.width;
   const roofDepth = depth * roofDimensions.depth;
   const signX = hash & 1 ? 1 : -1;

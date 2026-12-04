@@ -5,6 +5,7 @@ import {
   urbanBuildingShellGeometryData,
   urbanBuildingProfile,
   urbanBuildingShellTriangles,
+  urbanBuildingVariantForParcel,
 } from '../src/world/urban-building-massing.mjs';
 
 const CITY_KITS = ['office-tower', 'art-deco', 'midrise-commercial', 'apartment'];
@@ -55,6 +56,58 @@ test('core city kits use distinct, deterministic stepped massing profiles', () =
     signatures.add(profile.map(section => `${section.width}:${section.depth}`).join('|'));
   }
   assert.equal(signatures.size, CITY_KITS.length);
+});
+
+test('each core kit exposes four distinct stable silhouettes', () => {
+  for (const kit of CITY_KITS) {
+    const profiles = [0, 1, 2, 3].map(variant => urbanBuildingProfile(kit, variant));
+    const signatures = profiles.map(profile => profile.map(section => `${section.start}:${section.end}:${section.width}:${section.depth}`).join('|'));
+    assert.equal(new Set(signatures).size, 4, `${kit} needs four visibly distinct profiles`);
+  }
+  const id = 'parcel-v2-local-neon-mile-test-17';
+  assert.equal(urbanBuildingVariantForParcel(id), urbanBuildingVariantForParcel(id));
+  assert.equal(urbanBuildingVariantForParcel({ id }), urbanBuildingVariantForParcel({ id }));
+  assert.ok([0, 1, 2, 3].includes(urbanBuildingVariantForParcel(id)));
+  assert.equal(urbanBuildingVariantForParcel({}), 0);
+  assert.equal(urbanBuildingVariantForParcel({ id, kit: 'industrial' }), 0);
+});
+
+test('every profile variant has valid monotone tiers, shell bounds, UVs and normals', () => {
+  for (const kit of CITY_KITS) for (let variant = 0; variant < 4; variant += 1) {
+    const profile = urbanBuildingProfile(kit, variant);
+    assert.equal(profile[0].start, 0);
+    assert.equal(profile.at(-1).end, 1);
+    for (let index = 0; index < profile.length; index += 1) {
+      const section = profile[index];
+      assert.ok([section.start, section.end, section.width, section.depth].every(Number.isFinite));
+      assert.ok(section.width > 0 && section.width <= 1 && section.depth > 0 && section.depth <= 1);
+      if (index) {
+        assert.equal(profile[index - 1].end, section.start);
+        assert.ok(section.width <= profile[index - 1].width);
+        assert.ok(section.depth <= profile[index - 1].depth);
+      }
+    }
+    const { positions, uvs } = urbanBuildingShellGeometryData(kit, variant);
+    assert.deepEqual(positions, urbanBuildingShellTriangles(kit, variant));
+    assert.equal(uvs.length, positions.length / 3 * 2);
+    assert.ok(uvs.every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+    for (let index = 0; index < positions.length; index += 9) {
+      const a = positions.slice(index, index + 3), b = positions.slice(index + 3, index + 6), c = positions.slice(index + 6, index + 9);
+      const u = b.map((value, axis) => value - a[axis]), v = c.map((value, axis) => value - a[axis]);
+      const normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+      assert.ok(Math.hypot(...normal) > 1e-8, `${kit} variant ${variant} has a degenerate face`);
+      if (Math.abs(normal[1]) > 1e-8) assert.ok(normal[1] > 0);
+      else assert.ok(normal[0] * (a[0] + b[0] + c[0]) + normal[2] * (a[2] + b[2] + c[2]) > 0);
+      const faceUVs = uvs.slice(index / 3 * 2, index / 3 * 2 + 6);
+      const uvArea = Math.abs((faceUVs[2] - faceUVs[0]) * (faceUVs[5] - faceUVs[1]) - (faceUVs[3] - faceUVs[1]) * (faceUVs[4] - faceUVs[0]));
+      assert.ok(uvArea > 1e-10, `${kit} variant ${variant} face needs non-degenerate UVs`);
+    }
+    assert.ok(positions.every(Number.isFinite));
+    for (let index = 0; index < positions.length; index += 3) {
+      assert.ok(Math.abs(positions[index]) <= .5 && Math.abs(positions[index + 2]) <= .5);
+      assert.ok(positions[index + 1] >= -.5 && positions[index + 1] <= .5);
+    }
+  }
 });
 
 test('unsupported building kits retain the standard rectangular shell', () => {
