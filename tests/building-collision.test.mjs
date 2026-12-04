@@ -178,6 +178,24 @@ test('rotated Port Azure collision posts follow the rendered scene yaw', () => {
   }
 });
 
+test('Port Azure service tanks keep their rendered cylindrical corners passable', () => {
+  const tank = portYardCollisionBounds({
+    id: 'yard:service-tank', kind: 'serviceTank',
+    widthM: 3.5, depthM: 3.5, heightM: 4.5, rotation: 0,
+  }, { x: 0, z: 0, y: 0 });
+  const actor = { y: 0, height: 1.8 };
+
+  assert.equal(buildingCollisionVolumes(tank)[0].shape, 'circle');
+  assert.equal(blocksWalking(tank, 0, 0, .1, actor), true,
+    'the rendered tank body remains solid');
+  assert.equal(blocksWalking(tank, 1.7, 1.7, .48, actor), false,
+    'the diagonal corner outside the rendered cylinder and actor radius stays walkable');
+  assert.equal(blocksVehicle(tank, 2.9, 2.9, { widthScale: 1, lengthScale: 1 }, 0, .2, actor), false,
+    'a vehicle that clears the cylinder corner does not hit its old square AABB');
+  assert.equal(blocksVehicle(tank, 2.6, 0, { widthScale: 1, lengthScale: 1 }, 0, .2, actor), true,
+    'a vehicle touching the tank along its body still collides');
+});
+
 test('runtime collision uses attached visible footprints and leaves aggregate gaps clear', () => {
   const building = {
     id: 'legacy-house-with-visible-parts', x: 0, z: 0, w: 20, d: 20, y: 0, h: 8,

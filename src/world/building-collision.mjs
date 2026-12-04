@@ -29,6 +29,20 @@ export function buildingCollisionVolumes(building) {
     if (footprints.length) return usableCollisionVolumes(footprints);
   }
 
+  // Service tanks render as scaled cylinders, not solid square prisms. Keep
+  // their collision footprint circular so the four square-bound corners stay
+  // walkable and driveable.
+  if (building.kit === 'port-yard-detail' && building.kind === 'serviceTank') {
+    const width = building.width, depth = building.depth;
+    if (![width, depth].every(Number.isFinite) || width <= 0 || depth <= 0) return [];
+    return usableCollisionVolumes([{
+      x: building.x, z: building.z, w: width, d: depth,
+      y: building.y, h: building.h,
+      rotation: Number.isFinite(building.rotation) ? building.rotation : 0,
+      shape: 'circle', radius: Math.min(width, depth) / 2,
+    }]);
+  }
+
   // Port gantries and loading canopies are open structures. Colliding against
   // their full footprint would create invisible walls beneath roofs and spans;
   // keep the four visible support posts as separate, accurately sized volumes.
@@ -94,8 +108,11 @@ export function blocksWalking(building, x, z, radius = 0, actor = null) {
     const volumeY = Number.isFinite(volume.y) ? volume.y : 0;
     const volumeHeight = Number.isFinite(volume.h) && volume.h >= 0 ? volume.h : Infinity;
     if (actor && volumeY + volumeHeight <= actor.y + WALK_STEP_HEIGHT_METERS) return false;
-    const cos = Math.cos(volume.rotation), sin = Math.sin(volume.rotation);
     const dx = x - volume.x, dz = z - volume.z;
+    if (volume.shape === 'circle') {
+      return dx * dx + dz * dz < (volume.radius + radius) ** 2;
+    }
+    const cos = Math.cos(volume.rotation), sin = Math.sin(volume.rotation);
     const localX = cos * dx - sin * dz, localZ = sin * dx + cos * dz;
     if (radius <= 0) return Math.abs(localX) < volume.w / 2 + radius &&
       Math.abs(localZ) < volume.d / 2 + radius;
@@ -129,6 +146,14 @@ export function blocksVehicle(building, x, z, vehicle, yaw = 0, padding = .2, ac
   }
   return buildingCollisionVolumes(building).some(volume => {
     if (!overlapsActorHeight(volume, actor) || ![volume.x, volume.z, volume.w, volume.d].every(Number.isFinite)) return false;
+    if (volume.shape === 'circle') {
+      const dx = x - volume.x, dz = z - volume.z;
+      const localX = dx * vehicleCos - dz * vehicleSin;
+      const localZ = dx * vehicleSin + dz * vehicleCos;
+      const closestX = Math.max(-vehicleHalfWidth, Math.min(vehicleHalfWidth, localX));
+      const closestZ = Math.max(-vehicleHalfLength, Math.min(vehicleHalfLength, localZ));
+      return Math.hypot(localX - closestX, localZ - closestZ) < volume.radius;
+    }
     const buildingCos = Math.cos(volume.rotation || 0), buildingSin = Math.sin(volume.rotation || 0);
     const buildingHalfWidth = volume.w / 2, buildingHalfDepth = volume.d / 2;
     const dx = x - volume.x, dz = z - volume.z;
