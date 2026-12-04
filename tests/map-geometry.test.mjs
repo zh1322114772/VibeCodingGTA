@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { headingToMapRotation, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
+import { headingToMapRotation, renderedLocalOffsetToWorld, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { polylineIntersectsBounds } from '../src/ui/map-geometry.mjs';
 import { sampleMinimapLandMask } from '../src/ui/minimap-terrain.mjs';
-import { legacyToWorld, worldToLegacy } from '../src/world/manifest.mjs';
+import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
 
 test('map arrow rotation points along the player forward vector', () => {
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
@@ -57,6 +57,50 @@ test('reflected regional parcel footprints keep the same world corners on the le
   for (const expected of worldCorners) {
     assert.ok(roundTrip.some(actual => Math.hypot(actual.x - expected.x, actual.z - expected.z) < 1e-9),
       'atlas footprint remains the original world-oriented parcel');
+  }
+});
+
+test('authored road samples convert to the same source coordinates used by the atlas', () => {
+  // Atlas paths draw the authored points directly; regional scene roads and
+  // minimap roads both convert those same samples through worldToLegacy.
+  const roads = ROAD_EDGES.filter(edge => edge.id === 'downtown-neon-mile'
+    || edge.id === 'neon-mile-ocean-drive');
+  assert.equal(roads.length, 2);
+
+  for (const road of roads) {
+    for (const [x, z] of road.points) {
+      const scenePoint = worldToLegacy(x, z);
+      const recoveredAtlasPoint = legacyToWorld(scenePoint.x, scenePoint.z);
+      assert.ok(Math.hypot(recoveredAtlasPoint.x - x, recoveredAtlasPoint.z - z) < 1e-9,
+        `${road.id} scene/minimap road point maps back to its atlas coordinate`);
+    }
+  }
+});
+
+test('rendered asymmetric building offsets map back to their actual source-world positions', () => {
+  const worldCenter = { x: 2841.5, z: 2460.25 };
+  const width = 19.4, depth = 16.2, worldYaw = 0.63;
+  const center = worldToLegacy(worldCenter.x, worldCenter.z);
+  const sceneYaw = worldYawToLegacy(worldYaw);
+  const localPoint = { x: 2.75, z: 5.1 };
+  const renderedPoint = {
+    x: center.x + Math.cos(sceneYaw) * localPoint.x + Math.sin(sceneYaw) * localPoint.z,
+    z: center.z - Math.sin(sceneYaw) * localPoint.x + Math.cos(sceneYaw) * localPoint.z,
+  };
+  const renderedWorld = legacyToWorld(renderedPoint.x, renderedPoint.z);
+  const expectedOffset = renderedLocalOffsetToWorld(worldYaw, localPoint.x, localPoint.z);
+
+  assert.ok(Math.hypot(
+    renderedWorld.x - (worldCenter.x + expectedOffset.x),
+    renderedWorld.z - (worldCenter.z + expectedOffset.z),
+  ) < 1e-9, 'the map, renderer and source-world collision projection share the reflected local frame');
+
+  const sourceCorners = rotatedFootprintCorners(worldCenter.x, worldCenter.z, width, depth, worldYaw);
+  const localCorners = rotatedFootprintCorners(center.x, center.z, width, depth, sceneYaw);
+  const recoveredCorners = localCorners.map(corner => legacyToWorld(corner.x, corner.z));
+  for (const corner of sourceCorners) {
+    assert.ok(recoveredCorners.some(actual => Math.hypot(actual.x - corner.x, actual.z - corner.z) < 1e-9),
+      'rendered parcel bounds remain aligned to source-world atlas footprints');
   }
 });
 

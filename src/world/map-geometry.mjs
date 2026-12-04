@@ -29,3 +29,21 @@ export function worldYawToLegacy(yaw, { reflectZ = true } = {}) {
   if (typeof reflectZ !== 'boolean') throw new TypeError('World yaw reflection flag must be boolean');
   return reflectZ ? -yaw : yaw;
 }
+
+/**
+ * Convert a building-local offset to source-world coordinates using the
+ * reflected yaw applied by the legacy scene renderer. This matters for
+ * asymmetric parts: reflecting only the yaw preserves a box's outline, but
+ * its local +Z/front offset must also be reflected when checking roads.
+ */
+export function renderedLocalOffsetToWorld(worldYaw, localX, localZ) {
+  if (![worldYaw, localX, localZ].every(Number.isFinite)) {
+    throw new RangeError('Rendered local offsets need finite yaw and coordinates');
+  }
+  const sceneYaw = worldYawToLegacy(worldYaw);
+  const cosine = Math.cos(sceneYaw), sine = Math.sin(sceneYaw);
+  return {
+    x: cosine * localX + sine * localZ,
+    z: sine * localX - cosine * localZ,
+  };
+}

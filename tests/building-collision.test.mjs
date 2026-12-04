@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildingCollisionVolumes, blocksWalking, blocksVehicle } from '../src/world/building-collision.mjs';
+import { buildingCollisionVolumes, blocksWalking, blocksVehicle, blocksVehicleAgainstAny } from '../src/world/building-collision.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { resolveCameraObstruction } from '../src/systems/camera-collision.mjs';
@@ -98,10 +98,41 @@ test('vehicle collision follows the raw rotated parcel footprint', () => {
   assert.equal(blocksVehicle(building, building.x, building.z, sedan, 0), true);
 });
 
+test('vehicle approach impact checks actual OBB contact instead of distance alone', () => {
+  const wall = { id: 'roadside-wall', x: 0, z: 0, w: 10, d: 10, h: 8, y: 0 };
+  const sedan = { widthScale: 1, lengthScale: 1 };
+  const actor = { y: 0, height: 2.2 };
+
+  assert.equal(blocksVehicleAgainstAny([wall], 0, 7.7, sedan, 0, 0.2, actor), false,
+    'a car 2.7 m beyond the wall footprint is close but not colliding');
+  assert.equal(blocksVehicleAgainstAny([wall], 0, 7.1, sedan, 0, 0.2, actor), true,
+    'the predicted car footprint blocks once it reaches the visible wall');
+});
+
 test('other building collision retains its existing axis-aligned behavior', () => {
   const b = { id: 'legacy', x: 0, z: 0, w: 10, d: 20 };
   assert.equal(blocksWalking(b, 5.2, 0, .3), true);
   assert.equal(blocksWalking(b, 5.4, 0, .3), false);
+});
+
+test('walking radius follows a round actor footprint around building corners', () => {
+  const b = { id: 'legacy-corner', x: 0, z: 0, w: 10, d: 10 };
+
+  assert.equal(blocksWalking(b, 5.3, 5.3, .48), true,
+    'a point within the actor radius of both walls still collides');
+  assert.equal(blocksWalking(b, 5.35, 5.35, .48), false,
+    'the square-expanded corner outside the actor radius should remain walkable');
+});
+
+test('on-foot collision allows authored 0.3 m steps and blocks taller props', () => {
+  const actor = { y: 2, height: 1.8 };
+  const step = { id: 'low-step', x: 0, z: 0, w: 2, d: 2, y: 2, h: 0.3 };
+  const barrier = { id: 'raised-barrier', x: 5, z: 0, w: 2, d: 2, y: 2, h: 0.31 };
+
+  assert.equal(blocksWalking(step, 0, 0, 0.48, actor), false,
+    'a visible curb or low court edge within the specified step height is traversable');
+  assert.equal(blocksWalking(barrier, 5, 0, 0.48, actor), true,
+    'a raised obstacle above the step height still blocks the player');
 });
 
 test('raised lookout bounds block at deck height but leave the ground route below clear', () => {

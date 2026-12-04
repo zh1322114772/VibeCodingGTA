@@ -2,6 +2,7 @@ import { WORLD_MANIFEST, ROAD_EDGES, isWorldLand, isWorldRoad, worldToLegacy } f
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 import { isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
 import { residentialHouseLayout } from './residential-architecture.mjs';
+import { renderedLocalOffsetToWorld } from './map-geometry.mjs';
 
 const ROAD_CORRIDORS = Object.freeze(ROAD_EDGES.map(road => Object.freeze({
   road,
@@ -205,12 +206,12 @@ export function parcelStructureIntersectsRoads(parcel, roads = ROAD_EDGES, clear
     });
   }
 
-  const cosine = Math.cos(parcel.rotation), sine = Math.sin(parcel.rotation);
   for (const part of structuralParts) {
+    const offset = renderedLocalOffsetToWorld(parcel.rotation, part.x, part.z);
     const component = {
       center: [
-        parcel.center[0] + cosine * part.x + sine * part.z,
-        parcel.center[1] - sine * part.x + cosine * part.z,
+        parcel.center[0] + offset.x,
+        parcel.center[1] + offset.z,
       ],
       width: part.width,
       depth: part.depth,
@@ -282,7 +283,7 @@ const FRONTAGE_SETBACK = Object.freeze({
   'northern-range': 46,
 });
 
-function districtLots(hub) {
+export function districtLots(hub) {
   const lots = [];
   const spacing = FRONTAGE_SPACING[hub.id] ?? 60;
   const setback = FRONTAGE_SETBACK[hub.id] ?? 30;
@@ -308,7 +309,11 @@ function districtLots(hub) {
         const offsetNormal = [nx * side, nz * side];
         const x = roadAnchor[0] + offsetNormal[0] * setback;
         const z = roadAnchor[1] + offsetNormal[1] * setback;
-        const rotation = Math.atan2(-nx * side, nz * side);
+        // Parcel rotations are authored in source-world coordinates, then
+        // reflected when their +Z frontage is rendered in the legacy scene.
+        // Choose the source yaw so rendered +Z faces back toward the road and
+        // rendered +X follows the road tangent.
+        const rotation = Math.atan2(nx * side, nz * side);
         lots.push({ x, z, rotation, source: `${road.id}-${slot}-${side}`, roadId: road.id, roadAnchor, offsetNormal });
       }
     }
@@ -329,6 +334,40 @@ function hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad) {
   const x = candidate.roadAnchor[0] + candidate.offsetNormal[0] * (frontageSetback - end);
   const z = candidate.roadAnchor[1] + candidate.offsetNormal[1] * (frontageSetback - end);
   return isRoadCorridorClear(ROAD_EDGES, x, z, .5);
+}
+
+export function parcelSpatialCellKey(center, cellSize = 50) {
+  if (!Array.isArray(center) || center.length !== 2 || !center.every(Number.isFinite)
+      || !Number.isFinite(cellSize) || cellSize <= 0) {
+    throw new RangeError('Parcel spatial cells need a finite center and positive cell size');
+  }
+  return `${Math.floor(center[0] / cellSize)},${Math.floor(center[1] / cellSize)}`;
+}
+
+export function hasIndexedParcelOverlap(index, parcel, cellSize = 50, neighborRange = 2) {
+  if (!(index instanceof Map) || !parcel || !Array.isArray(parcel.center)
+      || !Number.isInteger(neighborRange) || neighborRange < 0) {
+    throw new TypeError('Parcel overlap lookup needs an index, footprint, and nonnegative neighbor range');
+  }
+  const [cellX, cellZ] = parcelSpatialCellKey(parcel.center, cellSize).split(',').map(Number);
+  for (let dz = -neighborRange; dz <= neighborRange; dz += 1) {
+    for (let dx = -neighborRange; dx <= neighborRange; dx += 1) {
+      const neighbors = index.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+      if (neighbors.some(other => parcelFootprintsOverlap(parcel, other))) return true;
+    }
+  }
+  return false;
+}
+
+export function indexParcelFootprint(index, parcel, cellSize = 50) {
+  if (!(index instanceof Map) || !parcel || !Array.isArray(parcel.center)) {
+    throw new TypeError('Parcel indexing needs a Map and a footprint with a center');
+  }
+  const key = parcelSpatialCellKey(parcel.center, cellSize);
+  const cell = index.get(key) ?? [];
+  cell.push(parcel);
+  index.set(key, cell);
+  return key;
 }
 
 export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
@@ -396,17 +435,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           }
           if (!resampled) continue;
         }
-        const cellX = Math.floor(x / cellSize);
-        const cellZ = Math.floor(z / cellSize);
-        const neighborRange = 2;
-        let overlapsParcel = false;
-        for (let dz = -neighborRange; dz <= neighborRange && !overlapsParcel; dz += 1) {
-          for (let dx = -neighborRange; dx <= neighborRange && !overlapsParcel; dx += 1) {
-            const neighbors = occupiedCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
-            overlapsParcel = neighbors.some(other => parcelFootprintsOverlap(proposedParcel, other));
-          }
-        }
-        if (overlapsParcel) continue;
+        if (hasIndexedParcelOverlap(occupiedCells, proposedParcel, cellSize)) continue;
         if (compactUrbanFrontage && !hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad)) {
           random(); // Keep later palette choices stable when a corner lot has no safe entry path.
           continue;
@@ -439,16 +468,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
                 const nextParcel = { ...structuralParcel, center: [nextX, nextZ] };
                 if (parcelStructureIntersectsRoads(nextParcel)) continue;
 
-                const nextCellX = Math.floor(nextX / cellSize);
-                const nextCellZ = Math.floor(nextZ / cellSize);
-                let overlapsAtNextPosition = false;
-                for (let dz = -2; dz <= 2 && !overlapsAtNextPosition; dz += 1) {
-                  for (let dx = -2; dx <= 2 && !overlapsAtNextPosition; dx += 1) {
-                    const neighbors = occupiedCells.get(`${nextCellX + dx},${nextCellZ + dz}`) ?? [];
-                    overlapsAtNextPosition = neighbors.some(other => parcelFootprintsOverlap(nextParcel, other));
-                  }
-                }
-                if (overlapsAtNextPosition) continue;
+                if (hasIndexedParcelOverlap(occupiedCells, nextParcel, cellSize)) continue;
                 x = nextX;
                 z = nextZ;
                 proposedParcel = { ...proposedParcel, center: [x, z] };
@@ -485,10 +505,11 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           facadeVariant,
           roofVariant: `${facadeVariant}-${roofShape}`,
         }));
-        const key = `${cellX},${cellZ}`;
-        const cell = occupiedCells.get(key) ?? [];
-        cell.push({ x, z, center: [x, z], width, depth, rotation: parcelRotation });
-        occupiedCells.set(key, cell);
+        // The detached-house structural pass can resample along the frontage
+        // after the first overlap query. Always index the final rendered center.
+        indexParcelFootprint(occupiedCells, {
+          x, z, center: [x, z], width, depth, rotation: parcelRotation,
+        }, cellSize);
     }
   }
   return Object.freeze(parcels);

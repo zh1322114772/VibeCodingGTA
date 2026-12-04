@@ -1,0 +1,119 @@
+{
+  "cycle": 169,
+  "date": "2026-12-04",
+  "baseSha": "b3fedd28c6c0ce485de191717f9b813a5bf341ee",
+  "worldSeed": 1313034049,
+  "viewport": [1920, 1080],
+  "quality": "High",
+  "weather": "Sunny",
+  "time": "10:00",
+  "parcelCounts": {
+    "total": 4758,
+    "downtown": 586,
+    "neonMile": 648,
+    "cycle168Total": 4632,
+    "notes": "Corrected renderer-aligned frontage and structural clearance changed generated parcel membership; stable source-derived IDs remain deterministic."
+  },
+  "visualReview": [
+    {
+      "file": "neon-mile-map-gap-before.png",
+      "legacyPosition": [1018.4, -857.6],
+      "sha256": "fd19c38449ef79d1359e19c38533a2acec556ed4262f5323a43c88b823b11519",
+      "notes": "Cycle 168 before view: broad road surface and sparse, repeated commercial shells."
+    },
+    {
+      "file": "neon-mile-after-frontage-fix.png",
+      "legacyPosition": [1018.4, -857.6],
+      "sha256": "b8b072abf926539c79dde8762e5374291969314d6fa70e70bf1e62dd4084d7cc",
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "notes": "Same general street location after frontage integration; broad asphalt and repeated shells remain visible."
+    },
+    {
+      "file": "neon-mile-court-review.png",
+      "legacyPosition": [977, -878],
+      "sha256": "9b2af55b3a0ce5c1ee8fc682c4766a01acb49078754d0c145882289e238639e9",
+      "notes": "One generated frontage court renders a clear entry walk, bed planting, low edge, bench and furnishing. This one view does not meet the six-view gap-area gate; surrounding shells still look repetitive."
+    },
+    {
+      "file": "neon-mile-atlas-alignment-review.png",
+      "legacyPosition": [977, -878],
+      "sha256": "af67357b8b8385969a622adb7aa6a9e8b8c45f74444a99a02e2489f5507e5644",
+      "notes": "Atlas road graph remains loop-heavy; this view does not prove regional hierarchy, terrain transitions, or building-footprint alignment."
+    },
+    {
+      "file": "minimap-heading-east-crop.png",
+      "legacyPosition": [1021.008, -857.6],
+      "sha256": "5d6475506dfca08c44689c6cd8a341acf6f4cbbe4d9cd9c8f08a9ec36854f47d",
+      "notes": "Local minimap and player marker during the eastward heading sample."
+    },
+    {
+      "file": "vehicle-proximity-damage-before.png",
+      "legacyPosition": [868, -767],
+      "sha256": "dd5fc01251bd34d4f1a219ee5f2a2ee531ae329abb1794fab7e30db2875a768e",
+      "notes": "Before fix: starter-car HUD fell to 72% after ordinary low-speed driving because proximity within 5 m of a building was treated as an impact."
+    },
+    {
+      "file": "vehicle-near-north-arrow.png",
+      "legacyPosition": [866, -767],
+      "sha256": "02e2e5c327e492ddd7cf747b8886cd39aa16fb95c46398f5c15eb2135a8b7f7d",
+      "notes": "After fix: starter sedan direction follows the road tangent; HUD condition remained 100% after 12.3 m, and the minimap arrow points along its travel. One site/heading only."
+    }
+  ],
+  "mapAndMovementReview": {
+    "locationLegacy": [1018.4, -857.6],
+    "mode": "onFoot",
+    "arrowSamples": [
+      { "cameraYaw": 0, "input": "W", "movement": "+Z, 1.802 m", "arrow": "down", "result": "matches" },
+      { "cameraYaw": 1.5707963267948966, "input": "W", "movement": "+X, 2.608 m", "arrow": "right", "result": "matches" },
+      { "cameraYaw": 3.141592653589793, "input": "W", "movement": "-Z, 2.660 m", "arrow": "up", "result": "matches" },
+      { "cameraYaw": -1.5707963267948966, "input": "W", "movement": "-X, 2.535 m", "arrow": "left", "result": "matches" }
+    ],
+    "walkSpeed": {
+      "input": "W held for 2.2 s",
+      "movementMeters": 8.72,
+      "averageMetersPerSecond": 3.97,
+      "cameraYaw": 1.5707963267948966
+    },
+    "leftInput": {
+      "input": "A held for 0.8 s",
+      "cameraYaw": 0,
+      "movementMeters": 2.64,
+      "screenDirection": "left"
+    },
+    "vehicleHeadingChecks": "one live sample at yaw +0.072: W held 1 s moved -0.338 m X and -4.652 m Z (4.664 m total); after 1.75 s coasting it had moved 12.3 m total with condition still 100%. The bright minimap tip was at pixel (157,151), matching its mostly -Z road tangent. Continuing straight without steering left the curving road and hit a building at 23.446 m, after which condition was 86%; other cardinal headings/reverse remain untested.",
+    "reportedBarrierLocations": "not supplied; broad street traversal remains open"
+  },
+  "collisionRegressionUpdates": {
+    "walkingStepHeightM": 0.3,
+    "stepHeightResult": "on-foot collision clears props up to 0.3 m and blocks a 0.31 m obstacle; focused regression passes",
+    "bikeRackColliderM": { "width": 0.9, "depth": 0.14, "height": 0.46 },
+    "bikeRackVisibleM": { "width": 0.81, "thickness": 0.09 },
+    "resampledHouse": "parcel-v2-local-downtown-old-market-lane-10-1 moves 5 m across a 50 m cell edge; occupancy now uses the final center",
+    "vehicleImpact": "car impact damage now requires predicted OBB contact; traffic impact uses the same 3.5 m gate as movement instead of proximity alone",
+    "starterRoadYaw": "changed from -0.0725 to +0.0725 so the actual -Z vehicle-forward axis follows the authored westward curve"
+  },
+  "roadGroundSampling": {
+    "samples": 386574,
+    "groups": { "coast": 66410, "slope": 166624, "ordinary": 153540 },
+    "maximumSeparationM": 0.0550537624461285,
+    "gateM": 0.08,
+    "limitation": "The test mirrors the renderer tessellation algorithm rather than importing the runtime mesh output; live all-region road grounding remains open."
+  },
+  "validation": {
+    "npmTest": "pass; full package script including the new collision and final-cell regressions",
+    "npmRunBuild": "pass; 1045.43 kB JS / 297.84 kB gzip with existing Vite >500 kB advisory",
+    "mainScriptSyntax": "pass",
+    "gitDiffCheck": "pass with core.whitespace=cr-at-eol",
+    "freshPageConsole": { "errors": 0, "warnings": 0 },
+    "a13SixViewSurvey": "not run",
+    "vehicleCollisionAndHeadingAtReportedSites": "not run; no user-reported site coordinates were supplied. One fresh-start road heading was tested, then a no-steer continuation correctly left the bend and hit visible frontage",
+    "cityWideMapBuildingComparison": "not run"
+  },
+  "remaining": [
+    "User-reported barriers, building-on-road cases, and building/map offsets have no exact coordinates yet and are not resolved by this slice.",
+    "Only the on-foot four-cardinal arrow check was performed; vehicle arrows and collision traversal remain open.",
+    "Downtown and Neon Mile still need the six-view 100 m² frontage-gap survey and high-quality shell-massing review.",
+    "The atlas and regional road hierarchy still need a full visual and traversal audit."
+  ]
+}

@@ -1,5 +1,7 @@
 import { residentialHouseLayout } from './residential-architecture.mjs';
 
+const WALK_STEP_HEIGHT_METERS = 0.3;
+
 // Match generated parcel collision volumes to the building footprints shown by the renderer.
 export function buildingCollisionVolumes(building) {
   if (building.kit === 'detached-house' && building.id?.startsWith('parcel-v2-')) {
@@ -44,10 +46,17 @@ function overlapsActorHeight(volume, actor) {
 export function blocksWalking(building, x, z, radius = 0, actor = null) {
   return buildingCollisionVolumes(building).some(volume => {
     if (!overlapsActorHeight(volume, actor)) return false;
+    const volumeY = Number.isFinite(volume.y) ? volume.y : 0;
+    const volumeHeight = Number.isFinite(volume.h) && volume.h >= 0 ? volume.h : Infinity;
+    if (actor && volumeY + volumeHeight <= actor.y + WALK_STEP_HEIGHT_METERS) return false;
     const cos = Math.cos(volume.rotation), sin = Math.sin(volume.rotation);
     const dx = x - volume.x, dz = z - volume.z;
-    return Math.abs(cos * dx - sin * dz) < volume.w / 2 + radius &&
-      Math.abs(sin * dx + cos * dz) < volume.d / 2 + radius;
+    const localX = cos * dx - sin * dz, localZ = sin * dx + cos * dz;
+    if (radius <= 0) return Math.abs(localX) < volume.w / 2 + radius &&
+      Math.abs(localZ) < volume.d / 2 + radius;
+    const outsideX = Math.max(Math.abs(localX) - volume.w / 2, 0);
+    const outsideZ = Math.max(Math.abs(localZ) - volume.d / 2, 0);
+    return outsideX * outsideX + outsideZ * outsideZ < radius * radius;
   });
 }
 
@@ -90,4 +99,9 @@ export function blocksVehicle(building, x, z, vehicle, yaw = 0, padding = .2, ac
     }
     return true;
   });
+}
+
+export function blocksVehicleAgainstAny(buildings, x, z, vehicle, yaw = 0, padding = .2, actor = null) {
+  if (!Array.isArray(buildings)) throw new TypeError('Vehicle approach collision needs an obstacle list');
+  return buildings.some(building => blocksVehicle(building, x, z, vehicle, yaw, padding, actor));
 }

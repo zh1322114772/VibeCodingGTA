@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { DEFAULT_NEW_GAME_START } from '../src/world/new-game-start.mjs';
 import { isWorldLand, legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
-import { roadHalfWidth } from '../src/world/road-surface.mjs';
+import { carTravelDirectionFromYaw, roadHalfWidth } from '../src/world/road-surface.mjs';
 
 function nearestRoad(x, z) {
   let best = null;
@@ -59,6 +59,9 @@ test('new games start on a walkable urban frontage beside a reachable road vehic
     'the starter vehicle must fit within the paved road edge');
   assert.ok(Math.hypot(player.x - vehicle.x, player.z - vehicle.z) <= 4.1,
     'the starter vehicle should be immediately reachable');
-  const roadYaw = Math.atan2(vehicleRoad.tx, -vehicleRoad.tz);
+  const roadYaw = Math.atan2(-vehicleRoad.tx, -vehicleRoad.tz);
+  const travel = carTravelDirectionFromYaw(vehicle.yaw);
   assert.ok(Math.abs(vehicle.yaw - roadYaw) < .01, 'the starter vehicle should align with the curved street');
+  assert.ok(travel.x * vehicleRoad.tx + travel.z * vehicleRoad.tz > .999,
+    'the rendered car forward axis should follow the road tangent');
 });

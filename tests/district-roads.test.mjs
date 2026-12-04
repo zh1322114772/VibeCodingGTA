@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads, parcelStructureIntersectsRoads } from '../src/world/buildings.mjs';
-import { rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
+import { renderedLocalOffsetToWorld, rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
+import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
 import { REGIONS, ROAD_EDGES, isWorldLand } from '../src/world/manifest.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
@@ -307,14 +308,13 @@ test('Neon Mile has compact, tightly packed storefront frontages without overlap
     assert.ok(Math.abs(sidewalkToFacade - 3.2) < 1e-6, `${parcel.id} should leave a deliberate 3.2 m storefront forecourt`);
     const start = parcel.depth / 2 + .12, end = parcel.frontageSetback - (roadHalfWidth(road) + 2.15);
     for (let distance = start; distance <= end; distance += 1) {
-      const x = parcel.center[0] + Math.sin(parcel.rotation) * distance;
-      const z = parcel.center[1] - Math.cos(parcel.rotation) * distance;
-      assert.equal(isRoadCorridorClear(ROAD_EDGES, x, z, .5), true,
+      const offset = renderedLocalOffsetToWorld(parcel.rotation, 0, distance);
+      assert.equal(isRoadCorridorClear(ROAD_EDGES, parcel.center[0] + offset.x, parcel.center[1] + offset.z, .5), true,
         `${parcel.id} entry paving must reach the sidewalk outside every road corridor`);
     }
-    const endX = parcel.center[0] + Math.sin(parcel.rotation) * end;
-    const endZ = parcel.center[1] - Math.cos(parcel.rotation) * end;
-    assert.equal(isRoadCorridorClear(ROAD_EDGES, endX, endZ, .5), true,
+    const endOffset = renderedLocalOffsetToWorld(parcel.rotation, 0, end);
+    assert.equal(isRoadCorridorClear(ROAD_EDGES,
+      parcel.center[0] + endOffset.x, parcel.center[1] + endOffset.z, .5), true,
       `${parcel.id} entry paving must meet the sidewalk outside every road corridor`);
   }
 
@@ -411,21 +411,25 @@ test('road checks use source-world yaw for the Neon Mile ramp parcel and preserv
     'the generated source-world footprint should clear the ramp');
 });
 
-test('West Cape house components resample clear of the arterial', () => {
+test('West Cape house collision checks use the rendered reflected component frame', () => {
   const id = 'parcel-v2-local-west-cape-fishing-village-loop-39--1';
   const generated = BUILDING_PARCELS.find(parcel => parcel.id === id);
   const arterial = ROAD_EDGES.find(road => road.id === 'west-cape-westbrook');
-  assert.ok(generated, 'the road-front house should keep its stable parcel ID');
+  assert.ok(generated, 'the road-front house should retain its source-derived parcel ID');
   assert.ok(arterial);
-  const authoredSlot = { ...generated, center: [-3229.7424743544057, 2460.591972831288] };
-  assert.equal(parcelIntersectsRoads(authoredSlot, [arterial]), false,
-    'the base parcel remains outside the arterial corridor');
-  assert.equal(parcelStructureIntersectsRoads(authoredSlot, [arterial]), true,
-    'the authored house wing intersects the arterial corridor');
+  const layout = residentialHouseLayout(generated);
+  const wing = layout.wings[0];
+  const offset = renderedLocalOffsetToWorld(generated.rotation, wing.x, wing.z);
+  const renderedWing = {
+    center: [generated.center[0] + offset.x, generated.center[1] + offset.z],
+    width: wing.width,
+    depth: wing.depth,
+    rotation: generated.rotation,
+  };
+  assert.equal(parcelIntersectsRoads(renderedWing, [arterial]), false,
+    'the wing rendered from its reflected local offset clears the arterial');
   assert.equal(parcelStructureIntersectsRoads(generated, [arterial]), false,
-    'the generated house moves along its frontage to clear the arterial');
-  assert.ok(Math.hypot(generated.center[0] - authoredSlot.center[0],
-    generated.center[1] - authoredSlot.center[1]) > 0.5);
+    'the complete generated house matches its rendered component locations');
 });
 
 test('detached-house structural footprints resample clear of roads', () => {
