@@ -142,5 +142,9 @@
     "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
   },
   "benchmarkScore": "unscored",
-  "publishStatus": "Cycle 180 code and evidence checkpoint pending commit/push; no remote update made yet"
+  "publishStatus": "Committed locally as db34294d4e75e8aa78f1a04aa5fb93146f4d1500; push was blocked before execution, so this checkpoint is not confirmed on GitHub",
+  "publishError": {
+    "ordinaryPush": "Failed to connect to the configured 127.0.0.1:9 proxy",
+    "approvedRetry": "Automatic approval review could not initialize because the disk was full (OS error 112); the action was not executed. Do not bypass the approval check."
+  }
 }
