@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 182 — 2026-12-04 — align sidewalk junction cuts with actual road widths
+
+- **Start SHA:** `5ea5d6a` (`master`, four local commits ahead of the recorded remote).
+- **Requirements:** A06, W03, W06, U02, P01/V02, E01, E02. No status advances; traceability remains 47%.
+- **Finding:** The Cycle 180 Port Azure screenshot shows detached sidewalk corners. The renderer removed sidewalk strips within a fixed 8 m radius of every same-grade junction, while the local-road corner aprons extend only about 6.2 m from the junction. The suppressed strip could therefore end beyond the paving that should connect to it.
+- **Change:** `createJunctionClearance` now accepts fixed numeric clearance or a per-crossing-road callback. Sidewalk strips use the crossing road's paved half-width plus 0.1 m, which trims them at the carriageway and leaves overlap with the corner apron. Added regressions for a 7.6 m local road and a 15.2 m arterial.
+- **Validation:** Full `npm test` passes all 55 modules. Focused road-marking and intersection-apron tests pass 5/5 each. `npm run build` passes (93 modules; 1,113.61 kB JS / 320.72 kB gzip; the existing Vite >500 kB advisory remains). `node --check` passes for `src/main.js` and `src/world/road-markings.mjs`; CRLF-aware `git diff --check` and manifest JSON parsing pass.
+- **Playwright/limits:** No browser action or screenshot was taken because C: still has 0 bytes free and the prior automatic review rejected tab closure before execution, instructing not to bypass it. Current tab count was not rechecked. The source fix is not a live visual pass; the user-reported barriers, map offsets, road intrusions, and high-quality city composition remain open.
+- **Evidence:** `artifacts/playtests/cycle182/manifest.json`; prior defect image `artifacts/playtests/cycle180/port-azure-aprons-after.png`.
+- **Git:** Source, test, and initial manifest checkpoint `07fd0ce` is committed locally. The spec requires automatic regular publishing, but the prior automatic review rejected a push retry because the system volume was full and prohibited bypassing the rejection. No push was attempted in this cycle; remote state is unconfirmed and E02 remains open. A documentation follow-up records the cycle and final manifest commit reference.
+
 ## Cycle 181 — 2026-12-04 — stop empty parcel footprints from masquerading as completed blocks
 
 - **Start SHA:** `3a0f4c299debdaf2d5e5575eb2f16e9efaa2bd18` (`master`; already two local commits ahead of the remote at the start of this cycle).

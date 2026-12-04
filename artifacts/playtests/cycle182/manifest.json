@@ -2,6 +2,7 @@
   "cycle": 182,
   "date": "2026-12-04",
   "startSha": "5ea5d6a",
+  "codeCommit": "07fd0ce",
   "focus": "Reconnect Port Azure sidewalk strips to intersection corner aprons",
   "reviewType": "source trace from Cycle 180 screenshot plus deterministic regression tests; no live browser review",
   "finding": "The renderer suppressed sidewalk strips within a fixed 8 m radius of any same-grade junction, while local-road corner aprons extend only about 6.2 m from the junction. The Cycle 180 Port Azure capture shows detached sidewalk corners consistent with this mismatch.",
@@ -40,5 +41,5 @@
     "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
   },
   "benchmarkScore": "unscored",
-  "publishStatus": "Not pushed. Automatic review had already rejected the prior push retry because C: was full and instructed not to bypass; no push was attempted in this cycle."
+  "publishStatus": "Code checkpoint 07fd0ce is committed locally and not pushed. Automatic review had already rejected the prior push retry because C: was full and instructed not to bypass; no push was attempted in this cycle."
 }
