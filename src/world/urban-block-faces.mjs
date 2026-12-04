@@ -107,7 +107,15 @@ function makeGraph(segments) {
       const linkKey = `${low}|${high}`;
       let link = links.get(linkKey);
       if (!link) {
-        link = { key: linkKey, a: low, b: high, regions: new Map(), roadIds: new Set(), roadClasses: new Set() };
+        link = {
+          key: linkKey,
+          a: low,
+          b: high,
+          regions: new Map(),
+          roadIds: new Set(),
+          roadClasses: new Set(),
+          roadProfiles: new Map(),
+        };
         links.set(linkKey, link);
         first.neighbors.set(bKey, link);
         second.neighbors.set(aKey, link);
@@ -116,6 +124,13 @@ function makeGraph(segments) {
       link.regions.set(region, (link.regions.get(region) ?? 0) + 1);
       link.roadIds.add(segment.edge.id ?? 'unnamed-road');
       if (segment.edge.roadClass) link.roadClasses.add(segment.edge.roadClass);
+      const roadId = segment.edge.id ?? 'unnamed-road';
+      link.roadProfiles.set(roadId, Object.freeze({
+        id: roadId,
+        roadClass: segment.edge.roadClass ?? 'local',
+        pavedWidthM: Number.isFinite(segment.edge.pavedWidthM) ? segment.edge.pavedWidthM : 7.6,
+        sidewalk: Boolean(segment.edge.sidewalk),
+      }));
     }
   }
   for (const node of nodes.values()) {
@@ -213,29 +228,189 @@ function stableHash(text) {
   return hash >>> 0;
 }
 
-function chooseUse(regionId, area, boundaryRoadIds, boundaryRoadClasses) {
+function chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses) {
   const names = boundaryRoadIds.join(' ').toLowerCase();
   const classes = new Set(boundaryRoadClasses);
   if (regionId === 'port-azure') {
     return names.includes('terminal') || names.includes('yard') || names.includes('service')
-      || classes.has('industrial') ? 'service' : 'open';
+      || classes.has('industrial') ? 'service-yard' : 'building';
   }
   if (regionId === 'downtown') {
-    if (/waterfront|garden|civic-park|esplanade|market-avenue/.test(names)) return 'park';
-    if (/civic-roundabout|city-hall|civic-center/.test(names)) return 'civic';
-    if (area >= 14_000) return 'park';
-    return 'open';
+    if (/waterfront-parkway|civic-park-approach|garden-quarter-road|southwest-esplanade/.test(names)
+        && area >= 8_000) return 'park';
+    if (/civic-roundabout|city-hall|civic-center/.test(names)) return 'civic-plaza';
+    if (area >= 25_000) return 'park';
+    return 'building';
   }
   if (regionId === 'neon-mile') {
-    if (area >= 15_000) return 'park';
-    if (/lantern|crescent|theatre-boulevard|music-quarter|oceanfront|marina|waterfront|esplanade|garden/.test(names)) return 'park';
-    // Compact studio, market, arcade, and cinema blocks are useful as paved
-    // or planted commercial forecourts rather than residential parks.
-    if (/market|arcade|studio|cinema/.test(names)) return 'open';
-    return 'open';
+    if (/lantern-row/.test(names) && area >= 2_000) return 'park';
+    if (area >= 25_000) return 'park';
+    if (/market|arcade|studio|cinema|theatre/.test(names)) return 'forecourt';
+    return 'building';
   }
-  if (classes.has('industrial') || /terminal|yard|service/.test(names)) return 'service';
-  return area >= 14_000 ? 'park' : 'open';
+  if (classes.has('industrial') || /terminal|yard|service/.test(names)) return 'service-yard';
+  return area >= 14_000 ? 'park' : 'building';
+}
+
+function surfaceUse(program) {
+  if (program === 'building') return 'building';
+  if (program === 'forecourt') return 'forecourt';
+  if (program === 'vacant-land') return 'vacant-land';
+  if (program === 'park') return 'park';
+  if (program === 'civic-plaza') return 'civic';
+  if (program === 'service-yard') return 'service';
+  throw new RangeError(`Unknown urban block program: ${program}`);
+}
+
+function siteCoverageTarget(program, regionId, area, boundaryRoadClasses) {
+  const classes = new Set(boundaryRoadClasses);
+  if (program === 'service-yard') return 0.56;
+
+  const arterialFrontage = classes.has('arterial') || classes.has('main-street') || classes.has('boulevard');
+  const districtBase = regionId === 'downtown' ? 0.64 : regionId === 'neon-mile' ? 0.58 : 0.5;
+  const scaleRelief = area > 10_000 ? -0.06 : area < 3_000 ? 0.04 : 0;
+  return Math.max(0.42, Math.min(0.74, districtBase + (arterialFrontage ? 0.06 : 0) + scaleRelief));
+}
+
+function pointInPolygon(point, polygon) {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const current = polygon[index], prior = polygon[previous];
+    if ((current[1] > point[1]) !== (prior[1] > point[1])
+        && point[0] < (prior[0] - current[0]) * (point[1] - current[1])
+          / (prior[1] - current[1]) + current[0]) inside = !inside;
+  }
+  return inside;
+}
+
+function accessPointForFrontage(frontage, polygon, centroid) {
+  const [ax, az] = frontage.a, [bx, bz] = frontage.b;
+  const dx = bx - ax, dz = bz - az, length = frontage.lengthM;
+  if (length <= 0.01) return null;
+  const midpoint = [(ax + bx) / 2, (az + bz) / 2];
+  let nx = -dz / length, nz = dx / length;
+  if ((centroid[0] - midpoint[0]) * nx + (centroid[1] - midpoint[1]) * nz < 0) {
+    nx = -nx;
+    nz = -nz;
+  }
+  const sidewalkWidthM = frontage.sidewalk ? 2.5 : 0;
+  const firstOffset = frontage.pavedWidthM / 2 + sidewalkWidthM + 0.75;
+  for (let step = 0; step <= 32; step += 1) {
+    const offset = firstOffset + step * 0.5;
+    const point = [midpoint[0] + nx * offset, midpoint[1] + nz * offset];
+    if (pointInPolygon(point, polygon)) return Object.freeze(point);
+  }
+  return null;
+}
+
+function createBlockPlan({ regionId, program, area, polygon, centroid, boundarySegments, boundaryRoadClasses }) {
+  const frontageRhythmM = regionId === 'downtown' ? 24 : regionId === 'neon-mile' ? 20 : 30;
+  const frontageByRoad = new Map();
+  for (const segment of boundarySegments) {
+    for (const road of segment.roads) {
+      const current = frontageByRoad.get(road.id);
+      if (!current) {
+        frontageByRoad.set(road.id, {
+          id: road.id,
+          roadClass: road.roadClass,
+          pavedWidthM: road.pavedWidthM,
+          sidewalk: road.sidewalk,
+          frontageLengthM: segment.lengthM,
+          accessSegment: segment,
+        });
+      } else {
+        current.frontageLengthM += segment.lengthM;
+        if (segment.lengthM > current.accessSegment.lengthM) current.accessSegment = segment;
+      }
+    }
+  }
+  const frontagePlans = [...frontageByRoad.values()]
+    .filter(frontage => frontage.sidewalk || program === 'service-yard')
+    .sort((a, b) => b.frontageLengthM - a.frontageLengthM || a.id.localeCompare(b.id));
+  const accessPoints = frontagePlans.flatMap(frontage => {
+    const point = accessPointForFrontage({ ...frontage, ...frontage.accessSegment }, polygon, centroid);
+    return point ? [Object.freeze({
+      roadId: frontage.id,
+      roadClass: frontage.roadClass,
+      frontageLengthM: Number(frontage.frontageLengthM.toFixed(2)),
+      point,
+    })] : [];
+  });
+  const longestFrontageM = frontagePlans.reduce((longest, frontage) => Math.max(longest, frontage.frontageLengthM), 0);
+  const frontageDepthM = longestFrontageM > 0 ? area / longestFrontageM : 0;
+  const minimumBuildingDepthM = regionId === 'neon-mile' ? 14 : regionId === 'downtown' ? 15 : 12;
+  const dimensionallyBuildable = frontageDepthM >= minimumBuildingDepthM;
+  const buildingProgram = ['building', 'service-yard'].includes(program);
+  const buildable = buildingProgram && dimensionallyBuildable && accessPoints.length > 0;
+  const coverageTarget = buildable ? siteCoverageTarget(program, regionId, area, boundaryRoadClasses) : 0;
+  const buildingAreaTargetM2 = Math.round(area * coverageTarget);
+  const openSpaceAreaTargetM2 = area - buildingAreaTargetM2;
+  const frontageParcelCapacity = Math.max(1, Math.floor(longestFrontageM / frontageRhythmM));
+  const perimeterM = polygon.reduce((sum, point, index) => {
+    const next = polygon[(index + 1) % polygon.length];
+    return sum + Math.hypot(next[0] - point[0], next[1] - point[1]);
+  }, 0);
+  return Object.freeze({
+    program,
+    buildable,
+    accessRequiredMet: program === 'vacant-land' ? false : accessPoints.length > 0,
+    frontageRhythmM,
+    frontageParcelCapacity,
+    frontageLengthM: Number(frontagePlans.reduce((sum, frontage) => sum + frontage.frontageLengthM, 0).toFixed(2)),
+    frontageDepthM: Number(frontageDepthM.toFixed(2)),
+    minimumBuildingDepthM,
+    dimensionallyBuildable,
+    perimeterM: Number(perimeterM.toFixed(2)),
+    coverageTarget,
+    buildingAreaTargetM2,
+    openSpaceAreaTargetM2,
+    accessPoints: Object.freeze(accessPoints),
+    accessCount: accessPoints.length,
+  });
+}
+
+function publicSpacePriority(face) {
+  const names = face.boundaryRoadIds.join(' ').toLowerCase();
+  if (/civic-roundabout|city-hall|civic-center/.test(names)) return 1_000_000_000 + face.area;
+  if (/waterfront-parkway|civic-park-approach|garden-quarter-road|southwest-esplanade|lantern-row/.test(names)) {
+    return 100_000_000 + face.area;
+  }
+  return face.area;
+}
+
+function allocatePublicPrograms(drafts) {
+  const programs = new Map(drafts.map(face => [face.id, face.program]));
+  const regionIds = [...new Set(drafts.map(face => face.regionId))].sort();
+  for (const regionId of regionIds) {
+    const regionFaces = drafts.filter(face => face.regionId === regionId);
+    const parkLimit = regionId === 'downtown' || regionId === 'neon-mile' ? 3 : 1;
+    const parks = regionFaces.filter(face => face.program === 'park')
+      .sort((a, b) => publicSpacePriority(b) - publicSpacePriority(a) || a.id.localeCompare(b.id));
+    for (const face of parks.slice(parkLimit)) programs.set(face.id, 'building');
+
+    const civicPlazas = regionFaces.filter(face => face.program === 'civic-plaza')
+      .sort((a, b) => publicSpacePriority(b) - publicSpacePriority(a) || a.id.localeCompare(b.id));
+    for (const face of civicPlazas.slice(regionId === 'downtown' ? 1 : 0)) programs.set(face.id, 'building');
+  }
+  return drafts.map(face => {
+    let program = programs.get(face.id);
+    const planInput = {
+      regionId: face.regionId,
+      program,
+      area: face.area,
+      polygon: face.polygon,
+      centroid: face.centroid,
+      boundarySegments: face.boundarySegments,
+      boundaryRoadClasses: face.boundaryRoadClasses,
+    };
+    let plan = createBlockPlan(planInput);
+    if (['building', 'forecourt'].includes(program)
+        && (plan.accessCount === 0 || !plan.dimensionallyBuildable)) {
+      program = 'vacant-land';
+      plan = createBlockPlan({ ...planInput, program });
+    }
+    return Object.freeze({ ...face, program, use: surfaceUse(program), plan });
+  });
 }
 
 /**
@@ -309,17 +484,33 @@ export function extractUrbanBlockFaces(roads, {
       }
       const boundaryRoadIds = [...roadIds].sort();
       const boundaryRoadClasses = [...roadClasses].sort();
-      faces.push(Object.freeze({
+      const boundarySegments = cycle.map((fromKey, index) => {
+        const a = nodes.get(fromKey).point;
+        const b = nodes.get(cycle[(index + 1) % cycle.length]).point;
+        const link = nodes.get(fromKey).neighbors.get(cycle[(index + 1) % cycle.length]);
+        const roads = [...link.roadProfiles.values()].sort((first, second) => first.id.localeCompare(second.id));
+        return Object.freeze({
+          a: Object.freeze(a),
+          b: Object.freeze(b),
+          lengthM: Math.hypot(b[0] - a[0], b[1] - a[1]),
+          roads: Object.freeze(roads),
+        });
+      });
+      const program = chooseProgram(regionId, area, boundaryRoadIds, boundaryRoadClasses);
+      const centroid = centroidOf(polygon, area);
+      faces.push({
         id: `urban-block-${stableHash(identity).toString(16).padStart(8, '0')}`,
         regionId,
-        use: chooseUse(regionId, area, boundaryRoadIds, boundaryRoadClasses),
+        program,
         area,
-        centroid: centroidOf(polygon, area),
+        centroid,
         polygon: Object.freeze(polygon.map(point => Object.freeze(point))),
         boundaryRoadIds: Object.freeze(boundaryRoadIds),
         boundaryRoadClasses: Object.freeze(boundaryRoadClasses),
-      }));
+        boundarySegments: Object.freeze(boundarySegments),
+      });
     }
   }
-  return Object.freeze(faces.sort((a, b) => a.regionId.localeCompare(b.regionId) || a.id.localeCompare(b.id)));
+  return Object.freeze(allocatePublicPrograms(faces)
+    .sort((a, b) => a.regionId.localeCompare(b.regionId) || a.id.localeCompare(b.id)));
 }

@@ -62,15 +62,16 @@ function buildingBlocker(building, index, x, z, mode, actor, vehicle, yaw, walki
   };
 }
 
-function treeBlocker(tree, index, x, z, mode, walkingRadius, carTreeHalfExtents) {
-  const halfX = mode === 'onFoot' ? walkingRadius : carTreeHalfExtents.x;
-  const halfZ = mode === 'onFoot' ? walkingRadius : carTreeHalfExtents.z;
+function treeBlocker(tree, index, x, z, mode, walkingRadius, actor, vehicle, yaw) {
   const width = tree.w ?? tree.width;
   const depth = tree.d ?? tree.depth;
   if (![width, depth].every(finite) || width < 0 || depth < 0) {
     throw new TypeError(`trees[${index}] needs finite nonnegative w/d or width/depth`);
   }
-  if (Math.abs(x - tree.x) >= width / 2 + halfX || Math.abs(z - tree.z) >= depth / 2 + halfZ) return null;
+  const overlaps = mode === 'onFoot'
+    ? blocksWalking(tree, x, z, walkingRadius, actor)
+    : blocksVehicle(tree, x, z, vehicle, yaw, .2, actor);
+  if (!overlaps) return null;
   return {
     kind: 'tree',
     id: tree.id ?? `tree-${index}`,
@@ -97,7 +98,6 @@ export function probeCollision({
   vehicle = null,
   yaw = 0,
   walkingRadius = 0.48,
-  carTreeHalfExtents = { x: 0, z: 0 },
 } = {}) {
   if (!finite(x) || !finite(z)) throw new TypeError('Collision probe needs finite x and z coordinates');
   if (mode !== 'onFoot' && mode !== 'car') throw new TypeError('Collision probe mode must be onFoot or car');
@@ -108,10 +108,6 @@ export function probeCollision({
   if (mode === 'car') {
     if (!vehicle || typeof vehicle !== 'object') throw new TypeError('Car probes need a vehicle profile');
     if (!finite(yaw)) throw new TypeError('Car probes need a finite yaw');
-    if (!carTreeHalfExtents || !finite(carTreeHalfExtents.x) || !finite(carTreeHalfExtents.z)
-        || carTreeHalfExtents.x < 0 || carTreeHalfExtents.z < 0) {
-      throw new TypeError('carTreeHalfExtents needs finite nonnegative x and z values');
-    }
   }
 
   const blockers = [];
@@ -124,7 +120,7 @@ export function probeCollision({
     if (blocker) blockers.push(blocker);
   });
   trees.forEach((tree, index) => {
-    const blocker = treeBlocker(tree, index, x, z, mode, walkingRadius, carTreeHalfExtents);
+    const blocker = treeBlocker(tree, index, x, z, mode, walkingRadius, actor, vehicle, yaw);
     if (blocker) blockers.push(blocker);
   });
   return { walkable, blocked: blockers.length > 0, blockers };

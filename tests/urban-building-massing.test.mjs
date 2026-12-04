@@ -72,6 +72,28 @@ test('each core kit exposes four distinct stable silhouettes', () => {
   assert.equal(urbanBuildingVariantForParcel({ id, kit: 'industrial' }), 0);
 });
 
+test('core city kits include slab, tower, podium, and compact block silhouettes', () => {
+  const officeSlab = urbanBuildingProfile('office-tower', 1)[1];
+  const officeTowerTop = urbanBuildingProfile('office-tower', 2).at(-1);
+  const artDecoPodium = urbanBuildingProfile('art-deco', 3)[0];
+  const lowCommercial = urbanBuildingProfile('midrise-commercial', 0);
+  const apartmentSlab = urbanBuildingProfile('apartment', 0)[1];
+  const apartmentCompact = urbanBuildingProfile('apartment', 3).at(-1);
+
+  assert.ok(officeSlab.width / officeSlab.depth >= 1.8,
+    'an office tower profile should read as a broad boulevard slab');
+  assert.ok(officeTowerTop.width <= .3 && officeTowerTop.depth <= .36,
+    'another office profile should taper to a slender skyline tower');
+  assert.ok(artDecoPodium.end >= .28,
+    'Art Deco variants should retain a visible street-scale podium before stepping upward');
+  assert.ok(lowCommercial[0].end >= .3,
+    'mid-rise commercial should include a low, broad street-wall form');
+  assert.ok(apartmentSlab.width / apartmentSlab.depth >= 2.2,
+    'apartment profiles should include elongated slab housing');
+  assert.ok(apartmentCompact.width <= .4 && apartmentCompact.depth <= .4,
+    'apartment profiles should also include compact stepped blocks');
+});
+
 test('urban parcels distribute across profiles with meaningful occupied-mass variation', () => {
   const hubs = ['downtown', 'neon-mile', 'port-azure'];
   for (const hub of hubs) for (const kit of CITY_KITS) {

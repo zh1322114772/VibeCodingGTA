@@ -5,30 +5,35 @@ const variants = profiles => Object.freeze(profiles.map(profile => Object.freeze
 // inside its normalized footprint and keeps facade details on the same walls.
 const PROFILES = Object.freeze({
   'office-tower': variants([
-    // Four distinct tower types: slender crown, deep slab, broad thin slab,
-    // and a late-setback shaft. Strong axis differences read at skyline scale.
-    [band(0,.12,1,1), band(.12,.64,.86,.72), band(.64,.84,.72,.58), band(.84,.94,.58,.5), band(.94,1,.44,.42)],
-    [band(0,.2,1,1), band(.2,.68,.72,.94), band(.68,.86,.62,.82), band(.86,.95,.54,.66), band(.95,1,.4,.52)],
-    [band(0,.1,1,1), band(.1,.48,.94,.58), band(.48,.72,.82,.5), band(.72,.9,.7,.44), band(.9,1,.56,.38)],
-    [band(0,.22,1,1), band(.22,.78,.76,.78), band(.78,.9,.64,.63), band(.9,1,.46,.46)],
+    // Four skyline families: a slender tower, a long thin slab, a deep
+    // setback tower, and a broad podium under a compact upper volume.
+    [band(0,.08,1,1), band(.08,.64,.67,.78), band(.64,.84,.51,.62), band(.84,1,.36,.44)],
+    [band(0,.18,1,1), band(.18,.65,.96,.48), band(.65,.84,.78,.4), band(.84,1,.58,.32)],
+    [band(0,.13,1,.86), band(.13,.47,.63,.8), band(.47,.73,.61,.58), band(.73,.9,.43,.49), band(.9,1,.29,.35)],
+    [band(0,.3,1,1), band(.3,.53,.82,.82), band(.53,.75,.61,.64), band(.75,1,.47,.46)],
   ]),
   'art-deco': variants([
-    [band(0,.12,1,1), band(.12,.52,.9,.82), band(.52,.74,.72,.68), band(.74,.9,.54,.5), band(.9,1,.36,.34)],
-    [band(0,.2,1,1), band(.2,.62,.82,.94), band(.62,.82,.66,.78), band(.82,.94,.46,.62), band(.94,1,.3,.42)],
-    [band(0,.08,1,1), band(.08,.38,.94,.68), band(.38,.68,.78,.56), band(.68,.88,.6,.44), band(.88,1,.4,.32)],
-    [band(0,.16,1,1), band(.16,.56,.86,.96), band(.56,.74,.68,.8), band(.74,.9,.52,.62), band(.9,1,.34,.44)],
+    // Deco profiles keep stepped crowns but vary the body from a compact
+    // ziggurat to a long boulevard slab and a podium-backed tower.
+    [band(0,.08,1,1), band(.08,.5,.8,.72), band(.5,.68,.56,.48), band(.68,.84,.36,.28), band(.84,1,.2,.18)],
+    [band(0,.18,1,.78), band(.18,.56,.94,.56), band(.56,.74,.76,.46), band(.74,.89,.56,.36), band(.89,1,.37,.27)],
+    [band(0,.1,1,1), band(.1,.43,.96,.84), band(.43,.64,.77,.67), band(.64,.82,.55,.48), band(.82,1,.32,.29)],
+    [band(0,.3,1,.92), band(.3,.56,.8,.8), band(.56,.76,.63,.62), band(.76,.9,.46,.45), band(.9,1,.3,.3)],
   ]),
   'midrise-commercial': variants([
-    [band(0,.28,1,1), band(.28,.86,.96,.92), band(.86,1,.78,.72)],
-    [band(0,.16,1,1), band(.16,.72,.94,.72), band(.72,.88,.72,.58), band(.88,1,.54,.44)],
-    [band(0,.32,1,1), band(.32,.82,.82,.96), band(.82,1,.62,.76)],
-    [band(0,.18,1,1), band(.18,.62,.88,.84), band(.62,.82,.72,.66), band(.82,1,.5,.5)],
+    // Mid-rise storefronts include low, slab, deep-block, and tiered forms.
+    [band(0,.32,1,1), band(.32,.82,.98,.92), band(.82,1,.76,.68)],
+    [band(0,.12,1,.86), band(.12,.62,.96,.62), band(.62,.82,.78,.48), band(.82,1,.52,.35)],
+    [band(0,.28,1,1), band(.28,.7,.82,.96), band(.7,1,.62,.84)],
+    [band(0,.14,1,.94), band(.14,.48,.86,.78), band(.48,.76,.68,.62), band(.76,1,.48,.44)],
   ]),
   apartment: variants([
-    [band(0,.14,1,1), band(.14,.82,.92,.94), band(.82,1,.76,.78)],
-    [band(0,.22,1,1), band(.22,.7,.82,.96), band(.7,.86,.62,.78), band(.86,1,.44,.56)],
-    [band(0,.12,1,1), band(.12,.74,.96,.74), band(.74,.9,.8,.58), band(.9,1,.62,.44)],
-    [band(0,.2,1,1), band(.2,.66,.84,.86), band(.66,.84,.68,.64), band(.84,1,.46,.42)],
+    // Apartment variants range from long balcony slabs to compact courtyard
+    // blocks and taller residential towers.
+    [band(0,.1,1,1), band(.1,.82,.96,.42), band(.82,1,.8,.3)],
+    [band(0,.08,1,1), band(.08,.58,.74,.8), band(.58,.82,.5,.58), band(.82,1,.3,.36)],
+    [band(0,.12,1,.94), band(.12,.4,.9,.82), band(.4,.82,.88,.58), band(.82,.94,.64,.48), band(.94,1,.44,.34)],
+    [band(0,.1,1,1), band(.1,.55,.8,.82), band(.55,.82,.58,.61), band(.82,1,.4,.4)],
   ]),
 });
 

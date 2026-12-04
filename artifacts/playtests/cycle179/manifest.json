@@ -1,0 +1,47 @@
+{
+  "cycle": 179,
+  "date": "2026-12-04",
+  "seed": 1313034049,
+  "review": {
+    "url": "http://127.0.0.1:4177/",
+    "viewportCssPx": [1920, 1080],
+    "quality": "high",
+    "weather": "clear sunny",
+    "time": "11:00",
+    "cameraYawRadians": 0,
+    "cameraPitchRadians": 0.22,
+    "playerLegacyLocalMeters": { "x": -70, "z": 0 },
+    "playerSourceWorldMeters": { "x": 930, "z": 1300 },
+    "screenshot": "downtown-block-plan.png",
+    "screenshotSha256": "C85E6B2919D860D35BCC9418761B7C4E3109246C368290AF740EC16CB3F5034D",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "projectReviewTabsOpenAtHandoff": 0
+  },
+  "changes": [
+    "Car collision with trees uses the same oriented vehicle footprint as runtime geometry, including saved-car validation.",
+    "Urban building kits receive distinct deterministic shell profile families and facade massing follows the chosen profile.",
+    "Shared-road block faces now expose building, forecourt, vacant-land, park, civic, and service surfaces with frontage capacity and access metadata.",
+    "Renderer recognizes every block use and draws public access paths only when the sampled ribbon remains inside its face."
+  ],
+  "validation": {
+    "npmTest": "pass",
+    "urbanBlockFaces": "9/9 pass",
+    "npmBuild": {
+      "result": "pass",
+      "modules": 91,
+      "javascriptKb": 1087.79,
+      "gzipKb": 313.27,
+      "warning": "Vite reports the existing JavaScript chunk above 500 kB."
+    },
+    "roadGradeAudit": "pass; 213 centerlines and 5 bridges sampled at <=2 m; no off-land, endpoint, or grade-limit violations",
+    "nodeSyntaxChecks": "pass",
+    "gitDiffCheck": "pass"
+  },
+  "visualReview": {
+    "result": "not accepted",
+    "observed": "The frame still shows very broad plain roadway, an oversized blank hardscape patch, and repeated boxy building massing. This does not pass the spec's city visual-quality gate.",
+    "acceptanceStatusChanges": 0,
+    "traceabilityPercent": 47
+  }
+}

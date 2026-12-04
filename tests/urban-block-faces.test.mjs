@@ -73,8 +73,41 @@ test('face IDs, polygons, and land-use categories are deterministic', () => {
   const first = extractUrbanBlockFaces(dividedSquare, { minArea: 0 });
   const reordered = extractUrbanBlockFaces([...dividedSquare].reverse(), { minArea: 0 });
   assert.deepEqual(first, reordered);
-  assert.ok(first.every(face => ['park', 'civic', 'open', 'service'].includes(face.use)));
+  assert.ok(first.every(face => ['building', 'forecourt', 'vacant-land', 'park', 'civic', 'service'].includes(face.use)));
   assert.equal(new Set(first.map(face => face.id)).size, first.length);
+});
+
+test('block plans derive coverage, frontage rhythm, and sidewalk entry targets', () => {
+  const faces = extractUrbanBlockFaces(dividedSquare, { minArea: 0 });
+  assert.ok(faces.length > 0);
+  for (const face of faces) {
+    assert.equal(face.program, 'building');
+    assert.equal(face.use, 'building', 'building faces have their own explicit surface-use key');
+    assert.equal(face.plan.frontageRhythmM, 24);
+    assert.ok(face.plan.frontageLengthM > 0);
+    assert.ok(face.plan.frontageParcelCapacity >= 1);
+    assert.ok(face.plan.accessCount > 0);
+    assert.equal(face.plan.buildingAreaTargetM2 + face.plan.openSpaceAreaTargetM2, face.area);
+    assert.ok(face.plan.coverageTarget > 0.4 && face.plan.coverageTarget < 0.75);
+    assert.ok(face.plan.accessPoints.every(access => pointInPolygon(access.point, face.polygon)),
+      'each sidewalk entry target must be inside the block polygon');
+  }
+});
+
+test('too-narrow faces do not receive building coverage without street access', () => {
+  const narrow = [
+    edge('south-narrow', [[0, 0], [100, 0]]),
+    edge('east-narrow', [[100, 0], [100, 10]]),
+    edge('north-narrow', [[100, 10], [0, 10]]),
+    edge('west-narrow', [[0, 10], [0, 0]]),
+  ];
+  const [face] = extractUrbanBlockFaces(narrow, { minArea: 0 });
+  assert.ok(face);
+  assert.equal(face.program, 'vacant-land');
+  assert.equal(face.use, 'vacant-land');
+  assert.equal(face.plan.buildable, false);
+  assert.equal(face.plan.accessRequiredMet, false);
+  assert.equal(face.plan.buildingAreaTargetM2, 0);
 });
 
 test('face extraction respects region filters and area bounds', () => {
@@ -115,17 +148,27 @@ test('authored district faces receive intentional civic, park, forecourt, and se
   assert.ok(faces.every(face => face.centroid.every(Number.isFinite)));
   assert.deepEqual(faces, extractUrbanBlockFaces(DISTRICT_ROADS,
     { regionIds: ['downtown', 'neon-mile', 'port-azure'], minArea: 100 }));
+  const useByProgram = Object.freeze({
+    building: 'building', forecourt: 'forecourt', 'vacant-land': 'vacant-land',
+    park: 'park', 'civic-plaza': 'civic', 'service-yard': 'service',
+  });
+  assert.ok(faces.every(face => face.use === useByProgram[face.program]),
+    'each block program maps to a distinct renderer surface-use key');
+  assert.deepEqual([...new Set(faces.map(face => face.use))].sort(),
+    ['building', 'civic', 'forecourt', 'park', 'service', 'vacant-land']);
 
   const downtown = faces.filter(face => face.regionId === 'downtown');
   const civicPattern = /civic-roundabout|city-hall|civic-center/;
   const civicFronts = downtown.filter(face => civicPattern.test(face.boundaryRoadIds.join(' ')));
   const waterfrontFronts = downtown.filter(face => /waterfront|parkway|garden-quarter|civic-park/.test(face.boundaryRoadIds.join(' ')));
-  assert.ok(civicFronts.length > 0 && civicFronts.every(face => ['civic', 'park'].includes(face.use)),
-    'City Hall and civic-roundabout blocks should receive deliberate public use');
-  assert.ok(waterfrontFronts.length > 0 && waterfrontFronts.every(face => face.use === 'park'),
-    'waterfront parkway blocks should become park space');
-  assert.ok(downtown.filter(face => face.area >= 14_000)
-    .every(face => ['park', 'civic'].includes(face.use)), 'oversized Downtown blocks should be public space');
+  assert.ok(civicFronts.some(face => ['civic-plaza', 'park'].includes(face.program)),
+    'the City Hall/civic-roundabout area should have a deliberately programmed public face');
+  assert.ok(waterfrontFronts.some(face => face.program === 'park'),
+    'at least one waterfront edge should become a programmed park');
+  assert.equal(downtown.filter(face => face.program === 'park').length, 3,
+    'park space is reserved for three intentional Downtown faces instead of every face sharing a named road');
+  assert.ok(downtown.some(face => face.program === 'building' && face.plan.buildingAreaTargetM2 > 0),
+    'ordinary Downtown blocks need a usable building coverage target');
 
   const reviewedPoint = legacyToWorld(24, 18);
   const reviewedFace = downtown.find(face => pointInPolygon([reviewedPoint.x, reviewedPoint.z], face.polygon));
@@ -136,11 +179,13 @@ test('authored district faces receive intentional civic, park, forecourt, and se
 
   const neon = faces.filter(face => face.regionId === 'neon-mile');
   assert.ok(neon.some(face => face.use === 'park'), 'Neon Mile marquee and garden edges should make pocket parks');
-  assert.ok(neon.some(face => face.use === 'open'), 'compact market and studio blocks should retain open forecourt use');
-  assert.ok(neon.filter(face => /crescent|theatre-boulevard|music-quarter|oceanfront|marina|garden/.test(face.boundaryRoadIds.join(' ')))
-    .every(face => face.use === 'park'), 'marquee and garden faces should receive pocket-park use');
-  assert.ok(neon.filter(face => face.area >= 15_000).every(face => face.use === 'park'),
-    'oversized Neon Mile blocks should receive public park use');
+  assert.ok(neon.some(face => face.use === 'forecourt'), 'compact market and studio blocks should retain explicit forecourt use');
+  assert.equal(neon.filter(face => face.program === 'park').length, 3,
+    'Neon Mile should reserve a small, intentional share of faces for parks');
+  assert.ok(neon.some(face => face.program === 'building' && face.plan.frontageRhythmM === 20),
+    'the Neon Mile storefront rhythm should be available to ordinary building blocks');
+  assert.ok(neon.filter(face => face.program === 'building').every(face => face.plan.accessRequiredMet),
+    'every building-planned Neon Mile face must expose at least one road-side access target');
 
   const port = faces.filter(face => face.regionId === 'port-azure');
   assert.ok(port.length > 0 && port.every(face => face.use === 'service'),

@@ -62,16 +62,43 @@ test('reports a rotated vehicle hit with the matching component volume', () => {
   assert.deepEqual(blocker.matchedComponentVolumes[0].dimensions, { width: 12, depth: 4, height: 8 });
 });
 
-test('reports a tree blocker using the runtime AABB margin filter', () => {
+test('reports an on-foot tree blocker using the rounded trunk and actor-height filter', () => {
   const trees = [{ id: 'oak-7', species: 'oak', x: 3, z: 0, w: 1, d: 2, h: 8 }];
   const result = probeCollision({
     x: 4, z: 0, mode: 'onFoot', walkable: true, trees, walkingRadius: 0.6,
+    actor: { y: 0, height: 1.8 },
   });
   assert.equal(result.blocked, true);
   assert.deepEqual(result.blockers[0], {
     kind: 'tree', id: 'oak-7', source: 'oak', center: { x: 3, z: 0 },
     dimensions: { width: 1, depth: 2, height: 8 }, rotation: 0, matchedComponentVolumes: [],
   });
+
+  const clearCorner = probeCollision({
+    x: 1, z: 1, mode: 'onFoot', walkable: true,
+    trees: [{ id: 'oak-corner', x: 0, z: 0, w: 1, d: 1, y: 0, h: 8 }],
+    walkingRadius: 0.6, actor: { y: 0, height: 1.8 },
+  });
+  assert.equal(clearCorner.blocked, false,
+    'diagonal trunk corners outside the player radius remain passable');
+});
+
+test('reports car/tree overlap with the same rotated vehicle footprint used at runtime', () => {
+  const tree = { id: 'oak-9', species: 'oak', x: 0, z: 0, w: 1, d: 1, y: 0, h: 8 };
+  const clearCorner = probeCollision({
+    x: 2.4, z: 2.4, mode: 'car', walkable: true, trees: [tree],
+    vehicle: sedan, yaw: Math.PI / 4, actor: { y: 0, height: 2.2 },
+  });
+  const actualContact = probeCollision({
+    x: 0, z: 2.2, mode: 'car', walkable: true, trees: [tree],
+    vehicle: sedan, yaw: Math.PI / 4, actor: { y: 0, height: 2.2 },
+  });
+
+  assert.equal(clearCorner.blocked, false,
+    'the rotated car bounds do not block a tree outside their actual footprint');
+  assert.equal(actualContact.blocked, true,
+    'the same rotated car still blocks when its body reaches the trunk');
+  assert.equal(actualContact.blockers[0].id, 'oak-9');
 });
 
 test('on-foot collision probe honors an airborne actor height at an elevated obstacle', () => {
