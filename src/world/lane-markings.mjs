@@ -38,7 +38,7 @@ export function createUrbanLaneMarkings(roads, {
   };
 
   for (const road of roads) {
-    if (road.bridge || !(road.sidewalk || road.id?.startsWith('local-westbrook-'))) continue;
+    if (road.bridge || !(road.markingPattern || road.sidewalk || road.id?.startsWith('local-westbrook-'))) continue;
     const halfWidth = roadHalfWidth(road);
     if (!Number.isFinite(halfWidth) || halfWidth <= 1) throw new RangeError(`Road ${road.id ?? '(unknown)'} has an invalid half-width`);
     const segments = [];
@@ -62,15 +62,16 @@ export function createUrbanLaneMarkings(roads, {
     };
 
     const start = junctionClearance, end = length - junctionClearance;
-    const arterial = road.roadClass === 'collector' || road.roadClass === 'boulevard';
-    const wide = road.roadClass === 'boulevard' && halfWidth >= 6.5;
+    const pattern = road.markingPattern ?? road.roadClass ?? 'local';
+    const laneCount = Number.isInteger(road.laneCount) && road.laneCount >= 2
+      ? road.laneCount : pattern === 'boulevard' ? 4 : 2;
+    const shoulderWidth = Number.isFinite(road.shoulderWidthM) ? road.shoulderWidthM : 0.25;
+    const solidCenter = ['highway', 'arterial', 'boulevard', 'collector', 'industrial', 'mountain'].includes(pattern);
+    const edgeOffset = Math.max(1, halfWidth - Math.max(shoulderWidth, 0.25));
 
-    if (arterial) {
+    if (solidCenter) {
       addSegment(road, 'yellow', -.12, .12, start, end, pointAt);
       addSegment(road, 'yellow', .12, .12, start, end, pointAt);
-      const edgeOffset = halfWidth - .38;
-      addSegment(road, 'white', -edgeOffset, .11, start, end, pointAt);
-      addSegment(road, 'white', edgeOffset, .11, start, end, pointAt);
     } else {
       const dashLength = 4.2, period = 11.2;
       for (let station = start; station + dashLength <= end; station += period) {
@@ -78,8 +79,14 @@ export function createUrbanLaneMarkings(roads, {
       }
     }
 
-    if (wide) {
-      const dividerOffset = Math.min(3.8, halfWidth * .5);
+    if (!['local', 'street'].includes(pattern)) {
+      addSegment(road, 'white', -edgeOffset, .11, start, end, pointAt);
+      addSegment(road, 'white', edgeOffset, .11, start, end, pointAt);
+    }
+
+    if (laneCount >= 4) {
+      const usableHalfWidth = Math.max(0, halfWidth - shoulderWidth);
+      const dividerOffset = usableHalfWidth * 2 / laneCount;
       const dashLength = 3.4, period = 9.2;
       for (const offset of [-dividerOffset, dividerOffset]) {
         for (let station = start; station + dashLength <= end; station += period) {

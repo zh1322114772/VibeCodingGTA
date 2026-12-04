@@ -64,6 +64,16 @@ test('neighborhood traffic avoids segments outside its district', () => {
   assert.equal(sampleLocalTraffic(car).x, 5);
 });
 
+test('traffic graph carries authored road class, lane count and speed limit', () => {
+  const graph = createLocalTrafficGraph([{
+    id: 'regional-highway', roadClass: 'highway', laneCount: 4, speedLimitKph: 100,
+    points: [[0, 0], [100, 0]],
+  }]);
+  assert.equal(graph.segments[0].roadClass, 'highway');
+  assert.equal(graph.segments[0].laneCount, 4);
+  assert.equal(graph.segments[0].speedLimitKph, 100);
+});
+
 test('one equal-distance approach yields until the winning car clears the junction', () => {
   const graph = createLocalTrafficGraph([
     { id: 'a', points: [[-30, 0], [0, 0]] },

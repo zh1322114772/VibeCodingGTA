@@ -33,7 +33,13 @@ export function createLocalTrafficGraph(roads) {
       const a = node(point(cuts[i - 1])), b = node(point(cuts[i]));
       const length = Math.hypot(b.x - a.x, b.z - a.z);
       if (length < 1e-6) continue;
-      const segment = { a, b, length, roadId: line.road.id };
+      const segment = {
+        a, b, length,
+        roadId: line.road.id,
+        roadClass: line.road.roadClass ?? 'local',
+        speedLimitKph: Number.isFinite(line.road.speedLimitKph) ? line.road.speedLimitKph : 30,
+        laneCount: Number.isInteger(line.road.laneCount) ? line.road.laneCount : 2,
+      };
       segments.push(segment); a.edges.push(segment); b.edges.push(segment);
     }
   }

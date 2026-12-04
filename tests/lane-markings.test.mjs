@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createUrbanLaneMarkings } from '../src/world/lane-markings.mjs';
+import { roadHalfWidth } from '../src/world/road-surface.mjs';
+import { withRoadClass } from '../src/world/road-classes.mjs';
 
 const width = road => road.roadClass === 'boulevard' ? 7.8 : road.roadClass === 'collector' ? 5.5 : 3.8;
 
@@ -39,4 +41,19 @@ test('non-sidewalk roads, bridges, and invalid lane widths are handled explicitl
   assert.deepEqual(createUrbanLaneMarkings(roads, { roadHalfWidth: width }), []);
   assert.throws(() => createUrbanLaneMarkings([], { roadHalfWidth: null }), TypeError);
   assert.throws(() => createUrbanLaneMarkings([{ id: 'bad', sidewalk: true, points: [[0, 0], [100, 0]] }], { roadHalfWidth: () => 0 }), RangeError);
+});
+
+test('explicit road profiles generate class-aware lane and shoulder markings', () => {
+  for (const roadClass of ['highway', 'arterial', 'main-street', 'rural', 'mountain']) {
+    const road = withRoadClass({ id: `profile-${roadClass}`, points: [[0, 0], [180, 0]] }, roadClass);
+    const markings = createUrbanLaneMarkings([road], { roadHalfWidth });
+    assert.ok(markings.some(mark => mark.kind === 'yellow'), `${roadClass} has a centerline`);
+    assert.ok(markings.some(mark => mark.kind === 'white'), `${roadClass} has edge or lane markings`);
+    if (road.laneCount >= 4) {
+      assert.ok(markings.filter(mark => mark.kind === 'white').length > 20, `${roadClass} has lane dividers`);
+    }
+    assert.ok(markings.every(mark => mark.points.flat().every(Number.isFinite)));
+    assert.ok(markings.every(mark => mark.points.flatMap(([, z]) => [Math.abs(z)])
+      .every(distance => distance <= road.pavedWidthM / 2 + 0.01)));
+  }
 });

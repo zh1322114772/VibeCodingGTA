@@ -12,13 +12,13 @@ export function roadSurfaceOffsets(halfWidth, maxSpacing = 3) {
 }
 
 export function roadHalfWidth(edge) {
+  if (Object.hasOwn(edge, 'pavedWidthM')) {
+    if (!Number.isFinite(edge.pavedWidthM) || edge.pavedWidthM <= 0)
+      throw new RangeError('Road paved width must be positive and finite');
+    return edge.pavedWidthM / 2;
+  }
   if (edge.bridge) return 4.8;
-  if (edge.roadClass === 'boulevard') return 7.8;
-  if (edge.roadClass === 'collector') return 5.5;
   if (edge.kind === 'local') return 3.8;
-  if (edge.id?.startsWith('ring-')) return 4.6;
-  if (edge.id?.includes('farm-road') || edge.id?.includes('scenic')) return 3.8;
-  if (edge.id?.includes('truck-route')) return 5.2;
   return 4.2;
 }
 

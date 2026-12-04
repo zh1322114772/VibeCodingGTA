@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 160 — make road hierarchy visible and usable
+
+- **Start SHA:** 44ac4080650e3981ac629b92c0f2bd7b3041abf9 (master).
+- **Requirements:** W03, W06, P01, U02, A05, A13, T01, E01.
+- **Changes:** Assign explicit profiles for highway, arterial, main street, boulevard, industrial, collector, local, rural, mountain, scenic, and causeway centerlines. Apply class widths to road meshes and collision clearance; generate lane/edge markings from class pattern, lane count, and shoulders; distinguish classes in the atlas and local map; carry class speed limits into traffic graph segments and cap traffic speed accordingly. Add two crooked, connected Downtown links with 17 deterministic sidewalk-frontage parcels. Fix rotated storefront planter collision to use the rendered dimensions and rotation.
+- **Validation:** Full npm test and npm run build pass; the production bundle is 1,023.92 kB JS (290.41 kB gzip) with Vite’s existing size advisory. git diff --check passes. Playwright at http://localhost:4177/ reviewed the regional atlas and Neon Mile street at 1920x1080, with 0 errors and 0 warnings. Actual W input held 800 ms moved the player 2.053 m forward. Runtime traffic probes showed local 30 kph, collector 40 kph, boulevard/industrial 50 kph, and arterial 70 kph classes with speed caps applied. All review tabs were closed.
+- **Observation:** The atlas now differentiates the ring route and road classes, but the urban cores still read as loop-heavy and leave large undeveloped areas. The street retains simple building/vehicle forms and broad gaps. These screenshots do not satisfy A05/A13. The W input sample does not meet P06’s measured-speed gate. The update adds class data and painted distinctions but does not create real grade-separated highway junctions or ramps.
+- **Remaining:** Drive the reported barrier routes; compare local minimap arrows/rotated footprints with rendered streets at several positions and cardinal headings; build actual ramps/grade-separated interchanges and terrain-fit roads; survey six eye-level 100 m commercial segments and address gaps; continue city art fidelity work.
+- **Status:** Keep W03/W06/P01/U02/A05/A13 Partial. Keep E01/T01 Partial because this cycle’s review is narrow and does not cover the full acceptance matrix. Quality preset was not recorded. Evidence: artifacts/playtests/cycle160/manifest.json.
 ## Cycle 159 — align maps, parcel collision and road clearance
 
 - **Start SHA:** `b87470123f57f6e800021bb83f99506491144869` (`master`).

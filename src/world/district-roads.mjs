@@ -1,16 +1,26 @@
+import { withRoadClass } from './road-classes.mjs';
+
 // Authored regional centerlines. Each network has its own land-use pattern;
 // these routes feed the atlas, navigation, collision, traffic and parcels.
 const SIDEWALK_REGIONS = new Set(['downtown', 'neon-mile', 'port-azure', 'palm-heights', 'redstone', 'starfish-key', 'west-cape']);
 
-const road = (id, region, points, roadClass = 'local') => Object.freeze({
+const DEFAULT_ROAD_CLASS_BY_REGION = Object.freeze({
+  'golden-valley': 'rural',
+  redstone: 'rural',
+  pinewood: 'rural',
+  'northern-range': 'mountain',
+  'silver-lake': 'scenic',
+  'west-cape': 'scenic',
+});
+
+const road = (id, region, points, roadClass = DEFAULT_ROAD_CLASS_BY_REGION[region] ?? 'local') => withRoadClass({
   id: `local-${region}-${id}`,
   from: region,
   to: region,
   kind: 'local',
-  roadClass,
   sidewalk: SIDEWALK_REGIONS.has(region),
   points: Object.freeze(points.map(point => Object.freeze(point))),
-});
+}, roadClass);
 
 function ellipseRoad(id, region, center, radiusX, radiusZ, options = {}) {
   const { segments = 40, phase = 0, roughness = 0.025, eccentricity = 0.04 } = options;
@@ -93,6 +103,10 @@ function downtownRoads() {
     curvedRoad('civic-park-approach', region, [[930,570],[850,640],[700,760]], 6, 'street'),
     curvedRoad('harbor-market-avenue', region, [[820,1435],[810,1350],[900,1260],[1000,1300]], 6, 'collector'),
     curvedRoad('east-wharf-street', region, [[1450,1270],[1530,1370],[1500,1430]], 5, 'street'),
+    // Angled local cuts fill the lightly developed northeast blocks between
+    // the museum/university streets and the eastern boulevard.
+    curvedRoad('gallery-quarter-link', region, [[1320,680],[1385,650],[1450,690],[1510,770],[1590,850]], 6, 'street'),
+    curvedRoad('east-campus-lane', region, [[1270,850],[1340,900],[1420,920],[1510,900],[1590,930],[1640,1010]], 6, 'street'),
   ];
 }
 

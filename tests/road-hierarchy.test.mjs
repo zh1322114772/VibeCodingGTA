@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ROAD_EDGES } from '../src/world/manifest.mjs';
+import { ROAD_CLASS_PROFILES, withRoadClass } from '../src/world/road-classes.mjs';
+import { roadHalfWidth } from '../src/world/road-surface.mjs';
+
+test('every shared drivable centerline carries a complete authored road profile', () => {
+  assert.ok(ROAD_EDGES.length >= 100);
+  for (const edge of ROAD_EDGES) {
+    const profile = ROAD_CLASS_PROFILES[edge.roadClass];
+    assert.ok(profile, `${edge.id} has a known road class`);
+    assert.equal(edge.pavedWidthM, profile.pavedWidthM, `${edge.id} has its class width`);
+    assert.equal(edge.laneCount, profile.laneCount, `${edge.id} has its lane count`);
+    assert.equal(edge.speedLimitKph, profile.speedLimitKph, `${edge.id} has its speed limit`);
+    assert.equal(edge.shoulderWidthM, profile.shoulderWidthM, `${edge.id} has shoulder data`);
+    assert.equal(edge.markingPattern, profile.markingPattern, `${edge.id} has marking data`);
+    assert.ok(edge.pavedWidthM >= edge.laneCount * 3.2, `${edge.id} can fit its lanes`);
+    assert.ok(edge.shoulderWidthM * 2 <= edge.pavedWidthM, `${edge.id} shoulder fits paved width`);
+    assert.equal(roadHalfWidth(edge), edge.pavedWidthM / 2, `${edge.id} renderer uses its profile width`);
+  }
+});
+
+test('authored roads represent the regional hierarchy and land-use network', () => {
+  const classes = new Set(ROAD_EDGES.map(edge => edge.roadClass));
+  for (const roadClass of [
+    'highway', 'arterial', 'main-street', 'industrial', 'collector', 'street', 'local',
+    'rural', 'mountain', 'scenic', 'causeway',
+  ]) assert.ok(classes.has(roadClass), `road hierarchy includes ${roadClass}`);
+
+  const highway = ROAD_EDGES.find(edge => edge.roadClass === 'highway');
+  const local = ROAD_EDGES.find(edge => edge.roadClass === 'local');
+  assert.ok(highway.pavedWidthM > local.pavedWidthM);
+  assert.ok(highway.speedLimitKph > local.speedLimitKph);
+  assert.ok(highway.laneCount > local.laneCount);
+});
+
+test('road classification is attached explicitly and unknown profiles fail', () => {
+  const authored = withRoadClass({ id: 'ring-looking-name', points: [[0, 0], [10, 0]] }, 'local');
+  assert.equal(authored.roadClass, 'local');
+  assert.equal(authored.pavedWidthM, ROAD_CLASS_PROFILES.local.pavedWidthM);
+  assert.throws(() => withRoadClass({ id: 'new-road' }, 'unclassified'), RangeError);
+});

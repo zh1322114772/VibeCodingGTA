@@ -61,6 +61,17 @@ test('rotated commercial parcels keep their storefront sidewalk and camera clear
   assert.equal(resolveCameraObstruction(anchor, desired, () => 0, [building]).fraction, 1);
 });
 
+test('rotated storefront planter blocks only its visible footprint', () => {
+  const planter = { id: 'parcel-v2-example-planter-left', kit: 'commercial-planter',
+    x: 0, z: 0, width: 10, depth: 2, rotation: Math.PI / 4,
+    // regionalPlanterBounds also carries these conservative broadphase bounds
+    w: Math.SQRT2 * 6, d: Math.SQRT2 * 6, h: 0.8, y: 0 };
+
+  assert.equal(blocksWalking(planter, 0, 0, 0.1), true);
+  // This point is in the old axis-aligned bounds but outside the rendered OBB.
+  assert.equal(blocksWalking(planter, 3.5, 3.5, 0.1), false);
+});
+
 test('vehicle collision follows the raw rotated parcel footprint', () => {
   const angle = Math.PI / 4;
   const building = { id: 'parcel-v2-rotated-test', x: 100, z: -40,

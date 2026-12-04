@@ -1,0 +1,61 @@
+{
+  "cycle": 160,
+  "dateLocal": "2026-12-03",
+  "baseCommit": "44ac4080650e3981ac629b92c0f2bd7b3041abf9",
+  "route": "http://localhost:4177/",
+  "viewport": "1920x1080",
+  "qualityPreset": "not recorded",
+  "state": {
+    "scene": "Neon Mile, on foot; clear night, 23 C",
+    "playerBeforeInput": {
+      "x": 871.115,
+      "z": -752.47305164227,
+      "yaw": 0
+    },
+    "playerAfterInput": {
+      "x": 871.115,
+      "z": -750.4204210838808,
+      "yaw": 0
+    },
+    "input": "W held for 800 ms; player moved 2.053 m forward",
+    "trafficProfilesObserved": [
+      "local 30 kph",
+      "collector 40 kph",
+      "boulevard 50 kph",
+      "industrial 50 kph",
+      "arterial 70 kph"
+    ],
+    "trafficSpeedsCappedByRoadClass": true,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "evidence": [
+    {
+      "file": "regional-atlas.jpg",
+      "sha256": "edd059689a01e284c3b2b71ac1a4cb2265d15e1acbf4dd25256120bbfad6ca03"
+    },
+    {
+      "file": "neon-mile-street.jpg",
+      "sha256": "a525f0f941c5beb256867a2549d93ea74083808dc02aa4a4dd2bd0b4eaa6d36d"
+    }
+  ],
+  "changesReviewed": [
+    "Explicit road-class profiles now carry paved width, lane count, speed limit, shoulder width, and marking pattern through shared road edges.",
+    "Road ribbons, corridor clearance, lane markings, atlas, local map, and road-graph traffic consume road-class data.",
+    "Two crooked Downtown links add 17 deterministic sidewalk-frontage parcels.",
+    "Rotated storefront planter collision follows the visible footprint rather than its expanded axis-aligned bounds."
+  ],
+  "validation": {
+    "npmTest": "pass; full package script includes road-hierarchy.test.mjs",
+    "productionBuild": "pass; 1,023.92 kB JS / 290.41 kB gzip; existing Vite chunk-size advisory remains",
+    "diffCheck": "pass with core.whitespace=cr-at-eol",
+    "visualReview": "1920x1080 atlas and Neon Mile street inspected; loop-heavy regional cores, vacant terrain and simple building/vehicle forms remain. These images do not pass A05/A13.",
+    "browserCleanup": "review browser closed; no tabs remain open"
+  },
+  "knownGaps": [
+    "W03 remains partial: road classes are explicit and visible, but real ramps and grade-separated interchanges, terrain grades, and a route survey remain.",
+    "Live minimap cardinal-heading, reported barrier traversal, and rotated building alignment need a multi-location route check.",
+    "The actual input sample is not a P06 speed pass; at 800 ms the player covered 2.053 m.",
+    "The six-view, 100 m2 urban infill survey and higher-fidelity city art remain incomplete."
+  ]
+}

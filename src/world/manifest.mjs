@@ -1,6 +1,7 @@
 import { WORLD_GRID } from './grid.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 import { DISTRICT_ROADS } from './district-roads.mjs';
+import { withRoadClass } from './road-classes.mjs';
 
 export const WORLD_MANIFEST = Object.freeze({
   id: 'neon-coast-expanded',
@@ -60,6 +61,33 @@ const ARTERIAL_ROADS = Object.freeze([
   Object.freeze({ id: 'westbrook-downtown-arterial', from: 'westbrook', to: 'downtown', points: [[-1600, 1000], [-900, 1080], [-250, 1170], [400, 1250], [1000, 1300]] }),
   Object.freeze({ id: 'golden-valley-silver-lake-farm-road', from: 'golden-valley', to: 'silver-lake', points: [[-3000, -400], [-2720, -920], [-2450, -1450], [-2200, -2050]] }),
 ]);
+
+// Classification is authored per route. It does not depend on naming patterns.
+const ARTERIAL_ROAD_CLASSES = Object.freeze({
+  'ring-westbrook-golden-valley': 'highway',
+  'ring-golden-valley-redstone': 'highway',
+  'ring-redstone-silver-lake': 'highway',
+  'ring-silver-lake-range': 'highway',
+  'range-pinewood-scenic': 'mountain',
+  'pinewood-airfield': 'rural',
+  'airfield-palm-heights': 'arterial',
+  'palm-heights-downtown': 'arterial',
+  'downtown-neon-mile': 'main-street',
+  'neon-mile-ocean-drive': 'scenic',
+  'ocean-drive-starfish-causeway': 'causeway',
+  'ocean-drive-port-coast-road': 'scenic',
+  'port-azure-west-cape': 'arterial',
+  'west-cape-westbrook': 'arterial',
+  'downtown-port-truck-route': 'industrial',
+  'westbrook-downtown-arterial': 'arterial',
+  'golden-valley-silver-lake-farm-road': 'rural',
+});
+
+const PROFILED_ARTERIAL_ROADS = Object.freeze(ARTERIAL_ROADS.map(edge => {
+  const roadClass = ARTERIAL_ROAD_CLASSES[edge.id];
+  if (!roadClass) throw new Error(`Missing authored road class for ${edge.id}`);
+  return withRoadClass(edge, roadClass);
+}));
 
 const STARFISH = Object.freeze({ x: 4000, z: 3800, radiusX: 760, radiusZ: 620 });
 const SILVER_LAKE = Object.freeze({ x: -1400, z: -2000, radiusX: 650, radiusZ: 430 });
@@ -126,7 +154,7 @@ function roadLineIsLand(points) {
 }
 
 export const ROAD_EDGES = Object.freeze([
-  ...ARTERIAL_ROADS,
+  ...PROFILED_ARTERIAL_ROADS,
   ...WESTBROOK_STREETS,
   ...DISTRICT_ROADS.filter(edge => roadLineIsLand(edge.points)),
 ]);

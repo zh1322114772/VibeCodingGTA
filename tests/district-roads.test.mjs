@@ -115,6 +115,27 @@ test('the central city has a connected mixed-grain street plan and distinct urba
     'the metropolitan core needs dense frontage across its distinct districts');
 });
 
+test('Downtown northeast infill connects to the shared street graph and adds clear frontage', () => {
+  const ids = ['gallery-quarter-link', 'east-campus-lane'];
+  const additions = ids.map(name => ROAD_EDGES.find(edge => edge.id === `local-downtown-${name}`));
+  assert.ok(additions.every(Boolean), 'both angled Downtown links should be in ROAD_EDGES');
+  assert.ok(additions.every(edge => edge.roadClass === 'street' && edge.sidewalk));
+
+  for (const edge of additions) {
+    for (const endpoint of [edge.points[0], edge.points.at(-1)]) {
+      assert.ok(Math.min(...ROAD_EDGES.filter(other => other.id !== edge.id)
+        .map(other => distanceToRoad(endpoint, other.points))) < 0.1,
+      `${edge.id} should connect at both ends to an existing shared centerline`);
+    }
+    const frontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
+    assert.ok(frontage.length >= 8, `${edge.id} should add usable frontage parcels`);
+    assert.ok(frontage.every(parcel => !parcelIntersectsRoads(parcel)), `${edge.id} frontage should clear all road corridors`);
+  }
+
+  assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === 'downtown').length >= 340,
+    'Downtown should retain its minimum parcel coverage after the infill');
+});
+
 test('Neon Mile forms irregular blocks between its marquee curves', () => {
   const names = [
     'lantern-row', 'studio-cinema-link', 'theatre-market-link', 'arcade-cut-through',
@@ -219,10 +240,10 @@ test('Neon Mile has compact, tightly packed storefront frontages without overlap
 
 test('road corridor clearance uses each road class width', () => {
   const roads = [
-    { id: 'wide-boulevard', roadClass: 'boulevard', points: [[0, 0], [0, 20]] },
+    { id: 'wide-boulevard', roadClass: 'boulevard', pavedWidthM: 14.4, points: [[0, 0], [0, 20]] },
     { id: 'narrow-local', kind: 'local', points: [[20, 0], [20, 20]] },
   ];
-  assert.equal(isRoadCorridorClear(roads, 8, 10, .5), false);
+  assert.equal(isRoadCorridorClear(roads, 7.5, 10, .5), false);
   assert.equal(isRoadCorridorClear(roads, 17, 10, .5), false);
   assert.equal(isRoadCorridorClear(roads, 15.6, 10, .5), true);
   assert.throws(() => isRoadCorridorClear(roads, 0, 0, -1), RangeError);
@@ -241,7 +262,7 @@ test('parcel footprint overlap follows rotated rectangles instead of conservativ
 
 test('rotated parcel corners clear curved and crossing road corridors', () => {
   const parcel = { center: [0, 0], width: 12, depth: 4, rotation: Math.PI / 4 };
-  const curvedApproach = { roadClass: 'boulevard', points: [[8.5, 5.5], [11, 5.5], [12, 7]] };
+  const curvedApproach = { roadClass: 'boulevard', pavedWidthM: 14.4, points: [[8.5, 4.5], [11, 4.5], [12, 6]] };
   const crossing = { kind: 'local', points: [[-20, -20], [20, 20]] };
   const safeOffset = { kind: 'local', points: [[0, 12], [0, 20]] };
 

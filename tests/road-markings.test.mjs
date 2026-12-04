@@ -15,14 +15,15 @@ test('junction clearance detects same-grade roads and ignores bridges and the ro
   assert.equal(createJunctionClearance([east])(east, 0, 0), false);
 });
 
-test('regional road ribbons use lane-scale widths by road class', () => {
-  assert.equal(roadHalfWidth({ id: 'local-street', kind: 'local' }), 3.8);
-  assert.equal(roadHalfWidth({ id: 'ring-golden-valley-redstone' }), 4.6);
-  assert.equal(roadHalfWidth({ id: 'golden-valley-silver-lake-farm-road' }), 3.8);
-  assert.equal(roadHalfWidth({ id: 'downtown-port-truck-route' }), 5.2);
-  assert.equal(roadHalfWidth({ id: 'ocean-drive-starfish-causeway', bridge: true }), 4.8);
-  assert.ok(roadHalfWidth({ id: 'local-street', kind: 'local' }) * 2 >= 7.4);
-  assert.ok(roadHalfWidth({ id: 'ring-golden-valley-redstone' }) < 7.5);
+test('regional road ribbons use explicit widths, with non-authored compatibility defaults', () => {
+  assert.equal(roadHalfWidth({ roadClass: 'local', pavedWidthM: 7.6 }), 3.8);
+  assert.equal(roadHalfWidth({ roadClass: 'highway', pavedWidthM: 13.6 }), 6.8);
+  assert.equal(roadHalfWidth({ roadClass: 'rural', pavedWidthM: 8.4 }), 4.2);
+  assert.equal(roadHalfWidth({ roadClass: 'industrial', pavedWidthM: 10.4 }), 5.2);
+  assert.equal(roadHalfWidth({ id: 'anonymous', bridge: true }), 4.8);
+  assert.equal(roadHalfWidth({ id: 'anonymous', kind: 'local' }), 3.8);
+  assert.equal(roadHalfWidth({ id: 'ring-unknown' }), 4.2, 'road names do not decide ribbon width');
+  assert.throws(() => roadHalfWidth({ roadClass: 'highway', pavedWidthM: 0 }), RangeError);
   assert.ok(ROAD_SURFACE_LIFT < 0.05, 'paved road should follow terrain closely');
   assert.ok(ROAD_MARKING_LIFT > ROAD_SURFACE_LIFT && ROAD_MARKING_LIFT - ROAD_SURFACE_LIFT < 0.03);
   assert.ok(BRIDGE_MARKING_LIFT < 0.03, `lane markings should sit close to the ${BRIDGE_DECK_OFFSET} m bridge deck`);

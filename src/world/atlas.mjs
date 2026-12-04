@@ -6,6 +6,21 @@ const colorForRegion = biome => ({
   desert: '#ab8d62', mountain: '#777a72', forest: '#55785a', lake: '#5f8d90',
 }[biome] || '#71846e');
 
+const ROAD_CLASS_STYLES = Object.freeze({
+  highway: Object.freeze({ color: '#252b28', width: 6.4 }),
+  arterial: Object.freeze({ color: '#343c38', width: 5.5 }),
+  'main-street': Object.freeze({ color: '#424a45', width: 5.1 }),
+  boulevard: Object.freeze({ color: '#424a45', width: 5.1 }),
+  industrial: Object.freeze({ color: '#625b4b', width: 4.2 }),
+  collector: Object.freeze({ color: '#555e57', width: 3.8 }),
+  street: Object.freeze({ color: '#69736b', width: 2.8 }),
+  local: Object.freeze({ color: '#69736b', width: 2.8 }),
+  rural: Object.freeze({ color: '#9b8e70', width: 2.7 }),
+  mountain: Object.freeze({ color: '#878b83', width: 2.7 }),
+  scenic: Object.freeze({ color: '#b09a72', width: 2.9 }),
+  causeway: Object.freeze({ color: '#c8b084', width: 3.4 }),
+});
+
 export function drawRegionalAtlas(ctx, {
   width, height, envelope, regions, roads, terrainImage, localToWorld,
   buildingBounds, scenicSpots, destinations, player, car, plane, boat, mission, destinationRoute, destinationName,
@@ -60,8 +75,9 @@ export function drawRegionalAtlas(ctx, {
     });
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = edge.bridge ? '#d1bd91' : '#444d49';
-    ctx.lineWidth = edge.bridge ? 5 : 3.2;
+    const style = ROAD_CLASS_STYLES[edge.roadClass];
+    ctx.strokeStyle = edge.bridge ? '#d1bd91' : style?.color ?? '#444d49';
+    ctx.lineWidth = edge.bridge ? 5 : style?.width ?? 3.2;
     ctx.stroke();
     if (edge.bridge) {
       ctx.strokeStyle = '#f0dfb7';
