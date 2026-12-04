@@ -72,6 +72,29 @@ test('each core kit exposes four distinct stable silhouettes', () => {
   assert.equal(urbanBuildingVariantForParcel({ id, kit: 'industrial' }), 0);
 });
 
+test('urban parcels distribute across profiles with meaningful occupied-mass variation', () => {
+  const hubs = ['downtown', 'neon-mile', 'port-azure'];
+  for (const hub of hubs) for (const kit of CITY_KITS) {
+    const counts = [0, 0, 0, 0];
+    for (let index = 0; index < 400; index += 1) {
+      const parcel = { id: `parcel-v2-${hub}-massing-sample-${index}`, kit };
+      const variant = urbanBuildingVariantForParcel(parcel);
+      counts[variant] += 1;
+      assert.equal(urbanBuildingVariantForParcel({ id: parcel.id, kit }), variant);
+    }
+    assert.ok(counts.every(count => count >= 60 && count <= 140),
+      `${hub} ${kit} should use every silhouette across a 400-parcel sample: ${counts}`);
+
+    // Compare the integrated visible shell area (normalized by parcel area and
+    // height), not just the existence of different profile arrays.
+    const occupiedMass = [0, 1, 2, 3].map(variant =>
+      urbanBuildingProfile(kit, variant).reduce((total, section) =>
+        total + (section.end - section.start) * section.width * section.depth, 0));
+    assert.ok(Math.max(...occupiedMass) - Math.min(...occupiedMass) >= .12,
+      `${kit} variants should produce a visible massing range: ${occupiedMass}`);
+  }
+});
+
 test('every profile variant has valid monotone tiers, shell bounds, UVs and normals', () => {
   for (const kit of CITY_KITS) for (let variant = 0; variant < 4; variant += 1) {
     const profile = urbanBuildingProfile(kit, variant);

@@ -89,7 +89,9 @@ function downtownRoads() {
     curvedRoad('garden-quarter-road', region, [[720,1080],[590,1040],[500,1120],[510,1270],[620,1380],[820,1435]], 6, 'collector'),
     curvedRoad('civic-square-link', region, [[830,940],[700,900],[560,820],[480,700],[540,590],[690,540],[850,640]], 6, 'collector'),
     curvedRoad('theatre-row', region, [[950,830],[1100,930],[1210,1090],[1210,1250],[1160,1370]], 6, 'street'),
-    curvedRoad('east-boulevard', region, [[1270,850],[1450,790],[1590,850],[1640,1010],[1580,1170],[1450,1270],[1330,1460],[1500,1430]], 7, 'boulevard'),
+    // This east-side spine carries the downtown-to-Neon Mile approach; its
+    // Gallery Quarter branch steps down to a two-lane collector below.
+    curvedRoad('east-boulevard', region, [[1270,850],[1450,790],[1590,850],[1640,1010],[1580,1170],[1450,1270],[1330,1460],[1500,1430]], 7, 'arterial'),
     curvedRoad('old-market-lane', region, [[500,1120],[620,1130],[720,1080],[810,1080],[890,1220]], 6, 'street'),
     curvedRoad('museum-steps', region, [[930,570],[1080,550],[1190,610],[1180,690]], 5, 'street'),
     curvedRoad('civic-center-drive', region, [[1000,1300],[1080,1190],[1110,1080],[1100,930]], 6, 'collector'),
@@ -106,7 +108,7 @@ function downtownRoads() {
     curvedRoad('east-wharf-street', region, [[1450,1270],[1530,1370],[1500,1430]], 5, 'street'),
     // Angled local cuts fill the lightly developed northeast blocks between
     // the museum/university streets and the eastern boulevard.
-    curvedRoad('gallery-quarter-link', region, [[1320,680],[1385,650],[1450,690],[1510,770],[1590,850]], 6, 'street'),
+    curvedRoad('gallery-quarter-link', region, [[1320,680],[1385,650],[1450,690],[1510,770],[1590,850]], 6, 'collector'),
     curvedRoad('east-campus-lane', region, [[1270,850],[1340,900],[1420,920],[1510,900],[1590,930],[1640,1010]], 6, 'street'),
   ];
 }

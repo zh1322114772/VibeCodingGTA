@@ -1,0 +1,83 @@
+{
+  "cycle": 166,
+  "startSha": "8281e2fb3d3901c643d143f5896220139ca2977b",
+  "purpose": "Increase deterministic urban shell and residential frontage variation, refine a Downtown arterial-to-collector transition, and review the current world across four regions.",
+  "url": "http://127.0.0.1:4177/",
+  "captureSettings": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "qualityPreset": "High",
+    "gameTime": "14:00",
+    "weather": "Sunny",
+    "worldSeed": 1313034049
+  },
+  "captures": [
+    {
+      "file": "downtown-day-high.png",
+      "sha256": "85fec7f8e07f3adef572c3cc2cf162b1d5586e843bcd38e1815fa2606b72ac41",
+      "site": "Downtown core",
+      "positionXZ": [0, 0],
+      "cameraYaw": 0,
+      "observation": "Broad pavement and green gaps remain in the foreground; this site does not meet the detailed infill target."
+    },
+    {
+      "file": "neon-mile-day-high.png",
+      "sha256": "6c5686ffac570e0b362163531dc257c8a2970da11df56d05d53141ecf3e25d1f",
+      "site": "Neon Mile",
+      "positionXZ": [1000, -700],
+      "cameraYaw": 0,
+      "observation": "The street still has broad pavement/setback space and lacks the visual density and architectural richness required by the six-view infill gate."
+    },
+    {
+      "file": "westbrook-day-high.png",
+      "sha256": "3e28fc1db81d8382bc33059bd28eac903867cec3a575999950c09589d54aaff6",
+      "site": "Westbrook Suburbs",
+      "positionXZ": [-2412.9, 280],
+      "cameraYaw": 3.141592653589793,
+      "observation": "Building shells remain simple and low detail, with blank pavement and setback areas."
+    },
+    {
+      "file": "golden-valley-day-high.png",
+      "sha256": "ea5d8ec6c6648107b116317e4a2ba37858564bc8221497087760cce5ffb66f2c",
+      "site": "Golden Valley rural edge",
+      "positionXZ": [-4000, 1700],
+      "cameraYaw": 0,
+      "observation": "Fields and roadside buildings read as sparse and simple; road and land boundaries still look angular."
+    },
+    {
+      "file": "westbrook-house-frontage-day-high.png",
+      "sha256": "c2524d76479da7d5ba87addeea646f0d1da4198579b3fce34d070611c8c31222",
+      "site": "Westbrook detached-house frontage diagnostic",
+      "positionXZ": [-2422, 256],
+      "cameraYaw": 1.62,
+      "diagnosticOnly": true,
+      "observation": "A title/continue overlay is visible, so this image is excluded from visual scoring. A pole visually overlaps the player and needs a focused placement/collision check."
+    }
+  ],
+  "runtime": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "browserTabs": "All review tabs were closed; no tabs remain open."
+  },
+  "validation": {
+    "npmTest": "passed",
+    "npmRunBuild": "passed; JavaScript bundle 1,040.00 kB (295.98 kB gzip); Vite reports its existing >500 kB advisory",
+    "nodeCheckMain": "passed",
+    "diffCheck": "passed with core.whitespace=cr-at-eol"
+  },
+  "changes": [
+    "Strengthen deterministic stepped-shell differences across office towers, Art Deco, mid-rise commercial, and apartment kits; sample profile distribution and occupied-mass spread across 400 IDs per kit and hub.",
+    "Add deterministic grouped flower beds and broken residential frontage hedges around detached-house entry paths, with tests for walk clearance and varied planting.",
+    "Classify the Downtown east-side spine as an arterial and its Gallery Quarter branch as a collector; keep shared graph joins, frontage parcels, and route tests.",
+    "Remove an unintegrated vacant-lot planting branch rather than treating it as live generated content."
+  ],
+  "limitations": [
+    "The four regional views show sparse, low-detail areas and do not meet the requested GTA-like city quality. A05 and A13 remain Partial.",
+    "The frontage diagnostic has a visible title overlay and is not valid appearance-gate evidence; the pole/player overlap is only a visual suspicion, not a reproduced collision bug.",
+    "No reported invisible barrier, car blocker, minimap arrow error, or city-wide building/map offset was reproduced in this cycle; P01, V02, and U02 remain Partial.",
+    "Road hierarchy changes cover one Downtown arterial and one collector branch. The full regional highway, main-street, rural, mountain, and terrain-fit review remains open under W03.",
+    "No live six-view 100 m Downtown/Neon Mile gap survey, city-wide road-to-ground survey, or full-region gallery was completed."
+  ]
+}

@@ -120,7 +120,9 @@ test('Downtown northeast infill connects to the shared street graph and adds cle
   const ids = ['gallery-quarter-link', 'east-campus-lane'];
   const additions = ids.map(name => ROAD_EDGES.find(edge => edge.id === `local-downtown-${name}`));
   assert.ok(additions.every(Boolean), 'both angled Downtown links should be in ROAD_EDGES');
-  assert.ok(additions.every(edge => edge.roadClass === 'street' && edge.sidewalk));
+  assert.equal(additions[0].roadClass, 'collector', 'Gallery Quarter should collect campus traffic onto the east boulevard');
+  assert.equal(additions[1].roadClass, 'street');
+  assert.ok(additions.every(edge => edge.sidewalk));
 
   for (const edge of additions) {
     for (const endpoint of [edge.points[0], edge.points.at(-1)]) {
@@ -135,6 +137,42 @@ test('Downtown northeast infill connects to the shared street graph and adds cle
 
   assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === 'downtown').length >= 340,
     'Downtown should retain its minimum parcel coverage after the infill');
+});
+
+test('Downtown east arterial and Gallery Quarter collector form a connected hierarchy', () => {
+  const arterial = ROAD_EDGES.find(edge => edge.id === 'local-downtown-east-boulevard');
+  const collector = ROAD_EDGES.find(edge => edge.id === 'local-downtown-gallery-quarter-link');
+  assert.ok(arterial && collector, 'the named downtown hierarchy should stay in the shared road graph');
+  assert.equal(arterial.roadClass, 'arterial');
+  assert.equal(arterial.laneCount, 4);
+  assert.equal(arterial.speedLimitKph, 70);
+  assert.equal(arterial.pavedWidthM, 14.4);
+  assert.equal(collector.roadClass, 'collector');
+  assert.equal(collector.laneCount, 2);
+  assert.equal(collector.speedLimitKph, 40);
+  assert.equal(collector.pavedWidthM, 11);
+  assert.equal(arterial.sidewalk, true);
+  assert.equal(collector.sidewalk, true);
+
+  for (const edge of [arterial, collector]) {
+    for (const endpoint of [edge.points[0], edge.points.at(-1)]) {
+      assert.ok(Math.min(...ROAD_EDGES.filter(other => other.id !== edge.id)
+        .map(other => distanceToRoad(endpoint, other.points))) < 0.1,
+      `${edge.id} endpoints should join existing district centerlines`);
+    }
+    const frontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
+    assert.ok(frontage.length > 0, `${edge.id} should retain road-front parcels`);
+    assert.ok(frontage.every(parcel => !parcelIntersectsRoads(parcel)),
+      `${edge.id} parcels must clear the arterial/collector paved width`);
+  }
+
+  const route = planRegionalRoute(
+    { x: 1510, z: 820 },
+    { center: pointAlong(collector.points, 0.5), regionId: 'downtown' },
+  );
+  assert.ok(route, 'the east arterial should reach its collector frontage');
+  assert.ok(route.edgeIds.includes(arterial.id), 'the route should use the named east arterial');
+  assert.ok(route.edgeIds.includes(collector.id), 'the route should continue onto the named collector');
 });
 
 test('Neon Mile forms irregular blocks between its marquee curves', () => {

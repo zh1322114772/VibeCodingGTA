@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 166 — four-region city review
+
+- **Setup:** Seed `1313034049`; 1920×1080, High quality, sunny at 14:00. Four isolated Playwright pages reviewed Downtown `(0, 0)`, Neon Mile `(1000, -700)`, Westbrook `(-2412.9, 280)`, and Golden Valley `(-4000, 1700)`. One additional Westbrook house-frontage diagnostic was captured at `(-2422, 256)`.
+- **Result:** The four-region review still shows broad asphalt or setback space and simple buildings in Downtown and Neon Mile, low-detail shells in Westbrook, and sparse, angular roadside development in Golden Valley. This fails the intended realism target and does not satisfy the six-view infill or full-region gallery gates. The fifth capture retains a title/continue overlay and is excluded from appearance scoring; a pole appears to overlap the player and needs a separate collision/placement investigation.
+- **Runtime:** Console errors/warnings 0/0. All review tabs were closed; none remain open.
+- **Validation:** Full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. The production JS bundle is 1,040.00 kB / 295.98 kB gzip with Vite's existing >500 kB advisory.
+- **Limits:** The views do not reproduce the reported minimap arrow, invisible barriers, car blockers, or building/map offsets. No road-to-ground survey, six-view Downtown/Neon Mile gap survey, or complete regional visual gallery was performed. A05/A13 and P01/V02/U02/W03/W06 remain Partial.
+- **Evidence:** `artifacts/playtests/cycle166/manifest.json` and the five screenshots listed there.
+
 ## Cycle 165 — map and street geometry at Westbrook
 
 - **Setup:** Seed `1313034049`; 1920×1080 viewport, High quality, sunny at 14:00, pixel ratio 1.25 with shadows. Continued in Westbrook Suburbs around local position `(-2415.645, 280)` and captured the regional atlas and street/local-map view.

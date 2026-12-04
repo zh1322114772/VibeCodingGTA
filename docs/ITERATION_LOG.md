@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 166 — 2026-12-04 — strengthen urban shell and residential frontage variation
+
+- **Start SHA:** `8281e2fb3d3901c643d143f5896220139ca2977b` (`master`).
+- **Requirements:** W03, A05, A13, T01, E01, E02.
+- **Findings:** Four regional views still show broad pavement or setback gaps, simple building shells, and sparse rural roadside development. A fifth Westbrook frontage diagnostic shows a pole visually overlapping the player, but its title overlay makes it unsuitable for appearance scoring. A vacant-lot planting helper was not connected to generated parcels or rendering.
+- **Changes:** Increase occupied-mass and tier-profile differences across the four core urban kits, with deterministic sample coverage tests. Add varied entry beds and interrupted hedges for rendered detached-house frontages, preserving the central walk. Promote Downtown's east-side spine to an arterial and its Gallery Quarter branch to a collector while retaining the shared road graph. Remove the disconnected vacant-lot helper rather than counting it as live city content.
+- **Validation:** Full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Build output is 1,040.00 kB JS / 295.98 kB gzip; Vite's >500 kB advisory remains. Runtime console errors/warnings were 0/0.
+- **Playtest:** Four isolated High-quality 1920×1080 sunny 14:00 views at Downtown, Neon Mile, Westbrook, and Golden Valley. A fifth Westbrook frontage diagnostic was excluded from visual scoring because the title/continue panel remains visible. All Playwright tabs were closed.
+- **Observation/limits:** Downtown and Neon Mile still show large pavement/setback gaps; Westbrook still has simple, low-detail shells; Golden Valley remains sparse and angular. This is not the requested realistic high-quality city. The reported map-arrow, barrier, building/map-offset, and road-overlap defects were not reproduced. The full road hierarchy/terrain-fit review and six-view infill survey remain open; do not advance W03, P01, V02, U02, W06, A05, or A13 from Partial.
+- **Evidence:** `artifacts/playtests/cycle166/manifest.json` and its five listed screenshots.
+- **Status:** No requirement status changes. Trace remains 7 Pass / 45 Partial / 10 Not run / 1 Fail (47% weighted requirement traceability).
+
 ## Cycle 165 — 2026-12-04 — align map footprints and collision with rendered world geometry
 
 - **Start SHA:** `74a3e78160292df5d2a3fccb6b3a2e0448ef8f41` (`master`); this checkpoint is uncommitted.

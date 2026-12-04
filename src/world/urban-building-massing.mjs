@@ -1,32 +1,34 @@
 const band = (start, end, width, depth) => Object.freeze({ start, end, width, depth });
 const variants = profiles => Object.freeze(profiles.map(profile => Object.freeze(profile)));
 
-// Width and depth are parcel-relative, so every silhouette stays inside its
-// normalized footprint. Variant zero preserves the original massing.
+// Width and depth are parcel-relative, so every centered silhouette stays
+// inside its normalized footprint and keeps facade details on the same walls.
 const PROFILES = Object.freeze({
   'office-tower': variants([
-    [band(0,.14,1,1), band(.14,.72,.84,.86), band(.72,.91,.69,.72), band(.91,1,.6,.64)],
-    [band(0,.22,1,1), band(.22,.64,.78,.9), band(.64,.83,.74,.66), band(.83,.94,.58,.6), band(.94,1,.46,.52)],
-    [band(0,.12,1,1), band(.12,.54,.88,.78), band(.54,.76,.68,.72), band(.76,.9,.62,.56), band(.9,1,.48,.42)],
-    [band(0,.18,1,1), band(.18,.76,.82,.82), band(.76,.86,.62,.7), band(.86,1,.5,.5)],
+    // Four distinct tower types: slender crown, deep slab, broad thin slab,
+    // and a late-setback shaft. Strong axis differences read at skyline scale.
+    [band(0,.12,1,1), band(.12,.64,.86,.72), band(.64,.84,.72,.58), band(.84,.94,.58,.5), band(.94,1,.44,.42)],
+    [band(0,.2,1,1), band(.2,.68,.72,.94), band(.68,.86,.62,.82), band(.86,.95,.54,.66), band(.95,1,.4,.52)],
+    [band(0,.1,1,1), band(.1,.48,.94,.58), band(.48,.72,.82,.5), band(.72,.9,.7,.44), band(.9,1,.56,.38)],
+    [band(0,.22,1,1), band(.22,.78,.76,.78), band(.78,.9,.64,.63), band(.9,1,.46,.46)],
   ]),
   'art-deco': variants([
-    [band(0,.1,1,1), band(.1,.5,.88,.9), band(.5,.74,.73,.76), band(.74,.91,.58,.62), band(.91,1,.48,.53)],
-    [band(0,.16,1,1), band(.16,.62,.82,.86), band(.62,.82,.68,.72), band(.82,.94,.51,.58), band(.94,1,.36,.42)],
-    [band(0,.08,1,1), band(.08,.42,.9,.84), band(.42,.68,.74,.68), band(.68,.88,.58,.52), band(.88,1,.4,.36)],
-    [band(0,.12,1,1), band(.12,.56,.86,.92), band(.56,.72,.7,.78), band(.72,.9,.56,.64), band(.9,1,.42,.48)],
+    [band(0,.12,1,1), band(.12,.52,.9,.82), band(.52,.74,.72,.68), band(.74,.9,.54,.5), band(.9,1,.36,.34)],
+    [band(0,.2,1,1), band(.2,.62,.82,.94), band(.62,.82,.66,.78), band(.82,.94,.46,.62), band(.94,1,.3,.42)],
+    [band(0,.08,1,1), band(.08,.38,.94,.68), band(.38,.68,.78,.56), band(.68,.88,.6,.44), band(.88,1,.4,.32)],
+    [band(0,.16,1,1), band(.16,.56,.86,.96), band(.56,.74,.68,.8), band(.74,.9,.52,.62), band(.9,1,.34,.44)],
   ]),
   'midrise-commercial': variants([
-    [band(0,.2,1,1), band(.2,.88,.92,.92), band(.88,1,.84,.86)],
-    [band(0,.14,1,1), band(.14,.76,.94,.82), band(.76,.9,.78,.68), band(.9,1,.66,.54)],
-    [band(0,.24,1,1), band(.24,.82,.84,.94), band(.82,1,.7,.78)],
-    [band(0,.18,1,1), band(.18,.68,.9,.88), band(.68,.84,.76,.74), band(.84,1,.62,.58)],
+    [band(0,.28,1,1), band(.28,.86,.96,.92), band(.86,1,.78,.72)],
+    [band(0,.16,1,1), band(.16,.72,.94,.72), band(.72,.88,.72,.58), band(.88,1,.54,.44)],
+    [band(0,.32,1,1), band(.32,.82,.82,.96), band(.82,1,.62,.76)],
+    [band(0,.18,1,1), band(.18,.62,.88,.84), band(.62,.82,.72,.66), band(.82,1,.5,.5)],
   ]),
   apartment: variants([
-    [band(0,.12,1,1), band(.12,.82,.9,.92), band(.82,1,.82,.86)],
-    [band(0,.18,1,1), band(.18,.72,.86,.94), band(.72,.88,.74,.78), band(.88,1,.62,.62)],
-    [band(0,.1,1,1), band(.1,.78,.92,.82), band(.78,.9,.8,.68), band(.9,1,.68,.52)],
-    [band(0,.16,1,1), band(.16,.66,.84,.86), band(.66,.84,.72,.72), band(.84,1,.58,.58)],
+    [band(0,.14,1,1), band(.14,.82,.92,.94), band(.82,1,.76,.78)],
+    [band(0,.22,1,1), band(.22,.7,.82,.96), band(.7,.86,.62,.78), band(.86,1,.44,.56)],
+    [band(0,.12,1,1), band(.12,.74,.96,.74), band(.74,.9,.8,.58), band(.9,1,.62,.44)],
+    [band(0,.2,1,1), band(.2,.66,.84,.86), band(.66,.84,.68,.64), band(.84,1,.46,.42)],
   ]),
 });
 

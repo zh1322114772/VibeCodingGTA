@@ -1,14 +1,57 @@
 const SHRUB_VARIANTS = 8;
+const FLOWER_VARIANTS = 8;
+
+function parcelSalt(parcel) {
+  const value = `${parcel.id ?? ''}:${parcel.palette ?? 0}`;
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function site(kind, role, localX, localZ, scale, variant) {
+  return Object.freeze({
+    kind,
+    role,
+    localX,
+    localZ,
+    scale: Object.freeze(scale),
+    variant,
+  });
+}
+
+function flowerBed(sites, parcel, role, x, z, salt, cluster = 0) {
+  // A compact triangular grouping reads as a maintained bed without filling
+  // the clear approach beside it. Its small footprint also avoids road edges.
+  const offsets = [[0, 0], [-0.24, 0.3], [0.25, 0.34]];
+  for (let index = 0; index < offsets.length; index += 1) {
+    const [offsetX, offsetZ] = offsets[index];
+    const scale = 0.58 + ((parcel.palette + cluster + index) % 3) * 0.08;
+    sites.push(site(
+      'flower', role, x + offsetX, z + offsetZ,
+      [scale, scale * 0.86, scale],
+      (salt + cluster * 3 + index * 2) % FLOWER_VARIANTS,
+    ));
+  }
+}
 
 /**
- * Return a deterministic planting plan in house-local coordinates. These
- * repeated side-yard shrubs make residential plots read as tended lots while
- * leaving the central entry walk clear.
+ * Return a deterministic planting plan in house-local coordinates. Side
+ * hedges define the lot, paired beds frame the walk, and a broken front hedge
+ * gives each home a maintained but individual street edge. The renderer keeps
+ * these as chunk-owned shrub/flower instances.
  */
 export function residentialYardPlanting(parcel) {
   if (!parcel || parcel.kit !== 'detached-house') return Object.freeze([]);
 
   const sites = [];
+  const salt = parcelSalt(parcel);
+  const frontageWidth = parcel.frontageWidth ?? parcel.width + 4;
+  const frontageEnd = frontageWidth / 2 - 0.9;
+  const pathHalfWidth = 0.7;
+
   const sideX = parcel.width / 2 + 1.35;
   const sideStart = -parcel.depth * 0.38;
   const sideStep = parcel.depth * 0.12;
@@ -16,31 +59,33 @@ export function residentialYardPlanting(parcel) {
   for (const side of [-1, 1]) {
     for (let index = 0; index < 7; index += 1) {
       const scale = 0.68 + ((parcel.palette + index + (side > 0 ? 2 : 0)) % 4) * 0.05;
-      sites.push(Object.freeze({
-        kind: 'shrub',
-        role: 'side-hedge',
-        localX: side * sideX,
-        localZ: sideStart + index * sideStep,
-        scale: Object.freeze([scale, scale * (0.88 + (index % 3) * 0.06), scale]),
-        variant: (parcel.palette + index * 2 + (side > 0 ? 3 : 0)) % SHRUB_VARIANTS,
-      }));
+      sites.push(site('shrub', 'side-hedge', side * sideX,
+        sideStart + index * sideStep,
+        [scale, scale * (0.88 + (index % 3) * 0.06), scale],
+        (parcel.palette + index * 2 + (side > 0 ? 3 : 0)) % SHRUB_VARIANTS));
     }
   }
 
-  const frontageWidth = parcel.frontageWidth ?? parcel.width + 4;
-  const frontageEnd = frontageWidth / 2 - 0.7;
+  // Two dense, low beds on each side of the front walk tie the building to
+  // the sidewalk. Their nearest edge remains at least 0.4 m from the 1.4 m
+  // path, and the rest of the frontage stays open for driveway access.
   const frontageZ = Math.min(parcel.depth / 2 + 6, (parcel.frontageSetback ?? 28) - 9);
+  const bedX = pathHalfWidth + 1.7;
+  for (const side of [-1, 1]) {
+    flowerBed(sites, parcel, 'entry-bed', side * bedX, parcel.depth / 2 + 1.6, salt, side + 2);
+    flowerBed(sites, parcel, 'entry-bed', side * bedX, parcel.depth / 2 + 3.2, salt, side + 5);
+  }
+
+  // Stagger the side runs and interrupt them near the walk to avoid the
+  // repetitive unbroken hedge strip of the earlier layout.
   for (const side of [-1, 1]) {
     for (let localX = 1.65, index = 0; localX <= frontageEnd; localX += 1.35, index += 1) {
       const scale = 0.74 + ((parcel.palette + index + (side > 0 ? 2 : 0)) % 4) * 0.045;
-      sites.push(Object.freeze({
-        kind: 'shrub',
-        role: 'street-hedge',
-        localX: side * localX,
-        localZ: frontageZ,
-        scale: Object.freeze([scale, scale * (0.56 + (index % 2) * 0.06), scale]),
-        variant: (parcel.palette + index * 3 + (side > 0 ? 1 : 0)) % SHRUB_VARIANTS,
-      }));
+      const z = frontageZ + ((index + (side > 0 ? 1 : 0)) % 2) * 0.42;
+      if (Math.abs(z - (parcel.depth / 2 + 1.6)) < 0.55 && localX < 3.4) continue;
+      sites.push(site('shrub', 'street-hedge', side * localX, z,
+        [scale, scale * (0.56 + (index % 2) * 0.06), scale],
+        (parcel.palette + index * 3 + (side > 0 ? 1 : 0)) % SHRUB_VARIANTS));
     }
   }
 
