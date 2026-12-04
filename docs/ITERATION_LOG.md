@@ -8,7 +8,7 @@
 - **Validation:** Full `npm test` passes, including the new map geometry, rotated collision, road-clearance and resampling checks. `npm run build` passes with the existing >500 kB bundle advisory. The Vite app at `http://localhost:4177/` loaded with zero console errors. The 1920×1080 atlas and Neon Mile street captures were visually inspected; the single review tab was closed after capture.
 - **Observation:** Regional roads connect across the map, but the reviewed atlas still shows loop-dominated urban cores and large undeveloped areas. The street view confirms repeated simple facades and an unprogrammed vacant lot. This does not satisfy the detailed city, explicit highway/main/local/rural/mountain road hierarchy, or six-view urban infill gates. The captures are not evidence of a full local-minimap heading, collision-route or district traversal pass.
 - **Remaining:** Play actual routes past the reported blocked streets and compare local map building footprints with visible parcel walls; create distinct road-class profiles and a believable land-use/terrain transition; survey six commercial street views and remove accidental vacant gaps. Keep W03/W06/A05/A13 and runtime portions of U02/P01/V02 open.
-- **Checkpoint:** Implementation, tests and evidence are staged for review; publish after the final combined review.
+- **Checkpoint:** `5e78ff9c30291b0095e73c8c98f6ec97dcb7dfbc` was pushed to `origin/master` and verified through the GitHub API.
 
 ## Cycle 158 — add parcel-specific urban building and facade variants
 
