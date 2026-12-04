@@ -12,6 +12,7 @@ import { legacyToWorld, ROAD_EDGES, WORLD_MANIFEST, worldToLegacy } from '../src
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { playerWorldMarkerMapRotation, worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
+import { cameraRelativeFootMovement } from '../src/world/on-foot-controls.mjs';
 
 const MINIMAP_CENTER = [158, 158];
 const MINIMAP_SCALE = 1.12;
@@ -255,6 +256,22 @@ test('regional atlas player arrow follows the minimap heading at four cardinals 
     ];
     assert.ok(Math.hypot(renderedTip[0] - expectedTip[0], renderedTip[1] - expectedTip[1]) < 1e-9,
       'the rotated arrow tip follows the projected source-world travel vector');
+  }
+});
+
+test('on-foot strafe movement and map arrow agree at every cardinal camera heading', () => {
+  for (const cameraYaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    for (const input of [{ forward: true }, { back: true }, { left: true }, { right: true }]) {
+      const movement = cameraRelativeFootMovement(cameraYaw, input);
+      const yaw = Math.atan2(movement.x, movement.z);
+      const rotation = playerWorldMarkerMapRotation({ mode: 'onFoot', yaw, speed: 1 });
+      const mapDirection = [Math.sin(rotation), -Math.cos(rotation)];
+      const expectedWorldDirection = [movement.x, -movement.z];
+
+      assert.ok(Math.hypot(mapDirection[0] - expectedWorldDirection[0],
+        mapDirection[1] - expectedWorldDirection[1]) < 1e-9,
+      `camera=${cameraYaw}, input=${JSON.stringify(input)}: arrow follows the actual reflected world movement`);
+    }
   }
 });
 

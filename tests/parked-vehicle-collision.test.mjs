@@ -10,6 +10,7 @@ import { VEHICLE_CLASSES, getVehicleClass } from '../src/gameplay/vehicle-classe
 import { getVehicleMeshProfile } from '../src/gameplay/vehicle-mesh-profiles.mjs';
 import { getVehicleBodyStyle } from '../src/gameplay/vehicle-body-styles.mjs';
 import { VEHICLE_BODY_BEVEL_SIZE, VEHICLE_BODY_BEVEL_THICKNESS } from '../src/gameplay/vehicle-mesh-profiles.mjs';
+import { vehicleBodiesOverlap } from '../src/gameplay/vehicle-contact.mjs';
 
 function volumeCenterInVehicleLocalSpace(site, volume) {
   const dx = volume.x - site.x, dz = volume.z - site.z;
@@ -85,4 +86,17 @@ test('parked-car collision retains the rendered vertical clearance', () => {
     'a ground-level player intersects the vehicle body');
   assert.equal(blocksWalkingAgainstParkedVehicle(site, 0, 0, 0.1, { y: 3.2, height: 1.8 }, 0), false,
     'an actor entirely above the parked vehicle does not collide with its ground footprint');
+});
+
+test('moving car contact follows visible vehicle footprints and vertical clearance', () => {
+  const player = { x: 0, z: 0, yaw: 0, halfWidth: 1.025, halfLength: 2.05, y: 0, height: 2.2 };
+  const parallelTraffic = { x: 2.3, z: 0, yaw: 0, halfWidth: 1.06, halfLength: 2.05, y: 0, height: 1.55 };
+  assert.equal(vehicleBodiesOverlap(player, parallelTraffic, 0.06), false,
+    'parallel cars with visible side clearance do not create a radial barrier');
+  assert.equal(vehicleBodiesOverlap(player, { ...parallelTraffic, x: 2.0 }, 0.06), true,
+    'overlapping side panels still block');
+  assert.equal(vehicleBodiesOverlap(player, { ...parallelTraffic, x: 0, z: 4.0 }, 0.06), true,
+    'overlapping bumpers still block');
+  assert.equal(vehicleBodiesOverlap(player, { ...parallelTraffic, x: 0, z: 0, y: 3.0 }, 0.06), false,
+    'cars on a vertically separated road do not block');
 });
