@@ -72,5 +72,5 @@
     "cityQualityGateOpen": true
   },
   "playwrightTabsClosed": true,
-  "git": "verified local changes; automatic checkpoint publication pending"
+  "git": "feature/evidence checkpoint d9cc84fa28df14d0fe90203c3994ca56bcaab81c pushed to origin/master and confirmed with git ls-remote"
 }

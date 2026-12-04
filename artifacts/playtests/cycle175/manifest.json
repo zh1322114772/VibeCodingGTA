@@ -1,0 +1,57 @@
+{
+  "cycle": 175,
+  "date": "2026-12-04",
+  "baselineSha": "4f9a81a",
+  "seed": 1313034049,
+  "scene": "regional atlas full world",
+  "position": {
+    "local": [871.115, -755.529],
+    "mode": "onFoot"
+  },
+  "capture": {
+    "viewportCss": [1920, 1080],
+    "quality": "high",
+    "map": "regional atlas",
+    "screenshot": "regional-atlas-uniform-scale.png"
+  },
+  "projection": {
+    "worldEnvelopeMeters": [10000, 10000],
+    "canvasPixels": [1100, 1000],
+    "innerBoundsPixels": [928, 928],
+    "pixelsPerMeter": 0.0928,
+    "uniformWorldScale": true,
+    "horizontalDistortionBeforePercent": 8.19
+  },
+  "roadStrokePixels": {
+    "local7_6m": 0.76,
+    "highway15_2m": 1.52,
+    "minimumReadabilityFloor": 0.75
+  },
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "validation": {
+    "mapRenderParityTests": "pass 5/5",
+    "npmTest": "pass",
+    "npmBuild": "pass",
+    "buildModules": 90,
+    "bundleJsKb": 1074.61,
+    "bundleGzipKb": 308.76,
+    "roadAudit": {
+      "roads": 213,
+      "bridges": 5,
+      "offLand": 0,
+      "invalidBridgeEndpoints": 0,
+      "gradeViolations": 0,
+      "maximumTerrainRoadSeparationM": 0.047831247905548935
+    },
+    "diffCheck": "pass"
+  },
+  "acceptance": {
+    "traceabilityPercent": 47,
+    "statusesAdvanced": false,
+    "reportedDefectsRemainOpen": true
+  },
+  "tabsClosed": true
+}

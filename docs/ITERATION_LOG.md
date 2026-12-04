@@ -9,7 +9,7 @@
 - **Validation:** Full `npm test` passes; map geometry passes 9/9 and map-render parity passes 7/7. `npm run build` passes (90 modules, 1,075.08 kB JS / 308.90 kB gzip; existing Vite advisory). `npm run audit:road-grades` passes for 213 roads/five bridge profiles, with no off-land roads, invalid bridge endpoints or grade violations; max terrain-to-road separation is 0.047831 m. `node --check src/world/atlas.mjs`, `node --check src/world/map-geometry.mjs`, `node --check src/main.js` and `git -c core.whitespace=cr-at-eol diff --check` pass.
 - **Playtest:** Isolated High-quality Continue at `(871.115, -755.529)`. At 1920×1080 CSS, clicked the visible Port Azure Terminal point; runtime selected it and reported a 4.4 km, five-edge route. At 1536×864 CSS, held W for 500 ms at yaw 0; actual +0.944 m local-Z displacement matched the on-foot minimap marker's `(0, 1)` direction. The centered square atlas still shows broad open land and repetitive urban loops. Console errors/warnings `0/0`. Evidence: `artifacts/playtests/cycle176/{regional-atlas-selection.png,minimap-arrow-live.png}`. Closed the extra blank tab before testing and the project tab after the review.
 - **Open defects:** The local minimap arrow/building alignment, exact invisible barriers, citywide building/road overlaps and high-quality street composition remain unresolved; no exact user route or coordinates are available. Keep U02, P01/V02, W03/W06, A05 and A13 open. Traceability remains 47%.
-- **Git:** Verified local checkpoint; automatic commit/push pending.
+- **Git:** Feature/evidence commit `d9cc84fa28df14d0fe90203c3994ca56bcaab81c` is pushed to `origin/master` and confirmed with `git ls-remote`.
 
 ## Cycle 175 — 2026-12-04 — preserve physical scale in the regional atlas
 
@@ -20,7 +20,7 @@
 - **Validation:** Five `tests/map-render-parity.test.mjs` tests pass. Full `npm test`, `npm run build` (90 modules; 1,074.61 kB JS / 308.76 kB gzip; existing advisory), `npm run audit:road-grades` (213 roads / five bridges; no land, endpoint, or grade violations), syntax check for `atlas.mjs` and `git -c core.whitespace=cr-at-eol diff --check` pass.
 - **Playtest:** Continued the saved game at `(871.115, -755.529)` with High quality, opened the atlas using M and inspected the 1920×1080 CSS screenshot. The square land envelope remains square and the regional roads read at widths proportionate to their pavement. Reopened the page after HMR; console errors/warnings were `0/0`. Evidence: `artifacts/playtests/cycle175/regional-atlas-uniform-scale.png`; all Playwright tabs were closed.
 - **Limits/status:** This improves only the full regional atlas. The minimap arrow, four-site renderer/map tolerance, exact invisible barriers, citywide building/road overlap and detailed street-quality gates remain open. No status advances; weighted traceability remains 47% and benchmark is unscored.
-- **Git:** Verified local implementation and evidence; final commit and automatic push pending.
+- **Git:** Cycle 175 implementation was included in Cycle 176 feature/evidence commit `d9cc84fa28df14d0fe90203c3994ca56bcaab81c`; its screenshot/manifest are included in the Cycle 176 documentation follow-up checkpoint.
 
 ## Cycle 174 — 2026-12-04 — separate Downtown's civic junction and garden
 
