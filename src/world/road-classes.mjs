@@ -26,5 +26,10 @@ export const ROAD_CLASS_PROFILES = Object.freeze({
 export function withRoadClass(edge, roadClass) {
   const engineering = ROAD_CLASS_PROFILES[roadClass];
   if (!engineering) throw new RangeError(`Unknown road class: ${roadClass}`);
-  return Object.freeze({ ...edge, roadClass, ...engineering });
+  const postedSpeedLimitKph = edge.postedSpeedLimitKph ?? engineering.speedLimitKph;
+  if (!Number.isFinite(postedSpeedLimitKph) || postedSpeedLimitKph <= 0
+      || postedSpeedLimitKph > engineering.speedLimitKph) {
+    throw new RangeError(`Posted speed for ${roadClass} roads must be positive and no higher than its class limit`);
+  }
+  return Object.freeze({ ...edge, roadClass, ...engineering, speedLimitKph: postedSpeedLimitKph });
 }

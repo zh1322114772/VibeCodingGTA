@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROAD_EDGES } from '../src/world/manifest.mjs';
-import { BRIDGE_DECK_OFFSET, bridgeDeckOffsetAtPoint, bridgeDeckOffsetAtStation, carTravelDirectionFromYaw, resolveCameraBelowBridgeDecks } from '../src/world/road-surface.mjs';
+import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
+import { BRIDGE_DECK_OFFSET, bridgeDeckHeightAtPoint, bridgeDeckOffsetAtPoint, bridgeDeckOffsetAtStation, carTravelDirectionFromYaw, resolveCameraBelowBridgeDecks } from '../src/world/road-surface.mjs';
 
 test('bridge decks rise smoothly from terrain and return to terrain at both endpoints', () => {
   const offset = station => bridgeDeckOffsetAtStation(station, 300, 4.2, 100);
@@ -63,15 +63,32 @@ test('follow camera stays below an overhead bridge when its anchor is on the sur
   assert.throws(() => resolveCameraBelowBridgeDecks(anchor, desired, [bridge], null, () => 0), RangeError);
 });
 
-test('the authored Starfish causeway reaches full deck height and transitions at each shore', () => {
+test('the authored Starfish causeway transitions between shore heights without following the water mask', () => {
   const causeway = ROAD_EDGES.find(edge => edge.id === 'ocean-drive-starfish-causeway');
   assert.ok(causeway, 'the shared road graph needs its authored causeway');
   const [startX, startZ] = causeway.points[0];
   const [midX, midZ] = causeway.points[Math.floor(causeway.points.length / 2)];
   const [endX, endZ] = causeway.points.at(-1);
   assert.equal(bridgeDeckOffsetAtPoint(causeway, startX, startZ), 0);
-  assert.equal(bridgeDeckOffsetAtPoint(causeway, midX, midZ), BRIDGE_DECK_OFFSET);
+  assert.equal(bridgeDeckOffsetAtPoint(causeway, midX, midZ), 0);
   assert.equal(bridgeDeckOffsetAtPoint(causeway, endX, endZ), 0);
+  assert.equal(bridgeDeckHeightAtPoint(causeway, startX, startZ, worldElevation), worldElevation(startX, startZ));
+  assert.equal(bridgeDeckHeightAtPoint(causeway, endX, endZ, worldElevation), worldElevation(endX, endZ));
+  let maximumGrade = 0, station = 0, previousHeight = worldElevation(startX, startZ);
+  for (let index = 1; index < causeway.points.length; index += 1) {
+    const [ax, az] = causeway.points[index - 1], [bx, bz] = causeway.points[index];
+    const length = Math.hypot(bx - ax, bz - az), steps = Math.ceil(length / 2);
+    for (let step = 1; step <= steps; step += 1) {
+      const fraction = step / steps;
+      const x = ax + (bx - ax) * fraction, z = az + (bz - az) * fraction;
+      const height = bridgeDeckHeightAtPoint(causeway, x, z, worldElevation, 0.1);
+      maximumGrade = Math.max(maximumGrade, Math.abs(height - previousHeight) / (length / steps));
+      previousHeight = height;
+    }
+    station += length;
+  }
+  assert.ok(station > 1500, 'the causeway remains connected across the channel');
+  assert.ok(maximumGrade <= 0.12, `rendered causeway grade stays <=12%; observed ${(maximumGrade * 100).toFixed(2)}%`);
 });
 
 test('bridge elevation helpers reject malformed deck profiles', () => {

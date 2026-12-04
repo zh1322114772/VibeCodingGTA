@@ -1,0 +1,80 @@
+{
+  "cycle": 173,
+  "date": "2026-12-04",
+  "baseSha": "f6a3cd65b024f5e4e72489acbd4e573bf421c2ae",
+  "branch": "master",
+  "browser": {
+    "url": "http://127.0.0.1:4177/",
+    "viewportCss": [1536, 682],
+    "canvasPixels": [1920, 853],
+    "quality": "high",
+    "worldSeed": 1313034049
+  },
+  "environment": { "hourLocal": 14, "weather": "sunny" },
+  "location": {
+    "region": "Golden Valley Farmland",
+    "coordinateConvention": "legacy scene coordinates",
+    "initial": [-4000, 1700],
+    "cameraYawRadians": 0
+  },
+  "inputSamples": [
+    { "key": "W", "durationMs": 700, "deltaMeters": { "x": 0, "z": 2.6928 } },
+    { "key": "A", "durationMs": 650, "start": [-3997.5713, 1702.6928], "end": [-3995.0475, 1702.6928], "deltaMeters": { "x": 2.5238, "z": 0 } }
+  ],
+  "collisionProbe": {
+    "coordinate": [-4000, 1703],
+    "onFoot": { "walkable": true, "blockers": [] },
+    "sedan": { "walkable": true, "blockers": [] },
+    "scope": "point sample only; not a route or four-side barrier test"
+  },
+  "roadGradeAudit": {
+    "edges": 212,
+    "bridgeProfiles": 5,
+    "sampleSpacingMetersMaximum": 2,
+    "aboveClassLimit": 0,
+    "offLandEdges": 0,
+    "invalidBridgeEndpoints": 0,
+    "maximumGradePercent": 14.97,
+    "maximumEdge": "local-silver-lake-northwest-marina-access",
+    "redstoneHighwayOverpassGradePercent": 7.96,
+    "starfishCausewayGradePercent": 0.19
+  },
+  "bridgePlaytest": {
+    "region": "Redstone Desert",
+    "coordinateConvention": "legacy scene coordinates",
+    "coordinate": [-4457, 3288],
+    "hourLocal": 13,
+    "weather": "sunny",
+    "mode": "onFoot",
+    "cameraYawRadians": 0,
+    "input": { "key": "W", "durationMs": 700, "deltaMeters": { "x": 0, "z": 2.6851 } },
+    "scope": "short on-foot movement sample beneath overpass; not a vehicle crossing or full interchange route"
+  },
+  "runtime": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "abortedRequest": "One Three.js module request reported net::ERR_ABORTED during navigation; the game rendered.",
+    "projectReviewTabsOpenAtHandoff": 0
+  },
+  "screenshots": [
+    {
+      "file": "golden-valley-map-ground.png",
+      "notes": "High-quality eye-level view; broad paved junction, large vacant turf and simple farm buildings remain visible."
+    },
+    {
+      "file": "redstone-interchange-day.png",
+      "notes": "High-quality daylight view beneath the Redstone overpass; the broad deck underside is very dark and nearby frontage remains sparse."
+    }
+  ],
+  "validation": {
+    "npmTest": "pass",
+    "npmBuild": "pass; 89 modules; 1,069.59 kB JavaScript bundle / 306.93 kB gzip; Vite >500 kB advisory",
+    "roadGradeAudit": "pass",
+    "gitDiffCheck": "pass"
+  },
+  "acceptance": {
+    "statusesChanged": false,
+    "traceabilityPercent": 47,
+    "openGroups": ["U02", "P01", "V02", "W03", "W06", "A05", "A13"]
+  }
+}

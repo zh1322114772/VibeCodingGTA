@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { probeCollision } from '../src/world/collision-probe.mjs';
+
+const sedan = { widthScale: 1, lengthScale: 1 };
+
+test('reports off-road land-mask rejection as a walkability blocker', () => {
+  const result = probeCollision({ x: 10, z: 20, mode: 'onFoot', walkable: false });
+  assert.equal(result.walkable, false);
+  assert.equal(result.blocked, true);
+  assert.deepEqual(result.blockers.map(({ kind, source }) => ({ kind, source })), [
+    { kind: 'walkability', source: 'land-mask' },
+  ]);
+});
+
+test('reports exact visible building component hit and leaves inputs unchanged', () => {
+  const building = {
+    id: 'house-1', kit: 'detached-house', x: 0, z: 0, width: 12, depth: 8,
+    w: 12, d: 8, h: 6, y: 0, rotation: 0,
+    mapFootprints: [{ x: 0, z: 0, width: 6, depth: 4, y: 0, h: 6, rotation: 0 }],
+  };
+  const before = structuredClone(building);
+  const result = probeCollision({ x: 0, z: 0, mode: 'onFoot', walkable: true, buildings: [building] });
+  assert.equal(result.blocked, true);
+  assert.equal(result.blockers.length, 1);
+  assert.equal(result.blockers[0].kind, 'building');
+  assert.equal(result.blockers[0].id, 'house-1');
+  assert.equal(result.blockers[0].source, 'detached-house');
+  assert.deepEqual(result.blockers[0].matchedComponentVolumes, [{
+    center: { x: 0, z: 0 }, dimensions: { width: 6, depth: 4, height: 6 }, rotation: 0,
+  }]);
+  assert.deepEqual(building, before);
+});
+
+test('keeps a clear frontage gap unblocked between visible components', () => {
+  const building = {
+    id: 'split-house', x: 0, z: 0, w: 18, d: 12, y: 0, h: 5,
+    mapFootprints: [
+      { x: -5, z: 0, width: 6, depth: 8, y: 0, h: 5, rotation: 0 },
+      { x: 5, z: 0, width: 6, depth: 8, y: 0, h: 5, rotation: 0 },
+    ],
+  };
+  const result = probeCollision({ x: 0, z: 0, mode: 'onFoot', walkable: true, buildings: [building] });
+  assert.equal(result.blocked, false);
+  assert.deepEqual(result.blockers, []);
+});
+
+test('reports a rotated vehicle hit with the matching component volume', () => {
+  const building = {
+    id: 'angled-store', x: 0, z: 0, width: 12, depth: 4, w: 4, d: 12,
+    y: 0, h: 8, rotation: Math.PI / 2,
+  };
+  const result = probeCollision({
+    x: 0, z: 4.7, mode: 'car', walkable: true, buildings: [building],
+    vehicle: sedan, yaw: 0, carTreeHalfExtents: { x: 1.2, z: 2.6 },
+  });
+  assert.equal(result.blocked, true);
+  const blocker = result.blockers.find(item => item.kind === 'building');
+  assert.ok(blocker);
+  assert.equal(blocker.matchedComponentVolumes.length, 1);
+  assert.equal(blocker.matchedComponentVolumes[0].rotation, Math.PI / 2);
+  assert.deepEqual(blocker.matchedComponentVolumes[0].dimensions, { width: 12, depth: 4, height: 8 });
+});
+
+test('reports a tree blocker using the runtime AABB margin filter', () => {
+  const trees = [{ id: 'oak-7', species: 'oak', x: 3, z: 0, w: 1, d: 2, h: 8 }];
+  const result = probeCollision({
+    x: 4, z: 0, mode: 'onFoot', walkable: true, trees, walkingRadius: 0.6,
+  });
+  assert.equal(result.blocked, true);
+  assert.deepEqual(result.blockers[0], {
+    kind: 'tree', id: 'oak-7', source: 'oak', center: { x: 3, z: 0 },
+    dimensions: { width: 1, depth: 2, height: 8 }, rotation: 0, matchedComponentVolumes: [],
+  });
+});

@@ -115,6 +115,24 @@ test('rural, mountain, and scenic frontage is sparse and clustered at settlement
   }
 });
 
+test('Golden Valley setbacks taper into the farm village and tall shop shells stay in its center', () => {
+  const farmParcels = BUILDING_PARCELS.filter(parcel => parcel.hub === 'golden-valley');
+  assert.ok(farmParcels.length > 250, 'the named farm settlements retain enough frontage');
+  assert.ok(farmParcels.every(parcel => parcel.frontageSetback >= 27 && parcel.frontageSetback <= 40),
+    'farmstead fronts remain close enough to the road to avoid broad empty verges');
+  const setbacks = farmParcels.map(parcel => parcel.frontageSetback);
+  assert.ok(Math.max(...setbacks) - Math.min(...setbacks) >= 5,
+    'frontage setback changes across the settlement instead of ending at a hard radius');
+
+  const tallVillageShops = farmParcels.filter(parcel => parcel.kit === 'midrise-commercial');
+  assert.ok(tallVillageShops.length / farmParcels.length <= 0.15,
+    'midrise buildings remain a small village-center feature, not a farmstead default');
+  for (const parcel of tallVillageShops) {
+    assert.ok(Math.hypot(parcel.center[0] + 3000, parcel.center[1] + 400) <= 220,
+      `${parcel.id} stays near the named Golden Valley village center`);
+  }
+});
+
 test('class-aware thinning is deterministic and retains core, suburban, and world count floors', () => {
   assert.deepEqual(generateBuildingParcels(), BUILDING_PARCELS);
   assert.ok(BUILDING_PARCELS.length >= 3_300,

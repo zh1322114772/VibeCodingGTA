@@ -12,9 +12,10 @@ export function carTravelDirectionFromYaw(yaw) {
 }
 
 /** Keep a follow camera below an overhead deck when its anchor is under the bridge. */
-export function resolveCameraBelowBridgeDecks(anchor, desired, bridges, toWorld, groundHeight, clearance = 0.45) {
+export function resolveCameraBelowBridgeDecks(anchor, desired, bridges, toWorld, groundHeight, clearance = 0.45, deckHeightAtWorld = null) {
   if (![anchor?.x, anchor?.y, anchor?.z, desired?.x, desired?.y, desired?.z, clearance].every(Number.isFinite)
-      || clearance < 0 || !Array.isArray(bridges) || typeof toWorld !== 'function' || typeof groundHeight !== 'function') {
+      || clearance < 0 || !Array.isArray(bridges) || typeof toWorld !== 'function' || typeof groundHeight !== 'function'
+      || (deckHeightAtWorld !== null && typeof deckHeightAtWorld !== 'function')) {
     throw new RangeError('Bridge camera clearance needs finite positions and valid world samplers');
   }
   if (!bridges.length) return desired;
@@ -30,7 +31,10 @@ export function resolveCameraBelowBridgeDecks(anchor, desired, bridges, toWorld,
       const world = toWorld(x, z);
       const lift = bridgeDeckOffsetAtPoint(bridge, world.x, world.z, 0.1);
       if (lift === null) continue;
-      const deckY = groundHeight(x, z) + lift;
+      const deckY = deckHeightAtWorld
+        ? deckHeightAtWorld(bridge, world.x, world.z)
+        : groundHeight(x, z) + lift;
+      if (!Number.isFinite(deckY)) continue;
       if (index === 0) startDeckY = deckY;
       lowestDeckY = Math.min(lowestDeckY, deckY);
     }
@@ -52,6 +56,17 @@ export function bridgeDeckOffsetAtStation(station, totalLength, deckOffset = BRI
   const distanceFromEnd = Math.min(clampedStation, totalLength - clampedStation);
   const t = Math.max(0, Math.min(1, distanceFromEnd / rampLength));
   return deckOffset * t * t * (3 - 2 * t);
+}
+
+/** Absolute bridge deck height interpolated from the elevations at both ends. */
+export function bridgeDeckHeightAtStation(station, totalLength, startHeight, endHeight, deckOffset = BRIDGE_DECK_OFFSET, rampLength = BRIDGE_RAMP_LENGTH) {
+  if (![station, totalLength, startHeight, endHeight, deckOffset, rampLength].every(Number.isFinite)
+      || totalLength <= 0 || deckOffset < 0 || rampLength <= 0) {
+    throw new RangeError('Bridge deck height needs finite station, length, elevations and profile dimensions');
+  }
+  const clampedStation = Math.max(0, Math.min(totalLength, station));
+  const baseline = startHeight + (endHeight - startHeight) * (clampedStation / totalLength);
+  return baseline + bridgeDeckOffsetAtStation(clampedStation, totalLength, deckOffset, rampLength);
 }
 
 /** Return a bridge's deck lift under a world-coordinate point, or null off its carriageway. */
@@ -103,9 +118,38 @@ export function bridgeDeckOffsetAtPoint(edge, x, z, tolerance = 1.5, travelDirec
   return bridgeDeckOffsetAtStation(
     nearestStation,
     totalLength,
-    Number.isFinite(edge.deckOffsetM) ? edge.deckOffsetM : BRIDGE_DECK_OFFSET,
+    Number.isFinite(edge.deckOffsetM) ? edge.deckOffsetM : edge.roadClass === 'causeway' ? 0 : BRIDGE_DECK_OFFSET,
     Number.isFinite(edge.rampLengthM) ? edge.rampLengthM : BRIDGE_RAMP_LENGTH,
   );
+}
+
+/** Return the rendered bridge deck height without following terrain under the span. */
+export function bridgeDeckHeightAtPoint(edge, x, z, endpointHeightAt, tolerance = 1.5, travelDirection = null) {
+  if (typeof endpointHeightAt !== 'function') throw new TypeError('Bridge deck height needs an endpoint elevation sampler');
+  const offset = bridgeDeckOffsetAtPoint(edge, x, z, tolerance, travelDirection);
+  if (offset === null) return null;
+
+  let totalLength = 0, station = 0, nearestDistance = Infinity;
+  for (let index = 1; index < edge.points.length; index += 1) {
+    const [ax, az] = edge.points[index - 1], [bx, bz] = edge.points[index];
+    const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+    if (!length) continue;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (length * length)));
+    const distance = Math.hypot(x - ax - dx * t, z - az - dz * t);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      station = totalLength + length * t;
+    }
+    totalLength += length;
+  }
+
+  const [startX, startZ] = edge.points[0], [endX, endZ] = edge.points.at(-1);
+  const startHeight = endpointHeightAt(startX, startZ), endHeight = endpointHeightAt(endX, endZ);
+  if (!Number.isFinite(startHeight) || !Number.isFinite(endHeight)) return null;
+  const deckOffset = Number.isFinite(edge.deckOffsetM) ? edge.deckOffsetM
+    : edge.roadClass === 'causeway' ? 0 : BRIDGE_DECK_OFFSET;
+  return bridgeDeckHeightAtStation(station, totalLength, startHeight, endHeight, deckOffset,
+    Number.isFinite(edge.rampLengthM) ? edge.rampLengthM : BRIDGE_RAMP_LENGTH);
 }
 
 export function roadSurfaceOffsets(halfWidth, maxSpacing = 3) {

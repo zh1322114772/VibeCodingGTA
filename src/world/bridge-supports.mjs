@@ -1,4 +1,4 @@
-import { bridgeDeckOffsetAtStation, isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
+import { bridgeDeckHeightAtStation, isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
 
 const PIER_WIDTH_M = 1.4;
 const DECK_THICKNESS_M = 0.45;
@@ -48,29 +48,33 @@ export function layoutBridgeSupports(roads, {
 
   const supports = [];
   for (const edge of roads) {
-    if (!edge.bridge || edge.roadClass === 'causeway' || edge.interchangeRole !== 'overpass') continue;
+    if (!edge.bridge || (edge.roadClass !== 'causeway' && edge.interchangeRole !== 'overpass')) continue;
     const line = measuredLine(edge.points);
     if (line.length <= 0) continue;
     const rampLength = Number.isFinite(edge.rampLengthM) ? edge.rampLengthM : 120;
+    const elevationAt = deckGroundHeight ?? groundHeight;
+    const startHeight = elevationAt(edge.points[0][0], edge.points[0][1]);
+    const endHeight = elevationAt(edge.points.at(-1)[0], edge.points.at(-1)[1]);
+    if (!Number.isFinite(startHeight) || !Number.isFinite(endHeight)) continue;
     const start = rampLength + spacingM / 2;
     const end = line.length - rampLength - spacingM / 2;
     if (end <= start) continue;
 
     for (let station = start; station <= end; station += spacingM) {
       const center = pointAtStation(line, station);
-      const lift = bridgeDeckOffsetAtStation(station, line.length,
-        Number.isFinite(edge.deckOffsetM) ? edge.deckOffsetM : 4.2, rampLength);
-      const deckY = (deckGroundHeight ?? groundHeight)(center.x, center.z) + lift;
+      const deckOffset = Number.isFinite(edge.deckOffsetM) ? edge.deckOffsetM
+        : edge.roadClass === 'causeway' ? 0 : 4.2;
+      const deckY = bridgeDeckHeightAtStation(station, line.length, startHeight, endHeight, deckOffset, rampLength);
       const supportOffsetM = roadHalfWidth(edge) + pierWidthM / 2 + 0.25;
       for (const side of [-1, 1]) {
         const x = center.x - center.dz * supportOffsetM * side;
         const z = center.z + center.dx * supportOffsetM * side;
         const groundY = groundHeight(x, z);
         const height = deckY - deckThicknessM - groundY;
-        if (height < minHeightM || !isLand(x, z)
+        if (height < minHeightM || (!isLand(x, z) && edge.roadClass !== 'causeway')
             || !isRoadCorridorClear(groundRoads, x, z, pierWidthM / 2 + 0.15)) continue;
         supports.push(Object.freeze({
-          roadId: edge.sourceRoadId ?? edge.id,
+          roadId: edge.id,
           interchangeId: edge.interchangeId,
           x, z, y: groundY, h: height,
           width: pierWidthM, depth: pierWidthM,

@@ -11,7 +11,10 @@ test('every shared drivable centerline carries a complete authored road profile'
     assert.ok(profile, `${edge.id} has a known road class`);
     assert.equal(edge.pavedWidthM, profile.pavedWidthM, `${edge.id} has its class width`);
     assert.equal(edge.laneCount, profile.laneCount, `${edge.id} has its lane count`);
-    assert.equal(edge.speedLimitKph, profile.speedLimitKph, `${edge.id} has its speed limit`);
+    assert.ok(edge.speedLimitKph > 0 && edge.speedLimitKph <= profile.speedLimitKph,
+      `${edge.id} stays at or below its class speed limit`);
+    assert.equal(edge.speedLimitKph, edge.postedSpeedLimitKph ?? profile.speedLimitKph,
+      `${edge.id} carries an explicit lower posted speed where needed`);
     assert.equal(edge.shoulderWidthM, profile.shoulderWidthM, `${edge.id} has shoulder data`);
     assert.equal(edge.markingPattern, profile.markingPattern, `${edge.id} has marking data`);
     assert.ok(edge.pavedWidthM >= edge.laneCount * 3.2, `${edge.id} can fit its lanes`);
@@ -49,5 +52,8 @@ test('road classification is attached explicitly and unknown profiles fail', () 
   const authored = withRoadClass({ id: 'ring-looking-name', points: [[0, 0], [10, 0]] }, 'local');
   assert.equal(authored.roadClass, 'local');
   assert.equal(authored.pavedWidthM, ROAD_CLASS_PROFILES.local.pavedWidthM);
+  const windingFarmRoad = withRoadClass({ id: 'winding-farm-road', postedSpeedLimitKph: 25 }, 'rural');
+  assert.equal(windingFarmRoad.speedLimitKph, 25, 'a tight rural route can carry a safe lower posted speed');
+  assert.throws(() => withRoadClass({ id: 'fast-farm-road', postedSpeedLimitKph: 66 }, 'rural'), RangeError);
   assert.throws(() => withRoadClass({ id: 'new-road' }, 'unclassified'), RangeError);
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { ROAD_EDGES, WORLD_MANIFEST, isLegacyGroundWorldArea, legacyToWorld, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
+import { ROAD_EDGES, WORLD_MANIFEST, isLegacyGroundWorldArea, isWorldLand, legacyToWorld, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { ROAD_SURFACE_LIFT, roadHalfWidth, roadSurfaceOffsets } from '../src/world/road-surface.mjs';
-import { sampleTriangulatedGridHeight } from '../src/world/terrain-surface.mjs';
+import { sampleClippedTriangulatedGridHeight } from '../src/world/terrain-surface.mjs';
 import { blendLegacyEdgeElevation } from '../src/world/terrain-edge.mjs';
 
 const GRID_CELLS = 400;
@@ -28,7 +28,15 @@ const terrainGrid = { columns: side, rows: side, minX: WORLD_MANIFEST.envelope.m
 function groundY(x, z) {
   const world = legacyToWorld(x, z);
   if (isLegacyGroundWorldArea(world.x, world.z)) return ridgeHeight(x, z);
-  return sampleTriangulatedGridHeight(heights, terrainGrid, world.x, world.z);
+  const sampled = sampleClippedTriangulatedGridHeight(heights, terrainGrid, world.x, world.z, {
+    isInside: (sampleX, sampleZ) => isWorldLand(sampleX, sampleZ)
+      && !isLegacyGroundWorldArea(sampleX, sampleZ),
+    heightAtBoundary: (sampleX, sampleZ) => {
+      const local = worldToLegacy(sampleX, sampleZ);
+      return blendLegacyEdgeElevation(local.x, local.z, worldElevation(sampleX, sampleZ), ridgeHeight(local.x, local.z));
+    },
+  });
+  return sampled ?? worldElevation(world.x, world.z);
 }
 
 function barycentricY(point, a, b, c) {

@@ -257,7 +257,9 @@ const FRONTAGE_SPACING = Object.freeze({
   'port-azure': 60,
   'palm-heights': 24,
   westbrook: 32,
-  'golden-valley': 108,
+  // Keep small farmsteads and village clusters populated after replacing the
+  // repeated loop roads with a shorter connected field-lane network.
+  'golden-valley': 70,
   redstone: 43,
   'san-amaro-airfield': 74,
   'starfish-key': 44,
@@ -273,7 +275,9 @@ const FRONTAGE_SETBACK = Object.freeze({
   'port-azure': 34,
   'palm-heights': 22,
   westbrook: 22,
-  'golden-valley': 54,
+  // Keep village and farmstead fronts within a readable distance of their
+  // road; the final setback tapers with distance from each named settlement.
+  'golden-valley': 40,
   redstone: 34,
   'san-amaro-airfield': 48,
   'starfish-key': 34,
@@ -337,6 +341,31 @@ function lowDensityFrontageAllowed(hub, road, roadAnchor, slot) {
   const nodes = settlement.nodes ?? [settlement];
   if (!nodes.some(({ center, radius }) => Math.hypot(roadAnchor[0] - center[0], roadAnchor[1] - center[1]) <= radius)) return false;
   return slot % settlement.stride === 0;
+}
+
+function goldenValleyFrontageSetback(hub, candidate) {
+  const settlement = LOW_DENSITY_SETTLEMENTS[hub.id];
+  if (!settlement) return FRONTAGE_SETBACK[hub.id] ?? 30;
+  const anchor = candidate.roadAnchor ?? [candidate.x, candidate.z];
+  const nodes = settlement.nodes ?? [settlement];
+  const nearest = nodes.reduce((best, node) => {
+    const distance = Math.hypot(anchor[0] - node.center[0], anchor[1] - node.center[1]);
+    const ratio = distance / node.radius;
+    return ratio < best.ratio ? { ratio, distance } : best;
+  }, { ratio: Infinity, distance: 0 });
+  const blend = Math.max(0, Math.min(1, nearest.ratio));
+  return 27 + blend * 13;
+}
+
+function buildingKitsForCandidate(hub, candidate) {
+  if (hub.id !== 'golden-valley') return hub.kits;
+  const anchor = candidate.roadAnchor ?? [candidate.x, candidate.z];
+  const distanceToVillageCenter = Math.hypot(anchor[0] - hub.center[0], anchor[1] - hub.center[1]);
+  // Keep a few shops in the named village center; the outlying farmsteads
+  // stay one- and two-storey rural buildings.
+  return distanceToVillageCenter <= 180
+    ? ['rural', 'rural', 'rural', 'rural', 'rural', 'rural', 'rural', 'midrise-commercial']
+    : ['rural'];
 }
 
 export function districtLots(hub) {
@@ -456,9 +485,16 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         }
         const frontageSetback = compactUrbanFrontage
           ? roadHalfWidth(sourceRoad) + 2.15 + 3.2 + depth / 2
-          : (FRONTAGE_SETBACK[hub.id] ?? 30);
-        let x = compactUrbanFrontage ? candidate.roadAnchor[0] + candidate.offsetNormal[0] * frontageSetback : candidate.x;
-        let z = compactUrbanFrontage ? candidate.roadAnchor[1] + candidate.offsetNormal[1] * frontageSetback : candidate.z;
+          : hub.id === 'golden-valley'
+            ? goldenValleyFrontageSetback(hub, candidate)
+            : (FRONTAGE_SETBACK[hub.id] ?? 30);
+        const hasRoadFrame = Array.isArray(candidate.roadAnchor) && Array.isArray(candidate.offsetNormal);
+        let x = compactUrbanFrontage || (hub.id === 'golden-valley' && hasRoadFrame)
+          ? candidate.roadAnchor[0] + candidate.offsetNormal[0] * frontageSetback
+          : candidate.x;
+        let z = compactUrbanFrontage || (hub.id === 'golden-valley' && hasRoadFrame)
+          ? candidate.roadAnchor[1] + candidate.offsetNormal[1] * frontageSetback
+          : candidate.z;
         const exclusionRadius = compactUrbanFrontage
           ? depth / 2 + roadHalfWidth(sourceRoad) + 0.5
           : Math.max(18, Math.max(width, depth) / 2 + 8);
@@ -499,7 +535,8 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         }
         const palette = Math.floor(random() * 5);
         const localIndex = lotIndex++;
-        const kit = hub.kits[(localIndex + palette) % hub.kits.length];
+        const kitPool = buildingKitsForCandidate(hub, candidate);
+        const kit = kitPool[(localIndex + palette) % kitPool.length];
         const [heightMin, heightMax] = BUILDING_KIT_HEIGHTS[kit];
         if (kit === 'detached-house') {
           const structuralParcel = {

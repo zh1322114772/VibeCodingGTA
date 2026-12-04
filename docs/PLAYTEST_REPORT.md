@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 173 — rendered road grades and live interchange spot-check
+
+- **Setup:** Current local workspace, seed `1313034049`, High quality. Golden Valley was sampled near `(-4000, 1700)`; a second 1920×1080 capture used sunny 13:00 at the Redstone overpass, local coordinate `(-4457, 3288)`. Evidence: `golden-valley-map-ground.png`, `redstone-interchange-day.png`.
+- **Input/collision:** At Golden Valley yaw `0`, actual W for 700 ms moved `+2.69 m` on Z and A for 650 ms moved `+2.52 m` on X. `collisionProbe(-4000,1703)` found no blockers for on-foot or sedan movement. Under the Redstone overpass, W moved the on-foot player `+2.69 m` on Z over 700 ms. These are isolated checks; no car traverse, four-side blocker test, or exact user-reported route was performed.
+- **Visual finding:** Golden Valley still shows a broad paved junction, vacant turf and simple farm buildings. The Redstone screenshot shows a very dark, broad bridge underside and sparse frontage. These views do not meet the high-quality city composition target or the citywide no-building-in-road survey.
+- **Runtime:** Console errors/warnings `0/0`; one Three.js request was reported aborted during navigation, while the page rendered. All Playwright review tabs were closed.
+- **Validation:** Full `npm test` passes. `npm run build` passes (89 modules, 1,069.59 kB JS / 306.93 kB gzip; Vite >500 kB advisory). `npm run audit:road-grades` covers 212 roads, including five bridge profiles; no road is off land, no bridge endpoint is invalid, and no class grade limit is exceeded. Maximum grade is 14.97% scenic, 7.96% on the Redstone highway overpass, and 0.19% on the Starfish causeway. `git -c core.whitespace=cr-at-eol diff --check` passes.
+- **Status:** No requirement status advances. U02, P01/V02, W03/W06 and A05/A13 remain open; traceability remains 47%. Local changes are not yet committed.
+
 ## Cycle 166 — four-region city review
 
 - **Setup:** Seed `1313034049`; 1920×1080, High quality, sunny at 14:00. Four isolated Playwright pages reviewed Downtown `(0, 0)`, Neon Mile `(1000, -700)`, Westbrook `(-2412.9, 280)`, and Golden Valley `(-4000, 1700)`. One additional Westbrook house-frontage diagnostic was captured at `(-2422, 256)`.

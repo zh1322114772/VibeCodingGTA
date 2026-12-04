@@ -40,8 +40,8 @@ function maximumTerrainGrade(edge) {
   return maximum;
 }
 
-test('five authored interchanges preserve grade separation and have exactly two clean ramp joins', () => {
-  assert.equal(HIGHWAY_INTERCHANGE_PLANS.length, 5);
+test('four authored interchanges preserve grade separation and have exactly two clean ramp joins', () => {
+  assert.equal(HIGHWAY_INTERCHANGE_PLANS.length, 4);
   for (const plan of HIGHWAY_INTERCHANGE_PLANS) {
     const roads = interchangeEdges(plan);
     const overpass = roads.find(edge => edge.interchangeRole === 'overpass');
@@ -65,17 +65,23 @@ test('five authored interchanges preserve grade separation and have exactly two 
   }
 });
 
-test('the Pinewood highway extension keeps a collector connection to the local forest road network', () => {
-  const highway = ROAD_EDGES.find(edge => edge.id === 'pinewood-airfield');
+test('Pinewood uses a slower rural airfield route and keeps the collector connected to forest roads', () => {
+  const ruralRoute = ROAD_EDGES.find(edge => edge.id === 'pinewood-airfield');
   const collector = ROAD_EDGES.find(edge => edge.id === 'pinewood-east-collector');
   const forestRoad = ROAD_EDGES.find(edge => edge.id === 'local-pinewood-forest-road-south');
-  const plan = HIGHWAY_INTERCHANGE_PLANS.find(item => item.id === 'pinewood-east-collector-interchange');
-  assert.equal(highway?.roadClass, 'highway');
+  assert.equal(ruralRoute?.roadClass, 'rural');
+  assert.equal(ruralRoute?.speedLimitKph, 35);
   assert.equal(collector?.roadClass, 'collector');
   assert.ok(forestRoad, 'the collector begins on the existing Pinewood forest road');
   assert.deepEqual(collector.points[0], forestRoad.points[2]);
-  assert.equal(plan?.highwayId, highway.id);
-  assert.equal(plan?.crossingRoadId, collector.id);
+  assert.deepEqual(ruralRoute.points[0], [2000, -2800]);
+  assert.deepEqual(ruralRoute.points.at(-1), [2400, -900]);
+  const route = planRegionalRoute(
+    { x: 2000, z: -2800 },
+    { center: [2200, -1450], regionId: 'san-amaro-airfield' },
+  );
+  assert.ok(route && route.edgeIds.includes(collector.id),
+    'the shared collector still carries traffic between Pinewood and the airfield district');
 });
 
 test('both ramp approaches at every interchange are routable and stay below an 8 percent terrain grade', () => {

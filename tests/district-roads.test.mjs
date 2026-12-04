@@ -4,10 +4,12 @@ import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootpri
 import { renderedLocalOffsetToWorld, rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
-import { REGIONS, ROAD_EDGES, isWorldLand } from '../src/world/manifest.mjs';
+import { REGIONS, ROAD_EDGES, WORLD_MANIFEST, isLegacyGroundWorldArea, isWorldLand, legacyToWorld, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
 import { roadLengthMeters } from '../src/world/roads.mjs';
 import { isRoadCorridorClear, roadHalfWidth } from '../src/world/road-surface.mjs';
+import { sampleClippedTriangulatedGridHeight } from '../src/world/terrain-surface.mjs';
+import { blendLegacyEdgeElevation } from '../src/world/terrain-edge.mjs';
 
 function pointAlong(points, fraction) {
   const lengths = points.slice(1).map((point, i) => Math.hypot(point[0] - points[i][0], point[1] - points[i][1]));
@@ -495,6 +497,303 @@ test('each regional street joins the shared route graph from its named district 
         );
         assert.ok(route, `${edge.id} must be reachable from ${region.id}`);
         assert.ok(Math.hypot(route.points.at(-1)[0] - target[0], route.points.at(-1)[1] - target[1]) < 1, `${edge.id} route must finish near its sampled centerline`);
+      }
+    }
+  }
+});
+
+test('regional mountain, forest, desert and lake roads follow accessible contours', () => {
+  const hub = [100, -3400];
+  const gridCells = 400;
+  const step = (WORLD_MANIFEST.envelope.maxX - WORLD_MANIFEST.envelope.minX) / gridCells;
+  const side = gridCells + 1;
+  const heights = new Float32Array(side * side);
+  const smoothstep = (value, low, high) => {
+    const t = Math.max(0, Math.min(1, (value - low) / (high - low)));
+    return t * t * (3 - 2 * t);
+  };
+  const ridgeHeight = (x, z) => {
+    const rise = smoothstep(z, 850, 930);
+    const fall = 1 - smoothstep(z, 944, 1005);
+    const cross = smoothstep(1 - Math.abs(x + 300) / 120, 0, 1);
+    return Math.max(0, 16 * rise * fall * cross);
+  };
+  for (let iz = 0; iz <= gridCells; iz += 1) for (let ix = 0; ix <= gridCells; ix += 1) {
+    const x = WORLD_MANIFEST.envelope.minX + ix * step;
+    const z = WORLD_MANIFEST.envelope.minZ + iz * step;
+    const local = worldToLegacy(x, z);
+    heights[iz * side + ix] = blendLegacyEdgeElevation(local.x, local.z,
+      worldElevation(x, z), ridgeHeight(local.x, local.z));
+  }
+  const terrainGrid = {
+    columns: side, rows: side,
+    minX: WORLD_MANIFEST.envelope.minX, minZ: WORLD_MANIFEST.envelope.minZ,
+    stepX: step, stepZ: step,
+  };
+  const renderedElevation = (x, z) => {
+    const local = worldToLegacy(x, z);
+    const world = legacyToWorld(local.x, local.z);
+    if (isLegacyGroundWorldArea(world.x, world.z)) return ridgeHeight(local.x, local.z);
+    return sampleClippedTriangulatedGridHeight(heights, terrainGrid, x, z, {
+      isInside: (sampleX, sampleZ) => isWorldLand(sampleX, sampleZ)
+        && !isLegacyGroundWorldArea(sampleX, sampleZ),
+      heightAtBoundary: (sampleX, sampleZ) => {
+        const boundaryLocal = worldToLegacy(sampleX, sampleZ);
+        return blendLegacyEdgeElevation(boundaryLocal.x, boundaryLocal.z,
+          worldElevation(sampleX, sampleZ), ridgeHeight(boundaryLocal.x, boundaryLocal.z));
+      },
+    }) ?? worldElevation(x, z);
+  };
+  const roads = ROAD_EDGES.filter(edge => edge.from === 'northern-range' && edge.kind === 'local');
+  const spine = roads.find(edge => edge.id === 'local-northern-range-timberline-contour-road');
+  const spurs = [
+    'local-northern-range-timber-lookout-spur',
+    'local-northern-range-eagle-pass-overlook-spur',
+    'local-northern-range-north-trailhead-spur',
+  ].map(id => roads.find(edge => edge.id === id));
+
+  assert.ok(spine, 'the region should have one named contouring spine');
+  assert.ok(spurs.every(Boolean), 'the timber lookout, pass overlook and trailhead should have access spurs');
+  assert.equal(roads.length, 4, 'the mountain locals should stay focused on one spine and three purposeful spurs');
+  assert.deepEqual(spine.points[0], hub, 'the contour road should begin at the published Northern Range hub');
+  assert.ok(Math.hypot(spine.points.at(-1)[0] - hub[0], spine.points.at(-1)[1] - hub[1]) > 700,
+    'the contouring spine should carry traffic out toward the foothills');
+  assert.notDeepEqual(spine.points.at(-1), hub, 'the spine should be an open route rather than a repeated circuit');
+  assert.ok(roads.every(edge => edge.roadClass === 'mountain'), 'the full local network should keep its mountain class');
+
+  let totalLength = 0;
+  for (const edge of roads) {
+    totalLength += roadLengthMeters([edge]);
+    for (let segment = 1; segment < edge.points.length; segment += 1) {
+      const [ax, az] = edge.points[segment - 1];
+      const [bx, bz] = edge.points[segment];
+      const length = Math.hypot(bx - ax, bz - az);
+      const steps = Math.max(1, Math.ceil(length / 2));
+      let previous = [ax, az];
+      let previousElevation = worldElevation(...previous);
+      let previousRenderedElevation = renderedElevation(...previous);
+      for (let step = 1; step <= steps; step += 1) {
+        const fraction = step / steps;
+        const point = [ax + (bx - ax) * fraction, az + (bz - az) * fraction];
+        const elevation = worldElevation(...point);
+        const ground = renderedElevation(...point);
+        assert.ok(isWorldLand(...point), `${edge.id} should stay on land at ${point.join(', ')}`);
+        const sampleLength = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+        const grade = Math.abs(elevation - previousElevation) / sampleLength;
+        assert.ok(grade <= 0.15, `${edge.id} sampled grade ${(grade * 100).toFixed(2)}% should not exceed 15%`);
+        const renderedGrade = Math.abs(ground - previousRenderedElevation) / sampleLength;
+        assert.ok(renderedGrade <= 0.15,
+          `${edge.id} rendered terrain grade ${(renderedGrade * 100).toFixed(2)}% should not exceed 15%`);
+        previous = point;
+        previousElevation = elevation;
+        previousRenderedElevation = ground;
+      }
+    }
+  }
+  assert.ok(totalLength < 12_500, `the mountain locals should stay compact (${Math.round(totalLength)} m total)`);
+
+  for (const edge of roads) {
+    for (const endpoint of [edge.points[0], edge.points.at(-1)]) {
+      const route = planRegionalRoute(
+        { x: hub[0], z: hub[1] },
+        { center: endpoint, regionId: 'northern-range' },
+      );
+      assert.ok(route, `${edge.id} endpoint should be reachable from the regional hub`);
+      assert.ok(Math.hypot(route.points.at(-1)[0] - endpoint[0], route.points.at(-1)[1] - endpoint[1]) < 1,
+        `${edge.id} route should finish at its shared centerline endpoint`);
+    }
+  }
+  const pinewoodApproach = planRegionalRoute(
+    { x: 2000, z: -2800 },
+    { center: spurs[0].points.at(-1), regionId: 'northern-range' },
+  );
+  const silverLakeApproach = planRegionalRoute(
+    { x: -1400, z: -2000 },
+    { center: spurs[1].points.at(-1), regionId: 'northern-range' },
+  );
+  assert.ok(pinewoodApproach && silverLakeApproach,
+    'the contour road should connect the existing Pinewood and Silver Lake regional approaches to its spurs');
+
+  const pinewoodHub = [2000, -2800];
+  const pinewoodRoads = ROAD_EDGES.filter(edge => edge.from === 'pinewood' && edge.kind === 'local');
+  const pinewoodSpines = [
+    'local-pinewood-forest-spine-north',
+    'local-pinewood-forest-spine-south',
+  ].map(id => pinewoodRoads.find(edge => edge.id === id));
+  const pinewoodSpurs = [
+    'local-pinewood-pinewood-campground-access',
+    'local-pinewood-logging-creek-access',
+    'local-pinewood-pinewood-trailhead-access',
+  ].map(id => pinewoodRoads.find(edge => edge.id === id));
+  const pinewoodCollectorLink = pinewoodRoads.find(edge => edge.id === 'local-pinewood-forest-road-south');
+  assert.equal(pinewoodRoads.length, 6,
+    'Pinewood should use two connected contour legs, one collector link and three short destination spurs');
+  assert.ok(pinewoodSpines.every(Boolean) && pinewoodSpurs.every(Boolean),
+    'the forest spine should reach the campground, creek and trailhead access roads');
+  assert.ok(pinewoodCollectorLink, 'the eastern forest spine should connect to the shared Pinewood collector');
+  assert.deepEqual(pinewoodCollectorLink.points[2], [2320, -2370],
+    'the existing forest road should retain the collector junction at its expected point');
+  assert.deepEqual(pinewoodCollectorLink.points[0], pinewoodHub,
+    'the collector link should meet the forest spine at the published hub');
+  assert.ok(pinewoodSpines.every(edge => edge.points[0][0] === pinewoodHub[0]
+    && edge.points[0][1] === pinewoodHub[1]),
+  'both contour legs should meet at the published Pinewood hub');
+
+  let pinewoodLength = 0;
+  for (const edge of pinewoodRoads) {
+    pinewoodLength += roadLengthMeters([edge]);
+    for (let segment = 1; segment < edge.points.length; segment += 1) {
+      const [ax, az] = edge.points[segment - 1];
+      const [bx, bz] = edge.points[segment];
+      const length = Math.hypot(bx - ax, bz - az);
+      const steps = Math.max(1, Math.ceil(length / 2));
+      let previous = [ax, az];
+      let previousElevation = worldElevation(...previous);
+      let previousRenderedElevation = renderedElevation(...previous);
+      for (let step = 1; step <= steps; step += 1) {
+        const fraction = step / steps;
+        const point = [ax + (bx - ax) * fraction, az + (bz - az) * fraction];
+        const elevation = worldElevation(...point);
+        const ground = renderedElevation(...point);
+        assert.ok(isWorldLand(...point), `${edge.id} should stay on land at ${point.join(', ')}`);
+        const sampleLength = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+        const grade = Math.abs(elevation - previousElevation) / sampleLength;
+        assert.ok(grade <= 0.15,
+          `${edge.id} sampled grade ${(grade * 100).toFixed(2)}% should not exceed 15%`);
+        const renderedGrade = Math.abs(ground - previousRenderedElevation) / sampleLength;
+        assert.ok(renderedGrade <= 0.15,
+          `${edge.id} rendered terrain grade ${(renderedGrade * 100).toFixed(2)}% should not exceed 15%`);
+        previous = point;
+        previousElevation = elevation;
+        previousRenderedElevation = ground;
+      }
+    }
+  }
+  assert.ok(pinewoodLength < 12_000,
+    `Pinewood's local network should remain compact (${Math.round(pinewoodLength)} m total)`);
+  for (const edge of [...pinewoodSpines, pinewoodCollectorLink, ...pinewoodSpurs]) {
+    const endpoint = edge.points.at(-1);
+    const route = planRegionalRoute(
+      { x: pinewoodHub[0], z: pinewoodHub[1] },
+      { center: endpoint, regionId: 'pinewood' },
+    );
+    assert.ok(route, `${edge.id} should connect to the Pinewood hub and shared regional graph`);
+    assert.ok(Math.hypot(route.points.at(-1)[0] - endpoint[0], route.points.at(-1)[1] - endpoint[1]) < 1,
+      `${edge.id} route should finish at its shared centerline endpoint`);
+  }
+
+  const silverHub = [-1400, -2000];
+  const silverEntry = [-2200, -2050];
+  const silverRoads = ROAD_EDGES.filter(edge => edge.from === 'silver-lake' && edge.kind === 'local');
+  assert.equal(isWorldLand(...silverHub), false, 'the lake hub remains water in the shared world mask');
+  assert.equal(silverRoads.length, 2, 'Silver Lake should use two open shoreline access roads');
+  assert.ok(silverRoads.every(edge => edge.roadClass === 'scenic'), 'Silver Lake access should retain its scenic profile');
+  assert.ok(silverRoads.every(edge => edge.points[0][0] === silverEntry[0]
+    && edge.points[0][1] === silverEntry[1]),
+  'both shore roads should join the established land-side arterial node');
+  const marinaStop = silverRoads.find(edge => edge.id === 'local-silver-lake-northwest-marina-access');
+  const campgroundStop = silverRoads.find(edge => edge.id === 'local-silver-lake-south-shore-campground-access');
+  assert.ok(Math.hypot(marinaStop.points.at(-1)[0] + 1380, marinaStop.points.at(-1)[1] + 2880) < 25,
+    'the northwest contour road should reach the established marina shore stop');
+  assert.ok(Math.hypot(campgroundStop.points.at(-1)[0] + 1500, campgroundStop.points.at(-1)[1] + 1150) < 25,
+    'the south-shore road should reach the established campground stop');
+  let silverLength = 0;
+  for (const edge of silverRoads) {
+    silverLength += roadLengthMeters([edge]);
+    for (let segment = 1; segment < edge.points.length; segment += 1) {
+      const [ax, az] = edge.points[segment - 1];
+      const [bx, bz] = edge.points[segment];
+      const length = Math.hypot(bx - ax, bz - az);
+      const steps = Math.max(1, Math.ceil(length / 2));
+      let previous = [ax, az];
+      let previousRenderedElevation = renderedElevation(...previous);
+      for (let step = 1; step <= steps; step += 1) {
+        const fraction = step / steps;
+        const point = [ax + (bx - ax) * fraction, az + (bz - az) * fraction];
+        assert.ok(isWorldLand(...point), `${edge.id} should stay on the lake shore at ${point.join(', ')}`);
+        const ground = renderedElevation(...point);
+        const sampleLength = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+        const grade = Math.abs(ground - previousRenderedElevation) / sampleLength;
+        assert.ok(grade <= 0.15,
+          `${edge.id} clipped terrain grade ${(grade * 100).toFixed(2)}% near ${point.join(', ')} should not exceed 15%`);
+        previous = point;
+        previousRenderedElevation = ground;
+      }
+    }
+    const endpoint = edge.points.at(-1);
+    const route = planRegionalRoute(
+      { x: silverEntry[0], z: silverEntry[1] },
+      { center: endpoint, regionId: 'silver-lake' },
+    );
+    assert.ok(route, `${edge.id} should connect its lakeshore stop to the shared road graph`);
+    assert.ok(Math.hypot(route.points.at(-1)[0] - endpoint[0], route.points.at(-1)[1] - endpoint[1]) < 1,
+      `${edge.id} route should finish at its shared centerline endpoint`);
+  }
+  assert.ok(silverLength < 12_000, `Silver Lake locals should stay compact (${Math.round(silverLength)} m)`);
+
+  const mountainLinks = [
+    { id: 'ring-silver-lake-range', from: 'silver-lake', to: 'northern-range', start: [-2200, -2050], end: [100, -3400] },
+    { id: 'range-pinewood-scenic', from: 'northern-range', to: 'pinewood', start: [100, -3400], end: [2000, -2800] },
+  ];
+  for (const expected of mountainLinks) {
+    const edge = ROAD_EDGES.find(candidate => candidate.id === expected.id);
+    assert.ok(edge, `${expected.id} should remain in the shared road graph`);
+    assert.equal(edge.from, expected.from);
+    assert.equal(edge.to, expected.to);
+    assert.equal(edge.roadClass, 'mountain', `${edge.id} should keep its authored mountain class`);
+    assert.deepEqual(edge.points[0], expected.start, `${edge.id} should begin at its exact regional link`);
+    assert.deepEqual(edge.points.at(-1), expected.end, `${edge.id} should end at its exact regional link`);
+    for (let segment = 1; segment < edge.points.length; segment += 1) {
+      const [ax, az] = edge.points[segment - 1];
+      const [bx, bz] = edge.points[segment];
+      const length = Math.hypot(bx - ax, bz - az);
+      const steps = Math.max(1, Math.ceil(length / 2));
+      let previous = [ax, az];
+      let previousElevation = renderedElevation(...previous);
+      for (let step = 1; step <= steps; step += 1) {
+        const fraction = step / steps;
+        const point = [ax + (bx - ax) * fraction, az + (bz - az) * fraction];
+        assert.ok(isWorldLand(...point), `${edge.id} should stay on land at ${point.join(', ')}`);
+        const elevation = renderedElevation(...point);
+        const sampleLength = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+        const grade = Math.abs(elevation - previousElevation) / sampleLength;
+        assert.ok(grade <= 0.15,
+          `${edge.id} clipped terrain grade ${(grade * 100).toFixed(2)}% should not exceed 15%`);
+        previous = point;
+        previousElevation = elevation;
+      }
+    }
+  }
+
+  for (const regionId of ['redstone', 'palm-heights']) {
+    const districtLocals = ROAD_EDGES.filter(edge => edge.from === regionId && edge.kind === 'local');
+    assert.ok(districtLocals.length > 0, `${regionId} should retain its local terrain roads`);
+    for (const edge of districtLocals) {
+      if (regionId === 'redstone') {
+        assert.ok(['rural', 'main-street'].includes(edge.roadClass),
+          `${edge.id} should keep its rural or main-street profile`);
+      } else {
+        assert.equal(edge.roadClass, 'local', `${edge.id} should keep its local profile`);
+      }
+      for (let segment = 1; segment < edge.points.length; segment += 1) {
+        const [ax, az] = edge.points[segment - 1];
+        const [bx, bz] = edge.points[segment];
+        const length = Math.hypot(bx - ax, bz - az);
+        const steps = Math.max(1, Math.ceil(length / 2));
+        let previous = [ax, az];
+        let previousElevation = renderedElevation(...previous);
+        for (let step = 1; step <= steps; step += 1) {
+          const fraction = step / steps;
+          const point = [ax + (bx - ax) * fraction, az + (bz - az) * fraction];
+          assert.ok(isWorldLand(...point), `${edge.id} should stay on land at ${point.join(', ')}`);
+          const elevation = renderedElevation(...point);
+          const sampleLength = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
+          const grade = Math.abs(elevation - previousElevation) / sampleLength;
+          assert.ok(grade <= 0.12,
+            `${edge.id} clipped terrain grade ${(grade * 100).toFixed(2)}% should not exceed its 12% cap`);
+          previous = point;
+          previousElevation = elevation;
+        }
       }
     }
   }

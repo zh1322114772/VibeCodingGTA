@@ -4,7 +4,7 @@ export function cameraRelativeFootMovement(cameraYaw, input = {}) {
   const sin = Math.sin(cameraYaw);
   const cos = Math.cos(cameraYaw);
   return {
-    x: sin * forward + cos * right,
-    z: cos * forward - sin * right,
+    x: sin * forward - cos * right,
+    z: cos * forward + sin * right,
   };
 }
