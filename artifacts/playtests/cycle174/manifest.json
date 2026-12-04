@@ -1,0 +1,57 @@
+{
+  "cycle": 174,
+  "date": "2026-12-04",
+  "baselineSha": "701408b",
+  "seed": 1313034049,
+  "scene": "Downtown Civic Circle Garden west gate",
+  "position": {
+    "local": [-72, 0],
+    "world": [928, 1300]
+  },
+  "capture": {
+    "viewportCss": [1536, 768],
+    "time": "13:00",
+    "weather": "sunny",
+    "screenshot": "downtown-civic-plaza-final.png"
+  },
+  "movement": {
+    "mode": "onFoot",
+    "input": "W",
+    "durationMs": 700,
+    "cameraYawRadians": 1.5707963267948966,
+    "before": [-72, 0],
+    "after": [-70.09843216554239, 1.164374480915041e-16],
+    "distanceMeters": 1.9015678344576088
+  },
+  "collisionProbes": {
+    "onFootLocalPositions": [[-72, 0], [-50, 0], [-34, 0]],
+    "sedanLocalPosition": [-72, 0],
+    "allClear": true
+  },
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmBuild": "pass",
+    "buildModules": 90,
+    "bundleJsKb": 1073.86,
+    "bundleGzipKb": 308.49,
+    "roadAudit": {
+      "roads": 213,
+      "bridges": 5,
+      "offLand": 0,
+      "invalidBridgeEndpoints": 0,
+      "gradeViolations": 0,
+      "maxScenicGradePercent": 14.97
+    },
+    "diffCheck": "pass"
+  },
+  "acceptance": {
+    "traceabilityPercent": 47,
+    "statusesAdvanced": false,
+    "reportedDefectsRemainOpen": true
+  },
+  "tabsClosed": true
+}

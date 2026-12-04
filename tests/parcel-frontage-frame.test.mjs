@@ -84,17 +84,12 @@ test('rendered parcel frontage faces its source road and width follows straight 
 });
 
 test('resampled structural parcels are indexed at their final center across a cell edge', () => {
-  const parcel = BUILDING_PARCELS.find(item => item.id === 'parcel-v2-local-downtown-old-market-lane-10-1');
-  assert.ok(parcel, 'the seeded Downtown structural resample remains present');
-  const hub = BUILDING_HUBS.find(item => item.id === parcel.hub);
-  const candidate = districtLots(hub).find(item => `parcel-v2-${item.source}` === parcel.id);
-  assert.ok(candidate, 'the parcel has an authored frontage candidate');
-  const initialCenter = [
-    candidate.roadAnchor[0] + candidate.offsetNormal[0] * parcel.frontageSetback,
-    candidate.roadAnchor[1] + candidate.offsetNormal[1] * parcel.frontageSetback,
-  ];
+  const source = BUILDING_PARCELS.find(item => item.kit === 'detached-house');
+  assert.ok(source, 'the seeded world keeps a structural parcel');
+  const initialCenter = [49, source.center[1]];
+  const parcel = { ...source, center: [54, source.center[1]] };
   assert.notEqual(parcelSpatialCellKey(initialCenter), parcelSpatialCellKey(parcel.center),
-    'structural clearance moved this parcel over a 50 m spatial-cell boundary');
+    'the simulated resampled position crosses a 50 m spatial-cell boundary');
 
   const index = new Map();
   const key = indexParcelFootprint(index, parcel);

@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 174 — Downtown civic-circle approach
+
+- **Setup:** Seed `1313034049`, running the local Vite dev server. The Downtown west gate is local `(-72, 0)` / world `[928, 1300]`; sunny at 13:00. The captured viewport is 1536×768 CSS pixels. Evidence: `artifacts/playtests/cycle174/downtown-civic-plaza-final.png`.
+- **Input/collision:** With camera yaw `π/2`, actual W for 700 ms moved the on-foot player from `(-72, 0)` to `(-70.098, 0)`, a 1.90 m advance into the plaza approach. Point probes found no blocker at the gate, walkway, and inner ring on foot, nor at the gate for a sedan. These checks cover one entry and do not reproduce the user's reported barrier sites.
+- **Visual finding:** The road gate, broad crossing, planted circular plaza and walk rings appear connected. The frame still shows simple facades and broad open/paved space. The viewport and single angle do not meet the 1920×1080, six-view A13 survey or A05 all-region art gate.
+- **Runtime:** Console errors/warnings `0/0`. All project-review tabs were closed after the session.
+- **Validation:** Full `npm test` passes, including the added civic road/park path regressions. `npm run build` passes (90 modules; 1,073.86 kB JS / 308.49 kB gzip; existing Vite >500 kB advisory). The terrain/deck road audit covers 213 roads and five bridge profiles, with no off-land roads, invalid endpoints, or grade-limit violations; maximum scenic grade is 14.97%. `git -c core.whitespace=cr-at-eol diff --check` passes.
+- **Limits/status:** This is one Downtown slice. The minimap arrow, exact invisible barriers, citywide map/building offsets, buildings-in-road cases, regional highway-to-rural/mountain transitions and city realism remain open. No requirement status advances; traceability remains 47%.
+
 ## Cycle 173 — rendered road grades and live interchange spot-check
 
 - **Setup:** Current local workspace, seed `1313034049`, High quality. Golden Valley was sampled near `(-4000, 1700)`; a second 1920×1080 capture used sunny 13:00 at the Redstone overpass, local coordinate `(-4457, 3288)`. Evidence: `golden-valley-map-ground.png`, `redstone-interchange-day.png`.

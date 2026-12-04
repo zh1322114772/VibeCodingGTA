@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 174 — 2026-12-04 — separate Downtown's civic junction and garden
+
+- **Start SHA:** `701408b` (`master`, `origin/master`).
+- **Requirements:** W03, W06, A05, A13, P01, V02, U02.
+- **Findings:** Multiple regional arterials and local streets converged at Downtown's exact center. The City Hall curve bent through the new roundabout island; the first civic paths crossed the fountain/beds; reflected Z put several wall openings away from their path exits. Existing parcel routing treated the plaza center as a driveable road origin.
+- **Changes:** Add a 72 m collector ring with explicit exits for four regional routes and connected local streets. Add a chunked Civic Circle Garden with a central paved plaza, fountains, two walk rings, nine gated entries, 20 planted beds, trees, benches and offset lamps. Keep generated parcels outside its footprint buffer and retain only exterior-facing roundabout lots. Reshape the City Hall loop to stay outside the garden, clamp roundabout frontage stations away from polyline vertices, and route the road-connectivity regression from Downtown's current drivable entry.
+- **Validation:** Full `npm test`, `npm run build` (90 modules; 1,073.86 kB JS / 308.49 kB gzip; Vite >500 kB advisory), `npm run audit:road-grades` and `git -c core.whitespace=cr-at-eol diff --check` pass. The grade audit covers 213 roads / five bridge profiles; it reports no off-land roads, bad bridge endpoints or class grade violations. Added regressions verify ring/exit topology, plaza clearance, gate-to-walkway alignment, path/collider clearance, outer frontage and parcel setbacks. The route test now starts on the Downtown road entry rather than the center of the pedestrian plaza.
+- **Playtest:** At the west gate (`local [-72,0]`, world `[928,1300]`), actual W at camera yaw `π/2` for 700 ms moved +1.90 m into the entry path. Point collision probes at the gate, walkway, inner ring and sedan gate position found no blockers. Console errors/warnings `0/0`; all Playwright tabs were closed. The 1536×768 CSS frame shows connected paths and a planted circular space, while facades remain simple and the open green areas need broader art review.
+- **Limits/status:** One plaza does not pass A05/A13, the all-region gallery, citywide map/road alignment or the reported arrow, barrier, map-offset and building-in-road defects. No requirement statuses change; 7 Pass / 45 Partial / 10 Not run / 1 Fail yields 46.8%, rounded to 47%. Benchmark remains unscored.
+- **Evidence:** `artifacts/playtests/cycle174/manifest.json` and `downtown-civic-plaza-final.png`.
+- **Git:** Verified local checkpoint; commit and automatic push pending final diff review.
+
 ## Cycle 168 — 2026-12-04 — reopen reported map, road, and city defects
 
 - **Start SHA:** `d88c0f41f558879de3b6fcc0e3d62eb4761fd504` (`master`).

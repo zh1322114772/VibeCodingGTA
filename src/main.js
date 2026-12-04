@@ -78,6 +78,7 @@ import { generateParkedVehicleSites } from './gameplay/parked-vehicle-sites.mjs'
 import { createParkedVehicleRenderPools, updateParkedVehicleRenderInstance } from './gameplay/parked-vehicle-rendering.mjs';
 import { blocksVehicleAgainstParkedVehicle, blocksWalkingAgainstParkedVehicle, parkedVehicleCollisionVolume } from './gameplay/parked-vehicle-collision.mjs';
 import { createNeonMileGardenPlan } from './world/urban-courtyard-park.mjs';
+import { createDowntownCivicPlazaPlan } from './world/downtown-civic-plaza.mjs';
 import { createCommercialPublicSpacePlan } from './world/commercial-public-space.mjs';
 
 const COMMERCIAL_COURTYARD_PLANS = BUILDING_PARCELS.map(parcel => createCommercialPublicSpacePlan(parcel, WORLD_MANIFEST.seed))
@@ -90,7 +91,7 @@ const COMMERCIAL_COURTYARD_PLANS = BUILDING_PARCELS.map(parcel => createCommerci
       rotation: worldYawToLegacy(plan.rotation),
     });
   });
-const REGIONAL_COURTYARD_PLANS = Object.freeze([createNeonMileGardenPlan(), ...COMMERCIAL_COURTYARD_PLANS]);
+const REGIONAL_COURTYARD_PLANS = Object.freeze([createDowntownCivicPlazaPlan(), createNeonMileGardenPlan(), ...COMMERCIAL_COURTYARD_PLANS]);
 
     let inInterior=false,activeInterior=null,savedInteriorCamera=null;
     const vehicleAudio=new VehicleAudioSystem();window.__vehicleAudioState=()=>vehicleAudio.state;window.__environmentState=()=>({waterOffset:waterTexture.offset.toArray(),worldWaterOffset:worldWaterTexture.offset.toArray()});

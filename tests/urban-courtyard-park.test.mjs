@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
+import { BUILDING_HUBS, BUILDING_PARCELS, districtLots } from '../src/world/buildings.mjs';
 import { LANDMARKS } from '../src/world/landmarks.mjs';
 import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
+import {
+  DOWNTOWN_CIVIC_CENTER,
+  DOWNTOWN_CIVIC_EXITS,
+  DOWNTOWN_CIVIC_BOUNDARY_RADIUS,
+  DOWNTOWN_CIVIC_BUILDING_CLEARANCE,
+  DOWNTOWN_CIVIC_PLAZA_RADIUS,
+  DOWNTOWN_CIVIC_ROUNDABOUT_ID,
+  DOWNTOWN_CIVIC_ROUNDABOUT_POINTS,
+  DOWNTOWN_CIVIC_ROUNDABOUT_RADIUS,
+  createDowntownCivicPlazaPlan,
+  downtownCivicRoundaboutPoint,
+} from '../src/world/downtown-civic-plaza.mjs';
 
 function parkPoint(park, x, z) {
   const cosine = Math.cos(park.rotation), sine = Math.sin(park.rotation);
@@ -37,6 +49,12 @@ function distanceToSegment(x, z, ax, az, bx, bz) {
   const lengthSquared = dx * dx + dz * dz;
   const t = lengthSquared ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lengthSquared)) : 0;
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
+}
+
+function distanceToRoadCenterline(x, z, road) {
+  return Math.min(...road.points.slice(1).map((point, index) => distanceToSegment(
+    x, z, ...road.points[index], ...point,
+  )));
 }
 
 test('Lantern Garden is a deterministic, connected public space with more than 100 m² of programmed land', () => {
@@ -143,5 +161,109 @@ test('every garden path keeps player-width clearance from beds, benches, lamps, 
         }
       }
     }
+  }
+});
+
+test('Downtown civic road loop keeps regional and local access on distinct roundabout exits', () => {
+  const roundabout = ROAD_EDGES.find(edge => edge.id === DOWNTOWN_CIVIC_ROUNDABOUT_ID);
+  assert.ok(roundabout);
+  assert.deepEqual(roundabout.points, DOWNTOWN_CIVIC_ROUNDABOUT_POINTS);
+  assert.deepEqual(roundabout.points[0], roundabout.points.at(-1));
+  for (const point of roundabout.points) {
+    assert.ok(Math.abs(Math.hypot(point[0] - DOWNTOWN_CIVIC_CENTER[0], point[1] - DOWNTOWN_CIVIC_CENTER[1])
+      - DOWNTOWN_CIVIC_ROUNDABOUT_RADIUS) < 0.001);
+  }
+  assert.throws(() => downtownCivicRoundaboutPoint(-1), RangeError);
+
+  const links = [
+    ['palm-heights-downtown', 'end', DOWNTOWN_CIVIC_EXITS.palmHeights],
+    ['downtown-neon-mile', 'start', DOWNTOWN_CIVIC_EXITS.neonMile],
+    ['downtown-port-truck-route', 'start', DOWNTOWN_CIVIC_EXITS.portAzure],
+    ['westbrook-downtown-arterial', 'end', DOWNTOWN_CIVIC_EXITS.westbrook],
+    ['local-downtown-city-hall-crescent', 'start', DOWNTOWN_CIVIC_EXITS.cityHall],
+    ['local-downtown-market-avenue', 'start', DOWNTOWN_CIVIC_EXITS.marketAvenue],
+    ['local-downtown-civic-center-drive', 'start', DOWNTOWN_CIVIC_EXITS.civicCenter],
+    ['local-downtown-harbor-market-avenue', 'end', DOWNTOWN_CIVIC_EXITS.harborMarket],
+  ];
+  for (const [roadId, endpoint, expected] of links) {
+    const road = ROAD_EDGES.find(edge => edge.id === roadId);
+    assert.ok(road, `${roadId} remains in the shared road graph`);
+    assert.deepEqual(endpoint === 'start' ? road.points[0] : road.points.at(-1), expected,
+      `${roadId} joins its authored roundabout exit`);
+  }
+  const waterfront = ROAD_EDGES.find(edge => edge.id === 'local-downtown-waterfront-parkway');
+  assert.ok(waterfront.points.some(point => Math.hypot(
+    point[0] - DOWNTOWN_CIVIC_EXITS.waterfront[0],
+    point[1] - DOWNTOWN_CIVIC_EXITS.waterfront[1],
+  ) < 0.001), 'the waterfront collector passes through its named roundabout exit');
+
+  const plaza = createDowntownCivicPlazaPlan();
+  for (const road of ROAD_EDGES.filter(edge => (edge.from === 'downtown' || edge.to === 'downtown')
+      && edge.id !== DOWNTOWN_CIVIC_ROUNDABOUT_ID)) {
+    assert.ok(distanceToRoadCenterline(...DOWNTOWN_CIVIC_CENTER, road)
+      >= DOWNTOWN_CIVIC_BOUNDARY_RADIUS + roadHalfWidth(road) + 1,
+    `${road.id} stays outside the civic garden boundary`);
+  }
+});
+
+test('Civic Circle Garden paths and building setbacks keep the central space walkable', () => {
+  const park = createDowntownCivicPlazaPlan();
+  assert.deepEqual(park, createDowntownCivicPlazaPlan());
+  assert.equal(park.regionId, 'downtown');
+  assert.equal(park.gates.length, 9);
+  assert.ok(park.width * park.depth > 8_000);
+  assert.equal(park.plaza.radius, DOWNTOWN_CIVIC_PLAZA_RADIUS);
+
+  for (const [index, gate] of park.gates.entries()) {
+    const exit = downtownCivicRoundaboutPoint(gate.roundaboutIndex);
+    const expected = [exit[0] - DOWNTOWN_CIVIC_CENTER[0], DOWNTOWN_CIVIC_CENTER[1] - exit[1]];
+    assert.ok(Math.hypot(gate.point[0] - expected[0], gate.point[1] - expected[1]) < 0.001);
+    const path = park.paths.find(candidate => candidate.id === `civic-entry-${index + 1}`);
+    assert.ok(path);
+    assert.ok(Math.hypot(path.points.at(-1)[0] - gate.point[0], path.points.at(-1)[1] - gate.point[1]) < 0.001);
+    assert.ok(Math.abs(Math.hypot(...path.points[0]) - 34) < 0.001,
+      'gate paths join the inner walk ring without crossing beds or the fountain');
+  }
+
+  for (const path of park.paths) {
+    const segmentCount = path.role === 'loop' ? path.points.length : path.points.length - 1;
+    for (let index = 0; index < segmentCount; index += 1) {
+      const start = path.points[index], end = path.points[(index + 1) % path.points.length];
+      const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+      const samples = Math.max(1, Math.ceil(length / 0.5));
+      for (let sample = 0; sample <= samples; sample += 1) {
+        const t = sample / samples;
+        const x = start[0] + (end[0] - start[0]) * t;
+        const z = start[1] + (end[1] - start[1]) * t;
+        for (const collider of park.colliders) {
+          const yaw = collider.yaw || 0;
+          const dx = x - collider.x, dz = z - collider.z;
+          const localX = Math.cos(yaw) * dx - Math.sin(yaw) * dz;
+          const localZ = Math.sin(yaw) * dx + Math.cos(yaw) * dz;
+          const clear = Math.abs(localX) >= collider.width / 2 + path.width / 2
+            || Math.abs(localZ) >= collider.depth / 2 + path.width / 2;
+          assert.ok(clear, `${path.id} overlaps ${collider.id} at ${x.toFixed(1)},${z.toFixed(1)}`);
+        }
+      }
+    }
+  }
+
+  const downtown = BUILDING_PARCELS.filter(parcel => parcel.hub === 'downtown');
+  assert.ok(downtown.length > 0);
+  for (const parcel of downtown) {
+    const footprintRadius = Math.hypot(parcel.width, parcel.depth) / 2;
+    assert.ok(Math.hypot(parcel.center[0] - DOWNTOWN_CIVIC_CENTER[0], parcel.center[1] - DOWNTOWN_CIVIC_CENTER[1])
+      >= DOWNTOWN_CIVIC_BOUNDARY_RADIUS + DOWNTOWN_CIVIC_BUILDING_CLEARANCE + footprintRadius,
+    `${parcel.id} clears the plaza footprint buffer`);
+  }
+
+  const downtownHub = BUILDING_HUBS.find(hub => hub.id === 'downtown');
+  const frontage = districtLots(downtownHub).filter(lot => lot.roadId === DOWNTOWN_CIVIC_ROUNDABOUT_ID);
+  assert.ok(frontage.length > 0, 'the roundabout has exterior building frontage');
+  for (const lot of frontage) {
+    const outwardDot = (lot.roadAnchor[0] - DOWNTOWN_CIVIC_CENTER[0]) * lot.offsetNormal[0]
+      + (lot.roadAnchor[1] - DOWNTOWN_CIVIC_CENTER[1]) * lot.offsetNormal[1];
+    assert.ok(outwardDot > 0 && Math.hypot(lot.x - DOWNTOWN_CIVIC_CENTER[0], lot.z - DOWNTOWN_CIVIC_CENTER[1]) > DOWNTOWN_CIVIC_ROUNDABOUT_RADIUS,
+      `${lot.source} faces the outside of the civic island`);
   }
 });

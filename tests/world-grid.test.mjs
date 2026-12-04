@@ -349,8 +349,9 @@ test('named regional destinations use unique land coordinates on the shared road
 
 test('regional route planner connects the player region to every named destination', () => {
   const roadIds = new Set(ROAD_EDGES.map(edge => edge.id));
+  const downtownEntry = REGIONS.find(region => region.id === 'downtown').entry;
   for (const destination of DESTINATIONS) {
-    const route = planRegionalRoute({ x: 1000, z: 1300 }, destination);
+    const route = planRegionalRoute({ x: downtownEntry[0], z: downtownEntry[1] }, destination);
     assert.ok(route, `${destination.name} must have a route from Downtown`);
     assert.equal(route.destinationRegion, destination.regionId);
     assert.ok(route.distanceMeters >= 0);

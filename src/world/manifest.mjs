@@ -1,6 +1,7 @@
 import { WORLD_GRID } from './grid.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 import { DISTRICT_ROADS } from './district-roads.mjs';
+import { DOWNTOWN_CIVIC_EXITS } from './downtown-civic-plaza.mjs';
 import { withRoadClass } from './road-classes.mjs';
 import { createHighwayInterchanges, HIGHWAY_INTERCHANGE_PLANS } from './highway-interchanges.mjs';
 
@@ -26,7 +27,7 @@ export const LEGACY_WORLD_BOUNDS = Object.freeze({
 const region = (id, name, x, z, biome, entry = [x, z]) => Object.freeze({ id, name, center: Object.freeze([x, z]), entry: Object.freeze(entry), biome });
 
 export const REGIONS = Object.freeze([
-  region('downtown', 'Downtown', 1000, 1300, 'urban'),
+  region('downtown', 'Downtown', 1000, 1300, 'urban', DOWNTOWN_CIVIC_EXITS.palmHeights),
   region('neon-mile', 'Neon Mile', 2000, 2000, 'art-deco'),
   region('ocean-drive', 'Ocean Drive / Pier Lights', 3100, 2700, 'coast', [2900, 2700]),
   region('port-azure', 'Port Azure', 0, 3300, 'harbor'),
@@ -81,15 +82,15 @@ const ARTERIAL_ROADS = Object.freeze([
   ] }),
   Object.freeze({ id: 'pinewood-east-collector', from: 'pinewood', to: 'san-amaro-airfield', points: [[2320, -2370], [2700, -2500], [3150, -2400], [3400, -2100], [3200, -1800], [2850, -1550], [2510, -1496], [2200, -1450]] }),
   Object.freeze({ id: 'airfield-palm-heights', from: 'san-amaro-airfield', to: 'palm-heights', points: [[2400, -900], [2050, -530], [1660, -130], [1300, 200]] }),
-  Object.freeze({ id: 'palm-heights-downtown', from: 'palm-heights', to: 'downtown', points: [[1300, 200], [1050, 560], [960, 920], [1000, 1300]] }),
-  Object.freeze({ id: 'downtown-neon-mile', from: 'downtown', to: 'neon-mile', sidewalk: true, points: [[1000, 1300], [1200, 1240], [1380, 1310], [1500, 1430], [1660, 1540], [1810, 1700], [2000, 2000]] }),
+  Object.freeze({ id: 'palm-heights-downtown', from: 'palm-heights', to: 'downtown', points: [[1300, 200], [1050, 560], [960, 920], DOWNTOWN_CIVIC_EXITS.palmHeights] }),
+  Object.freeze({ id: 'downtown-neon-mile', from: 'downtown', to: 'neon-mile', sidewalk: true, points: [DOWNTOWN_CIVIC_EXITS.neonMile, [1200, 1240], [1380, 1310], [1500, 1430], [1660, 1540], [1810, 1700], [2000, 2000]] }),
   Object.freeze({ id: 'neon-mile-ocean-drive', from: 'neon-mile', to: 'ocean-drive', sidewalk: true, points: [[2000, 2000], [2110, 2140], [2300, 2260], [2650, 2500], [2900, 2700]] }),
   Object.freeze({ id: 'ocean-drive-starfish-causeway', from: 'ocean-drive', to: 'starfish-key', points: [[2900, 2700], [3150, 3000], [3450, 3330], [3750, 3600], [4000, 3800]], bridge: true }),
   Object.freeze({ id: 'ocean-drive-port-coast-road', from: 'ocean-drive', to: 'port-azure', points: [[2900, 2700], [2250, 3050], [1450, 3320], [750, 3400], [0, 3300]] }),
   Object.freeze({ id: 'port-azure-west-cape', from: 'port-azure', to: 'west-cape', points: [[0, 3300], [-850, 3200], [-1900, 3020], [-2700, 2870], [-3300, 2800]] }),
   Object.freeze({ id: 'west-cape-westbrook', from: 'west-cape', to: 'westbrook', points: [[-3300, 2800], [-3200, 2100], [-2700, 1510], [-2150, 1180], [-1600, 1000]] }),
-  Object.freeze({ id: 'downtown-port-truck-route', from: 'downtown', to: 'port-azure', points: [[1000, 1300], [-800, 1200], [-1200, 1800], [0, 3300]] }),
-  Object.freeze({ id: 'westbrook-downtown-arterial', from: 'westbrook', to: 'downtown', points: [[-1600, 1000], [-900, 1080], [-250, 1170], [400, 1250], [1000, 1300]] }),
+  Object.freeze({ id: 'downtown-port-truck-route', from: 'downtown', to: 'port-azure', points: [DOWNTOWN_CIVIC_EXITS.portAzure, [-800, 1200], [-1200, 1800], [0, 3300]] }),
+  Object.freeze({ id: 'westbrook-downtown-arterial', from: 'westbrook', to: 'downtown', points: [[-1600, 1000], [-900, 1080], [-250, 1170], [400, 1250], DOWNTOWN_CIVIC_EXITS.westbrook] }),
   Object.freeze({ id: 'golden-valley-silver-lake-farm-road', from: 'golden-valley', to: 'silver-lake', postedSpeedLimitKph: 25, points: [
     [-3000, -400], [-2150, -1250], [-2050, -1300], [-2025, -1325], [-1925, -1375],
     [-1925, -1425], [-2250, -2075], [-2300, -2125], [-2250, -2075], [-2200, -2050],

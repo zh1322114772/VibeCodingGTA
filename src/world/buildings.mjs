@@ -1,4 +1,10 @@
 import { WORLD_MANIFEST, ROAD_EDGES, isWorldLand, isWorldRoad, worldToLegacy } from './manifest.mjs';
+import {
+  DOWNTOWN_CIVIC_BOUNDARY_RADIUS,
+  DOWNTOWN_CIVIC_BUILDING_CLEARANCE,
+  DOWNTOWN_CIVIC_CENTER,
+  DOWNTOWN_CIVIC_ROUNDABOUT_ID,
+} from './downtown-civic-plaza.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 import { isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
 import { residentialHouseLayout } from './residential-architecture.mjs';
@@ -387,11 +393,17 @@ export function districtLots(hub) {
     for (let slot = 0; slot < count; slot += 1) {
       const distance = (slot + 0.5) * totalLength / count;
       const segment = segments.find(part => distance <= part.start + part.length) ?? segments.at(-1);
-      const t = (distance - segment.start) / segment.length;
+      const stationT = (distance - segment.start) / segment.length;
+      // The loop's piecewise-linear tangent changes at every sample point.
+      const t = road.id === DOWNTOWN_CIVIC_ROUNDABOUT_ID
+        ? Math.max(0.08, Math.min(0.92, stationT))
+        : stationT;
       const nx = -segment.dz / segment.length, nz = segment.dx / segment.length;
       const roadAnchor = [segment.ax + segment.dx * t, segment.az + segment.dz * t];
       if (!lowDensityFrontageAllowed(hub, road, roadAnchor, slot)) continue;
       for (const side of [-1, 1]) {
+        // The center-facing side belongs to the public civic garden.
+        if (road.id === DOWNTOWN_CIVIC_ROUNDABOUT_ID && side > 0) continue;
         const offsetNormal = [nx * side, nz * side];
         const x = roadAnchor[0] + offsetNormal[0] * setback;
         const z = roadAnchor[1] + offsetNormal[1] * setback;
@@ -498,8 +510,14 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         const exclusionRadius = compactUrbanFrontage
           ? depth / 2 + roadHalfWidth(sourceRoad) + 0.5
           : Math.max(18, Math.max(width, depth) / 2 + 8);
+        const civicPlazaClearance = hub.id === 'downtown'
+          ? DOWNTOWN_CIVIC_BOUNDARY_RADIUS + DOWNTOWN_CIVIC_BUILDING_CLEARANCE + Math.hypot(width, depth) / 2
+          : 0;
+        const clearsCivicPlaza = (pointX, pointZ) => !civicPlazaClearance
+          || Math.hypot(pointX - DOWNTOWN_CIVIC_CENTER[0], pointZ - DOWNTOWN_CIVIC_CENTER[1]) >= civicPlazaClearance;
         const replacesLegacyCity = ['downtown', 'neon-mile', 'port-azure'].includes(hub.id);
-        if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius) || (!replacesLegacyCity && inLegacyCore(x, z))) continue;
+        if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius)
+            || (!replacesLegacyCity && inLegacyCore(x, z)) || !clearsCivicPlaza(x, z)) continue;
         const parcelRotation = candidate.rotation + (hub.id === 'neon-mile' ? 0
           : (seededRandom(stableSeed(seed, `${hub.id}:${candidate.source}:rotation`))() - 0.5) * 0.025);
         let proposedParcel = { center: [x, z], width, depth, rotation: parcelRotation };
@@ -515,7 +533,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
                 const nextX = x + tangentX * distance * side;
                 const nextZ = z + tangentZ * distance * side;
                 if (!isWorldLand(nextX, nextZ) || isWorldRoad(nextX, nextZ, exclusionRadius)
-                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ))) continue;
+                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ)) || !clearsCivicPlaza(nextX, nextZ)) continue;
                 const nextParcel = { center: [nextX, nextZ], width, depth, rotation: parcelRotation };
                 if (parcelIntersectsRoads(nextParcel)) continue;
                 x = nextX;
@@ -558,7 +576,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
                 const nextX = x + tangentX * distance * side;
                 const nextZ = z + tangentZ * distance * side;
                 if (!isWorldLand(nextX, nextZ) || isWorldRoad(nextX, nextZ, exclusionRadius)
-                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ))) continue;
+                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ)) || !clearsCivicPlaza(nextX, nextZ)) continue;
                 const nextParcel = { ...structuralParcel, center: [nextX, nextZ] };
                 if (parcelStructureIntersectsRoads(nextParcel)) continue;
 
