@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 156 — batch-review terrain transitions and building sites
+
+- **Base SHA:** Remote master `8e6d8eb92819bb080ff49b067a2d740fac7d677b` (Cycle 154/155 feature and evidence checkpoint).
+- **Requirements:** A07, A13, E01, T01.
+- **Survey:** Four Playwright tabs reviewed Downtown/Palm Avenue, Port Azure, Palm Heights, and Westbrook at 1920×1080 CSS, High quality, sunny 14:00, seed `1313034049`. Runtime locations were `(-151.2, 76.9)`, `(-1026.06576, -2091.78277)`, `(332.41741, 1107.69081)`, and `(-2618.51686, 281.05078)`. Console errors/warnings were 0/0 across the review; all tabs were closed afterward.
+- **Findings:** Downtown/Palm Avenue still reads as a broad, mostly empty green block beside a wide road. Port Azure and Westbrook show close, simple building shells with large bare setbacks. Palm Heights shows a house frontage with planting, but the surrounding grade remains visually angular. The review does not pass A13's six-view, 100 m² infill gate.
+- **Change:** Extend the legacy-core-to-regional terrain easing distance from 180 m to 640 m; add deterministic, terrain-following perimeter foundation faces on sloped regional building lots while leaving an entrance opening; and reduce visible grass tiling by increasing the legacy grass texture's world repeat scale. These changes target abrupt hillside transitions, unsupported building edges, and repeated turf squares without claiming the broad open-block problem is solved.
+- **Validation:** Full `npm test` passes, including terrain-edge (2/2) and building-foundation (3/3) tests. `npm run build` passes at 1,014.62 kB minified JS (286.99 kB gzip); Vite reports its existing >500 kB chunk advisory. `git diff --check` and `node --check src/main.js` pass.
+- **Evidence:** Four 1920×1080 captures and SHA-256 hashes are in `artifacts/playtests/cycle156/manifest.json`. The active browser was closed after capture; the manifest records runtime parcel counts and render calls.
+- **Spec:** The existing spec already rejects dominant grid layouts and requires designed infill on the surveyed urban street. No target was lowered or changed. A07 and A13 remain Partial; the next pass should target the visible open-block frontage and confirm the foundation/terrain changes from six repeatable street views.
+- **GitHub:** Upload this validated feature/evidence checkpoint to remote master after the local evidence and documentation commit tree is prepared.
+
 ## Cycle 155 — survey four districts and tighten regional parcel placement
 
 - **Base SHA:** `df91fad63b6027e7e80a7ff53dc974d6a95b03ec` (Cycle153 on remote master).

@@ -1,0 +1,93 @@
+{
+  "cycle": 156,
+  "date": "2026-12-03",
+  "baseCommit": "8e6d8eb92819bb080ff49b067a2d740fac7d677b",
+  "title": "Four-district batch review of terrain transitions and building sites",
+  "environment": {
+    "seed": 1313034049,
+    "viewport": "1920x1080 CSS pixels",
+    "quality": "High",
+    "pixelRatio": 1,
+    "shadows": true,
+    "weather": "sunny and dry",
+    "time": "14:00",
+    "temperatureC": 24
+  },
+  "browser": {
+    "playwrightTabs": 4,
+    "reviewedTogether": true,
+    "closedAfterReview": true,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "captures": [
+    {
+      "area": "Downtown edge / Palm Avenue",
+      "file": "artifacts/playtests/cycle156/downtown.png",
+      "playerXZ": [-151.2, 76.9],
+      "cameraYaw": -2.49,
+      "cameraPitch": 0.19,
+      "activeRegionalParcels": 1956,
+      "renderCalls": 1503,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1380406,
+      "sha256": "4e815a72b08be44d0c659953b1932bd92bdce4659a9923789123109301706d5a",
+      "observation": "A wide green block dominates the foreground; road, sidewalk and distant tree rows are visible, while nearby frontage is not legible."
+    },
+    {
+      "area": "Port Azure",
+      "file": "artifacts/playtests/cycle156/port-azure.png",
+      "playerXZ": [-1026.06576, -2091.78277],
+      "cameraYaw": 2.027,
+      "cameraPitch": 0.19,
+      "activeRegionalParcels": 895,
+      "renderCalls": 1013,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1437747,
+      "sha256": "5d13b20ee9f64e6e7c19d97df4a770645926ea36d1c66572b345a2e8583afd7e",
+      "observation": "Close mid-rise facade and planted entry beds are visible; the broad turf apron and simple repeated facade treatment remain."
+    },
+    {
+      "area": "Palm Heights",
+      "file": "artifacts/playtests/cycle156/palm-heights.png",
+      "playerXZ": [332.41741, 1107.69081],
+      "cameraYaw": 2.25,
+      "cameraPitch": 0.19,
+      "activeRegionalParcels": 1734,
+      "renderCalls": 1913,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1471777,
+      "sha256": "ff048ebf036661c2db12d4b7e074c842b99cb1a14482475818ac51e5d715fe67",
+      "observation": "House porch and planting are visible; the neighboring grade and foreground remain broad, plain turf."
+    },
+    {
+      "area": "Westbrook Suburbs",
+      "file": "artifacts/playtests/cycle156/westbrook.png",
+      "playerXZ": [-2618.51686, 281.05078],
+      "cameraYaw": 2.825,
+      "cameraPitch": 0.19,
+      "activeRegionalParcels": 1391,
+      "renderCalls": 1609,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1494120,
+      "sha256": "39d742e8957f18b51bea1374f5722ac68e6233482e4e4c1bd4367fe662c0981e",
+      "observation": "A close apartment entry is visible; the broad turf setback and simple shell massing remain."
+    }
+  ],
+  "changes": {
+    "legacyTerrainBlendMeters": 640,
+    "buildingFoundations": "Deterministic perimeter faces follow sampled ground grades above a 0.42 m pad mismatch and retain a 2.8 m front-entry opening.",
+    "grassTextureScale": "Legacy grass repeats across a larger world area to reduce visible block tiling."
+  },
+  "validation": {
+    "fullSuite": "pass",
+    "newFocusedTests": "terrain edge 2/2; building foundations 3/3",
+    "productionBuild": "pass; 1,014.62 kB minified JavaScript (286.99 kB gzip), with Vite's >500 kB advisory",
+    "staticChecks": "git diff --check and node --check src/main.js pass",
+    "notes": "The four-site review is not the six-view A13 acceptance survey. Broad turf, simple shells and angular terrain still need work. A07 and A13 remain Partial."
+  }
+}
