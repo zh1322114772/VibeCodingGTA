@@ -1,5 +1,21 @@
 # Playtest report
 
+## Cycle 176 — atlas destination selection shares the rendered projection
+
+- **Setup:** Seed `1313034049`, isolated Playwright contexts, normal `Continue city` at Neon Mile `(871.115, -755.529)`, High quality. Atlas click view: 1920×1080 CSS; on-foot marker check: 1536×864 CSS. Evidence: `artifacts/playtests/cycle176/regional-atlas-selection.png` and `minimap-arrow-live.png`.
+- **Finding/fix:** The atlas now renders the square world inside a centered 928×928 px map at X=86–1014 on its 1100×1000 canvas. The old click transform used a 1004 px-wide rectangle from X=48, creating up to 378.5 m of edge error. Destination clicks now use the same projection's inverse.
+- **Runtime check:** Opened the atlas with M and clicked the displayed Port Azure Terminal marker using Playwright mouse input. The selected destination was `Port Azure Terminal`; navigation reported 4.4 km over five road edges. Then held W for 500 ms at on-foot yaw 0; the player moved +0.944 m on local Z and the tested marker vector was `(0, 1)`, aligned with that movement. Atlas geometry retains square proportions; the regional screenshot still shows broad open areas and repetitive urban loops, so the user's realism complaint remains open. Console errors/warnings: 0/0.
+- **Validation:** Full `npm test`, `npm run build` (90 modules; 1,075.08 kB JS / 308.90 kB gzip; existing Vite advisory), `npm run audit:road-grades` (213 roads, five bridge profiles, no off-land/end-point/grade violations), syntax checks and diff check pass. Map geometry tests pass 9/9; map-render parity tests pass 7/7. One live foot heading does not clear the four-site/all-mode radar checks or reproduce the reported barriers/road overlaps.
+- **Status:** No acceptance statuses advance; weighted traceability remains 47%. The isolated project review tab was closed after capture.
+
+## Cycle 175 — uniform-scale regional atlas
+
+- **Setup:** Seed `1313034049`, saved Neon Mile player position `(871.115, -755.529)`, High quality, normal `Continue city` load; regional atlas opened with M. Viewport: 1920×1080 CSS pixels. Evidence: `artifacts/playtests/cycle175/regional-atlas-uniform-scale.png`.
+- **Finding/fix:** The 10×10 km square envelope previously filled a 1004×928 px inner canvas, stretching horizontal map geometry 8.19% relative to vertical geometry. Fixed line widths also drew 7.6 m local streets as 2.8 px instead of about 0.76 px at the full-map scale. Atlas projection now uses one centered `0.0928 px/m` scale, road strokes use the authored paved width, and fallback building footprints and waypoint labels use the same projected bounds.
+- **Visual/runtime:** The full-world view preserves square geographic proportions and makes the small road hierarchy legible without thick strokes merging nearby blocks. This screenshot does not assess street-level infill or close the minimap-arrow, site-specific building-offset, barrier, or building-in-road reports. Reopened the app after HMR and viewed the atlas with 0 console errors and 0 warnings; all Playwright tabs were closed after capture.
+- **Validation:** Full `npm test`, `npm run build` (90 modules; 1,074.61 kB JS / 308.76 kB gzip; existing Vite advisory), `npm run audit:road-grades` (213 roads, five bridges, no off-land roads, invalid endpoints or grade violations), and `git -c core.whitespace=cr-at-eol diff --check` pass. Five map-render parity tests pass, including square-scale, physical road-width, waypoint-label and generated-parcel checks.
+- **Status:** No acceptance statuses advance. U02 remains Partial pending four-site world/map parity and four-heading foot/car arrow checks; weighted traceability remains 47%.
+
 ## Cycle 174 — Downtown civic-circle approach
 
 - **Setup:** Seed `1313034049`, running the local Vite dev server. The Downtown west gate is local `(-72, 0)` / world `[928, 1300]`; sunny at 13:00. The captured viewport is 1536×768 CSS pixels. Evidence: `artifacts/playtests/cycle174/downtown-civic-plaza-final.png`.

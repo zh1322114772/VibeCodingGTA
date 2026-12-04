@@ -1,0 +1,76 @@
+{
+  "cycle": 176,
+  "date": "2026-12-04",
+  "baselineSha": "4f9a81a",
+  "branch": "master",
+  "seed": 1313034049,
+  "scenario": "Regional atlas scale and destination-click alignment",
+  "player": {
+    "positionLocal": [871.115, -755.529],
+    "mode": "onFoot",
+    "quality": "high"
+  },
+  "viewportCss": [1920, 1080],
+  "atlasProjection": {
+    "canvas": [1100, 1000],
+    "worldEnvelopeMeters": [10000, 10000],
+    "boundsPixels": [86, 36, 928, 928],
+    "pixelsPerMeter": 0.0928,
+    "oldHorizontalEdgeErrorMeters": 378.4860557768924
+  },
+  "liveSelection": {
+    "input": "Playwright mouse click on the displayed Port Azure Terminal marker",
+    "expectedDestination": "Port Azure Terminal",
+    "selectedDestination": "Port Azure Terminal",
+    "routeKm": 4.4,
+    "routeEdges": 5
+  },
+  "minimapMovementCheck": {
+    "viewportCss": [1536, 864],
+    "mode": "onFoot",
+    "yawRadians": 0,
+    "input": "real W key held for 500 ms",
+    "displacementLocalMeters": [0, 0.9435470967122],
+    "arrowScreenDirection": [0, 1],
+    "aligned": true,
+    "coverageLimit": "single on-foot heading only; all-mode/all-heading and four-site map parity remain open"
+  },
+  "screenshots": [
+    "regional-atlas-selection.png",
+    "minimap-arrow-live.png"
+  ],
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "validation": {
+    "npmTest": "pass",
+    "mapRenderParityTests": "pass 7/7",
+    "npmBuild": {
+      "status": "pass",
+      "modules": 90,
+      "javascriptKb": 1075.08,
+      "javascriptGzipKb": 308.90,
+      "largeChunkAdvisory": true
+    },
+    "roadGradeAudit": {
+      "status": "pass",
+      "roads": 213,
+      "bridges": 5,
+      "offLand": 0,
+      "invalidBridgeEndpoints": 0,
+      "gradeViolations": 0,
+      "maximumTerrainRoadSeparationMeters": 0.047831247905548935
+    },
+    "syntaxAndDiffCheck": "pass"
+  },
+  "acceptance": {
+    "weightedTraceabilityPercent": 47,
+    "statusesAdvanced": false,
+    "localMinimapArrowAndBuildingParityOpen": true,
+    "reportedBarriersAndRoadBuildingConflictsOpen": true,
+    "cityQualityGateOpen": true
+  },
+  "playwrightTabsClosed": true,
+  "git": "verified local changes; automatic checkpoint publication pending"
+}

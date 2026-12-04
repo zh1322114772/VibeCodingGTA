@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { headingToMapRotation, renderedLocalOffsetToWorld, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
+import { headingToMapRotation, playerMarkerMapRotation, renderedLocalOffsetToWorld, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { polylineIntersectsBounds } from '../src/ui/map-geometry.mjs';
 import { sampleMinimapLandMask } from '../src/ui/minimap-terrain.mjs';
 import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
@@ -22,6 +22,37 @@ test('map arrow rotation points along the player forward vector', () => {
       }
     }
   }
+});
+
+test('runtime player marker policy follows movement vectors in every mode', () => {
+  const modes = ['onFoot', 'car', 'plane', 'boat'];
+  const speeds = [-2, -0.01, 0, 2];
+  for (const mode of modes) {
+    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      for (const speed of speeds) {
+        const rotation = playerMarkerMapRotation({ mode, yaw, speed });
+        const arrow = { x: Math.sin(rotation), y: -Math.cos(rotation) };
+        const vehicle = mode !== 'onFoot';
+        const axisSign = vehicle ? -1 : 1;
+        const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+        const directionSign = reverse ? -1 : 1;
+        const expected = {
+          x: axisSign * directionSign * Math.sin(yaw),
+          y: axisSign * directionSign * Math.cos(yaw),
+        };
+        assert.ok(Math.abs(arrow.x - expected.x) < 1e-9,
+          `${mode} yaw=${yaw} speed=${speed} should point along movement X`);
+        assert.ok(Math.abs(arrow.y - expected.y) < 1e-9,
+          `${mode} yaw=${yaw} speed=${speed} should point along movement Z`);
+      }
+    }
+  }
+});
+
+test('runtime player marker policy rejects unknown modes and invalid headings', () => {
+  assert.throws(() => playerMarkerMapRotation({ mode: 'airship', yaw: 0, speed: 0 }), RangeError);
+  assert.throws(() => playerMarkerMapRotation({ mode: 'car', yaw: Number.NaN, speed: 0 }), RangeError);
+  assert.throws(() => playerMarkerMapRotation({ mode: 'boat', yaw: 0, speed: Number.POSITIVE_INFINITY }), RangeError);
 });
 
 test('map footprint corners preserve parcel size and renderer yaw convention', () => {

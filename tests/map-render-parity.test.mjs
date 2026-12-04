@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { drawRegionalAtlas } from '../src/world/atlas.mjs';
+import {
+  createRegionalAtlasProjection,
+  drawRegionalAtlas,
+  regionalAtlasRoadWidthPixels,
+} from '../src/world/atlas.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { buildingCollisionVolumes } from '../src/world/building-collision.mjs';
 import { legacyToWorld, WORLD_MANIFEST, worldToLegacy } from '../src/world/manifest.mjs';
@@ -11,6 +15,9 @@ const MINIMAP_CENTER = [158, 158];
 const MINIMAP_SCALE = 1.12;
 const ATLAS_SIZE = { width: 1100, height: 1000 };
 const ATLAS_PADDING = { x: 48, y: 36 };
+const ATLAS_PROJECTION = createRegionalAtlasProjection(
+  ATLAS_SIZE.width, ATLAS_SIZE.height, WORLD_MANIFEST.envelope, ATLAS_PADDING,
+);
 const BUILDING_FILL = 'rgba(240,229,200,.78)';
 
 function rendererAndMapBound(parcel) {
@@ -44,13 +51,7 @@ function minimapPoint(x, z) {
 
 function atlasPoint(x, z) {
   const world = legacyToWorld(x, z);
-  const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
-  const mapWidth = ATLAS_SIZE.width - ATLAS_PADDING.x * 2;
-  const mapHeight = ATLAS_SIZE.height - ATLAS_PADDING.y * 2;
-  return [
-    ATLAS_PADDING.x + (world.x - minX) / (maxX - minX) * mapWidth,
-    ATLAS_PADDING.y + (maxZ - world.z) / (maxZ - minZ) * mapHeight,
-  ];
+  return ATLAS_PROJECTION.project(world.x, world.z);
 }
 
 function polygonsFromFootprints(bound, project) {
@@ -107,6 +108,88 @@ function assertSamePolygons(actual, expected, context) {
   const expectedCanonical = expected.map(canonicalPolygon).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
   assert.deepEqual(actualCanonical, expectedCanonical, context);
 }
+
+test('regional atlas preserves equal world scale on its square map envelope', () => {
+  const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
+  const west = ATLAS_PROJECTION.project(minX, 0);
+  const east = ATLAS_PROJECTION.project(maxX, 0);
+  const north = ATLAS_PROJECTION.project(0, maxZ);
+  const south = ATLAS_PROJECTION.project(0, minZ);
+  const center = ATLAS_PROJECTION.project((minX + maxX) / 2, (minZ + maxZ) / 2);
+
+  assert.ok(Math.abs((east[0] - west[0]) - (south[1] - north[1])) < 1e-9,
+    'a square world envelope must retain square proportions inside a rectangular canvas');
+  assert.deepEqual(center, [ATLAS_SIZE.width / 2, ATLAS_SIZE.height / 2]);
+  assert.ok(Math.abs(ATLAS_PROJECTION.pixelsPerMeter - 0.0928) < 1e-9);
+});
+
+test('regional atlas unprojects world corners and canvas clicks through its centered inset', () => {
+  const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
+  const worldPoints = [
+    [(minX + maxX) / 2, (minZ + maxZ) / 2],
+    [minX, minZ], [minX, maxZ], [maxX, minZ], [maxX, maxZ],
+  ];
+  for (const [x, z] of worldPoints) {
+    const [canvasX, canvasY] = ATLAS_PROJECTION.project(x, z);
+    assert.deepEqual(ATLAS_PROJECTION.unproject(canvasX, canvasY), { x, z });
+  }
+
+  const { bounds } = ATLAS_PROJECTION;
+  assert.ok(Math.abs(bounds.x - 86) < 1e-9,
+    'the square world is inset horizontally inside the 1100×1000 canvas');
+  const canvasClicks = [
+    [bounds.x, bounds.y],
+    [bounds.x + bounds.width, bounds.y + bounds.height],
+    [bounds.x + bounds.width * 0.37, bounds.y + bounds.height * 0.62],
+  ];
+  for (const [canvasX, canvasY] of canvasClicks) {
+    const world = ATLAS_PROJECTION.unproject(canvasX, canvasY);
+    const projected = ATLAS_PROJECTION.project(world.x, world.z);
+    assert.ok(Math.abs(projected[0] - canvasX) < 1e-9);
+    assert.ok(Math.abs(projected[1] - canvasY) < 1e-9);
+  }
+});
+
+test('regional atlas unprojection rejects non-finite canvas positions', () => {
+  assert.throws(() => ATLAS_PROJECTION.unproject(Number.NaN, 0), RangeError);
+  assert.throws(() => ATLAS_PROJECTION.unproject(0, Number.POSITIVE_INFINITY), RangeError);
+});
+
+test('regional atlas road strokes follow authored pavement width at map scale', () => {
+  const local = regionalAtlasRoadWidthPixels({ kind: 'local' }, 0.1);
+  const highway = regionalAtlasRoadWidthPixels({ pavedWidthM: 15.2 }, 0.1);
+  const zoomedOut = regionalAtlasRoadWidthPixels({ kind: 'local' }, 0.02);
+
+  assert.ok(Math.abs(local - 0.76) < 1e-9, 'a 7.6 m local road should use its physical map width');
+  assert.ok(Math.abs(highway - 1.52) < 1e-9, 'a 15.2 m highway should remain visibly wider');
+  assert.equal(zoomedOut, 0.75, 'subpixel roads retain only a small readability floor');
+});
+
+test('regional atlas waypoint labels use the same centered projection as map content', () => {
+  const labels = [];
+  const context = {
+    clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {}, beginPath() {},
+    moveTo() {}, lineTo() {}, stroke() {}, setLineDash() {}, fill() {}, arc() {}, closePath() {}, rect() {},
+    measureText(text) { return { width: text.length * 6 }; },
+    fillText(text, x, y) { labels.push({ text, x, y }); },
+  };
+  const projection = createRegionalAtlasProjection(
+    ATLAS_SIZE.width, ATLAS_SIZE.height, WORLD_MANIFEST.envelope, ATLAS_PADDING,
+  );
+
+  drawRegionalAtlas(context, {
+    ...ATLAS_SIZE,
+    envelope: WORLD_MANIFEST.envelope,
+    regions: [], roads: [], terrainImage: {}, localToWorld: (x, z) => ({ x, z }),
+    buildingBounds: [], scenicSpots: [], destinations: [],
+    player: { x: 0, z: 0 }, car: { x: 0, z: 0 }, plane: { x: 0, z: 0 }, boat: { x: 0, z: 0 },
+    destinationRoute: { points: [[0, 0], [1, 1]], distanceMeters: 1200 },
+    destinationName: 'Sample',
+  });
+
+  assert.ok(labels.some(({ text, x, y }) => text === 'WAYPOINT / Sample / 1.2 KM'
+    && x === projection.bounds.x + 17 && y === projection.bounds.y + 20));
+});
 
 test('generated diagonal commercial parcel matches renderer, local radar and atlas', () => {
   const parcel = BUILDING_PARCELS.find(item => item.kit === 'midrise-commercial'

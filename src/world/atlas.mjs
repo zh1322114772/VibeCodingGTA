@@ -1,4 +1,5 @@
 import { rotatedFootprintCorners } from './map-geometry.mjs';
+import { roadHalfWidth } from './road-surface.mjs';
 
 const colorForRegion = biome => ({
   urban: '#879079', 'art-deco': '#b49a79', coast: '#bea984', harbor: '#908d7a',
@@ -7,38 +8,82 @@ const colorForRegion = biome => ({
 }[biome] || '#71846e');
 
 const ROAD_CLASS_STYLES = Object.freeze({
-  highway: Object.freeze({ color: '#252b28', width: 6.4 }),
-  ramp: Object.freeze({ color: '#555a50', width: 3.2 }),
-  arterial: Object.freeze({ color: '#343c38', width: 5.5 }),
-  'main-street': Object.freeze({ color: '#424a45', width: 5.1 }),
-  boulevard: Object.freeze({ color: '#424a45', width: 5.1 }),
-  industrial: Object.freeze({ color: '#625b4b', width: 4.2 }),
-  collector: Object.freeze({ color: '#555e57', width: 3.8 }),
-  street: Object.freeze({ color: '#69736b', width: 2.8 }),
-  local: Object.freeze({ color: '#69736b', width: 2.8 }),
-  rural: Object.freeze({ color: '#9b8e70', width: 2.7 }),
-  mountain: Object.freeze({ color: '#878b83', width: 2.7 }),
-  scenic: Object.freeze({ color: '#b09a72', width: 2.9 }),
-  causeway: Object.freeze({ color: '#c8b084', width: 3.4 }),
+  highway: Object.freeze({ color: '#252b28' }),
+  ramp: Object.freeze({ color: '#555a50' }),
+  arterial: Object.freeze({ color: '#343c38' }),
+  'main-street': Object.freeze({ color: '#424a45' }),
+  boulevard: Object.freeze({ color: '#424a45' }),
+  industrial: Object.freeze({ color: '#625b4b' }),
+  collector: Object.freeze({ color: '#555e57' }),
+  street: Object.freeze({ color: '#69736b' }),
+  local: Object.freeze({ color: '#69736b' }),
+  rural: Object.freeze({ color: '#9b8e70' }),
+  mountain: Object.freeze({ color: '#878b83' }),
+  scenic: Object.freeze({ color: '#b09a72' }),
+  causeway: Object.freeze({ color: '#c8b084' }),
 });
+
+export function createRegionalAtlasProjection(width, height, envelope, padding = { x: 48, y: 36 }) {
+  if (![width, height, envelope?.minX, envelope?.maxX, envelope?.minZ, envelope?.maxZ,
+    padding?.x, padding?.y].every(Number.isFinite)
+      || width <= 0 || height <= 0 || envelope.maxX <= envelope.minX || envelope.maxZ <= envelope.minZ
+      || padding.x < 0 || padding.y < 0 || width <= padding.x * 2 || height <= padding.y * 2) {
+    throw new RangeError('Atlas projection needs a positive canvas, world envelope, and inner padding');
+  }
+
+  const spanX = envelope.maxX - envelope.minX;
+  const spanZ = envelope.maxZ - envelope.minZ;
+  const availableWidth = width - padding.x * 2;
+  const availableHeight = height - padding.y * 2;
+  const pixelsPerMeter = Math.min(availableWidth / spanX, availableHeight / spanZ);
+  const mapWidth = spanX * pixelsPerMeter;
+  const mapHeight = spanZ * pixelsPerMeter;
+  const left = padding.x + (availableWidth - mapWidth) / 2;
+  const top = padding.y + (availableHeight - mapHeight) / 2;
+  const bounds = Object.freeze({ x: left, y: top, width: mapWidth, height: mapHeight });
+
+  return Object.freeze({
+    bounds,
+    pixelsPerMeter,
+    project(x, z) {
+      if (![x, z].every(Number.isFinite)) throw new RangeError('Atlas coordinates must be finite');
+      return [
+        left + (x - envelope.minX) * pixelsPerMeter,
+        top + (envelope.maxZ - z) * pixelsPerMeter,
+      ];
+    },
+    unproject(canvasX, canvasY) {
+      if (![canvasX, canvasY].every(Number.isFinite)) {
+        throw new RangeError('Atlas canvas coordinates must be finite');
+      }
+      return {
+        x: envelope.minX + (canvasX - left) / pixelsPerMeter,
+        z: envelope.maxZ - (canvasY - top) / pixelsPerMeter,
+      };
+    },
+  });
+}
+
+export function regionalAtlasRoadWidthPixels(edge, pixelsPerMeter, minimum = 0.75) {
+  if (!Number.isFinite(pixelsPerMeter) || pixelsPerMeter <= 0
+      || !Number.isFinite(minimum) || minimum <= 0) {
+    throw new RangeError('Atlas road scale and minimum stroke must be positive and finite');
+  }
+  return Math.max(minimum, roadHalfWidth(edge) * 2 * pixelsPerMeter);
+}
 
 export function drawRegionalAtlas(ctx, {
   width, height, envelope, regions, roads, terrainImage, localToWorld,
   buildingBounds, scenicSpots, destinations, player, car, plane, boat, mission, destinationRoute, destinationName,
 }) {
-  const padX = 48;
-  const padY = 36;
-  const mapWidth = width - padX * 2;
-  const mapHeight = height - padY * 2;
-  const point = (x, z) => [
-    padX + (x - envelope.minX) / (envelope.maxX - envelope.minX) * mapWidth,
-    padY + (envelope.maxZ - z) / (envelope.maxZ - envelope.minZ) * mapHeight,
-  ];
+  const projection = createRegionalAtlasProjection(width, height, envelope);
+  const { bounds } = projection;
+  const point = projection.project;
 
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = '#397b83';
   ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(terrainImage, padX, padY, mapWidth, mapHeight);
+  ctx.drawImage(terrainImage, bounds.x, bounds.y, bounds.width, bounds.height);
 
   ctx.save();
   ctx.strokeStyle = 'rgba(225,232,213,.13)';
@@ -48,11 +93,11 @@ export function drawRegionalAtlas(ctx, {
   for (let km = -4; km <= 4; km += 1) {
     const x = point(km * 1000, 0)[0];
     const z = point(0, km * 1000)[1];
-    ctx.beginPath(); ctx.moveTo(x, padY); ctx.lineTo(x, height - padY); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(padX, z); ctx.lineTo(width - padX, z); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, bounds.y); ctx.lineTo(x, bounds.y + bounds.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bounds.x, z); ctx.lineTo(bounds.x + bounds.width, z); ctx.stroke();
     if (km !== 0) {
-      ctx.fillText(`${km > 0 ? '+' : ''}${km} km`, x + 3, height - padY + 15);
-      ctx.fillText(`${km > 0 ? '+' : ''}${km} km`, 5, z - 3);
+      ctx.fillText(`${km > 0 ? '+' : ''}${km} km`, x + 3, bounds.y + bounds.height + 15);
+      ctx.fillText(`${km > 0 ? '+' : ''}${km} km`, bounds.x - 43, z - 3);
     }
   }
   ctx.restore();
@@ -62,10 +107,10 @@ export function drawRegionalAtlas(ctx, {
     ctx.font = 'bold 11px monospace';
     const labelWidth = ctx.measureText(label).width;
     ctx.fillStyle = 'rgba(16,36,33,.88)';
-    ctx.fillRect(padX + 8, padY + 8, labelWidth + 18, 24);
+    ctx.fillRect(bounds.x + 8, bounds.y + 8, labelWidth + 18, 24);
     ctx.fillStyle = '#c8ff70';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, padX + 17, padY + 20);
+    ctx.fillText(label, bounds.x + 17, bounds.y + 20);
   }
 
   for (const edge of roads) {
@@ -78,11 +123,11 @@ export function drawRegionalAtlas(ctx, {
     ctx.lineJoin = 'round';
     const style = ROAD_CLASS_STYLES[edge.roadClass];
     ctx.strokeStyle = edge.bridge ? '#d1bd91' : style?.color ?? '#444d49';
-    ctx.lineWidth = edge.bridge ? 5 : style?.width ?? 3.2;
+    ctx.lineWidth = regionalAtlasRoadWidthPixels(edge, projection.pixelsPerMeter);
     ctx.stroke();
     if (edge.bridge) {
       ctx.strokeStyle = '#f0dfb7';
-      ctx.lineWidth = 1;
+      ctx.lineWidth = Math.max(0.5, ctx.lineWidth * 0.22);
       ctx.setLineDash([6, 7]);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -121,8 +166,8 @@ export function drawRegionalAtlas(ctx, {
       } else {
         const w = localToWorld(x, z);
         const p = point(w.x, w.z);
-        const bw = Math.max(1.4, building.w / 10_000 * mapWidth);
-        const bh = Math.max(1.4, building.d / 10_000 * mapHeight);
+        const bw = Math.max(1, building.w * projection.pixelsPerMeter);
+        const bh = Math.max(1, building.d * projection.pixelsPerMeter);
         ctx.rect(p[0] - bw / 2, p[1] - bh / 2, bw, bh);
       }
     }

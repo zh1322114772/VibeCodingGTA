@@ -23,6 +23,20 @@ export function headingToMapRotation(yaw, forwardAxis = '+z', { reverse = false 
   return Math.PI - effectiveYaw;
 }
 
+/** Resolve the runtime player-marker rotation from each mode's forward axis. */
+export function playerMarkerMapRotation({ mode, yaw, speed }) {
+  if (!['onFoot', 'car', 'plane', 'boat'].includes(mode)) {
+    throw new RangeError('Player marker mode must be onFoot, car, plane, or boat');
+  }
+  if (!Number.isFinite(yaw) || !Number.isFinite(speed)) {
+    throw new RangeError('Player marker yaw and speed must be finite');
+  }
+
+  const vehicle = mode !== 'onFoot';
+  const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+  return headingToMapRotation(yaw, vehicle ? '-z' : '+z', { reverse });
+}
+
 /** Convert a yaw authored in world X/Z coordinates to the reflected legacy scene. */
 export function worldYawToLegacy(yaw, { reflectZ = true } = {}) {
   if (!Number.isFinite(yaw)) throw new RangeError('World yaw needs a finite angle');
