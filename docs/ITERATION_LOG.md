@@ -1,5 +1,18 @@
 # Playtest Iteration Log
 
+## Cycle 165 — 2026-12-04 — align map footprints and collision with rendered world geometry
+
+- **Start SHA:** `74a3e78160292df5d2a3fccb6b3a2e0448ef8f41` (`master`); this checkpoint is uncommitted.
+- **Requirements:** P01, V02, W03, W06, U02, A05, A13, T01, E01.
+- **Findings:** Renderer world-Z reflection made rotated footprints disagree with collision/road checks. Whole-lot car bounds blocked recessed and side-yard space around detached houses. The exact barriers and multi-district map/building offsets still need to be reproduced in the live game.
+- **Changes:** Share reflected yaw between the atlas, local map, building projections and collision bounds; sample land/water from one shared terrain mask; project detached-house wings and check road clearance component by component; make car collision follow the visible components; correct source-world OBB rotation for road/parcel overlap; resample invalid West Cape frontage with stable parcel IDs; add bucketed bridge supports and scenic Starfish Key access classification.
+- **Validation:** Full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Focused suites pass: map 5/5, district roads 19/19, building collision 11/11, bridge supports 3/3, road hierarchy 4/4. Build output is 1,039.48 kB JS / 295.74 kB gzip with Vite's existing >500 kB advisory. Runtime data reports 236 road edges / 223.7 km and 4,428 parcels.
+- **Playtest:** Seed `1313034049`, 1920×1080, High, Sunny, 14:00. At Westbrook, real A input for 700 ms at camera yaw π moved X by +2.742 m. The street view shows the local minimap alongside the crosswalk and nearby buildings; console errors/warnings were 0/0. The single review tab was closed after capture.
+- **Observation/limits:** The atlas still reads loop-heavy. The street still has broad blank asphalt, green setbacks and simple facades. This is not the requested high-quality city benchmark. No exact barrier was reproduced; no car drove through reported locations. Four-heading live arrow checks, multi-district map/footprint measurements, road-ground survey and the six-view infill/art gates remain open. Keep P01/V02/U02/W03/W06/A05/A13 Partial.
+- **Evidence:** `artifacts/playtests/cycle165/manifest.json`, `westbrook-atlas-after.png` (SHA-256 `030dafe6385f496cbd14c7c83278510d4f04d795c7b020f3af9decaf7fb4b58c`), and `westbrook-reflected-yaw-after.png` (SHA-256 `d2a3e9c25de696f1c9a9dd5bd85e7a6690aea98019320e6435639c3f0a49068c`).
+- **Status:** No requirement status changes. Trace remains 7 Pass / 45 Partial / 10 Not run / 1 Fail (47% weighted requirement traceability).
+- **Git:** Worthwhile validated checkpoint will be published to `origin/master` under the automatic publishing rule after final review.
+
 ## Cycle 164 — 2026-12-04 — correct map visibility, road placement, and highway access
 
 - **Start SHA:** `f1e56d94ade44b4a8b55bef7275aa271bc08ee1f` (`master`).

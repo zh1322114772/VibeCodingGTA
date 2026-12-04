@@ -80,7 +80,7 @@ export function createNeonMileForecourt(parcel) {
   const hash = stableHash(`${id}:${parcel.palette ?? 0}:stone-forecourt`);
   const selection = hash % 4;
   const towerOrApartment = ['office-tower', 'apartment'].includes(parcel.kit);
-  if (!towerOrApartment && selection === 2) return null;
+  if (!towerOrApartment && (selection === 2 || hash % 64 === 0)) return null;
 
   const pavingWidth = Math.min(width, frontageWidth) - 1.1;
   const startZ = depth / 2 + .08;

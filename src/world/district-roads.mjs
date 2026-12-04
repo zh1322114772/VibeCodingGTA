@@ -11,6 +11,7 @@ const DEFAULT_ROAD_CLASS_BY_REGION = Object.freeze({
   'northern-range': 'mountain',
   'silver-lake': 'scenic',
   'west-cape': 'scenic',
+  'starfish-key': 'scenic',
 });
 
 const road = (id, region, points, roadClass = DEFAULT_ROAD_CLASS_BY_REGION[region] ?? 'local') => withRoadClass({

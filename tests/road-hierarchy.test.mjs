@@ -34,6 +34,17 @@ test('authored roads represent the regional hierarchy and land-use network', () 
   assert.ok(highway.laneCount > local.laneCount);
 });
 
+test('regional access roads retain their rural, mountain, and resort character', () => {
+  const localRoads = ROAD_EDGES.filter(edge => edge.id.startsWith('local-'));
+  const classesFor = region => new Set(localRoads.filter(edge => edge.from === region).map(edge => edge.roadClass));
+
+  assert.ok(classesFor('golden-valley').has('rural'), 'Golden Valley field lanes should use rural profiles');
+  assert.ok(classesFor('redstone').has('rural'), 'Redstone wash roads should use rural profiles');
+  assert.ok(classesFor('northern-range').has('mountain'), 'Northern Range trail roads should use mountain profiles');
+  assert.ok(classesFor('starfish-key').has('scenic'), 'Starfish Key resort access should read as scenic roads');
+  assert.ok(!classesFor('starfish-key').has('local'), 'resort access should not inherit the urban local-street profile');
+});
+
 test('road classification is attached explicitly and unknown profiles fail', () => {
   const authored = withRoadClass({ id: 'ring-looking-name', points: [[0, 0], [10, 0]] }, 'local');
   assert.equal(authored.roadClass, 'local');

@@ -15,9 +15,17 @@ export function rotatedFootprintCorners(x, z, width, depth, rotation = 0) {
   }));
 }
 
-export function headingToMapRotation(yaw, forwardAxis = '+z') {
+export function headingToMapRotation(yaw, forwardAxis = '+z', { reverse = false } = {}) {
   if (!Number.isFinite(yaw)) throw new RangeError('Map heading needs a finite yaw');
-  if (forwardAxis === '-z') return -yaw;
+  const effectiveYaw = yaw + (reverse ? Math.PI : 0);
+  if (forwardAxis === '-z') return -effectiveYaw;
   if (forwardAxis !== '+z') throw new RangeError('Map heading forward axis must be +z or -z');
-  return Math.PI - yaw;
+  return Math.PI - effectiveYaw;
+}
+
+/** Convert a yaw authored in world X/Z coordinates to the reflected legacy scene. */
+export function worldYawToLegacy(yaw, { reflectZ = true } = {}) {
+  if (!Number.isFinite(yaw)) throw new RangeError('World yaw needs a finite angle');
+  if (typeof reflectZ !== 'boolean') throw new TypeError('World yaw reflection flag must be boolean');
+  return reflectZ ? -yaw : yaw;
 }

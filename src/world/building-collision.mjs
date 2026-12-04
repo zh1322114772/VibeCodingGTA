@@ -55,32 +55,39 @@ export function blocksWalking(building, x, z, radius = 0, actor = null) {
 // separating-axis theorem. Parcel width/depth remain local dimensions; `w/d`
 // are only used for legacy axis-aligned bounds that have no raw dimensions.
 export function blocksVehicle(building, x, z, vehicle, yaw = 0, padding = .2, actor = null) {
-  const buildingWidth = Number.isFinite(building.width) ? building.width : building.w;
-  const buildingDepth = Number.isFinite(building.depth) ? building.depth : building.d;
-  const buildingYaw = Number.isFinite(building.rotation) && Number.isFinite(building.width)
-    ? building.rotation : 0;
-  if (![x, z, yaw, buildingWidth, buildingDepth].every(Number.isFinite)) return false;
-  if (!overlapsActorHeight({ y: building.y, h: building.h }, actor)) return false;
+  if (![x, z, yaw, padding].every(Number.isFinite)) return false;
 
   const vehicleHalfWidth = 1.025 * (vehicle?.widthScale ?? 1) + padding;
   const vehicleHalfLength = 2.05 * (vehicle?.lengthScale ?? 1) + padding;
-  const buildingHalfWidth = buildingWidth / 2, buildingHalfDepth = buildingDepth / 2;
   const vehicleCos = Math.cos(yaw), vehicleSin = Math.sin(yaw);
-  const buildingCos = Math.cos(buildingYaw), buildingSin = Math.sin(buildingYaw);
-  const dx = x - building.x, dz = z - building.z;
-  const axes = [
-    [vehicleCos, -vehicleSin], [vehicleSin, vehicleCos],
-    [buildingCos, -buildingSin], [buildingSin, buildingCos],
-  ];
   const vehicleAxes = [[vehicleCos, -vehicleSin], [vehicleSin, vehicleCos]];
-  const buildingAxes = [[buildingCos, -buildingSin], [buildingSin, buildingCos]];
-  for (const [ax, az] of axes) {
-    const centerDistance = Math.abs(dx * ax + dz * az);
-    const vehicleRadius = vehicleHalfWidth * Math.abs(vehicleAxes[0][0] * ax + vehicleAxes[0][1] * az)
-      + vehicleHalfLength * Math.abs(vehicleAxes[1][0] * ax + vehicleAxes[1][1] * az);
-    const buildingRadius = buildingHalfWidth * Math.abs(buildingAxes[0][0] * ax + buildingAxes[0][1] * az)
-      + buildingHalfDepth * Math.abs(buildingAxes[1][0] * ax + buildingAxes[1][1] * az);
-    if (centerDistance >= vehicleRadius + buildingRadius) return false;
+  const broadphaseWidth = Number.isFinite(building.w) ? building.w
+    : Number.isFinite(building.width) ? building.width * Math.abs(Math.cos(building.rotation || 0))
+      + building.depth * Math.abs(Math.sin(building.rotation || 0)) : NaN;
+  const broadphaseDepth = Number.isFinite(building.d) ? building.d
+    : Number.isFinite(building.depth) ? building.width * Math.abs(Math.sin(building.rotation || 0))
+      + building.depth * Math.abs(Math.cos(building.rotation || 0)) : NaN;
+  if (Number.isFinite(broadphaseWidth) && Number.isFinite(broadphaseDepth)) {
+    const halfWidth = vehicleHalfWidth * Math.abs(vehicleCos) + vehicleHalfLength * Math.abs(vehicleSin);
+    const halfDepth = vehicleHalfWidth * Math.abs(vehicleSin) + vehicleHalfLength * Math.abs(vehicleCos);
+    if (Math.abs(x - building.x) >= broadphaseWidth / 2 + halfWidth
+        || Math.abs(z - building.z) >= broadphaseDepth / 2 + halfDepth) return false;
   }
-  return true;
+  return buildingCollisionVolumes(building).some(volume => {
+    if (!overlapsActorHeight(volume, actor) || ![volume.x, volume.z, volume.w, volume.d].every(Number.isFinite)) return false;
+    const buildingCos = Math.cos(volume.rotation || 0), buildingSin = Math.sin(volume.rotation || 0);
+    const buildingHalfWidth = volume.w / 2, buildingHalfDepth = volume.d / 2;
+    const dx = x - volume.x, dz = z - volume.z;
+    const buildingAxes = [[buildingCos, -buildingSin], [buildingSin, buildingCos]];
+    const axes = [...vehicleAxes, ...buildingAxes];
+    for (const [ax, az] of axes) {
+      const centerDistance = Math.abs(dx * ax + dz * az);
+      const vehicleRadius = vehicleHalfWidth * Math.abs(vehicleAxes[0][0] * ax + vehicleAxes[0][1] * az)
+        + vehicleHalfLength * Math.abs(vehicleAxes[1][0] * ax + vehicleAxes[1][1] * az);
+      const buildingRadius = buildingHalfWidth * Math.abs(buildingAxes[0][0] * ax + buildingAxes[0][1] * az)
+        + buildingHalfDepth * Math.abs(buildingAxes[1][0] * ax + buildingAxes[1][1] * az);
+      if (centerDistance >= vehicleRadius + buildingRadius) return false;
+    }
+    return true;
+  });
 }

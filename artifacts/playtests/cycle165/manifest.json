@@ -1,0 +1,76 @@
+{
+  "cycle": 165,
+  "startSha": "74a3e78160292df5d2a3fccb6b3a2e0448ef8f41",
+  "purpose": "Align reflected world geometry across map/building views, reduce false collision from detached house lot bounds, and correct road/parcel placement after user-reported defects.",
+  "url": "http://127.0.0.1:4177/?debug=cycle165-review",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "captureSettings": {
+    "qualityPreset": "High",
+    "gameTime": "14:00",
+    "weather": "Sunny",
+    "worldSeed": 1313034049,
+    "pixelRatio": 1.25,
+    "shadows": true
+  },
+  "captures": [
+    {
+      "file": "westbrook-atlas-after.png",
+      "sha256": "030dafe6385f496cbd14c7c83278510d4f04d795c7b020f3af9decaf7fb4b58c",
+      "site": "Westbrook Suburbs regional atlas",
+      "positionXZ": [-2415.645, 280],
+      "mode": "continue city; open atlas",
+      "observation": "The shared coastline and regional road graph render in the atlas. The network still reads as loop-heavy and the land/city presentation remains simple, so this does not meet the requested realistic city composition."
+    },
+    {
+      "file": "westbrook-reflected-yaw-after.png",
+      "sha256": "d2a3e9c25de696f1c9a9dd5bd85e7a6690aea98019320e6435639c3f0a49068c",
+      "site": "Westbrook Suburbs street and local map",
+      "positionXZ": [-2412.903, 280],
+      "cameraYaw": 3.141592653589793,
+      "mode": "on foot after real A input",
+      "movementSample": {
+        "input": "A",
+        "durationMs": 700,
+        "deltaXMetres": 2.742,
+        "deltaZMetres": 0
+      },
+      "observation": "At this one heading, the crosswalk, street, nearby building footprints, and local map are visible together. The view still has broad blank asphalt, green setbacks, and simple building shells. It is not a measured multi-location map fit or a reproduction of the reported invisible blockers."
+    }
+  ],
+  "runtime": {
+    "roadEdgeCount": 236,
+    "roadLengthKm": 223.7,
+    "buildingParcelCount": 4428,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "browserTabs": "The single review tab was closed after the captures."
+  },
+  "tests": {
+    "focusedMapGeometry": "5/5 passed",
+    "focusedDistrictRoads": "19/19 passed",
+    "focusedBuildingCollision": "11/11 passed",
+    "focusedBridgeSupports": "3/3 passed",
+    "focusedRoadHierarchy": "4/4 passed",
+    "npmTest": "passed",
+    "npmRunBuild": "passed; JavaScript bundle 1,039.48 kB (295.74 kB gzip); Vite reports its existing >500 kB advisory",
+    "nodeCheckMain": "passed",
+    "diffCheck": "passed with core.whitespace=cr-at-eol"
+  },
+  "changes": [
+    "Share reflected world yaw across the atlas, local minimap, rotated building footprints, and collision bounds; sample land/water from the common terrain mask.",
+    "Render detached house wing components in footprint/road checks and use those same visible components for car collision so empty side yards remain traversable.",
+    "Correct source-world oriented-box math for parcel-road and parcel-parcel overlap tests; resample invalid West Cape parcels without changing their stable IDs.",
+    "Add chunk-bucketed visible/collidable supports under elevated overpasses and classify Starfish Key resort access as scenic.",
+    "Add regressions for cardinal/reverse minimap arrows, transform round trips, land mask samples, house wing collision, road clearance, scenic access, and bridge supports."
+  ],
+  "limitations": [
+    "The user-reported vehicle and on-foot street barriers were not reproduced or driven through; V02 and P01 remain Partial.",
+    "Only one district was compared in the live scene/map. Four-heading live arrow checks and multi-district building offsets remain unverified; U02 remains Partial.",
+    "The 4,428 parcel count and geometry tests do not prove every building clears every road in play.",
+    "The atlas remains loop-heavy and the street view retains broad asphalt/green space and simple facades. The requested detailed, believable city quality, hierarchy and infill gates remain open; W03/W06/A05/A13 remain Partial.",
+    "Road-ground contact was not sampled numerically or surveyed across districts; the screenshots do not establish overall collision-free traversal."
+  ]
+}

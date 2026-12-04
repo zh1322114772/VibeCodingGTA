@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads } from '../src/world/buildings.mjs';
+import { BUILDING_HUBS, BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads, parcelStructureIntersectsRoads } from '../src/world/buildings.mjs';
+import { rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
 import { REGIONS, ROAD_EDGES, isWorldLand } from '../src/world/manifest.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
@@ -274,9 +275,26 @@ test('rotated parcel corners clear curved and crossing road corridors', () => {
     'a road beyond the footprint and its actual clearance remains safe');
 });
 
-test('road checks use rendered yaw for the Neon Mile ramp parcel and preserve safe frontage', () => {
-  // This parcel's rendered footprint reaches the eastside ramp. The previous
-  // reflected-angle check treated its yaw as -rotation and missed the overlap.
+test('road clearance uses the source-world corners of a non-cardinal parcel', () => {
+  const parcel = { center: [0, 0], width: 12, depth: 4, rotation: Math.PI / 4 };
+  const corners = rotatedFootprintCorners(
+    parcel.center[0], parcel.center[1], parcel.width, parcel.depth, parcel.rotation,
+  );
+  const corner = corners[0];
+  const cornerRoad = {
+    kind: 'local',
+    points: [[corner.x - 6, corner.z], [corner.x, corner.z]],
+  };
+
+  assert.ok(Math.abs(corner.x + 4 * Math.SQRT2) < 1e-9);
+  assert.ok(Math.abs(corner.z - 2 * Math.SQRT2) < 1e-9);
+  assert.equal(parcelIntersectsRoads(parcel, [cornerRoad], 0), true,
+    'a road ending at a true rotated footprint corner must meet the parcel');
+});
+
+test('road checks use source-world yaw for the Neon Mile ramp parcel and preserve safe frontage', () => {
+  // This parcel is clear at its source-world rotation; its mirrored yaw would
+  // reach the eastside ramp, so the regression distinguishes both footprints.
   const neonRampParcel = {
     id: 'parcel-v2-local-neon-mile-canal-side-drive-8--1',
     center: [2281.0700471416576, 2134.269712284368],
@@ -286,16 +304,70 @@ test('road checks use rendered yaw for the Neon Mile ramp parcel and preserve sa
   };
   const eastsideRamp = ROAD_EDGES.find(road => road.id === 'local-neon-mile-eastside-ramp');
   assert.ok(eastsideRamp);
-  assert.equal(parcelIntersectsRoads(neonRampParcel, [eastsideRamp], 0), true,
-    'the renderer-oriented parcel footprint should intersect the ramp');
+  assert.equal(parcelIntersectsRoads(neonRampParcel, [eastsideRamp], 0), false,
+    'the source-world parcel footprint should clear the ramp');
+  assert.equal(parcelIntersectsRoads({ ...neonRampParcel, rotation: -neonRampParcel.rotation }, [eastsideRamp], 0), true,
+    'the mirrored footprint should intersect the ramp');
 
   const safeFrontage = BUILDING_PARCELS.find(parcel =>
     parcel.id === 'parcel-v2-local-downtown-museum-quarter-loop-17-1');
   assert.ok(safeFrontage, 'the rotated Downtown control parcel should remain generated');
   assert.equal(parcelIntersectsRoads(safeFrontage), false,
     'a current rotated parcel with road clearance should stay clear');
-  assert.equal(BUILDING_PARCELS.some(parcel => parcel.id === neonRampParcel.id), false,
-    'the colliding Neon Mile parcel should be rejected by generation');
+  const generatedRampParcel = BUILDING_PARCELS.find(parcel => parcel.id === neonRampParcel.id);
+  assert.ok(generatedRampParcel, 'the source-world clear Neon Mile parcel should remain generated');
+  assert.equal(parcelIntersectsRoads(generatedRampParcel, [eastsideRamp], 0), false,
+    'the generated source-world footprint should clear the ramp');
+});
+
+test('West Cape house components resample clear of the arterial', () => {
+  const id = 'parcel-v2-local-west-cape-fishing-village-loop-39--1';
+  const generated = BUILDING_PARCELS.find(parcel => parcel.id === id);
+  const arterial = ROAD_EDGES.find(road => road.id === 'west-cape-westbrook');
+  assert.ok(generated, 'the road-front house should keep its stable parcel ID');
+  assert.ok(arterial);
+  const authoredSlot = { ...generated, center: [-3229.7424743544057, 2460.591972831288] };
+  assert.equal(parcelIntersectsRoads(authoredSlot, [arterial]), false,
+    'the base parcel remains outside the arterial corridor');
+  assert.equal(parcelStructureIntersectsRoads(authoredSlot, [arterial]), true,
+    'the authored house wing intersects the arterial corridor');
+  assert.equal(parcelStructureIntersectsRoads(generated, [arterial]), false,
+    'the generated house moves along its frontage to clear the arterial');
+  assert.ok(Math.hypot(generated.center[0] - authoredSlot.center[0],
+    generated.center[1] - authoredSlot.center[1]) > 0.5);
+});
+
+test('detached-house structural footprints resample clear of roads', () => {
+  const id = 'parcel-v2-local-westbrook-market-collector-1-0--1';
+  const generated = BUILDING_PARCELS.find(parcel => parcel.id === id);
+  const westbrookArterial = ROAD_EDGES.find(road => road.id === 'westbrook-downtown-arterial');
+  assert.ok(generated);
+  assert.ok(westbrookArterial);
+
+  const originalPosition = {
+    ...generated,
+    center: [-1404.283872229481, 1043.7203404316956],
+  };
+  assert.equal(parcelIntersectsRoads(originalPosition, [westbrookArterial]), false,
+    'the base parcel at the authored slot is clear');
+  assert.equal(parcelStructureIntersectsRoads(originalPosition, [westbrookArterial]), true,
+    'a rendered house wing at the authored slot crosses the arterial corridor');
+  assert.equal(parcelStructureIntersectsRoads(generated, [westbrookArterial]), false,
+    'the generated parcel keeps its stable ID and moves to a structurally clear slot');
+  assert.ok(Math.hypot(generated.center[0] - originalPosition.center[0],
+    generated.center[1] - originalPosition.center[1]) > 0.5,
+  'the affected parcel should be resampled along its frontage');
+  const frontageDeltaX = generated.center[0] - originalPosition.center[0];
+  const frontageDeltaZ = generated.center[1] - originalPosition.center[1];
+  assert.ok(Math.abs(frontageDeltaX * Math.sin(generated.rotation)
+    + frontageDeltaZ * Math.cos(generated.rotation)) < 1e-6,
+  'resampling should move along the parcel frontage axis');
+
+  const safeControl = BUILDING_PARCELS.find(parcel =>
+    parcel.id === 'parcel-v2-local-starfish-key-resort-lane-03-2-1');
+  assert.ok(safeControl, 'the safe rotated house control should remain generated');
+  assert.equal(parcelStructureIntersectsRoads(safeControl), false,
+    'a current detached-house parcel with clear structural setbacks remains safe');
 });
 
 test('each regional street joins the shared route graph from its named district center', () => {
@@ -333,6 +405,10 @@ test('district buildings are seeded road-front parcels across the regional settl
     assert.ok(road, `${parcel.id} must belong to a named street`);
     assert.ok(isWorldLand(...parcel.center), `${parcel.id} must be on land`);
     assert.equal(parcelIntersectsRoads(parcel), false, `${parcel.id} must clear every paved road corridor`);
+    if (parcel.kit === 'detached-house') {
+      assert.equal(parcelStructureIntersectsRoads(parcel), false,
+        `${parcel.id} rendered structural components must clear every paved road corridor`);
+    }
     let nearest = Infinity;
     for (let i = 1; i < road.points.length; i += 1) {
       const [ax, az] = road.points[i - 1], [bx, bz] = road.points[i];
@@ -358,4 +434,15 @@ test('district buildings are seeded road-front parcels across the regional settl
     'Palm Heights houses should sit closer to streets to avoid oversized empty front lawns');
   assert.ok(palmHeights.some(parcel => parcel.kit === 'apartment') && palmHeights.some(parcel => parcel.kit === 'resort'),
     'Palm Heights should retain some denser and resort buildings');
+});
+
+test('Westbrook residential frontages use a deterministic 32 m rhythm and 22 m setback', () => {
+  const westbrook = BUILDING_PARCELS.filter(parcel => parcel.hub === 'westbrook');
+  const regenerated = generateBuildingParcels().filter(parcel => parcel.hub === 'westbrook');
+  assert.deepEqual(regenerated, westbrook, 'Westbrook frontage IDs and placements should remain deterministic');
+  assert.equal(westbrook.length, 477, 'the corrected parcel axes should retain the expected Westbrook frontage count');
+  assert.ok(westbrook.every(parcel => parcel.frontageWidth === 32),
+    'Westbrook frontage metadata should reflect its 32 m spacing');
+  assert.ok(westbrook.every(parcel => parcel.frontageSetback === 22),
+    'Westbrook houses should keep a 22 m setback for yard depth and road clearance');
 });

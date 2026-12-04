@@ -1,17 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { headingToMapRotation, rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
+import { headingToMapRotation, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { polylineIntersectsBounds } from '../src/ui/map-geometry.mjs';
+import { sampleMinimapLandMask } from '../src/ui/minimap-terrain.mjs';
+import { legacyToWorld, worldToLegacy } from '../src/world/manifest.mjs';
 
 test('map arrow rotation points along the player forward vector', () => {
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     for (const forwardAxis of ['+z', '-z']) {
-      const rotation = headingToMapRotation(yaw, forwardAxis);
-      const mapForward = { x: Math.sin(rotation), y: -Math.cos(rotation) };
-      const sign = forwardAxis === '+z' ? 1 : -1;
-      const worldForwardOnMap = { x: sign * Math.sin(yaw), y: sign * Math.cos(yaw) };
-      assert.ok(Math.abs(mapForward.x - worldForwardOnMap.x) < 1e-9);
-      assert.ok(Math.abs(mapForward.y - worldForwardOnMap.y) < 1e-9);
+      for (const reverse of [false, true]) {
+        const rotation = headingToMapRotation(yaw, forwardAxis, { reverse });
+        const mapForward = { x: Math.sin(rotation), y: -Math.cos(rotation) };
+        const axisSign = forwardAxis === '+z' ? 1 : -1;
+        const directionSign = reverse ? -1 : 1;
+        const worldDirectionOnMap = {
+          x: axisSign * directionSign * Math.sin(yaw),
+          y: axisSign * directionSign * Math.cos(yaw),
+        };
+        assert.ok(Math.abs(mapForward.x - worldDirectionOnMap.x) < 1e-9);
+        assert.ok(Math.abs(mapForward.y - worldDirectionOnMap.y) < 1e-9);
+      }
     }
   }
 });
@@ -30,6 +38,26 @@ test('map footprint corners preserve parcel size and renderer yaw convention', (
     assert.ok(Math.abs(corner.x - expected[index].x) < 1e-9);
     assert.ok(Math.abs(corner.z - expected[index].z) < 1e-9);
   });
+});
+
+test('reflected regional parcel footprints keep the same world corners on the legacy scene', () => {
+  const worldCenter = { x: 2841.5, z: 2460.25 };
+  const width = 19.4, depth = 16.2, worldYaw = 0.63;
+  const localCenter = worldToLegacy(worldCenter.x, worldCenter.z);
+  const localYaw = worldYawToLegacy(worldYaw);
+  const worldCorners = rotatedFootprintCorners(worldCenter.x, worldCenter.z, width, depth, worldYaw);
+  const expectedLocalCorners = worldCorners.map(corner => worldToLegacy(corner.x, corner.z));
+  const renderedLocalCorners = rotatedFootprintCorners(localCenter.x, localCenter.z, width, depth, localYaw);
+
+  for (const expected of expectedLocalCorners) {
+    assert.ok(renderedLocalCorners.some(actual => Math.hypot(actual.x - expected.x, actual.z - expected.z) < 1e-9),
+      'rendered/collision footprint corners must map back to the source world parcel corners');
+  }
+  const roundTrip = renderedLocalCorners.map(corner => legacyToWorld(corner.x, corner.z));
+  for (const expected of worldCorners) {
+    assert.ok(roundTrip.some(actual => Math.hypot(actual.x - expected.x, actual.z - expected.z) < 1e-9),
+      'atlas footprint remains the original world-oriented parcel');
+  }
 });
 
 test('minimap road culling retains crossing segments with distant vertices', () => {
@@ -51,4 +79,22 @@ test('minimap road culling retains crossing segments with distant vertices', () 
   assert.ok(downtownPortSegment.every(point => Math.abs(point.x - player.x) > 190 || Math.abs(point.z - player.z) > 190));
   assert.equal(polylineIntersectsBounds(downtownPortSegment, bounds, 5), true);
   assert.equal(polylineIntersectsBounds([{ x: 500, z: 500 }, { x: 700, z: 700 }], bounds, 5), false);
+});
+
+test('minimap land mask samples shared world coordinates through reflected local Z', () => {
+  const pixels = sampleMinimapLandMask({
+    centerX: 0,
+    centerZ: 0,
+    size: 3,
+    displayWidth: 3,
+    pixelsPerMeter: 1,
+    localToWorld: (x, z) => ({ x: x + 100, z: 200 - z }),
+    isLand: (x, z) => x >= 100 && z > 200,
+  });
+  const colors = Array.from({ length: 9 }, (_, index) => [...pixels.slice(index * 4, index * 4 + 3)]);
+  assert.deepEqual(colors, [
+    [57, 123, 131], [117, 135, 105], [117, 135, 105],
+    [57, 123, 131], [57, 123, 131], [57, 123, 131],
+    [57, 123, 131], [57, 123, 131], [57, 123, 131],
+  ]);
 });

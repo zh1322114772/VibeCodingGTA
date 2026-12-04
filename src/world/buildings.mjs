@@ -1,6 +1,7 @@
 import { WORLD_MANIFEST, ROAD_EDGES, isWorldLand, isWorldRoad, worldToLegacy } from './manifest.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
 import { isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
+import { residentialHouseLayout } from './residential-architecture.mjs';
 
 const ROAD_CORRIDORS = Object.freeze(ROAD_EDGES.map(road => Object.freeze({
   road,
@@ -73,25 +74,23 @@ export function parcelFootprintsOverlap(first, second) {
     throw new RangeError('Parcel footprints need finite centers, dimensions, and rotations');
   }
 
-  // The renderer applies yaw in legacy coordinates, then legacyToWorld
-  // reflects Z. A local +X axis therefore becomes [cos(yaw), sin(yaw)] in
-  // world coordinates. The local +Z axis becomes [sin(yaw), -cos(yaw)],
-  // which is the opposite of the perpendicular SAT axis and describes the
-  // same rectangle. Keep the authored yaw in this world-frame test.
+  // Source-world parcel corners use rotatedFootprintCorners' convention:
+  // local +X is [cos(yaw), -sin(yaw)] and local +Z is [sin(yaw), cos(yaw)].
+  // Use those same width/depth axes for both rectangles and SAT projections.
   const firstAngle = first.rotation, secondAngle = second.rotation;
   const axes = [
-    [Math.cos(firstAngle), Math.sin(firstAngle)],
-    [-Math.sin(firstAngle), Math.cos(firstAngle)],
-    [Math.cos(secondAngle), Math.sin(secondAngle)],
-    [-Math.sin(secondAngle), Math.cos(secondAngle)],
+    [Math.cos(firstAngle), -Math.sin(firstAngle)],
+    [Math.sin(firstAngle), Math.cos(firstAngle)],
+    [Math.cos(secondAngle), -Math.sin(secondAngle)],
+    [Math.sin(secondAngle), Math.cos(secondAngle)],
   ];
   const dx = secondX - firstX, dz = secondZ - firstZ;
   for (const [axisX, axisZ] of axes) {
     const separation = Math.abs(dx * axisX + dz * axisZ);
-    const firstWidthAxis = Math.abs(Math.cos(firstAngle) * axisX + Math.sin(firstAngle) * axisZ);
-    const firstDepthAxis = Math.abs(-Math.sin(firstAngle) * axisX + Math.cos(firstAngle) * axisZ);
-    const secondWidthAxis = Math.abs(Math.cos(secondAngle) * axisX + Math.sin(secondAngle) * axisZ);
-    const secondDepthAxis = Math.abs(-Math.sin(secondAngle) * axisX + Math.cos(secondAngle) * axisZ);
+    const firstWidthAxis = Math.abs(Math.cos(firstAngle) * axisX - Math.sin(firstAngle) * axisZ);
+    const firstDepthAxis = Math.abs(Math.sin(firstAngle) * axisX + Math.cos(firstAngle) * axisZ);
+    const secondWidthAxis = Math.abs(Math.cos(secondAngle) * axisX - Math.sin(secondAngle) * axisZ);
+    const secondDepthAxis = Math.abs(Math.sin(secondAngle) * axisX + Math.cos(secondAngle) * axisZ);
     const reach = firstWidthAxis * first.width / 2 + firstDepthAxis * first.depth / 2
       + secondWidthAxis * second.width / 2 + secondDepthAxis * second.depth / 2;
     if (separation >= reach - 1e-7) return false;
@@ -107,10 +106,8 @@ export function parcelIntersectsRoads(parcel, roads = ROAD_EDGES, clearance = 0.
     throw new RangeError('Parcel road checks need finite centers, dimensions, rotation, and non-negative clearance');
   }
 
-  // Match the renderer's legacy-yaw-then-world-Z-reflection transform:
-  // local +X points along [cos(yaw), sin(yaw)] in world space. The rectangle
-  // is symmetric across its local +Z axis, so the usual rotated-OBB math uses
-  // the authored yaw directly here.
+  // Match rotatedFootprintCorners' source-world convention: local +X is
+  // [cos(yaw), -sin(yaw)] and local +Z is [sin(yaw), cos(yaw)].
   const angle = parcel.rotation;
   const cosine = Math.cos(angle), sine = Math.sin(angle);
   const halfWidth = parcel.width / 2, halfDepth = parcel.depth / 2;
@@ -121,8 +118,8 @@ export function parcelIntersectsRoads(parcel, roads = ROAD_EDGES, clearance = 0.
   const [centerX, centerZ] = parcel.center;
   const pointToRectSquared = (x, z) => {
     const dx = x - centerX, dz = z - centerZ;
-    const localX = cosine * dx + sine * dz;
-    const localZ = -sine * dx + cosine * dz;
+    const localX = cosine * dx - sine * dz;
+    const localZ = sine * dx + cosine * dz;
     const outsideX = Math.max(Math.abs(localX) - halfWidth, 0);
     const outsideZ = Math.max(Math.abs(localZ) - halfDepth, 0);
     return outsideX * outsideX + outsideZ * outsideZ;
@@ -146,10 +143,10 @@ export function parcelIntersectsRoads(parcel, roads = ROAD_EDGES, clearance = 0.
       if (Math.max(ax, bx) < centerX - maxReach || Math.min(ax, bx) > centerX + maxReach
           || Math.max(az, bz) < centerZ - maxReach || Math.min(az, bz) > centerZ + maxReach) continue;
       const dx = bx - ax, dz = bz - az;
-      const startX = cosine * (ax - centerX) + sine * (az - centerZ);
-      const startZ = -sine * (ax - centerX) + cosine * (az - centerZ);
-      const endX = cosine * (bx - centerX) + sine * (bz - centerZ);
-      const endZ = -sine * (bx - centerX) + cosine * (bz - centerZ);
+      const startX = cosine * (ax - centerX) - sine * (az - centerZ);
+      const startZ = sine * (ax - centerX) + cosine * (az - centerZ);
+      const endX = cosine * (bx - centerX) - sine * (bz - centerZ);
+      const endZ = sine * (bx - centerX) + cosine * (bz - centerZ);
       const localDx = endX - startX, localDz = endZ - startZ;
       let enter = 0, leave = 1;
       for (const [p, q] of [
@@ -174,14 +171,52 @@ export function parcelIntersectsRoads(parcel, roads = ROAD_EDGES, clearance = 0.
         [-halfWidth, -halfDepth], [-halfWidth, halfDepth],
         [halfWidth, -halfDepth], [halfWidth, halfDepth],
       ]) {
-        const worldX = centerX + cosine * cornerX - sine * cornerZ;
-        const worldZ = centerZ + sine * cornerX + cosine * cornerZ;
+        const worldX = centerX + cosine * cornerX + sine * cornerZ;
+        const worldZ = centerZ - sine * cornerX + cosine * cornerZ;
         const t = Math.max(0, Math.min(1, ((worldX - ax) * dx + (worldZ - az) * dz) / segmentLengthSquared));
         const offsetX = worldX - ax - dx * t, offsetZ = worldZ - az - dz * t;
         nearestSquared = Math.min(nearestSquared, offsetX * offsetX + offsetZ * offsetZ);
       }
       if (nearestSquared <= roadRadius * roadRadius) return true;
     }
+  }
+  return false;
+}
+
+/** Return whether a parcel or a structural detached-house component meets a paved road. */
+export function parcelStructureIntersectsRoads(parcel, roads = ROAD_EDGES, clearance = 0.5) {
+  if (parcelIntersectsRoads(parcel, roads, clearance)) return true;
+  const layout = residentialHouseLayout(parcel);
+  if (!layout) return false;
+
+  const structuralParts = [
+    layout.main,
+    ...layout.wings,
+    { x: 0, z: parcel.depth / 2 + 0.7, width: layout.porchWidth, depth: layout.porchDepth },
+  ];
+  if (layout.bayWindow) {
+    // The rendered bay shell and its projecting cap/sill together extend to
+    // depth/2 + .67 and span 3 m across the facade.
+    structuralParts.push({
+      x: (parcel.palette % 2 ? 1 : -1) * parcel.width * 0.16,
+      z: parcel.depth / 2 + 0.32,
+      width: 3,
+      depth: 0.7,
+    });
+  }
+
+  const cosine = Math.cos(parcel.rotation), sine = Math.sin(parcel.rotation);
+  for (const part of structuralParts) {
+    const component = {
+      center: [
+        parcel.center[0] + cosine * part.x + sine * part.z,
+        parcel.center[1] - sine * part.x + cosine * part.z,
+      ],
+      width: part.width,
+      depth: part.depth,
+      rotation: parcel.rotation,
+    };
+    if (parcelIntersectsRoads(component, roads, clearance)) return true;
   }
   return false;
 }
@@ -197,11 +232,11 @@ function westbrookLots() {
     for (let segment = 1; segment < road.points.length; segment += 1) {
       const [ax, az] = road.points[segment - 1], [bx, bz] = road.points[segment];
       const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
-      const count = Math.floor(length / 36);
+      const count = Math.floor(length / FRONTAGE_SPACING.westbrook);
       for (let slot = 0; slot < count; slot += 1) {
         const t = (slot + .5) / count, nx = -dz / length, nz = dx / length;
         for (const side of [-1, 1]) {
-          const setback = 24;
+          const setback = FRONTAGE_SETBACK.westbrook;
           const x = ax + dx * t + nx * setback * side;
           const z = az + dz * t + nz * setback * side;
           // The rendered parcel's local +Z facade faces the street; world Z
@@ -220,6 +255,7 @@ const FRONTAGE_SPACING = Object.freeze({
   'neon-mile': 20,
   'port-azure': 60,
   'palm-heights': 24,
+  westbrook: 32,
   'golden-valley': 108,
   redstone: 43,
   'san-amaro-airfield': 74,
@@ -235,6 +271,7 @@ const FRONTAGE_SETBACK = Object.freeze({
   'neon-mile': 23,
   'port-azure': 34,
   'palm-heights': 22,
+  westbrook: 22,
   'golden-valley': 54,
   redstone: 34,
   'san-amaro-airfield': 48,
@@ -322,7 +359,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         }
         const frontageSetback = hub.id === 'neon-mile'
           ? roadHalfWidth(sourceRoad) + 2.15 + 3.2 + depth / 2
-          : hub.id === 'westbrook' ? 24 : (FRONTAGE_SETBACK[hub.id] ?? 30);
+          : (FRONTAGE_SETBACK[hub.id] ?? 30);
         let x = hub.id === 'neon-mile' ? candidate.roadAnchor[0] + candidate.offsetNormal[0] * frontageSetback : candidate.x;
         let z = hub.id === 'neon-mile' ? candidate.roadAnchor[1] + candidate.offsetNormal[1] * frontageSetback : candidate.z;
         const exclusionRadius = hub.id === 'neon-mile'
@@ -336,7 +373,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         if (parcelIntersectsRoads(proposedParcel)) {
           // Keep the authored frontage and parcel ID, but move only colliding
           // lots a short distance along that same street to find a safe slot.
-          const tangentX = Math.cos(parcelRotation), tangentZ = Math.sin(parcelRotation);
+          const tangentX = Math.cos(parcelRotation), tangentZ = -Math.sin(parcelRotation);
           const firstSide = stableSeed(seed, `${hub.id}:${candidate.source}:resample`) % 2 ? 1 : -1;
           let resampled = false;
           if (hub.id !== 'neon-mile') {
@@ -377,6 +414,56 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
         const localIndex = lotIndex++;
         const kit = hub.kits[(localIndex + palette) % hub.kits.length];
         const [heightMin, heightMax] = BUILDING_KIT_HEIGHTS[kit];
+        if (kit === 'detached-house') {
+          const structuralParcel = {
+            ...proposedParcel,
+            id: `parcel-v2-${candidate.source}`,
+            hub: hub.id,
+            kit,
+            palette,
+          };
+          if (parcelStructureIntersectsRoads(structuralParcel)) {
+            // The main parcel is clear, but stepped house wings, porches, or
+            // bays can extend farther. Keep the ID and try nearby frontage
+            // slots along this same street before omitting the candidate.
+            const tangentX = Math.cos(parcelRotation), tangentZ = -Math.sin(parcelRotation);
+            const firstSide = stableSeed(seed, `${hub.id}:${candidate.source}:resample`) % 2 ? 1 : -1;
+            let resampled = false;
+            for (let distance = 1; distance <= 12 && !resampled; distance += 1) {
+              for (const side of [firstSide, -firstSide]) {
+                const nextX = x + tangentX * distance * side;
+                const nextZ = z + tangentZ * distance * side;
+                if (!isWorldLand(nextX, nextZ) || isWorldRoad(nextX, nextZ, exclusionRadius)
+                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ))) continue;
+                const nextParcel = { ...structuralParcel, center: [nextX, nextZ] };
+                if (parcelStructureIntersectsRoads(nextParcel)) continue;
+
+                const nextCellX = Math.floor(nextX / cellSize);
+                const nextCellZ = Math.floor(nextZ / cellSize);
+                let overlapsAtNextPosition = false;
+                for (let dz = -2; dz <= 2 && !overlapsAtNextPosition; dz += 1) {
+                  for (let dx = -2; dx <= 2 && !overlapsAtNextPosition; dx += 1) {
+                    const neighbors = occupiedCells.get(`${nextCellX + dx},${nextCellZ + dz}`) ?? [];
+                    overlapsAtNextPosition = neighbors.some(other => parcelFootprintsOverlap(nextParcel, other));
+                  }
+                }
+                if (overlapsAtNextPosition) continue;
+                x = nextX;
+                z = nextZ;
+                proposedParcel = { ...proposedParcel, center: [x, z] };
+                resampled = true;
+                break;
+              }
+            }
+            if (!resampled) {
+              // Keep the seeded palette/height stream stable as if this
+              // otherwise-valid lot had been placed at its original slot.
+              random();
+              random();
+              continue;
+            }
+          }
+        }
         const roofShape = (localIndex + palette) % 2 === 0 ? 'parapet' : 'service';
         const facadeVariant = `${hub.style}-${palette + 1}`;
         const height = heightMin + random() * (heightMax - heightMin);
@@ -388,7 +475,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           kit,
           center: Object.freeze([x, z]),
           frontageSetback,
-          frontageWidth: hub.id === 'westbrook' ? 42 : (FRONTAGE_SPACING[hub.id] ?? 60),
+          frontageWidth: FRONTAGE_SPACING[hub.id] ?? 60,
           width,
           depth,
           height,

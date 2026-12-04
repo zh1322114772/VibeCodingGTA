@@ -1,5 +1,15 @@
 # Playtest report
 
+## Cycle 165 — map and street geometry at Westbrook
+
+- **Setup:** Seed `1313034049`; 1920×1080 viewport, High quality, sunny at 14:00, pixel ratio 1.25 with shadows. Continued in Westbrook Suburbs around local position `(-2415.645, 280)` and captured the regional atlas and street/local-map view.
+- **Result:** A real A input at camera yaw π for 700 ms moved X by +2.742 m. In the street view, the crosswalk, road and nearby footprints appear together with the local map. This checks one position and one heading; it does not establish a measured multi-location fit.
+- **Runtime:** Console errors/warnings 0/0. The single review tab was closed after capturing both views.
+- **Validation:** Full `npm test`, `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Focused map 5/5, district roads 19/19, building collision 11/11, bridge supports 3/3, and hierarchy 4/4. Build output is 1,039.48 kB JS / 295.74 kB gzip with Vite's >500 kB advisory. Runtime reports 236 road edges / 223.7 km and 4,428 parcels.
+- **Observation:** The regional atlas remains loop-heavy. The street still shows broad blank asphalt and green setbacks with simple facades; this does not satisfy the requested realistic city quality. The user's exact player/car barriers and building/map offsets were not reproduced. No vehicle drive or road-ground survey was performed.
+- **Evidence:** `artifacts/playtests/cycle165/manifest.json`, `westbrook-atlas-after.png` (SHA-256 `030dafe6385f496cbd14c7c83278510d4f04d795c7b020f3af9decaf7fb4b58c`), `westbrook-reflected-yaw-after.png` (SHA-256 `d2a3e9c25de696f1c9a9dd5bd85e7a6690aea98019320e6435639c3f0a49068c`).
+- **Status:** No requirement status changes. P01/V02/U02/W03/W06/A05/A13 remain Partial; full-region alignment, travel, road hierarchy and art gates remain open. The single browser tab was closed after review.
+
 ## Cycle 164 — map crossing, parcel clearance, and highway approach
 
 - **Setup:** Seed `1313034049`; two on-foot debug teleports; 1920×1080 viewport, High quality, sunny at 14:00, pixel ratio 1.25 with shadows on. Locations: Downtown-Port route crossing at `(-900, 50)` and Pinewood-Airfield approach at `(1540, 2825)`.

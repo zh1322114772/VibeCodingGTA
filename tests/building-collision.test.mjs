@@ -37,6 +37,16 @@ test('craftsman house leaves its front recesses open but blocks the wing and por
   assert.equal(blocksWalking(b, -3.2, 10.5, .1), true);
 });
 
+test('vehicle collision follows visible house parts instead of the full parcel envelope', () => {
+  const house = houseOfForm('craftsman');
+  const sedan = { widthScale: 1, lengthScale: 1 };
+
+  assert.equal(blocksWalking(house, 8, 8, .48), false, 'the side yard beside the wing is walkable');
+  assert.equal(blocksVehicle(house, 8, 8, sedan, 0), false,
+    'the car can pass through the visible side yard rather than hitting the lot-sized box');
+  assert.equal(blocksVehicle(house, 0, 6, sedan, 0), true, 'the visible house wing still blocks the car');
+});
+
 test('residential collision volumes rotate with their visible geometry', () => {
   const b = { ...houseOfForm('craftsman'), x: 50, z: 30, rotation: Math.PI / 2 };
   assert.equal(blocksWalking(b, 58, 22, .48), false);

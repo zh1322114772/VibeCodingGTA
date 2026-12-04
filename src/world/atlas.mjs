@@ -108,19 +108,23 @@ export function drawRegionalAtlas(ctx, {
   ctx.fillStyle = 'rgba(240,229,200,.78)';
   ctx.beginPath();
   for (const building of buildingBounds) {
-    if (Number.isFinite(building.width) && Number.isFinite(building.depth)) {
-      const corners = rotatedFootprintCorners(building.x, building.z, building.width, building.depth, building.rotation || 0);
-      corners.forEach((corner, index) => {
-        const w = localToWorld(corner.x, corner.z), p = point(w.x, w.z);
-        if (index === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
-      });
-      ctx.closePath();
-    } else {
-      const w = localToWorld(building.x, building.z);
-      const p = point(w.x, w.z);
-      const bw = Math.max(1.4, building.w / 10_000 * mapWidth);
-      const bh = Math.max(1.4, building.d / 10_000 * mapHeight);
-      ctx.rect(p[0] - bw / 2, p[1] - bh / 2, bw, bh);
+    for (const footprint of building.mapFootprints ?? [building]) {
+      const x = footprint.x ?? building.x, z = footprint.z ?? building.z;
+      if (Number.isFinite(footprint.width) && Number.isFinite(footprint.depth)) {
+        const corners = rotatedFootprintCorners(x, z, footprint.width, footprint.depth,
+          footprint.rotation ?? building.rotation ?? 0);
+        corners.forEach((corner, index) => {
+          const w = localToWorld(corner.x, corner.z), p = point(w.x, w.z);
+          if (index === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+        });
+        ctx.closePath();
+      } else {
+        const w = localToWorld(x, z);
+        const p = point(w.x, w.z);
+        const bw = Math.max(1.4, building.w / 10_000 * mapWidth);
+        const bh = Math.max(1.4, building.d / 10_000 * mapHeight);
+        ctx.rect(p[0] - bw / 2, p[1] - bh / 2, bw, bh);
+      }
     }
   }
   ctx.fill();
