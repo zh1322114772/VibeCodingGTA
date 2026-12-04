@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 179 — 2026-12-04 — tighten tree collision and connect urban block plans to rendering
+
+- **Start SHA:** `5b5e4f1d72c6d255bd5c89d4f75ffe337d337f8e` (`master`, `origin/master`).
+- **Requirements:** P01, V02, W06, U02, A05, A13. No status advances; traceability remains 47%.
+- **Delegation:** Three GPT-6 Luna agents reviewed/implemented bounded slices for urban shell profiles, shared-road block-face programs, and car/tree collision. The primary agent reviewed and integrated each slice. Playwright access was serialized in one project tab; it was closed after capture, leaving zero project-review tabs open.
+- **Changes:** Car/tree tests during driving and saved-car validation now use the same rotated vehicle footprint. Downtown and Neon Mile kits receive deterministic shell-profile families with facade details tied to the selected profile. Shared road geometry yields 72 urban faces with building, forecourt, vacant-land, park, civic, and service uses; each face carries frontage capacity, coverage and sidewalk-access targets. The renderer now has a material for every use and batches safe public access ribbons into one mesh. A ribbon is omitted unless its sampled width stays inside the face polygon.
+- **Validation:** Full `npm test` exits 0. Urban block-face tests pass 9/9; collision probe passes 7/7; building collision passes 16/16; urban massing passes 7/7. `npm run build` passes (91 modules; 1,087.79 kB JS / 313.27 kB gzip; Vite >500 kB advisory remains). `npm run audit:road-grades` covers 213 road centerlines and five bridges at <=2 m, with no off-land roads, invalid bridge endpoints or class grade violations; worst scenic grade is 14.97%. Runtime syntax checks and `git -c core.whitespace=cr-at-eol diff --check` pass.
+- **Playtest:** Fresh local Vite session at 1920×1080 CSS, High quality, clear/sunny 11:00, seed `1313034049`. Diagnostic setup placed the player at legacy local `(-70, 0)` / source-world `(930, 1300)`, yaw `0`. The game rendered without console errors or warnings. The capture still shows a very broad plain roadway, oversized pale hardscape, and repeated boxy buildings. The city visual-quality target is not met. Screenshot: `artifacts/playtests/cycle179/downtown-block-plan.png`; details and SHA-256 are in `artifacts/playtests/cycle179/manifest.json`.
+- **Limits/status:** New block-face targets are planning metadata; they do not yet constrain all generated parcels. The image is one scene and does not establish citywide design quality. The user's exact invisible-barrier routes and buildings-in-road sites remain unsupplied; four-site minimap error, all-mode/all-heading live arrow tests, six-view residential/frontage survey, 100 m² gap survey, and all-region visual gallery remain open. Keep U02, P01, V02, W03/W06, A05, and A13 partial. The 100-point visual benchmark remains unscored.
+- **Git:** Feature/test/evidence checkpoint `3773583280422d04a6ff3f27c52e45c19170bcb8` was pushed to `origin/master` and confirmed with `git ls-remote`. This documentation/evidence reconciliation is being published as a separate follow-up checkpoint under the automatic publishing rule.
+
 ## Cycle 178 — 2026-12-04 — correct north-up minimap, collision height, and urban block planning
 
 - **Start SHA:** `e73632f242d1071babac075cebb3071aa27fdab4` (`master`, `origin/master`, clean).

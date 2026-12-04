@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 179 — block-face rendering and Downtown visual checkpoint
+
+- **Setup:** Seed `1313034049`, local Vite at `http://127.0.0.1:4177/`, fresh isolated project tab, 1920×1080 CSS viewport, High quality, clear/sunny at 11:00. Diagnostic placement: legacy local `(-70, 0)` / source-world `(930, 1300)`, camera yaw 0. Evidence: `artifacts/playtests/cycle179/downtown-block-plan.png`; screenshot hash and setup in `manifest.json`.
+- **Runtime:** The changed renderer loaded without errors. Browser console reports 0 errors and 0 warnings. One project review tab was closed after capture; only the blank browser tab remained.
+- **Visual finding:** The frame still contains a very broad plain dark roadway, an oversized pale hardscape patch, and repetitive box-shaped buildings. This is a direct failure against the detailed-city and visual-quality requirements. The screenshot is a diagnostic sample, not a quality pass.
+- **Validation:** Full `npm test` passes; urban block-face tests pass 9/9, collision-probe tests 7/7, building-collision tests 16/16, and massing tests 7/7. `npm run build` passes (91 modules; 1,087.79 kB JS / 313.27 kB gzip; Vite's >500 kB advisory remains). The road-grade audit covers 213 centerlines and five bridges at <=2 m with no land, endpoint, or grade violations. Syntax and whitespace checks pass.
+- **Status/limits:** No acceptance statuses advance; requirement traceability remains 47%. Face programs now expose coverage and sidewalk-access targets, but parcel placement does not yet consume every block plan. Exact reported barrier and buildings-in-road sites, four-site map tolerance, all-mode arrow checks, six-view infill survey and regional gallery remain open.
+
 ## Cycle 176 — atlas destination selection shares the rendered projection
 
 - **Setup:** Seed `1313034049`, isolated Playwright contexts, normal `Continue city` at Neon Mile `(871.115, -755.529)`, High quality. Atlas click view: 1920×1080 CSS; on-foot marker check: 1536×864 CSS. Evidence: `artifacts/playtests/cycle176/regional-atlas-selection.png` and `minimap-arrow-live.png`.
