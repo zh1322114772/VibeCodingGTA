@@ -1,0 +1,92 @@
+{
+  "cycle": 170,
+  "date": "2026-12-04",
+  "baseSha": "fab638b2ab741c97c9d8bc8f0b6f9095632431af",
+  "validationRevision": "Cycle 170 working tree based on baseSha; checkpoint SHA recorded in progress and iteration log after commit",
+  "requirements": ["P01", "V02", "W03", "W06", "A05", "A13", "U02", "U01", "T01", "E01", "E02"],
+  "viewport": [1920, 1080],
+  "quality": "High",
+  "liveReview": {
+    "context": "isolated cycle170-spec-check",
+    "setup": "Fresh isolated browser storage; real game start; diagnostic teleport used only to review a generated parked pickup and region label.",
+    "playerPosition": [797.94, -1049],
+    "vehicleSite": {
+      "id": "parked-065",
+      "regionId": "neon-mile",
+      "classId": "pickup",
+      "x": 797.9382169913167,
+      "z": -1041.5215398514993,
+      "yaw": -1.8368986080871224,
+      "distanceM": 7.478460361052516
+    },
+    "observations": [
+      "The HUD initially called this location Ocean Drive while the shared world region and parked-site metadata identify Neon Mile. The legacy-area boundary was corrected; a fresh live review then displayed Neon Mile.",
+      "Map and renderer parcel parity now includes the residential porch collision footprint; direct map parity tests cover a diagonal commercial parcel and an asymmetric detached house.",
+      "The parked pickup has an authored body and cabin silhouette, but remains visibly angular; it sits in a wide unmarked grass setback. The urban block still has broad empty lawn and repeated shell faces, so city-quality gates remain open."
+    ],
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "reviewBrowserClosed": true,
+    "screenshot": {
+      "file": "parked-fleet-high-review.png",
+      "sha256": "66de16e190bf4f0cfdaadc3b8666426e53a042c0bde4bf3d0e3f6b3ba72f56de"
+    }
+  },
+  "changes": [
+    "Parked vehicle walking and vehicle collision now use a yawed footprint derived from the visible class body, cabin, glass, extras, and wheels.",
+    "Parked body/cabin rendering uses a fixed pair of shared instanced pools per vehicle class, preserving class profiles, yaw, paint, and the existing activation distance.",
+    "Local map and atlas building footprints now derive from the same visible/collidable component volumes, including porches.",
+    "Rural, mountain, and scenic frontage is thinned and clustered around named settlement nodes while preserving urban counts and stable parcel IDs.",
+    "Region labels now use the mapped world region outside the authored legacy ground and bay areas."
+  ],
+  "generatedWorld": {
+    "buildingParcels": 3413,
+    "liveBuildingBounds": 3452,
+    "regionCount": 14,
+    "roadEdges": 235,
+    "roadLengthKm": 222.6,
+    "sampledLandKm2": 85.78,
+    "developedLandKm2": 20.13375,
+    "namedDestinations": 60
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmRunBuild": "pass; 88 modules; 1051.72 kB JS / 299.74 kB gzip; existing Vite >500 kB advisory",
+    "syntax": "pass: src/main.js, parked-vehicle-collision.mjs, parked-vehicle-rendering.mjs, region-label.mjs",
+    "focusedNewTests": {
+      "parkedVehicleCollision": "pass 4/4",
+      "parkedVehicleRendering": "pass 3/3",
+      "mapRenderParity": "pass 2/2",
+      "frontageClassPolicy": "pass 3/3",
+      "regionLabel": "pass 3/3"
+    },
+    "gitDiffCheck": "pass with Git line-ending notice for package.json"
+  },
+  "earlierCollisionSample": {
+    "file": "parked-vehicle-obb-contact.png",
+    "sha256": "b44bb4bf7736de08ae79606003814b150f37c5c8343d3cffb850408b3719e582",
+    "input": "W held for 1 second beside a rotated parked SUV",
+    "distanceM": 0.8266741232327507,
+    "finalSideGapM": 0.48146200853103904,
+    "overlap": false,
+    "aabbWouldBlockStart": true,
+    "note": "This movement sample predates the current body/cabin instancing review; the parked OBB collision implementation was unchanged."
+  },
+  "requirementTraceability": {
+    "pass": 7,
+    "partial": 45,
+    "notRun": 10,
+    "fail": 1,
+    "total": 63,
+    "percent": 47,
+    "statusesAdvanced": false,
+    "benchmark100PointScore": "not scored"
+  },
+  "remaining": [
+    "Reproduce the user's exact invisible-barrier and building-in-road routes; no coordinates or saved route were supplied.",
+    "Verify local radar and atlas alignment at multiple sampled buildings and all four headings on foot and in a vehicle.",
+    "Test parked vehicle entry, exit, collision, wheel grounding, and rendered shapes at multiple sites and all six classes.",
+    "Complete the W03 visible terrain-shaped hierarchy survey, W06 sampled road/map comparison, and A05/A13 high-quality frontage gates.",
+    "The parked pickup remains angular and the reviewed city block retains broad unmarked lawn; high-fidelity composition is not accepted."
+  ]
+}

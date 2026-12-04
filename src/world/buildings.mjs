@@ -283,6 +283,62 @@ const FRONTAGE_SETBACK = Object.freeze({
   'northern-range': 46,
 });
 
+// Rural, mountain and scenic roads carry parcels only near authored settlement
+// nodes. Roadside frontage elsewhere stays open for fields, forest, and terrain.
+const LOW_DENSITY_SETTLEMENTS = Object.freeze({
+  'golden-valley': Object.freeze({ stride: 1, nodes: Object.freeze([
+    Object.freeze({ center: [-3000, -400], radius: 380 }),
+    Object.freeze({ center: [-3420, -650], radius: 220 }),
+    Object.freeze({ center: [-2600, -100], radius: 210 }),
+    Object.freeze({ center: [-2400, -850], radius: 200 }),
+    Object.freeze({ center: [-3500, -100], radius: 190 }),
+    Object.freeze({ center: [-2270, -330], radius: 190 }),
+    Object.freeze({ center: [-3670, -330], radius: 190 }),
+    Object.freeze({ center: [-2970, -795], radius: 190 }),
+    Object.freeze({ center: [-2970, 135], radius: 190 }),
+    Object.freeze({ center: [-2170, -470], radius: 180 }),
+    Object.freeze({ center: [-4030, -470], radius: 180 }),
+    Object.freeze({ center: [-3100, 140], radius: 180 }),
+    Object.freeze({ center: [-3100, -1080], radius: 180 }),
+    Object.freeze({ center: [-1800, -335], radius: 300 }),
+    Object.freeze({ center: [-4120, -335], radius: 300 }),
+    Object.freeze({ center: [-2960, -1095], radius: 300 }),
+    Object.freeze({ center: [-2960, 425], radius: 300 }),
+    Object.freeze({ center: [-2140, -872], radius: 300 }),
+    Object.freeze({ center: [-3780, -872], radius: 300 }),
+    Object.freeze({ center: [-2140, 202], radius: 300 }),
+    Object.freeze({ center: [-3780, 202], radius: 300 }),
+  ]) }),
+  redstone: Object.freeze({ stride: 1, nodes: Object.freeze([
+    Object.freeze({ center: [-3400, -2600], radius: 320 }),
+    Object.freeze({ center: [-3720, -2200], radius: 220 }),
+    Object.freeze({ center: [-3160, -2200], radius: 220 }),
+    Object.freeze({ center: [-3540, -2510], radius: 190 }),
+    Object.freeze({ center: [-3280, -2050], radius: 190 }),
+  ]) }),
+  pinewood: Object.freeze({ stride: 2, nodes: Object.freeze([
+    Object.freeze({ center: [2000, -2800], radius: 320 }),
+    Object.freeze({ center: [1750, -3500], radius: 230 }),
+    Object.freeze({ center: [2550, -3700], radius: 230 }),
+  ]) }),
+  'northern-range': Object.freeze({ center: [100, -3400], radius: 280, stride: 5 }),
+  'starfish-key': Object.freeze({ center: [4000, 3800], radius: 360, stride: 2 }),
+  'silver-lake': Object.freeze({ stride: 2, nodes: Object.freeze([
+    Object.freeze({ center: [-1380, -2880], radius: 260 }),
+    Object.freeze({ center: [-1500, -1150], radius: 200 }),
+  ]) }),
+  'west-cape': Object.freeze({ center: [-3300, 2800], radius: 450, stride: 3 }),
+});
+
+function lowDensityFrontageAllowed(hub, road, roadAnchor, slot) {
+  if (!['rural', 'mountain', 'scenic'].includes(road.roadClass)) return true;
+  const settlement = LOW_DENSITY_SETTLEMENTS[hub.id];
+  if (!settlement) return false;
+  const nodes = settlement.nodes ?? [settlement];
+  if (!nodes.some(({ center, radius }) => Math.hypot(roadAnchor[0] - center[0], roadAnchor[1] - center[1]) <= radius)) return false;
+  return slot % settlement.stride === 0;
+}
+
 export function districtLots(hub) {
   const lots = [];
   const spacing = FRONTAGE_SPACING[hub.id] ?? 60;
@@ -304,8 +360,9 @@ export function districtLots(hub) {
       const segment = segments.find(part => distance <= part.start + part.length) ?? segments.at(-1);
       const t = (distance - segment.start) / segment.length;
       const nx = -segment.dz / segment.length, nz = segment.dx / segment.length;
+      const roadAnchor = [segment.ax + segment.dx * t, segment.az + segment.dz * t];
+      if (!lowDensityFrontageAllowed(hub, road, roadAnchor, slot)) continue;
       for (const side of [-1, 1]) {
-        const roadAnchor = [segment.ax + segment.dx * t, segment.az + segment.dz * t];
         const offsetNormal = [nx * side, nz * side];
         const x = roadAnchor[0] + offsetNormal[0] * setback;
         const z = roadAnchor[1] + offsetNormal[1] * setback;
