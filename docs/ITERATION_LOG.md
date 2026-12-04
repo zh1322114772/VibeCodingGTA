@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 183 — 2026-12-04 — check complete detached-house footprints against the road graph
+
+- **Start SHA:** `3bedf7b` (`master`, ahead of the recorded `origin/master`).
+- **Requirements:** W06, P01/V02, E01, E02. No status advances; traceability remains 47%.
+- **Finding:** The seeded world-grid test checked parcel rectangles against roads but not detached-house wings, porches, and bay-window parts that extend beyond those rectangles. A deterministic audit of the generated world found no road conflicts when those structural parts were included.
+- **Change:** The world-grid regression now uses `parcelStructureIntersectsRoads` for every generated parcel. The audit checks 3,308 seed `1313034049` placements against every authored paved road with the existing 0.5 m clearance and reports zero parcel/house-structure conflicts.
+- **Validation:** `node tests/world-grid.test.mjs` passes 52/52 tests; full `npm test` passes all 55 modules. `npm run build` passes (93 modules; 1,113.61 kB JS / 320.72 kB gzip; the existing Vite >500 kB advisory remains). CRLF-aware `git diff --check` and Cycle 183 manifest JSON parsing pass.
+- **Limits:** This checks generated parcel geometry and detached-house structures only; it does not measure every rendered attachment or reproduce the reported in-game blockers. No Playwright review was performed because the prior automatic review rejected tab closure with C: at 0 bytes free and instructed not to bypass it. Current tab count remains unverified; no browser tabs were opened in this cycle.
+- **Evidence:** `artifacts/playtests/cycle183/manifest.json`.
+- **Git:** Regression/evidence checkpoint `2f52833` is committed locally. The automatic review's prior disk-full rejection still blocks a safe push retry, so this cycle was not published and E02 remains open.
+
 ## Cycle 182 — 2026-12-04 — align sidewalk junction cuts with actual road widths
 
 - **Start SHA:** `5ea5d6a` (`master`, four local commits ahead of the recorded remote).

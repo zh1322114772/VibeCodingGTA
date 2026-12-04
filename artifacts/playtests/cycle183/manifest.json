@@ -2,7 +2,7 @@
   "cycle": 183,
   "date": "2026-12-04",
   "startSha": "3bedf7b",
-  "codeCommit": "pending local checkpoint",
+  "codeCommit": "2f52833",
   "reviewType": "full seeded-world source audit and regression hardening; no browser visual review",
   "finding": "The world-grid acceptance test checked generated parcel rectangles against roads but did not include detached-house wings and porches that extend beyond a parcel. A generated-world audit found 0 conflicts across 3,308 parcels when those structures were included.",
   "changes": [
@@ -26,7 +26,7 @@
       "gzipKb": 320.72,
       "warning": "Vite reports the existing JavaScript chunk above 500 kB."
     },
-    "gitDiffCheck": "pending final documentation check",
+    "gitDiffCheck": "pass; CRLF-aware diff check",
     "manifestJson": "valid"
   },
   "playwright": {
@@ -45,5 +45,5 @@
     "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
   },
   "benchmarkScore": "unscored",
-  "publishStatus": "Not pushed. The automatic review has rejected the prior push retry due the full system volume and instructed not to bypass; no retry was attempted."
+  "publishStatus": "Code checkpoint 2f52833 is committed locally and not pushed. The automatic review rejected the prior push retry due the full system volume and instructed not to bypass; no retry was attempted."
 }
