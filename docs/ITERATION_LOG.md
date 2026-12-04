@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 158 — add parcel-specific urban building and facade variants
+
+- **Requirements:** A05, A13, E01, T01.
+- **Change:** Add four deterministic shell profiles and four material-course variants for each urban-core kit, selected by stable parcel ID. Carry the same variant through instanced shell geometry, floor windows, facade panels and relief, balconies, roof crowns, and equipment. Keep the tier footprints within the existing normalized lot bounds and bucket meshes by kit plus variant. Move balcony/crown omission checks to higher hash bits after a test exposed correlation that systematically hid one profile variant.
+- **Validation:** Full `npm test`, production build, `node --check src/main.js`, `node --check src/world/urban-facade-surface.mjs`, and `git diff --check` pass. A facade texture regression test confirms horizontal apartment variants keep continuous courses without partial vertical marks. Production JavaScript is 1,016.66 kB minified (287.79 kB gzip), with Vite's existing >500 kB advisory.
+- **Review:** Two High-quality 1920×1080 views were reviewed sequentially in one browser tab at seed `1313034049`, sunny/dry 14:00, and 24°C. Port Azure renders its store entry, canopy and beds, but the blue-gray facade still repeats beside a broad green setback. Downtown/Palm Avenue shows the stepped frontage, balcony rails, framed windows, planters and sidewalk; the repeated facade and wide asphalt foreground remain. Renderer readings were 1,004 calls / 2,037,081 triangles / 632 geometries in Port Azure and 1,640 calls / 2,766,965 triangles / 718 geometries in Downtown. Console errors/warnings: 0/0; the review browser was closed. Evidence and hashes: `artifacts/playtests/cycle158/manifest.json`.
+- **Status:** The close views demonstrate parcel variation in code and aligned details, but they do not pass the urban architecture or six-view gap targets. A05/A13 remain Partial; no spec target changed. Feature and evidence commit `c6702ff9d0efbb470defb660b64955bee50ba93e` is confirmed on remote master.
+
 ## Cycle 157 — restore regional buildings in legacy core chunks
 
 - **Requirements:** A13, E01, T01.

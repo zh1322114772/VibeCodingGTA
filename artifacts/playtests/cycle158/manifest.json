@@ -1,5 +1,6 @@
 {
   "cycle": 158,
+  "githubCommit": "c6702ff9d0efbb470defb660b64955bee50ba93e",
   "date": "2026-12-03",
   "title": "Add parcel-specific urban building and facade variants",
   "requirements": ["A05", "A13", "E01", "T01"],
