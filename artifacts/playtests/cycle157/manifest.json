@@ -1,0 +1,113 @@
+{
+  "cycle": 157,
+  "date": "2026-12-03",
+  "title": "Restore regional buildings in legacy core chunks",
+  "requirements": ["A13", "E01", "T01"],
+  "environment": {
+    "seed": 1313034049,
+    "quality": "High",
+    "weather": "sunny and dry",
+    "time": "14:00",
+    "temperatureC": 24,
+    "viewportNotes": "The post-fix Downtown capture is 1920x1080 CSS pixels. Pre-fix Downtown and Palm Heights observations used smaller viewports and are exploratory evidence."
+  },
+  "browser": {
+    "reviewMethod": "Isolated Playwright reviews across multiple agents; no simultaneous browser sessions.",
+    "closedAfterReview": true,
+    "openTabsAtCompletion": 0,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "finding": "Regional parcels existed in Downtown core chunks, but buildWorldTerrainChunk returned before generating any chunk content whenever terrain clipping produced no terrain triangles. The legacy core already supplies ground in these chunks, so nearby buildings and street content were silently omitted.",
+  "change": {
+    "files": ["src/main.js", "src/world/world-chunk-content.mjs", "tests/world-chunk-content.test.mjs", "package.json"],
+    "description": "Build chunk groups and regional content even when a chunk contributes no regional terrain mesh; only omit a chunk when it has neither terrain triangles nor content children."
+  },
+  "captures": [
+    {
+      "area": "Downtown / Palm Avenue, before fix",
+      "file": "artifacts/playtests/cycle157/downtown-palm-avenue.png",
+      "width": 1554,
+      "height": 710,
+      "bytes": 953661,
+      "sha256": "77e2cbc660f4520d56760c685c2549e63dd93737360b43ce2e34f501ba058c45",
+      "observation": "Broad empty frontage beside the road; nearby regional building content was missing in the affected view."
+    },
+    {
+      "area": "Downtown nearest parcel, before fix",
+      "file": "artifacts/playtests/cycle157/downtown-nearest-parcel.png",
+      "width": 1556,
+      "height": 711,
+      "bytes": 971348,
+      "sha256": "b17e1e4fd2bf28edf93d9bbe97a8fbe282126fd17768677358785bd9d2a08073",
+      "observation": "A direct view toward the nearest generated regional parcel was still blank before the fix."
+    },
+    {
+      "area": "Downtown / Palm Avenue, after fix",
+      "file": "artifacts/playtests/cycle157/downtown-after-core-chunk-fix.png",
+      "playerXZ": [-147.444876, 82.8931],
+      "cameraPosition": [-142.5669659, 4.74, 89.7316666],
+      "cameraYaw": -2.522,
+      "cameraPitch": 0.19,
+      "activeRegionalParcels": 2285,
+      "activeChunks": 433,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1777950,
+      "sha256": "5b772acf61c3f8c01f6701d5354283567f0ebbce2b3d3e17fb1aae86c2a143e9",
+      "observation": "A multi-story blue-gray facade, entry canopy, planters, sidewalk and neighboring structures now render where the frontage was empty. Broad asphalt and simplified repeated facade detail remain visible."
+    },
+    {
+      "area": "Port Azure",
+      "file": "artifacts/playtests/cycle157/port-azure.png",
+      "playerXZ": [-1026.06576, -2091.78277],
+      "cameraYaw": 2.027,
+      "cameraPitch": 0.19,
+      "activeChunks": 335,
+      "activeRegionalParcels": 895,
+      "renderCalls": 1002,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1466689,
+      "sha256": "77f5de1e5ba7d0ef68fe35b9ca028f4f422b2f73c281b520d9520eb4e92ae1ef",
+      "observation": "A close, repetitive blue-gray facade with entry beds and a broad plain green apron. Console errors/warnings: 0/0."
+    },
+    {
+      "area": "Palm Heights",
+      "file": "artifacts/playtests/cycle157/palm-heights.png",
+      "playerXZ": [332.41741, 1107.69081],
+      "activeChunks": 408,
+      "renderCalls": 1966,
+      "width": 1552,
+      "height": 763,
+      "bytes": 972712,
+      "sha256": "4a4d13eaef8d5b0884fb0181650e9d0e7475c6ca6c95bf1e16600c8d3b00a32f",
+      "observation": "A house entry with a noticeable porch/path wedge, evenly spaced shrubs and broad plain turf; no severe intersections reported. Console errors/warnings: 0/0."
+    }
+  ],
+  "runtimeComparison": {
+    "downtownActiveRegionalParcelsBefore": 1956,
+    "downtownActiveRegionalParcelsAfter": 2285,
+    "downtownActiveChunksBefore": 408,
+    "downtownActiveChunksAfter": 433,
+    "note": "The post-fix count increases with newly retained core chunks; it is not a citywide parcel-generation change."
+  },
+  "validation": {
+    "fullSuite": "pass",
+    "focusedTests": "world chunk content 1/1; terrain edge 2/2; building foundations 3/3",
+    "productionBuild": "pass; 1,014.73 kB minified JavaScript (287.02 kB gzip), with Vite's existing >500 kB advisory",
+    "staticChecks": "node --check src/main.js and git diff --check pass",
+    "limits": "This repairs skipped regional content in legacy core chunks. Simple facade shells, broad bare pavement/turf, and the six-view 100 m² A13 survey remain open. A13 remains Partial; no acceptance target changed."
+  },
+  "exploratory": [
+    {
+      "area": "Neon Mile default saved state",
+      "file": "artifacts/playtests/cycle157/neon-mile-default-state.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2019657,
+      "sha256": "801fa391a410baf7d8ea786142aa487c0604cd5ef82c04458db55011ac880e72",
+      "observation": "Initial route opened the saved Neon Mile evening state; the district query parameter alone did not reposition the player. This is excluded from the district captures and acceptance evidence."
+    }
+  ]
+}
