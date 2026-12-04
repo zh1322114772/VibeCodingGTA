@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 161 — align causeway deck, car, and markings
+
+- **Start SHA:** `238391e2959d12822591906783a859ae2de96e6d` (`master`).
+- **Requirements:** W03, W08, V01, E01, T01.
+- **Changes:** Replace the Starfish causeway's constant 4.2 m deck lift with a smooth 120 m rise and fall at each shore. Use the shared bridge profile for road mesh vertices, bridge dash markings, player-car grounding, and the car shadow. Add focused checks for the deck profile, point lookup, malformed inputs, and the actual shared causeway. Update the index to record that the user resumed this goal after the original December 3 stop time.
+- **Validation:** Full `npm test` passes, including four bridge-profile regressions. `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. The app loaded at 1920×1080 with 0 console errors and 0 warnings. A debug teleport reviewed the causeway from below; the capture has the start-screen overlay and is not evidence of vehicle traversal or art-quality acceptance. All Playwright tabs were closed.
+- **Observation:** The shared network measures 218.4 km across 215 edges and includes all road classes. Only four edges are classified as highway, and regional/local roads cross them at grade; the required ramp and grade-separated interchange system is not yet implemented or verified. The city still reads loop-heavy with open gaps and simple shells.
+- **Remaining:** Add traversable ramp geometry and grade-separated junctions to the shared road, map, traffic, collision, and vehicle-height systems. Verify highway driving, terrain-following roads and crossings in live play. Continue six-view city infill and high-fidelity building work. Keep W03/W08/V01/A05/A13 Partial; P01 remains open for its separate on-foot collision gate.
+- **Evidence:** `artifacts/playtests/cycle161/manifest.json` and `causeway-underdeck-debug-review.png` (1920×1080, SHA-256 `8fcb897d94df72380839b2e513ee07b87f4014d56d57d216b954c87953306be1`).
+
 ## Cycle 160 — make road hierarchy visible and usable
 
 - **Start SHA:** 44ac4080650e3981ac629b92c0f2bd7b3041abf9 (master).
