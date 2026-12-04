@@ -251,7 +251,7 @@ function westbrookLots() {
 }
 
 const FRONTAGE_SPACING = Object.freeze({
-  downtown: 36,
+  downtown: 24,
   'neon-mile': 20,
   'port-azure': 60,
   'palm-heights': 24,
@@ -316,7 +316,7 @@ function districtLots(hub) {
   return lots;
 }
 
-function hasClearNeonMileEntry(candidate, frontageSetback, depth, sourceRoad) {
+function hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad) {
   const start = depth / 2 + .12;
   const end = frontageSetback - (roadHalfWidth(sourceRoad) + 2.15);
   if (end <= start) return false;
@@ -345,24 +345,25 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
     const candidates = hub.id === 'westbrook' ? westbrookLots() : districtLots(hub);
     for (const candidate of candidates) {
         const width = hub.id === 'palm-heights' ? 13 + random() * 7
-          : hub.id === 'downtown' ? 23 + random() * 9
+          : hub.id === 'downtown' ? 18 + random() * 6
             : hub.id === 'westbrook' ? 18 + random() * 7
             : hub.id === 'neon-mile' ? 16 + random() * 5
               : hub.id === 'port-azure' ? 24 + random() * 14 : 15 + random() * 8;
         const depth = hub.id === 'palm-heights' ? 14 + random() * 6
-          : hub.id === 'downtown' ? 18 + random() * 8
+          : hub.id === 'downtown' ? 15 + random() * 6
             : hub.id === 'neon-mile' ? 14 + random() * 6
               : hub.id === 'port-azure' ? 20 + random() * 12 : 15 + random() * 8;
         const sourceRoad = candidate.roadId ? roadsById.get(candidate.roadId) : null;
-        if (hub.id === 'neon-mile' && (!sourceRoad || !candidate.roadAnchor || !candidate.offsetNormal)) {
-          throw new Error(`Neon Mile lot ${candidate.source} needs a source road frame`);
+        const compactUrbanFrontage = hub.id === 'downtown' || hub.id === 'neon-mile';
+        if (compactUrbanFrontage && (!sourceRoad || !candidate.roadAnchor || !candidate.offsetNormal)) {
+          throw new Error(`${hub.id} lot ${candidate.source} needs a source road frame`);
         }
-        const frontageSetback = hub.id === 'neon-mile'
+        const frontageSetback = compactUrbanFrontage
           ? roadHalfWidth(sourceRoad) + 2.15 + 3.2 + depth / 2
           : (FRONTAGE_SETBACK[hub.id] ?? 30);
-        let x = hub.id === 'neon-mile' ? candidate.roadAnchor[0] + candidate.offsetNormal[0] * frontageSetback : candidate.x;
-        let z = hub.id === 'neon-mile' ? candidate.roadAnchor[1] + candidate.offsetNormal[1] * frontageSetback : candidate.z;
-        const exclusionRadius = hub.id === 'neon-mile'
+        let x = compactUrbanFrontage ? candidate.roadAnchor[0] + candidate.offsetNormal[0] * frontageSetback : candidate.x;
+        let z = compactUrbanFrontage ? candidate.roadAnchor[1] + candidate.offsetNormal[1] * frontageSetback : candidate.z;
+        const exclusionRadius = compactUrbanFrontage
           ? depth / 2 + roadHalfWidth(sourceRoad) + 0.5
           : Math.max(18, Math.max(width, depth) / 2 + 8);
         const replacesLegacyCity = ['downtown', 'neon-mile', 'port-azure'].includes(hub.id);
@@ -406,7 +407,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           }
         }
         if (overlapsParcel) continue;
-        if (hub.id === 'neon-mile' && !hasClearNeonMileEntry(candidate, frontageSetback, depth, sourceRoad)) {
+        if (compactUrbanFrontage && !hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad)) {
           random(); // Keep later palette choices stable when a corner lot has no safe entry path.
           continue;
         }

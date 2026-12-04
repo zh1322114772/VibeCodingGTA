@@ -1,0 +1,95 @@
+{
+  "cycle": 168,
+  "date": "2026-12-04",
+  "baseSha": "d88c0f41f558879de3b6fcc0e3d62eb4761fd504",
+  "worldSeed": 1313034049,
+  "viewport": [1920, 1080],
+  "quality": "High",
+  "weather": "Sunny",
+  "time": "10:00",
+  "districtViews": [
+    {
+      "file": "downtown.png",
+      "legacyPosition": [150.4, 30.1],
+      "sha256": "3e59198d0111bb72c99a6a780cc048cce89f8db07b0450584c290165dccb97a8",
+      "notes": "Baseline Downtown frontage view; broad asphalt and open grass remain."
+    },
+    {
+      "file": "downtown-dense.png",
+      "legacyPosition": [150.4, 30.1],
+      "sha256": "f75552c81c29211134c7807c85c3f856511d7662faf39e5daf25921bd6e8ceaf",
+      "notes": "Same-location view after compact Downtown frontage generation; grass gap and repeated simple building shells remain visible."
+    },
+    {
+      "file": "neon-mile.png",
+      "legacyPosition": [1018.4, -857.6],
+      "sha256": "b2f15b2bbf29e9e5f6d2c4c88c99cb717a909f303241038eb44a9676c1e20bad",
+      "notes": "Broad green setback beside the street with sparse props and repeated box-like facades."
+    },
+    {
+      "file": "port-azure.png",
+      "legacyPosition": [-1071.8, -2146],
+      "sha256": "cd580abb1728d26a3fb5d0283bd2dc9a454bc0c1d945af5e4302d14e7e4fc5cf",
+      "notes": "Industrial road and large open setbacks; regional hierarchy and terrain fit still need live traversal."
+    },
+    {
+      "file": "westbrook.png",
+      "legacyPosition": [-2427.5, 235],
+      "sha256": "dcb8f3cb707a758baf2f73466af7e7dc01804eb6f18feb643ae0d36a840cc911",
+      "notes": "Local street view with sparse roadside development and simple shells."
+    },
+    {
+      "file": "neon-mile-live-review.png",
+      "legacyPosition": [1018.4, -857.6],
+      "sha256": "fee5766af5f383deaf856eb3e53f1d58654f0313e41991704cbb92c641eac5e0",
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "notes": "Fresh view confirms a large flat lawn beside the road, sparse props, and repeated blocky facade windows."
+    },
+    {
+      "file": "westbrook-live-review.png",
+      "legacyPosition": [-2427.5, 235],
+      "sha256": "8a15e0f3acba78a6e542652f822dd0d86c32d9b15795beaafdb3cc18cf66a34a",
+      "consoleErrors": 0,
+      "consoleWarnings": 0,
+      "notes": "Fresh view shows plain house shells by a local street and broad grass/tree field beyond the intersection; no clear road/building overlap at this site."
+    }
+  ],
+  "mapReview": {
+    "file": "map-review-worldmap.png",
+    "legacyPosition": [871.115, -755.529],
+    "sha256": "c8b9582cf16192e919741d9d0c542033061197b01319b2218ad33cd2af0b8201",
+    "arrowSamples": [
+      { "cameraYaw": 1.5707963267948966, "input": "W", "movement": "+X", "arrow": "right", "result": "matches" },
+      { "cameraYaw": 0, "input": "W", "movement": "+Z", "arrow": "down", "result": "matches" }
+    ],
+    "consoleErrors": null,
+    "consoleWarnings": null,
+    "notes": "The two live arrow samples did not reproduce the reported direction bug. Four headings, vehicle modes and exact building-footprint alignment remain unverified."
+  },
+  "bayRoadTraversal": {
+    "file": "bay-road-passability-after.png",
+    "sha256": "990df7e1c9912437bcfe1783e26ba6f9991bf59510e6f642a9a94af429ddbc4d",
+    "viewport": [1536, 738],
+    "quality": "High",
+    "weather": "Clear night",
+    "time": "05:44 PM",
+    "mode": "onFoot",
+    "startLegacyPosition": [620.82, -213.06],
+    "endLegacyPosition": [618.4313881334521, -211.4160383223686],
+    "input": "W held for 750 ms with camera yaw -0.968 rad",
+    "movementMeters": 2.8997,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "notes": "Debug teleport to a shared road point inside the legacy bay mask was accepted; real W input then moved along the paved road. Vehicle traversal remains untested."
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmRunBuild": "pass",
+    "mainScriptSyntax": "pass",
+    "gitDiffCheck": "pass",
+    "actualBayRoadTraversal": "on-foot pass, 2.90 m",
+    "vehicleBayRoadTraversal": "not run",
+    "a13SixViewSurvey": "not run"
+  }
+}

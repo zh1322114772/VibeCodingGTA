@@ -175,6 +175,27 @@ test('Downtown east arterial and Gallery Quarter collector form a connected hier
   assert.ok(route.edgeIds.includes(collector.id), 'the route should continue onto the named collector');
 });
 
+test('Downtown core lots form compact, sidewalk-close commercial frontages', () => {
+  const downtown = BUILDING_PARCELS.filter(parcel => parcel.hub === 'downtown');
+  assert.ok(downtown.length >= 500, 'Downtown needs dense, seeded frontage along its mixed-grain streets');
+  assert.ok(downtown.filter(parcel => Math.hypot(parcel.center[0] - 1150.4, parcel.center[1] - 1269.9) < 100).length >= 12,
+    'the reviewed City Hall blocks should have more continuous building frontage');
+
+  const roadsById = new Map(ROAD_EDGES.map(edge => [edge.id, edge]));
+  const sidewalkClearances = downtown.map(parcel => {
+    const road = [...roadsById.values()].find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
+    assert.ok(road, `${parcel.id} should retain its source road`);
+    assert.equal(parcel.frontageWidth, 24, `${parcel.id} should use the Downtown 24 m rhythm`);
+    assert.ok(parcel.width >= 18 && parcel.width < 24 && parcel.depth >= 15 && parcel.depth < 21,
+      `${parcel.id} should use a compact commercial footprint`);
+    assert.equal(parcelIntersectsRoads(parcel), false, `${parcel.id} should clear every paved road`);
+    return parcel.frontageSetback - parcel.depth / 2 - (roadHalfWidth(road) + 2.15);
+  });
+
+  assert.ok(sidewalkClearances.every(clearance => clearance >= 0 && clearance <= 6),
+    'Downtown commercial facades should sit within six metres of the sidewalk outer edge');
+});
+
 test('Neon Mile forms irregular blocks between its marquee curves', () => {
   const names = [
     'lantern-row', 'studio-cinema-link', 'theatre-market-link', 'arcade-cut-through',
@@ -376,8 +397,8 @@ test('road checks use source-world yaw for the Neon Mile ramp parcel and preserv
     'the mirrored footprint should intersect the ramp');
 
   const safeFrontage = BUILDING_PARCELS.find(parcel =>
-    parcel.id === 'parcel-v2-local-downtown-museum-quarter-loop-17-1');
-  assert.ok(safeFrontage, 'the rotated Downtown control parcel should remain generated');
+    parcel.id.startsWith('parcel-v2-local-downtown-museum-quarter-loop-'));
+  assert.ok(safeFrontage, 'the rotated Downtown control street should retain generated frontage');
   assert.equal(parcelIntersectsRoads(safeFrontage), false,
     'a current rotated parcel with road clearance should stay clear');
   const generatedRampParcel = BUILDING_PARCELS
@@ -463,7 +484,7 @@ test('district buildings are seeded road-front parcels across the regional settl
   assert.ok(BUILDING_PARCELS.length >= 3_000);
   assert.equal(new Set(BUILDING_PARCELS.map(parcel => parcel.id)).size, BUILDING_PARCELS.length);
   assert.equal(BUILDING_HUBS.length, 13);
-  for (const [hub, minimum] of Object.entries({ downtown: 340, 'port-azure': 95, westbrook: 424, 'palm-heights': 775 })) {
+  for (const [hub, minimum] of Object.entries({ downtown: 500, 'port-azure': 95, westbrook: 424, 'palm-heights': 775 })) {
     assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === hub).length >= minimum,
       `${hub} needs a minimum road-front parcel density`);
   }
@@ -487,7 +508,7 @@ test('district buildings are seeded road-front parcels across the regional settl
       const t = Math.max(0, Math.min(1, ((parcel.center[0] - ax) * dx + (parcel.center[1] - az) * dz) / length2));
       nearest = Math.min(nearest, Math.hypot(parcel.center[0] - ax - dx * t, parcel.center[1] - az - dz * t));
     }
-    const minimumStreetOffset = parcel.hub === 'neon-mile' ? 15 : 18;
+    const minimumStreetOffset = ['downtown', 'neon-mile'].includes(parcel.hub) ? 12 : 18;
     assert.ok(nearest >= minimumStreetOffset && nearest <= 58, `${parcel.id} setback ${nearest.toFixed(1)} m should face its street`);
   }
 

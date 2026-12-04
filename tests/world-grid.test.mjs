@@ -4,7 +4,7 @@ import './save-system.test.mjs';
 import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
 import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, hasRenderableWorldTerrain, isLegacyGroundWorldArea, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
-import { BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelIntersectsRoads, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
@@ -310,10 +310,10 @@ test('seeded regional building parcels exceed the footprint target and avoid roa
   assert.ok(BUILDING_PARCELS.every(parcel => {
     const [x, z] = parcel.center;
     const road = ROAD_EDGES.find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
-    const roadBuffer = parcel.hub === 'neon-mile'
+    const roadBuffer = ['downtown', 'neon-mile'].includes(parcel.hub)
       ? parcel.depth / 2 + roadHalfWidth(road) + 0.5
       : Math.max(18, Math.max(parcel.width, parcel.depth) / 2 + 8);
-    return isWorldLand(x, z) && !isWorldRoad(x, z, roadBuffer);
+    return isWorldLand(x, z) && !isWorldRoad(x, z, roadBuffer) && !parcelIntersectsRoads(parcel);
   }));
   const occupiedCells = new Map();
   for (const parcel of BUILDING_PARCELS) {

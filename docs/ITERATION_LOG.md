@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 168 — 2026-12-04 — reopen reported map, road, and city defects
+
+- **Start SHA:** `d88c0f41f558879de3b6fcc0e3d62eb4761fd504` (`master`).
+- **Requirements:** P01, V02, W03, W06, A05, A13, U02, T01, E01, E02.
+- **Findings:** Four 1920×1080 High-quality district views still show broad grass setbacks and simple shells. The same-camera Downtown capture shows little visible improvement from denser counts alone. A source audit found the legacy bay water mask blocked shared roads inside its rectangle. A live W-input check matched minimap arrow direction at camera yaw 0 and π/2; it did not complete all headings or vehicle modes.
+- **Changes:** Preserve Downtown commercial frontage at a 24 m rhythm with 18–24 m widths, 15–21 m depths and a 0–6 m sidewalk setback; retain true rotated-footprint road-clearance checks. The seeded parcel generator now produces 4,632 parcels total: 548 Downtown and 586 Neon Mile, with 15 Downtown parcel centers inside 100 m of the reviewed City Hall point. Allow shared roads through the legacy bay water exclusion while keeping non-road water blocked. Replace the stale Downtown center-distance test with actual parcel/road geometry checks. Add the Cycle168 screenshots and map review to the evidence manifest. Update the specification with a bounded GPT-6 Luna parallel-work policy and browser-tab ownership rules, and add a Downtown frontage gate.
+- **Validation:** `npm test` passes, including the new bay-water regressions sampling more than 100 shared-road points. `npm run build`, `node --check src/main.js`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Production bundle is 1,040.21 kB JS / 296.12 kB gzip; Vite's >500 kB advisory remains.
+- **Playtest:** Four district captures and a same-camera Downtown frontage pair are recorded, plus fresh Neon Mile and Westbrook views at 1920×1080 High / Sunny / 10:00. The fresh two-site console check reports 0 errors and 0 warnings. Neon Mile still shows a large flat lawn with sparse props and repeated blocky windows; Westbrook shows plain house shells beside a broad grass/tree field. No clear building-in-road overlap was visible at these two sites. At a shared road point inside the bay mask, debug teleport was accepted and real W input moved the on-foot player 2.90 m from `[620.82, -213.06]` to `[618.43, -211.42]`; console errors/warnings were 0/0. The live minimap check used two headings: yaw `π/2` moved +X and the arrow pointed right; yaw `0` moved +Z and the arrow pointed down. The regional atlas was viewed at `[871.115, -755.529]`. The map arrow bug was not reproduced in these two samples; exact city-wide building offsets and road overlaps remain unverified. The review browser was closed.
+- **Limits/status:** No requirement statuses change. The 63-row weighted trace remains 7 Pass, 45 Partial, 10 Not run, 1 Fail: 46.8%, rounded to 47%. Car movement through bay roads, all-heading/vehicle map checks, direct inspection of reported building/road overlap locations, the six-view A13 survey, and realistic macro-city composition remain outstanding. Do not claim U02/P01/V02/W03/W06/A05/A13 passed.
+- **Evidence:** `artifacts/playtests/cycle168/manifest.json`.
+- **Git:** Verified checkpoint will be pushed to `origin/master` under the automatic publishing rule after review.
+
 ## Cycle 167 — 2026-12-04 — remove the duplicated Neon Mile hub approach
 
 - **Start SHA:** `774189a39ad8fe6616f63bece381e68869601c44` (`master`).
