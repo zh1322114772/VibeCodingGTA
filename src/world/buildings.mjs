@@ -6,7 +6,7 @@ import {
   DOWNTOWN_CIVIC_ROUNDABOUT_ID,
 } from './downtown-civic-plaza.mjs';
 import { WESTBROOK_STREETS } from './westbrook-roads.mjs';
-import { isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
+import { createRoadCorridorIndex, isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
 import { residentialHouseLayout } from './residential-architecture.mjs';
 import { renderedLocalOffsetToWorld } from './map-geometry.mjs';
 
@@ -428,7 +428,7 @@ export function districtLots(hub, seed = WORLD_MANIFEST.seed) {
   return lots;
 }
 
-function hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad) {
+function hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad, roadIndex) {
   const start = depth / 2 + .12;
   const end = frontageSetback - (roadHalfWidth(sourceRoad) + 2.15);
   if (end <= start) return false;
@@ -436,7 +436,7 @@ function hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad) {
     const setback = frontageSetback - distance;
     const x = candidate.roadAnchor[0] + candidate.offsetNormal[0] * setback;
     const z = candidate.roadAnchor[1] + candidate.offsetNormal[1] * setback;
-    if (!isRoadCorridorClear(ROAD_EDGES, x, z, .5)) return false;
+    if (!isRoadCorridorClear(ROAD_EDGES, x, z, .5, roadIndex)) return false;
   }
   const x = candidate.roadAnchor[0] + candidate.offsetNormal[0] * (frontageSetback - end);
   const z = candidate.roadAnchor[1] + candidate.offsetNormal[1] * (frontageSetback - end);
@@ -477,10 +477,11 @@ export function indexParcelFootprint(index, parcel, cellSize = 50) {
   return key;
 }
 
-export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
+export function generateBuildingParcels(seed = WORLD_MANIFEST.seed, { useRoadIndex = true } = {}) {
   const parcels = [];
   const occupiedCells = new Map();
   const roadsById = new Map(ROAD_EDGES.map(edge => [edge.id, edge]));
+  const roadIndex = useRoadIndex ? createRoadCorridorIndex(ROAD_EDGES) : null;
   const spacing = 50;
   const cellSize = spacing;
   const extent = 975;
@@ -556,7 +557,7 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed) {
           if (!resampled) continue;
         }
         if (hasIndexedParcelOverlap(occupiedCells, proposedParcel, cellSize)) continue;
-        if (compactUrbanFrontage && !hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad)) {
+        if (compactUrbanFrontage && !hasClearUrbanEntry(candidate, frontageSetback, depth, sourceRoad, roadIndex)) {
           random(); // Keep later palette choices stable when a corner lot has no safe entry path.
           continue;
         }

@@ -170,9 +170,105 @@ export function roadHalfWidth(edge) {
   return 4.2;
 }
 
-export function isRoadCorridorClear(roads, x, z, margin = 0) {
+const DEFAULT_ROAD_INDEX_CELL_SIZE = 128;
+const MAX_ROAD_INDEX_SEGMENT_CELLS = 256;
+const MAX_ROAD_INDEX_QUERY_CELLS = 256;
+
+/**
+ * Build a conservative spatial index for road corridor checks. The index only
+ * narrows the segment candidates; every candidate still uses the same exact
+ * closest-point predicate as isRoadCorridorClear().
+ */
+export function createRoadCorridorIndex(roads, { cellSize = DEFAULT_ROAD_INDEX_CELL_SIZE } = {}) {
+  if (!Array.isArray(roads) || !Number.isFinite(cellSize) || cellSize <= 0)
+    throw new RangeError('Road corridor index needs a road array and positive finite cell size');
+
+  const cells = new Map();
+  const fallbackSegments = [];
+  let fallbackOnly = false;
+  const cellCoordinate = value => Math.floor(value / cellSize);
+  const cellKey = (x, z) => `${x},${z}`;
+
+  try {
+    for (const edge of roads) {
+      const halfWidth = roadHalfWidth(edge);
+      if (!Array.isArray(edge.points) || edge.points.length < 2) {
+        fallbackOnly = true;
+        break;
+      }
+      for (let i = 1; i < edge.points.length; i += 1) {
+        const [ax, az] = edge.points[i - 1], [bx, bz] = edge.points[i];
+        const dx = bx - ax, dz = bz - az;
+        const segment = { ax, az, bx, bz, dx, dz, lengthSquared: dx * dx + dz * dz, halfWidth };
+        const values = [ax, az, bx, bz, dx, dz, segment.lengthSquared, halfWidth];
+        if (!values.every(Number.isFinite) || !segment.lengthSquared
+            || [ax, az, bx, bz].some(value => Math.abs(value) > Number.MAX_SAFE_INTEGER)) {
+          fallbackSegments.push(segment);
+          continue;
+        }
+
+        const minCellX = cellCoordinate(Math.min(ax, bx) - halfWidth);
+        const maxCellX = cellCoordinate(Math.max(ax, bx) + halfWidth);
+        const minCellZ = cellCoordinate(Math.min(az, bz) - halfWidth);
+        const maxCellZ = cellCoordinate(Math.max(az, bz) + halfWidth);
+        const width = maxCellX - minCellX + 1, height = maxCellZ - minCellZ + 1;
+        if (![minCellX, maxCellX, minCellZ, maxCellZ, width, height].every(Number.isSafeInteger)
+            || width <= 0 || height <= 0 || width * height > MAX_ROAD_INDEX_SEGMENT_CELLS) {
+          fallbackSegments.push(segment);
+          continue;
+        }
+        for (let cellZ = minCellZ; cellZ <= maxCellZ; cellZ += 1) {
+          for (let cellX = minCellX; cellX <= maxCellX; cellX += 1) {
+            const key = cellKey(cellX, cellZ);
+            let bucket = cells.get(key);
+            if (!bucket) cells.set(key, bucket = []);
+            bucket.push(segment);
+          }
+        }
+      }
+    }
+  } catch {
+    // Preserve the exhaustive helper's error behavior at query time for malformed roads.
+    fallbackOnly = true;
+  }
+
+  return { roads, cellSize, cells, fallbackSegments, fallbackOnly };
+}
+
+function roadSegmentBlocksPoint(segment, x, z, margin) {
+  const { ax, az, bx, bz, dx, dz, lengthSquared, halfWidth } = segment;
+  const corridorHalfWidth = halfWidth + margin;
+  if (!lengthSquared || x < Math.min(ax, bx) - corridorHalfWidth || x > Math.max(ax, bx) + corridorHalfWidth
+      || z < Math.min(az, bz) - corridorHalfWidth || z > Math.max(az, bz) + corridorHalfWidth) return false;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lengthSquared));
+  return Math.hypot(x - ax - dx * t, z - az - dz * t) <= corridorHalfWidth;
+}
+
+export function isRoadCorridorClear(roads, x, z, margin = 0, index = null) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(margin) || margin < 0)
     throw new RangeError('Road clearance needs finite coordinates and a non-negative margin');
+  const safeIndexCoordinates = [x, z, x - margin, x + margin, z - margin, z + margin]
+    .every(value => Math.abs(value) <= Number.MAX_SAFE_INTEGER);
+  if (index?.roads === roads && index.fallbackOnly !== true && index.cells instanceof Map
+      && Array.isArray(index.fallbackSegments) && Number.isFinite(index.cellSize) && index.cellSize > 0
+      && safeIndexCoordinates) {
+    const minCellX = Math.floor((x - margin) / index.cellSize);
+    const maxCellX = Math.floor((x + margin) / index.cellSize);
+    const minCellZ = Math.floor((z - margin) / index.cellSize);
+    const maxCellZ = Math.floor((z + margin) / index.cellSize);
+    const width = maxCellX - minCellX + 1, height = maxCellZ - minCellZ + 1;
+    if ([minCellX, maxCellX, minCellZ, maxCellZ, width, height].every(Number.isSafeInteger)
+        && width > 0 && height > 0 && width * height <= MAX_ROAD_INDEX_QUERY_CELLS) {
+      const candidates = new Set(index.fallbackSegments);
+      for (let cellZ = minCellZ; cellZ <= maxCellZ; cellZ += 1) {
+        for (let cellX = minCellX; cellX <= maxCellX; cellX += 1) {
+          for (const segment of index.cells.get(`${cellX},${cellZ}`) ?? []) candidates.add(segment);
+        }
+      }
+      for (const segment of candidates) if (roadSegmentBlocksPoint(segment, x, z, margin)) return false;
+      return true;
+    }
+  }
   for (const edge of roads) {
     const halfWidth = roadHalfWidth(edge) + margin;
     for (let i = 1; i < edge.points.length; i += 1) {

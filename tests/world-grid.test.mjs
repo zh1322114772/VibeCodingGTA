@@ -307,6 +307,8 @@ test('seeded regional parcels and detached-house parts exceed the footprint targ
   assert.ok(BUILDING_PARCELS.length >= 3000);
   assert.equal(new Set(BUILDING_PARCELS.map(({ id }) => id)).size, BUILDING_PARCELS.length);
   assert.deepEqual(generateBuildingParcels(), BUILDING_PARCELS);
+  assert.deepEqual(generateBuildingParcels(WORLD_MANIFEST.seed, { useRoadIndex: false }), BUILDING_PARCELS,
+    'indexed road-clearance checks preserve every canonical parcel record and its order');
   assert.ok(BUILDING_PARCELS.every(parcel => {
     const [x, z] = parcel.center;
     const road = ROAD_EDGES.find(edge => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
