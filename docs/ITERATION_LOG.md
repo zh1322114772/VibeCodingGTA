@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 212 — 2026-12-05 — Stage initial building proxies
+
+- **Start SHA:** `9ca573f` (Cycle 211 docs checkpoint); code checkpoint `f93bfc7`.
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** A GPT-6 Luna task built the isolated proxy-stage helper and focused tests. A separate Luna review of main integration caught that jobs could commit for the old visible tier while a newer desired tier waited behind the one-transition-per-frame cap. A pure target predicate now accepts a simplified warmup only while the full-desired initial warmup is active, and normalizes skyline to coarse.
+- **Changes:** Initial simplified/coarse bodies and roofs no longer build synchronously before chunk activation. Descriptor and material grouping work yields in slices; body/roof writes yield every 16 instances and build off-scene. Commit swaps ownership and children together while retaining the prior tier during LOD replacements. Full-classified chunks defer full promotion until their initial simplified proxy commits. Stale target and eviction jobs dispose only staged instance buffers. Shared chunk-content counting now retains terrain-empty chunks with regional parcels or road batches.
+- **Validation:** Focused proxy-stage, proxy-LOD, road-only/building-only retention tests, full `npm test`, `node --check src/main.js`, production build, and CRLF-aware `git diff --check` pass. Luna lifecycle review found no blocker. Build transforms 110 modules and emits 1,185.03 kB JavaScript (343.66 kB gzip), with the existing Vite chunk-size advisory.
+- **Performance and limits:** Proxy generation now yields, but descriptor planner sorting, mesh allocation, bounding spheres and atomic commit remain indivisible steps. Initial terrain clipping and landmark creation remain synchronous. No browser render/parity, FPS/frame timing, or T04 eviction/return soak ran. Acceptance statuses remain open. GitHub publish remains blocked until the prior C: session-store/disk-space condition is clear.
+
 ## Cycle 211 — 2026-12-05 — Stage initial regional road meshes
 
 - **Start SHA:** `65d2311` (Cycle 210 docs checkpoint); code checkpoints `fad517d` and `0f2d383` (road-only retention fix).
