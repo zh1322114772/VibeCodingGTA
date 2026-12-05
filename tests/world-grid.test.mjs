@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import './save-system.test.mjs';
 import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
 import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, hasRenderableWorldTerrain, isLegacyGroundWorldArea, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
@@ -504,6 +505,9 @@ test('debug developed-area metric is memoized and preserves its canonical sample
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
   assert.equal(TREES.length, 35_000);
+  assert.equal(createHash('sha256').update(JSON.stringify(TREES)).digest('hex'),
+    '700b7086cd7faa2bef126da8cd0c85923aca8a653f8b8e7be6bfe34d57f135b3',
+    'the complete seeded tree population must retain its exact canonical records');
   assert.equal(TREE_ARCHETYPES.length, 12);
   assert.deepEqual(generateTrees(WORLD_MANIFEST.seed, 100), TREES.slice(0, 100));
   assert.notDeepEqual(generateTrees(WORLD_MANIFEST.seed + 1, 100), TREES.slice(0, 100));

@@ -210,7 +210,54 @@ const ROAD_BOUNDS = Object.freeze(ROAD_EDGES.map(edge => Object.freeze({
   maxZ: Math.max(...edge.points.map(([, z]) => z)),
 })));
 
-export function isWorldRoad(x, z, halfWidth = 8) {
+const ROAD_INDEX_CELL_SIZE = 250;
+const ROAD_INDEX_MAX_SEGMENT_CELLS = 256;
+const ROAD_INDEX_MAX_QUERY_CELLS = 256;
+const ROAD_SEGMENT_CELLS = new Map();
+const ROAD_INDEX_FALLBACK_SEGMENTS = [];
+let ROAD_INDEX_REQUIRES_EXHAUSTIVE_FALLBACK = false;
+
+function roadCellKey(x, z) {
+  return `${x},${z}`;
+}
+
+for (const { edge } of ROAD_BOUNDS) {
+  if (!Array.isArray(edge.points) || edge.points.length < 2) {
+    ROAD_INDEX_REQUIRES_EXHAUSTIVE_FALLBACK = true;
+    continue;
+  }
+  for (let index = 1; index < edge.points.length; index += 1) {
+    const [ax, az] = edge.points[index - 1] ?? [];
+    const [bx, bz] = edge.points[index] ?? [];
+    const segment = { edge, index };
+    const values = [ax, az, bx, bz, bx - ax, bz - az, (bx - ax) ** 2 + (bz - az) ** 2];
+    if (!values.every(Number.isFinite)
+        || values.slice(0, 4).some(value => Math.abs(value) > Number.MAX_SAFE_INTEGER)) {
+      ROAD_INDEX_FALLBACK_SEGMENTS.push(segment);
+      continue;
+    }
+    const minX = Math.floor(Math.min(ax, bx) / ROAD_INDEX_CELL_SIZE);
+    const maxX = Math.floor(Math.max(ax, bx) / ROAD_INDEX_CELL_SIZE);
+    const minZ = Math.floor(Math.min(az, bz) / ROAD_INDEX_CELL_SIZE);
+    const maxZ = Math.floor(Math.max(az, bz) / ROAD_INDEX_CELL_SIZE);
+    const width = maxX - minX + 1, height = maxZ - minZ + 1;
+    if (![minX, maxX, minZ, maxZ, width, height].every(Number.isSafeInteger)
+        || width <= 0 || height <= 0 || width * height > ROAD_INDEX_MAX_SEGMENT_CELLS) {
+      ROAD_INDEX_FALLBACK_SEGMENTS.push(segment);
+      continue;
+    }
+    for (let cellZ = minZ; cellZ <= maxZ; cellZ += 1) {
+      for (let cellX = minX; cellX <= maxX; cellX += 1) {
+        const key = roadCellKey(cellX, cellZ);
+        let bucket = ROAD_SEGMENT_CELLS.get(key);
+        if (!bucket) ROAD_SEGMENT_CELLS.set(key, bucket = []);
+        bucket.push(segment);
+      }
+    }
+  }
+}
+
+function isWorldRoadExhaustive(x, z, halfWidth) {
   for (const { edge, minX, maxX, minZ, maxZ } of ROAD_BOUNDS) {
     if (x < minX - halfWidth || x > maxX + halfWidth || z < minZ - halfWidth || z > maxZ + halfWidth) continue;
     for (let i = 1; i < edge.points.length; i += 1) {
@@ -222,6 +269,41 @@ export function isWorldRoad(x, z, halfWidth = 8) {
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lengthSquared));
       if (Math.hypot(x - (ax + dx * t), z - (az + dz * t)) <= halfWidth) return true;
     }
+  }
+  return false;
+}
+
+export function isWorldRoad(x, z, halfWidth = 8) {
+  if (ROAD_INDEX_REQUIRES_EXHAUSTIVE_FALLBACK || ROAD_INDEX_FALLBACK_SEGMENTS.length
+      || !Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(halfWidth) || halfWidth < 0
+      || [x, z, halfWidth, x - halfWidth, x + halfWidth, z - halfWidth, z + halfWidth]
+        .some(value => Math.abs(value) > Number.MAX_SAFE_INTEGER)) {
+    return isWorldRoadExhaustive(x, z, halfWidth);
+  }
+
+  const minCellX = Math.floor((x - halfWidth) / ROAD_INDEX_CELL_SIZE);
+  const maxCellX = Math.floor((x + halfWidth) / ROAD_INDEX_CELL_SIZE);
+  const minCellZ = Math.floor((z - halfWidth) / ROAD_INDEX_CELL_SIZE);
+  const maxCellZ = Math.floor((z + halfWidth) / ROAD_INDEX_CELL_SIZE);
+  const width = maxCellX - minCellX + 1, height = maxCellZ - minCellZ + 1;
+  if (![minCellX, maxCellX, minCellZ, maxCellZ, width, height].every(Number.isSafeInteger)
+      || width <= 0 || height <= 0 || width * height > ROAD_INDEX_MAX_QUERY_CELLS) {
+    return isWorldRoadExhaustive(x, z, halfWidth);
+  }
+
+  const candidates = new Set();
+  for (let cellZ = minCellZ; cellZ <= maxCellZ; cellZ += 1) {
+    for (let cellX = minCellX; cellX <= maxCellX; cellX += 1) {
+      for (const segment of ROAD_SEGMENT_CELLS.get(roadCellKey(cellX, cellZ)) ?? []) candidates.add(segment);
+    }
+  }
+  for (const { edge, index } of candidates) {
+    const [ax, az] = edge.points[index - 1];
+    const [bx, bz] = edge.points[index];
+    const dx = bx - ax, dz = bz - az;
+    const lengthSquared = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lengthSquared));
+    if (Math.hypot(x - (ax + dx * t), z - (az + dz * t)) <= halfWidth) return true;
   }
   return false;
 }
