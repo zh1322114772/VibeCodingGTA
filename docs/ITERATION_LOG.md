@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 223 — 2026-12-05 — Prioritize visible terrain and full-building work
+
+- **Base SHA:** `35c3bc1` (`master`, previously equal to `origin/master`).
+- **Requirements:** T01, T02, T04, P04, V02, A13. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Change:** The shared incremental build queue now has FIFO priority and regular lanes. It serves at most four priority iterator steps before one waiting regular step. Pending terrain activations and full regional-building upgrades use the priority lane. Cancellation, stale validation, disposal, frame-step and elapsed-time limits remain in place. No geometry, materials, shadows, fog distances, or LOD boundaries changed.
+- **Automated checks:** `npm test` passes (full suite, including 17 incremental-queue checks); `npm run build` passes (114 modules, 1,198.60 kB JavaScript / 348.02 kB gzip; existing Vite chunk-size advisory). `git -c core.whitespace=cr-at-eol diff --check` passes.
+- **Live run:** One local Playwright tab on `http://127.0.0.1:4177/`, resumed at Palm Avenue `(-147, 85)`, yaw 0. The queue was first observed at 56 active / 17 pending chunks and later settled at 73 / 0; elapsed activation time was not reliably timed. Final viewport was 1536×682 at DPR 1.25, default Medium preset. The settled sample measured 30.5 ms frame work, 1,389 draw calls, 6,586,742 renderer triangles, 12.1 ms maximum terrain-activation step and 123.3 ms maximum chunk-build sample. Frustum audit estimated 4,219,202 triangles outside the view, with zero invalid bounds and zero uncullable meshes. Console had 0 errors and 0 warnings. This is one unpaired sample; no runtime speed gain or frame target is claimed. The one browser tab was closed.
+- **Visual evidence and limits:** `artifacts/playtests/cycle223/manifest.json` describes six settled first-person High-quality Neon Mile views at 1920×1080. They show broad unprogrammed turf, a large blank building mass, repeated skyline/facades, and apparent detached balcony pieces. Only one Neon Mile segment was captured; Downtown coverage and measured lot areas are absent. A13 remains Partial and its six-view visual gate is unmet. These earlier settled views assess world quality but do not form a controlled before/after comparison for this queue change. Normal activation latency, 1920×1080 High performance, camera-sector reprioritization after turning, T04 soak, and all citywide visual gates remain open.
+- **Next:** Profile synchronous chunk activation and render frame cost after the queue drains; compare same-position before/after at the same quality and resolution. Keep near geometry quality and LOD bands fixed. Fix the worst A13 vacancy/building defects independently from framework tuning.
+- **Git:** Pending reviewed source, test, docs and representative evidence checkpoint; not yet committed or pushed.
+
 ## Cycle 222 — 2026-12-05 — Restore readable Art Deco proxy facades
 
 - **Start SHA:** `6c44f12` (`master`).

@@ -14,6 +14,50 @@ test('processes no more than the fixed step budget in one frame', () => {
   assert.equal(queue.processFrame(2, 3).steps.length, 3);
 });
 
+test('urgent building work advances first while regular work receives a fair turn', () => {
+  const queue = new IncrementalBuildQueue();
+  const regular = (function* () { while (true) yield 'regular'; })();
+  const building = (function* () { while (true) yield 'building'; })();
+  queue.enqueue({ key: 'regular', iterator: regular });
+  queue.enqueue({ key: 'building', iterator: building }, { priority: true });
+
+  const result = queue.processFrame(1, 6);
+  assert.deepEqual(result.steps.map(step => step.value), [
+    'building', 'building', 'building', 'building', 'regular', 'building',
+  ]);
+  assert.equal(queue.size, 2);
+});
+
+test('regular work continues to advance under sustained priority work', () => {
+  const queue = new IncrementalBuildQueue();
+  const steps = [];
+  for (const key of ['building-a', 'building-b']) {
+    queue.enqueue({ key, iterator: (function* () { while (true) yield key; })() }, { priority: true });
+  }
+  queue.enqueue({ key: 'regular', iterator: (function* () { while (true) yield 'regular'; })() });
+
+  for (let frame = 1; frame <= 3; frame++) {
+    steps.push(...queue.processFrame(frame, 1).steps.map(step => step.value));
+  }
+  assert.deepEqual(steps, ['building-a', 'building-b', 'building-a']);
+  steps.push(...queue.processFrame(4, 2).steps.map(step => step.value));
+  assert.deepEqual(steps.slice(3), ['building-b', 'regular']);
+});
+
+test('prioritized stale jobs are disposed before regular work begins', () => {
+  const queue = new IncrementalBuildQueue();
+  let disposed = 0, regularSteps = 0;
+  queue.enqueue({ key: 'regular', iterator: (function* () { regularSteps++; yield 'regular'; })() });
+  queue.enqueue({ key: 'stale-building', iterator: iterator(2), dispose: () => { disposed++; } }, { priority: true });
+
+  const result = queue.processFrame(1, 1, job => job.key !== 'stale-building');
+  assert.equal(result.cancelled, 1);
+  assert.equal(disposed, 1);
+  assert.equal(regularSteps, 0);
+  assert.equal(queue.processFrame(2, 1).steps[0].value, 'regular');
+  assert.equal(regularSteps, 1);
+});
+
 test('stops starting new work when the elapsed-time budget is reached, allowing one step to overrun', () => {
   const queue = new IncrementalBuildQueue();
   let now = 0;

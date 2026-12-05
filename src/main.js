@@ -678,7 +678,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         const staging=new THREE.Group();staging.userData.courtyardGardenBedCount=group.userData.courtyardGardenBedCount||0;
         const iterator=buildFullRegionalBuildings(staging,group.userData.chunkColumn,group.userData.chunkRow);
         group.userData.buildingBuildTarget='full';
-        regionalChunkBuildQueue.enqueue({key,chunkKey:key,kind:'building',group,staging,iterator,commit:commitRegionalBuildingStage,dispose:()=>{staging.userData.buildingTierChildren=[...staging.children];disposeRegionalBuildingTier(staging);group.userData.buildingBuildTarget=null}});
+        regionalChunkBuildQueue.enqueue({key,chunkKey:key,kind:'building',group,staging,iterator,commit:commitRegionalBuildingStage,dispose:()=>{staging.userData.buildingTierChildren=[...staging.children];disposeRegionalBuildingTier(staging);group.userData.buildingBuildTarget=null}},{priority:true});
         return;
       }
       regionalChunkBuildQueue.cancel(key);group.userData.buildingBuildTarget=null;
@@ -934,7 +934,7 @@ for(const bed of park.beds){
       const key=column+':'+row;if(activeTerrainChunks.has(key)||knownEmptyTerrainChunkKeys.has(key)||pendingTerrainChunks.has(key))return false;
       const group=new THREE.Group(),iterator=buildWorldTerrainChunk(column,row,localX,localZ,group);
       pendingTerrainChunks.set(key,group);
-      regionalChunkBuildQueue.enqueue({key:key+':terrain-activation',chunkKey:key,kind:'terrain-activation',group,iterator,commit:commitWorldTerrainChunkActivation,dispose:()=>disposePendingWorldTerrainChunk(key,group)});
+      regionalChunkBuildQueue.enqueue({key:key+':terrain-activation',chunkKey:key,kind:'terrain-activation',group,iterator,commit:commitWorldTerrainChunkActivation,dispose:()=>disposePendingWorldTerrainChunk(key,group)},{priority:true});
       return true;
     }
     function buildWorldTerrainChunkNow(column,row,localX,localZ){

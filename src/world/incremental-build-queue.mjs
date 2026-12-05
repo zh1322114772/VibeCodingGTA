@@ -1,29 +1,43 @@
 /**
  * Frame-budgeted queue for resumable iterators. Each examined job consumes a
  * work slot, including stale jobs that are cancelled before their next step.
+ * Priority work has a FIFO lane; after four priority steps, queued regular
+ * work gets a turn before priority resumes.
  */
 export class IncrementalBuildQueue {
   #jobs = new Map();
   #head = null;
   #tail = null;
+  #priorityHead = null;
+  #priorityTail = null;
   #lastFrameId = null;
+  #priorityStepsSinceRegular = 0;
+
+  static PRIORITY_BURST_STEPS = 4;
 
   get size() { return this.#jobs.size; }
 
   #append(node) {
-    node.previous = this.#tail;
+    const priority = node.priority;
+    const tail = priority ? this.#priorityTail : this.#tail;
+    node.previous = tail;
     node.next = null;
-    if (this.#tail) this.#tail.next = node;
+    if (tail) tail.next = node;
+    else if (priority) this.#priorityHead = node;
     else this.#head = node;
-    this.#tail = node;
+    if (priority) this.#priorityTail = node;
+    else this.#tail = node;
     node.queued = true;
   }
 
   #unlink(node) {
     if (!node.queued) return;
+    const priority = node.priority;
     if (node.previous) node.previous.next = node.next;
+    else if (priority) this.#priorityHead = node.next;
     else this.#head = node.next;
     if (node.next) node.next.previous = node.previous;
+    else if (priority) this.#priorityTail = node.previous;
     else this.#tail = node.previous;
     node.previous = null;
     node.next = null;
@@ -35,12 +49,13 @@ export class IncrementalBuildQueue {
     finally { job.dispose?.(); }
   }
 
-  enqueue(job) {
+  enqueue(job, { priority = false } = {}) {
     if (!job || typeof job.key !== 'string' || !job.key || !job.iterator?.next) {
       throw new TypeError('Incremental build jobs need a key and iterator');
     }
+    if (typeof priority !== 'boolean') throw new TypeError('Build job priority must be a boolean');
     this.cancel(job.key);
-    const node = { key: job.key, job, previous: null, next: null, queued: false };
+    const node = { key: job.key, job, priority, previous: null, next: null, queued: false };
     this.#jobs.set(job.key, node);
     this.#append(node);
   }
@@ -69,9 +84,15 @@ export class IncrementalBuildQueue {
     const frameStartedAt = clock();
     let examined = 0, cancelled = 0;
 
-    while (this.#head && examined < maxSteps
+    while ((this.#head || this.#priorityHead) && examined < maxSteps
       && (examined === 0 || clock() - frameStartedAt < budgetMs)) {
-      const node = this.#head;
+      const hasPriority = Boolean(this.#priorityHead);
+      const hasRegular = Boolean(this.#head);
+      const takePriority = hasPriority && (!hasRegular
+        || this.#priorityStepsSinceRegular < IncrementalBuildQueue.PRIORITY_BURST_STEPS);
+      const node = takePriority ? this.#priorityHead : this.#head;
+      if (takePriority) this.#priorityStepsSinceRegular++;
+      else this.#priorityStepsSinceRegular = 0;
       this.#unlink(node);
       examined++;
       const { key, job } = node;

@@ -1,0 +1,52 @@
+{
+  "cycle": 223,
+  "seed": 1313034049,
+  "visualReview": {
+    "region": "Neon Mile Cinema Street",
+    "resolution": "1920x1080",
+    "quality": "High",
+    "view": "first-person, eye-level pitch 0.19",
+    "weather": "sunny",
+    "time": "noon",
+    "streaming": "settled at capture",
+    "captures": [
+      { "file": "neon-mile-view-1.png", "position": [946, -513], "yaw": 3.017 },
+      { "file": "neon-mile-view-2.png", "position": [949, -533], "yaw": 3.017 },
+      { "file": "neon-mile-view-3.png", "position": [953, -553], "yaw": 3.017 },
+      { "file": "neon-mile-view-4.png", "position": [958, -583], "yaw": 2.82 },
+      { "file": "neon-mile-view-5.png", "position": [963, -595], "yaw": 2.82 },
+      { "file": "neon-mile-view-6.png", "position": [968, -615], "yaw": 2.82 }
+    ],
+    "buildState": "The six settled views predate terrain-activation priority tagging; that scheduling-only change does not alter scene geometry.",
+    "findings": [
+      "Broad unprogrammed turf setbacks exceed the 100 square metre A13 limit.",
+      "A large blank building mass and repetitive skyline/facades remain visible.",
+      "Several balcony slabs appear detached in the captures.",
+      "Only Neon Mile was captured; Downtown and measured lot areas are not covered."
+    ],
+    "acceptance": "A13 remains failed/open; no acceptance statuses advance."
+  },
+  "runtimeReview": {
+    "url": "http://127.0.0.1:4177/",
+    "spawn": { "position": [-147, 85], "yaw": 0 },
+    "resolution": "1536x682",
+    "devicePixelRatio": 1.25,
+    "quality": "default Medium",
+    "queueObservation": {
+      "firstObserved": { "activeChunks": 56, "pendingChunks": 17 },
+      "settled": { "activeChunks": 73, "pendingChunks": 0 },
+      "elapsedTime": "not reliably timed"
+    },
+    "frameWorkMs": 30.5,
+    "drawCalls": 1389,
+    "rendererTriangles": 6586742,
+    "frustumEstimatedCulledTriangles": 4219202,
+    "uncullableMeshes": 0,
+    "invalidBounds": 0,
+    "maxTerrainActivationStepMs": 12.1,
+    "maxChunkBuildMs": 123.3,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "limitation": "Single unpaired sample; it does not prove a performance improvement or pass frame targets."
+  }
+}
