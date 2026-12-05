@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 222 — 2026-12-05 — Restore readable Art Deco proxy facades
+
+- **Start SHA:** `6c44f12` (`master`).
+- **Requirements:** T02, P04, V02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Changes:** The simplified Art Deco proxy explicitly returned no facade details, so Neon Mile buildings could render as blank orange shells between 300 m and 800 m. Added `art-deco` to the existing instanced window-detail tier and removed the style-based exclusion. Near full-tier geometry, LOD boundaries, shadow policy and streaming budgets remain unchanged. Spec verification now covers Art Deco window rhythm in simplified and coarse tiers.
+- **Validation:** `tests/regional-building-proxy-facades.test.mjs`, full `npm test`, `npm run build` (114 modules; 1,198.19 kB JS / 347.86 kB gzip), syntax check and CRLF-aware diff check pass. One Playwright tab reloaded the updated app with 0 console errors/warnings, then was closed.
+- **Limits:** The browser inspection used a debug teleport and was not a settled before/after view; no visual acceptance gate advances. Citywide facade quality and normal streaming completion remain open.
+
 ## Cycle 221 — 2026-12-05 — Prioritize visible streaming work without lowering quality
 
 - **Start SHA:** `9479f3b` (`master`).

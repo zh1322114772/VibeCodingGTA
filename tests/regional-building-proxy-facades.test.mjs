@@ -18,7 +18,10 @@ assert.ok(details.some(item => item.position[0] > apartment.x + apartment.depth 
   && details.some(item => item.position[0] < apartment.x - apartment.depth / 3),
   'rotated facades transform window offsets with the parcel');
 
-const coarse = createRegionalBuildingProxyFacades({ ...apartment, kit: 'art-deco', style: 'artdeco' }, { coarse: true });
+const artDeco = { ...apartment, kit: 'art-deco', style: 'artdeco' };
+const artDecoSimplified = createRegionalBuildingProxyFacades(artDeco);
+assert.ok(artDecoSimplified.length > 0, 'simplified Art Deco shells retain full window rhythm');
+const coarse = createRegionalBuildingProxyFacades(artDeco, { coarse: true });
 assert.ok(coarse.length > 0, 'coarse skyline structures retain sparse window rhythm');
 assert.ok(coarse.length < details.length, 'coarse façade details use fewer instances');
 assert.deepEqual(createRegionalBuildingProxyFacades({ ...apartment, kit: 'detached-house' }), []);

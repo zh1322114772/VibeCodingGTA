@@ -1,7 +1,7 @@
 import { facadeWindowGrid } from './facade-window-grid.mjs';
 import { urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from './urban-building-massing.mjs';
 
-const WINDOWED_KITS = new Set(['office-tower', 'midrise-commercial', 'apartment']);
+const WINDOWED_KITS = new Set(['office-tower', 'art-deco', 'midrise-commercial', 'apartment']);
 const COARSE_WINDOWED_KITS = new Set([...WINDOWED_KITS, 'art-deco']);
 const FACES = Object.freeze([
   Object.freeze({ yaw: 0, alongX: true, side: 1 }),
@@ -15,7 +15,7 @@ export function createRegionalBuildingProxyFacades(parcel, { coarse = false } = 
   if (!parcel || typeof parcel !== 'object' || Array.isArray(parcel)) {
     throw new TypeError('A regional building parcel is required');
   }
-  if (!(coarse ? COARSE_WINDOWED_KITS : WINDOWED_KITS).has(parcel.kit) || (parcel.style === 'artdeco' && !coarse)
+  if (!(coarse ? COARSE_WINDOWED_KITS : WINDOWED_KITS).has(parcel.kit)
       || (parcel.id?.startsWith('parcel-v2-') && parcel.kit === 'detached-house')) return [];
   if (![parcel.x, parcel.z, parcel.y, parcel.width, parcel.depth, parcel.height, parcel.rotation]
     .every(Number.isFinite) || parcel.width <= 0 || parcel.depth <= 0 || parcel.height <= 0) {
