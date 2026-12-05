@@ -72,6 +72,41 @@ test('disposes a failed build before propagating the iterator error', () => {
   assert.equal(disposed, 1);
 });
 
+test('disposes a job when its current-state validator throws', () => {
+  const queue = new IncrementalBuildQueue();
+  let returned = 0, disposed = 0;
+  queue.enqueue({
+    key: 'invalid-validator',
+    iterator: { next() { return { done: false }; }, return() { returned++; return { done: true }; } },
+    dispose: () => { disposed++; },
+  });
+  assert.throws(() => queue.processFrame(1, 1, () => { throw new Error('validator failed'); }), /validator failed/);
+  assert.equal(queue.size, 0);
+  assert.equal(returned, 1);
+  assert.equal(disposed, 1);
+});
+
+test('a failing iterator cannot remove a replacement queued under its key', () => {
+  const queue = new IncrementalBuildQueue();
+  let oldDisposed = 0, replacementSteps = 0;
+  queue.enqueue({
+    key: 'reentrant',
+    iterator: {
+      next() {
+        queue.enqueue({ key: 'reentrant', iterator: (function* () { replacementSteps++; yield 'replacement'; })() });
+        throw new Error('old iterator failed');
+      },
+      return() { return { done: true }; },
+    },
+    dispose: () => { oldDisposed++; },
+  });
+  assert.throws(() => queue.processFrame(1, 1), /old iterator failed/);
+  assert.equal(queue.size, 1);
+  assert.equal(oldDisposed, 1);
+  assert.equal(queue.processFrame(2, 1).steps[0].value, 'replacement');
+  assert.equal(replacementSteps, 1);
+});
+
 test('reports completion only after the iterator finishes', () => {
   const queue = new IncrementalBuildQueue();
   const tier = { live: 'simplified', staged: 0 };
@@ -106,7 +141,49 @@ test('a target replacement and eviction release partial staging without publishi
   assert.equal(commits, 0);
 });
 
-test('cancelling and re-enqueueing a key cannot replay stale queue tokens', () => {
+test('stale job validation consumes the per-frame work and elapsed-time budgets', () => {
+  const queue = new IncrementalBuildQueue();
+  let now = 0, disposed = 0, activeSteps = 0;
+  for (let index = 0; index < 10; index++) {
+    queue.enqueue({ key: `stale-${index}`, iterator: iterator(2), dispose: () => { disposed++; now += 1; } });
+  }
+  queue.enqueue({ key: 'active', iterator: (function* () { while (true) { activeSteps++; yield 'active'; } })() });
+
+  const stepLimited = queue.processFrame(1, 3, job => job.key === 'active', { budgetMs: 100, clock: () => now });
+  assert.equal(stepLimited.steps.length, 0);
+  assert.equal(stepLimited.examined, 3);
+  assert.equal(stepLimited.cancelled, 3);
+  assert.equal(disposed, 3);
+  assert.equal(queue.size, 8);
+
+  const timeLimited = queue.processFrame(2, 8, job => job.key === 'active', { budgetMs: 2, clock: () => now });
+  assert.equal(timeLimited.steps.length, 0);
+  assert.equal(timeLimited.examined, 2);
+  assert.equal(timeLimited.cancelled, 2);
+  assert.equal(disposed, 5);
+  assert.equal(activeSteps, 0);
+
+  const drained = queue.processFrame(3, 20, job => job.key === 'active', { budgetMs: Infinity, clock: () => now });
+  assert.equal(disposed, 10);
+  assert.equal(drained.steps.length, 15);
+  assert.equal(activeSteps, 15);
+});
+
+test('an indivisible stale cleanup may overrun once, then yields until the next frame', () => {
+  const queue = new IncrementalBuildQueue();
+  let now = 0, disposed = 0, activeSteps = 0;
+  queue.enqueue({ key: 'slow-stale', iterator: iterator(1), dispose: () => { disposed++; now += 5; } });
+  queue.enqueue({ key: 'next-stale', iterator: iterator(1), dispose: () => { disposed++; } });
+  queue.enqueue({ key: 'active', iterator: (function* () { while (true) { activeSteps++; yield 'active'; } })() });
+
+  const result = queue.processFrame(1, 8, job => job.key === 'active', { budgetMs: 4, clock: () => now });
+  assert.equal(result.steps.length, 0);
+  assert.equal(disposed, 1);
+  assert.equal(activeSteps, 0);
+  assert.equal(queue.size, 2);
+});
+
+test('replacing cancelled keys cannot duplicate work or promote jobs unfairly', () => {
   const queue = new IncrementalBuildQueue();
   let replacementSteps = 0;
   const endless = () => (function* () { while (true) yield 'step'; })();
@@ -129,4 +206,18 @@ test('cancelling and re-enqueueing a key cannot replay stale queue tokens', () =
   assert.equal(result.steps.length, 2);
   assert.deepEqual(result.steps.map(step => step.job.key), ['first', 'third']);
   assert.equal(replacementSteps, before);
+});
+
+test('clear keeps jobs enqueued reentrantly by a disposer reachable', () => {
+  const queue = new IncrementalBuildQueue();
+  let replacementSteps = 0;
+  queue.enqueue({
+    key: 'old',
+    iterator: iterator(1),
+    dispose: () => queue.enqueue({ key: 'new', iterator: (function* () { replacementSteps++; yield 'new'; })() }),
+  });
+  queue.clear();
+  assert.equal(queue.size, 1);
+  assert.equal(queue.processFrame(1, 1).steps[0].value, 'new');
+  assert.equal(replacementSteps, 1);
 });

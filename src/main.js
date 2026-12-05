@@ -69,6 +69,7 @@ import { planWorldChunkActivation } from './world/world-chunk-activation.mjs';
 import { classifyChunkLodWithHysteresis } from './world/world-chunk-lod.mjs';
 import { ChunkLodTransitionQueue } from './world/chunk-lod-transition-queue.mjs';
 import { IncrementalBuildQueue } from './world/incremental-build-queue.mjs';
+import { populateInstanceBatches } from './world/instanced-mesh-batches.mjs';
 import { shouldScanChunkLod } from './world/chunk-lod-scan-cadence.mjs';
 import { planRegionalBuildingLodInstances } from './world/regional-building-lod.mjs';
 import { residentialYardPlanting } from './world/neighborhood-landscape.mjs';
@@ -298,7 +299,7 @@ const REGIONAL_COURTYARD_PLANS = Object.freeze([createDowntownCivicPlazaPlan(), 
     function renderedTerrainHeight(localX,localZ){return terrainHeight(localX,localZ)}
     const bridgeSupportLayout=layoutBridgeSupports(ROAD_EDGES,{groundRoads:ROAD_EDGES.filter(edge=>!edge.bridge),isLand:isWorldLand,groundHeight:(x,z)=>{const local=worldToLegacy(x,z);return renderedTerrainHeight(local.x,local.z)},deckGroundHeight:worldElevation});for(const support of bridgeSupportLayout){const address=chunkAddress(support.x,support.z);if(!address)continue;const key=address.column+':'+address.row,bucket=bridgeSupportBoundsByChunk.get(key)||[];bucket.push(bridgeSupportCollisionBound(support,worldToLegacy));bridgeSupportBoundsByChunk.set(key,bucket)}if(bridgeSupportLayout.length){const supportMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat('#6d706d'),bridgeSupportLayout.length),supportDummy=new THREE.Object3D();for(let index=0;index<bridgeSupportLayout.length;index++){const support=bridgeSupportLayout[index],local=worldToLegacy(support.x,support.z);supportDummy.position.set(local.x,support.y+support.h/2,local.z);supportDummy.rotation.set(0,-support.rotation,0);supportDummy.scale.set(support.width,support.h,support.depth);supportDummy.updateMatrix();supportMesh.setMatrixAt(index,supportDummy.matrix)}supportMesh.instanceMatrix.needsUpdate=true;supportMesh.computeBoundingSphere();supportMesh.castShadow=true;supportMesh.receiveShadow=true;scene.add(supportMesh)}
     const portYardDetailsByChunk=new Map();for(const item of portYardDetailPlan){const address=chunkAddress(item.position.x,item.position.z);if(!address)continue;const key=address.column+':'+address.row,bucket=portYardDetailsByChunk.get(key)||[];bucket.push(item);portYardDetailsByChunk.set(key,bucket)}
-    const terrainCellsPerChunk=Math.round(WORLD_MANIFEST.chunkSize/worldTerrainStepX),activeTerrainChunks=new Map(),knownEmptyTerrainChunkKeys=new Set(),chunkLodTransitionQueue=new ChunkLodTransitionQueue(),regionalBuildingBuildQueue=new IncrementalBuildQueue();let animationFrameId=0,lastTerrainChunkPlanKey='',pendingTerrainChunkKeys=[],currentStreamingRadii=chooseStreamingRadii({quality:qualityMode}),lastChunkBuildMs=0,maxChunkBuildMs=0,lastChunkBuildsPerFrame=0,totalChunkBuilds=0,lastChunkLodScanAt=-Infinity,lastChunkLodScanKey=null,lastChunkLodTransitionsPerFrame=0,totalChunkLodTransitions=0,lastChunkLodTransitionMs=0,maxChunkLodTransitionMs=0,lastBuildingParcelBatchMs=0,maxBuildingParcelBatchMs=0,lastBuildingFinalizeMs=0,maxBuildingFinalizeMs=0,maxBuildingFinalizeStepMs=0,lastBuildingCommitMs=0,maxBuildingCommitMs=0,totalBuildingParcelSteps=0;const MAX_TERRAIN_CHUNK_BUILDS_PER_FRAME=2,TERRAIN_CHUNK_BUILD_BUDGET_MS=4,MAX_CHUNK_LOD_TRANSITIONS_PER_FRAME=1,MAX_BUILDING_PARCELS_PER_FRAME=8;
+    const terrainCellsPerChunk=Math.round(WORLD_MANIFEST.chunkSize/worldTerrainStepX),activeTerrainChunks=new Map(),knownEmptyTerrainChunkKeys=new Set(),chunkLodTransitionQueue=new ChunkLodTransitionQueue(),regionalChunkBuildQueue=new IncrementalBuildQueue();let animationFrameId=0,lastTerrainChunkPlanKey='',pendingTerrainChunkKeys=[],currentStreamingRadii=chooseStreamingRadii({quality:qualityMode}),lastChunkBuildMs=0,maxChunkBuildMs=0,lastChunkBuildsPerFrame=0,totalChunkBuilds=0,lastChunkLodScanAt=-Infinity,lastChunkLodScanKey=null,lastChunkLodTransitionsPerFrame=0,totalChunkLodTransitions=0,lastChunkLodTransitionMs=0,maxChunkLodTransitionMs=0,lastBuildingWorkMs=0,maxBuildingWorkMs=0,lastIncrementalBuildBatchMs=0,maxIncrementalBuildBatchMs=0,lastIncrementalBuildItems=0,maxIncrementalBuildItems=0,lastStaleBuildCancellations=0,totalStaleBuildCancellations=0,lastBuildingFinalizeMs=0,maxBuildingFinalizeMs=0,maxBuildingFinalizeStepMs=0,lastBuildingCommitMs=0,maxBuildingCommitMs=0,totalBuildingParcelSteps=0,lastTreeLodBuildMs=0,maxTreeLodBuildMs=0,maxTreeLodBuildStepMs=0,totalTreeLodBuildSteps=0,lastStreetFurnitureBuildMs=0,maxStreetFurnitureBuildMs=0,maxStreetFurnitureBuildStepMs=0,totalStreetFurnitureBuildSteps=0;const MAX_TERRAIN_CHUNK_BUILDS_PER_FRAME=2,TERRAIN_CHUNK_BUILD_BUDGET_MS=4,MAX_CHUNK_LOD_TRANSITIONS_PER_FRAME=1,MAX_INCREMENTAL_CHUNK_BUILD_STEPS_PER_FRAME=8;
     const portYardMaterials={container:new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.82}),crane:new THREE.MeshStandardMaterial({color:'#45534f',roughness:.72,metalness:.28}),canopy:new THREE.MeshStandardMaterial({color:'#8f8064',roughness:.86}),tank:new THREE.MeshStandardMaterial({color:'#64736f',roughness:.68,metalness:.22})};
     function makePortYardBoxAssembly(parts){const geometries=parts.map(([x,y,z,sx,sy,sz])=>{const geometry=new THREE.BoxGeometry(sx,sy,sz);geometry.translate(x,y,z);return geometry}),geometry=mergeGeometries(geometries,false);for(const part of geometries)part.dispose();geometry.computeVertexNormals();geometry.computeBoundingSphere();return geometry}
     function makePortContainerGeometry(stackCount){const parts=[[0,0,0,1,1,1]];for(const x of [-.47,.47])for(const z of [-.47,.47])parts.push([x,0,z,.06,.98,.06]);for(let rib=0;rib<15;rib++){const x=-.46+rib*.065;for(const z of [-.506,.506])parts.push([x,0,z,.018,.94,.026])}for(const z of [-.506,.506]){parts.push([0,-.47,z,.99,.035,.026],[0,.47,z,.99,.035,.026]);for(let level=1;level<stackCount;level++)parts.push([0,-.5+level/stackCount,z,.99,.028,.026])}for(const x of [-.506,.506])for(let rib=0;rib<5;rib++)parts.push([x,0,-.38+rib*.19,.026,.92,.018]);return makePortYardBoxAssembly(parts)}
@@ -333,62 +334,68 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       group.userData.treeCount=trees.length;
       group.userData.treeData=trees;
       if(!trees.length)return;
-      const streetTrees=trees.filter(tree=>tree.streetTree);
-      group.userData.treeWellCount=streetTrees.length;
+      group.userData.treeWellCount=trees.reduce((count,tree)=>count+(tree.streetTree?1:0),0);
       group.userData.treeBuiltLod=null;
+      group.userData.treeBuildTargetLod=null;
       group.userData.setTreeLod=lod=>{
-        if(group.userData.treeBuiltLod===lod)return;
-        for(const name of ['treeMeshes','treeLowMeshes','treeFarMeshes','treeWellMeshes']){
-          for(const mesh of group.userData[name]||[]){group.remove(mesh);mesh.dispose?.()}
-          group.userData[name]=[];
+        const chunkKey=group.userData.chunkColumn+':'+group.userData.chunkRow,jobKey=chunkKey+':tree-lod';
+        if(group.userData.treeBuiltLod===lod){regionalChunkBuildQueue.cancel(jobKey);group.userData.treeBuildTargetLod=null;return}
+        if(group.userData.treeBuildTargetLod===lod)return;
+        const staging=new THREE.Group();for(const name of ['treeMeshes','treeLowMeshes','treeFarMeshes','treeWellMeshes'])staging.userData[name]=[];
+        const iterator=buildRegionalTreeLod(group,lod,staging);
+        if(group.userData.treeBuiltLod===null&&!activeTerrainChunks.has(chunkKey)){
+          while(!iterator.next().done){}
+          adoptRegionalTreeLodStage(group,staging,lod);
+          return;
         }
-        group.userData.treeBuiltLod=lod;
-        if(lod==='skyline')return;
-        const bySpecies=new Map(),byShape=new Map(),dummy=new THREE.Object3D();
-        for(const tree of trees){
-          if(lod==='full'){
-            const species=bySpecies.get(tree.species)||[];
-            species.push(tree);bySpecies.set(tree.species,species);
-          }else if(lod==='simplified'||lod==='coarse'){
-            const shape=byShape.get(tree.shape)||[];
-            shape.push(tree);byShape.set(tree.shape,shape);
-          }
-        }
-        if(lod==='full'&&streetTrees.length){
-          for(const [geometry,material,scale,yOffset] of [[treeWellGeometry,treeWellMaterial,.58,.02],[treeWellRimGeometry,treeWellRimMaterial,.66,.026]]){
-            const wells=new THREE.InstancedMesh(geometry,material,streetTrees.length);
-            wells.castShadow=false;wells.receiveShadow=true;
-            for(let i=0;i<streetTrees.length;i++){
-              const tree=streetTrees[i],p=worldToLegacy(...tree.center),tint=geometry===treeWellGeometry?(i%3===0?'#594634':i%3===1?'#68513c':'#4f4334'):(i%3===0?'#96907f':i%3===1?'#a19a87':'#8d897c');
-              dummy.position.set(p.x,terrainHeight(p.x,p.z)+yOffset,p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();
-              wells.setMatrixAt(i,dummy.matrix);wells.setColorAt(i,new THREE.Color(tint));
-            }
-            wells.instanceMatrix.needsUpdate=true;wells.instanceColor.needsUpdate=true;wells.computeBoundingSphere();group.add(wells);group.userData.treeWellMeshes.push(wells);
-          }
-        }
-        if(lod==='full'){
-          for(const [species,list] of bySpecies){
-            const high=new THREE.InstancedMesh(treeGeometries.get(species),treeMaterial,list.length);
-            high.castShadow=true;high.receiveShadow=false;
-            for(let i=0;i<list.length;i++){
-              const tree=list[i],p=worldToLegacy(...tree.center);
-              dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(tree.radius,tree.height,tree.radius);dummy.updateMatrix();high.setMatrixAt(i,dummy.matrix);
-            }
-            high.instanceMatrix.needsUpdate=true;high.computeBoundingSphere();group.add(high);group.userData.treeMeshes.push(high);
-          }
-        }else if(lod==='simplified'||lod==='coarse'){
-          for(const [shape,list] of byShape){
-            const geometry=lod==='simplified'?treeLowGeometries.get(shape):treeFarGeometries.get(shape),mesh=new THREE.InstancedMesh(geometry,treeMaterial,list.length);
-            mesh.castShadow=mesh.receiveShadow=false;
-            for(let i=0;i<list.length;i++){
-              const tree=list[i],p=worldToLegacy(...tree.center);
-              dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(tree.radius,tree.height,tree.radius);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new THREE.Color(tree.color));
-            }
-            mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);
-            if(lod==='simplified')group.userData.treeLowMeshes.push(mesh);else group.userData.treeFarMeshes.push(mesh);
-          }
-        }
+        regionalChunkBuildQueue.enqueue({key:jobKey,chunkKey,kind:'tree-lod',group,targetLod:lod,staging,iterator,commit:commitRegionalTreeLodStage,dispose:()=>{disposeStagedTreeLod(staging);if(group.userData.treeBuildTargetLod===lod)group.userData.treeBuildTargetLod=null}});
+        group.userData.treeBuildTargetLod=lod;
       };
+    }
+    function disposeStagedTreeLod(staging){for(const mesh of [...staging.children]){staging.remove(mesh);mesh.dispose?.()}for(const name of ['treeMeshes','treeLowMeshes','treeFarMeshes','treeWellMeshes'])staging.userData[name]=[]}
+    function* buildRegionalTreeLod(group,lod,staging){
+      if(lod==='skyline')return;
+      const trees=group.userData.treeData||[],bySpecies=new Map(),byShape=new Map(),streetTrees=[],dummy=new THREE.Object3D();
+      for(let index=0;index<trees.length;index++){
+        const tree=trees[index];
+        if(lod==='full'){
+          const species=bySpecies.get(tree.species)||[];species.push(tree);bySpecies.set(tree.species,species);
+          if(tree.streetTree)streetTrees.push(tree);
+        }else if(lod==='simplified'||lod==='coarse'){
+          const shape=byShape.get(tree.shape)||[];shape.push(tree);byShape.set(tree.shape,shape);
+        }
+        if((index&31)===31)yield {phase:'grouping',completed:index+1,total:trees.length};
+      }
+      const fill=(mesh,entries,writeInstance)=>populateInstanceBatches(mesh,entries,(tree,index)=>writeInstance(tree,index,mesh),{batchSize:16});
+      if(lod==='full'&&streetTrees.length){
+        for(const [wellIndex,geometry,material,scale,yOffset] of [[0,treeWellGeometry,treeWellMaterial,.58,.02],[1,treeWellRimGeometry,treeWellRimMaterial,.66,.026]]){
+          const wells=new THREE.InstancedMesh(geometry,material,streetTrees.length);wells.castShadow=false;wells.receiveShadow=true;staging.add(wells);staging.userData.treeWellMeshes.push(wells);
+          yield* fill(wells,streetTrees,(tree,index)=>{const p=worldToLegacy(...tree.center),tint=wellIndex===0?(index%3===0?'#594634':index%3===1?'#68513c':'#4f4334'):(index%3===0?'#96907f':index%3===1?'#a19a87':'#8d897c');dummy.position.set(p.x,terrainHeight(p.x,p.z)+yOffset,p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();wells.setMatrixAt(index,dummy.matrix);wells.setColorAt(index,new THREE.Color(tint))});
+        }
+      }
+      if(lod==='full'){
+        for(const [species,list] of bySpecies){
+          const high=new THREE.InstancedMesh(treeGeometries.get(species),treeMaterial,list.length);high.castShadow=true;high.receiveShadow=false;staging.add(high);staging.userData.treeMeshes.push(high);
+          yield* fill(high,list,(tree,index)=>{const p=worldToLegacy(...tree.center);dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(tree.radius,tree.height,tree.radius);dummy.updateMatrix();high.setMatrixAt(index,dummy.matrix)});
+        }
+      }else if(lod==='simplified'||lod==='coarse'){
+        for(const [shape,list] of byShape){
+          const geometry=lod==='simplified'?treeLowGeometries.get(shape):treeFarGeometries.get(shape),mesh=new THREE.InstancedMesh(geometry,treeMaterial,list.length);mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);
+          if(lod==='simplified')staging.userData.treeLowMeshes.push(mesh);else staging.userData.treeFarMeshes.push(mesh);
+          yield* fill(mesh,list,(tree,index)=>{const p=worldToLegacy(...tree.center);dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(tree.radius,tree.height,tree.radius);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,new THREE.Color(tree.color))});
+        }
+      }
+    }
+    function setTreeLodVisibility(group,lod){for(const mesh of group.userData.treeMeshes||[])mesh.visible=lod==='full';for(const mesh of group.userData.treeLowMeshes||[])mesh.visible=lod==='simplified';for(const mesh of group.userData.treeFarMeshes||[])mesh.visible=lod==='coarse';for(const mesh of group.userData.treeWellMeshes||[])mesh.visible=lod==='full'}
+    function adoptRegionalTreeLodStage(group,staging,lod){
+      for(const name of ['treeMeshes','treeLowMeshes','treeFarMeshes','treeWellMeshes']){for(const mesh of group.userData[name]||[]){group.remove(mesh);mesh.dispose?.()}group.userData[name]=staging.userData[name]||[];staging.userData[name]=[]}
+      for(const mesh of [...staging.children]){staging.remove(mesh);group.add(mesh)}
+      group.userData.treeBuiltLod=lod;group.userData.treeBuildTargetLod=null;setTreeLodVisibility(group,lod);
+    }
+    function commitRegionalTreeLodStage(job){
+      const {group,staging,targetLod}=job;
+      if(activeTerrainChunks.get(job.chunkKey)!==group||group.userData.lodLevel!==targetLod||group.userData.treeBuildTargetLod!==targetLod){disposeStagedTreeLod(staging);return}
+      adoptRegionalTreeLodStage(group,staging,targetLod);
     }
     function addRegionalShrubs(group,column,row){
       group.userData.shrubMeshes??=[];
@@ -446,7 +453,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       detailStart=group.children.length;
       addPortYardDetails(group,column,row);group.userData.portYardDetailMeshes=group.children.slice(detailStart);
       addRegionalPlants(group,column,row);
-      addRegionalStreetFurniture(group,column,row);
+      group.userData.streetFurnitureMeshes=[];group.userData.streetFurnitureBuilt=false;
       group.userData.fullDetailMeshesBuilt=true;
     }
     function disposeFullDetailChunkMeshes(group){
@@ -467,19 +474,18 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       group.userData.flowerMeshes=[];
       group.userData.flowerDataApplied=false;
       group.userData.streetFurnitureMeshes=[];
+      group.userData.streetFurnitureBuilt=false;group.userData.streetFurnitureBuildTarget=null;
       group.userData.fullDetailMeshesBuilt=false;
     }
     function applyChunkLodVisibility(group,lod){
       const fullDetail=lod==='full';
-      if(fullDetail)buildFullDetailChunkMeshes(group);else disposeFullDetailChunkMeshes(group);
+      const chunkKey=group.userData.chunkColumn+':'+group.userData.chunkRow;
+      if(fullDetail){buildFullDetailChunkMeshes(group);queueRegionalStreetFurnitureBuild(group,chunkKey)}else{regionalChunkBuildQueue.cancel(chunkKey+':street-furniture');group.userData.streetFurnitureBuildTarget=null;disposeFullDetailChunkMeshes(group)}
       group.userData.visibilityLodLevel=lod;group.userData.setTreeLod?.(lod);setRegionalBuildingLod(group,lod);
       for(const mesh of group.userData.courtyardDetailMeshes||[])mesh.visible=fullDetail;
       for(const mesh of group.userData.portYardDetailMeshes||[])mesh.visible=fullDetail;
-      const midVisible=lod==='simplified',farVisible=lod==='coarse';
-      for(const mesh of group.userData.treeMeshes||[])mesh.visible=fullDetail;
-      for(const mesh of group.userData.treeLowMeshes||[])mesh.visible=midVisible;
-      for(const mesh of group.userData.treeFarMeshes||[])mesh.visible=farVisible;
-      for(const mesh of group.userData.treeWellMeshes||[])mesh.visible=fullDetail;
+      const treeLod=group.userData.treeBuildTargetLod?group.userData.treeBuiltLod:lod;
+      setTreeLodVisibility(group,treeLod);
       for(const mesh of group.userData.plantMeshes||[])mesh.visible=fullDetail;
       for(const mesh of group.userData.streetFurnitureMeshes||[])mesh.visible=fullDetail;
     }
@@ -503,7 +509,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       }
       lastChunkLodTransitionMs=performance.now()-startedAt;
       maxChunkLodTransitionMs=Math.max(maxChunkLodTransitionMs,lastChunkLodTransitionMs);
-      processRegionalBuildingBuilds();
+      processRegionalChunkBuilds();
     }
     function updateTreeVisibility(localX,localZ,force=false){
       const world=legacyToWorld(localX,localZ),center=chunkAddress(world.x,world.z),chunkKey=center?`${center.column}:${center.row}`:null,now=performance.now();
@@ -602,10 +608,10 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         const staging=new THREE.Group();staging.userData.courtyardGardenBedCount=group.userData.courtyardGardenBedCount||0;
         const iterator=buildFullRegionalBuildings(staging,group.userData.chunkColumn,group.userData.chunkRow);
         group.userData.buildingBuildTarget='full';
-        regionalBuildingBuildQueue.enqueue({key,group,staging,iterator,commit:commitRegionalBuildingStage,dispose:()=>{staging.userData.buildingTierChildren=[...staging.children];disposeRegionalBuildingTier(staging);group.userData.buildingBuildTarget=null}});
+        regionalChunkBuildQueue.enqueue({key,chunkKey:key,kind:'building',group,staging,iterator,commit:commitRegionalBuildingStage,dispose:()=>{staging.userData.buildingTierChildren=[...staging.children];disposeRegionalBuildingTier(staging);group.userData.buildingBuildTarget=null}});
         return;
       }
-      regionalBuildingBuildQueue.cancel(key);group.userData.buildingBuildTarget=tier;
+      regionalChunkBuildQueue.cancel(key);group.userData.buildingBuildTarget=tier;
       if(group.userData.buildingLod===tier)return;
       disposeRegionalBuildingTier(group);buildRegionalBuildingProxyTier(group,tier);
     }
@@ -620,12 +626,27 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       for(const child of [...staging.children]){staging.remove(child);group.add(child)}
       staging.userData.buildingTierChildren=[];group.userData.buildingLod='full';group.userData.buildingBuildTarget=null;
     }
-    function processRegionalBuildingBuilds(){
-      const startedAt=performance.now(),result=regionalBuildingBuildQueue.processFrame(animationFrameId,MAX_BUILDING_PARCELS_PER_FRAME,job=>activeTerrainChunks.get(job.key)===job.group&&job.group.userData.lodLevel==='full'&&job.group.userData.buildingBuildTarget==='full',{budgetMs:4});
-      let finalizeMs=0,commitMs=0;
-      for(const step of result.steps){if(step.phase==='parcel')totalBuildingParcelSteps++;else if(step.phase==='finalize'){step.job.finalizeWorkMs=(step.job.finalizeWorkMs||0)+step.durationMs;maxBuildingFinalizeStepMs=Math.max(maxBuildingFinalizeStepMs,step.durationMs)}commitMs+=step.commitDurationMs||0}
-      for(const job of result.completed)finalizeMs=Math.max(finalizeMs,job.finalizeWorkMs||0);
-      lastBuildingParcelBatchMs=performance.now()-startedAt;maxBuildingParcelBatchMs=Math.max(maxBuildingParcelBatchMs,lastBuildingParcelBatchMs);
+    function processRegionalChunkBuilds(){
+      const startedAt=performance.now(),result=regionalChunkBuildQueue.processFrame(animationFrameId,MAX_INCREMENTAL_CHUNK_BUILD_STEPS_PER_FRAME,job=>{
+        if(activeTerrainChunks.get(job.chunkKey||job.key)!==job.group)return false;
+        if(job.kind==='tree-lod')return job.group.userData.lodLevel===job.targetLod&&job.group.userData.treeBuildTargetLod===job.targetLod;
+        if(job.kind==='street-furniture')return job.group.userData.lodLevel==='full'&&job.group.userData.fullDetailMeshesBuilt&&job.group.userData.streetFurnitureBuildTarget==='full';
+        return job.group.userData.lodLevel==='full'&&job.group.userData.buildingBuildTarget==='full';
+      },{budgetMs:4});
+      let finalizeMs=0,commitMs=0,buildingBatchMs=0,treeBuildMs=0,streetFurnitureBuildMs=0;
+      for(const step of result.steps){
+        const durationMs=step.durationMs;
+        if(step.job.kind==='tree-lod'){totalTreeLodBuildSteps++;treeBuildMs+=durationMs;maxTreeLodBuildStepMs=Math.max(maxTreeLodBuildStepMs,durationMs)}
+        else if(step.job.kind==='street-furniture'){totalStreetFurnitureBuildSteps++;streetFurnitureBuildMs+=durationMs;maxStreetFurnitureBuildStepMs=Math.max(maxStreetFurnitureBuildStepMs,durationMs)}
+        else{buildingBatchMs+=durationMs;if(step.phase==='parcel')totalBuildingParcelSteps++;else if(step.phase==='finalize'){step.job.finalizeWorkMs=(step.job.finalizeWorkMs||0)+durationMs;maxBuildingFinalizeStepMs=Math.max(maxBuildingFinalizeStepMs,durationMs)}commitMs+=step.commitDurationMs||0}
+      }
+      for(const job of result.completed)if(job.kind==='building')finalizeMs=Math.max(finalizeMs,job.finalizeWorkMs||0);
+      lastTreeLodBuildMs=treeBuildMs;maxTreeLodBuildMs=Math.max(maxTreeLodBuildMs,lastTreeLodBuildMs);
+      lastStreetFurnitureBuildMs=streetFurnitureBuildMs;maxStreetFurnitureBuildMs=Math.max(maxStreetFurnitureBuildMs,lastStreetFurnitureBuildMs);
+      lastBuildingWorkMs=buildingBatchMs;maxBuildingWorkMs=Math.max(maxBuildingWorkMs,lastBuildingWorkMs);
+      lastIncrementalBuildBatchMs=performance.now()-startedAt;maxIncrementalBuildBatchMs=Math.max(maxIncrementalBuildBatchMs,lastIncrementalBuildBatchMs);
+      lastIncrementalBuildItems=result.examined;maxIncrementalBuildItems=Math.max(maxIncrementalBuildItems,lastIncrementalBuildItems);
+      lastStaleBuildCancellations=result.cancelled;totalStaleBuildCancellations+=lastStaleBuildCancellations;
       lastBuildingFinalizeMs=finalizeMs;maxBuildingFinalizeMs=Math.max(maxBuildingFinalizeMs,finalizeMs);
       lastBuildingCommitMs=commitMs;maxBuildingCommitMs=Math.max(maxBuildingCommitMs,commitMs);
     }
@@ -716,7 +737,45 @@ for(const bed of park.beds){
     }
     function makeUrbanBenchGeometry(parts){const geometries=parts.map(([width,height,depth,x,y,z])=>{const geometry=new THREE.BoxGeometry(width,height,depth);geometry.translate(x,y,z);return geometry}),merged=mergeGeometries(geometries);for(const geometry of geometries)geometry.dispose();merged.computeVertexNormals();merged.computeBoundingSphere();return merged}
     const urbanBinBodyGeometry=new THREE.BoxGeometry(.58,.82,.48),urbanBinLidGeometry=new THREE.BoxGeometry(.66,.12,.54),urbanBinFootGeometry=new THREE.BoxGeometry(.62,.1,.5),urbanHydrantBodyGeometry=new THREE.CylinderGeometry(.18,.22,.68,10),urbanHydrantCapGeometry=new THREE.CylinderGeometry(.2,.17,.16,10),urbanHydrantOutletGeometry=new THREE.CylinderGeometry(.07,.1,.22,8),urbanBenchWoodGeometry=makeUrbanBenchGeometry([[1.55,.08,.12,0,.5,-.14],[1.55,.08,.12,0,.5,0],[1.55,.08,.12,0,.5,.14],[1.55,.09,.1,0,.71,-.22],[1.55,.09,.1,0,.87,-.22],[1.55,.09,.1,0,1.03,-.22]]),urbanBenchFrameGeometry=makeUrbanBenchGeometry([[.09,.44,.09,-.65,.22,-.16],[.09,.44,.09,.65,.22,-.16],[.09,.44,.09,-.65,.22,.16],[.09,.44,.09,.65,.22,.16],[1.48,.08,.07,0,.43,-.16],[1.48,.08,.07,0,.43,.16],[.07,.68,.07,-.64,.75,-.18],[.07,.68,.07,.64,.75,-.18]]),urbanBinMaterial=mat('#46514d',.72),urbanBinLidMaterial=mat('#303b37',.62),urbanBinFootMaterial=mat('#252d2b',.76),urbanHydrantMaterial=mat('#bd4436',.61),urbanHydrantCapMaterial=mat('#df654d',.54),urbanHydrantOutletMaterial=mat('#8c3029',.62),urbanBenchWoodMaterial=mat('#826746',.84),urbanBenchFrameMaterial=mat('#343b39',.6);
-    function addRegionalStreetFurniture(group,column,row){const items=urbanStreetFurnitureByChunk.get(column+':'+row)||[];group.userData.streetFurnitureCount=items.length;group.userData.streetFurnitureMeshes=[];if(!items.length)return;const byType=new Map();for(const item of items){const bucket=byType.get(item.type)||[];bucket.push(item);byType.set(item.type,bucket)}const dummy=new THREE.Object3D(),addInstances=(geometry,material,entries,pose)=>{if(!entries.length)return;const mesh=new THREE.InstancedMesh(geometry,material,entries.length);mesh.castShadow=true;mesh.receiveShadow=true;for(let index=0;index<entries.length;index++){const entry=entries[index],item=entry.item||entry,transform=pose(entry,item),p=worldToLegacy(item.x,item.z);dummy.position.set(p.x+(transform.dx||0),renderedTerrainHeight(p.x,p.z)+(transform.dy||0),p.z+(transform.dz||0));dummy.rotation.set(transform.rx||0,transform.yaw??item.yaw,transform.rz||0);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);group.userData.streetFurnitureMeshes.push(mesh)};const bins=byType.get('trash-bin')||[],hydrants=byType.get('hydrant')||[],benches=byType.get('bench')||[],benchPose=(_entry,item)=>({yaw:item.yaw+(item.side<0?Math.PI:0)});addInstances(urbanBinBodyGeometry,urbanBinMaterial,bins,(_entry,item)=>({dy:.51,yaw:item.yaw}));addInstances(urbanBinFootGeometry,urbanBinFootMaterial,bins,(_entry,item)=>({dy:.1,yaw:item.yaw}));addInstances(urbanBinLidGeometry,urbanBinLidMaterial,bins,(_entry,item)=>({dy:.94,yaw:item.yaw}));addInstances(urbanHydrantBodyGeometry,urbanHydrantMaterial,hydrants,(_entry,item)=>({dy:.39,yaw:item.yaw}));addInstances(urbanHydrantCapGeometry,urbanHydrantCapMaterial,hydrants,(_entry,item)=>({dy:.81,yaw:item.yaw}));const outlets=hydrants.flatMap(item=>[-1,1].map(side=>({item,side})));addInstances(urbanHydrantOutletGeometry,urbanHydrantOutletMaterial,outlets,(entry,item)=>({dx:entry.side*.17*Math.cos(item.yaw),dy:.43,dz:-entry.side*.17*Math.sin(item.yaw),yaw:item.yaw,rz:Math.PI/2}));addInstances(urbanBenchWoodGeometry,urbanBenchWoodMaterial,benches,benchPose);addInstances(urbanBenchFrameGeometry,urbanBenchFrameMaterial,benches,benchPose)}
+    function* buildRegionalStreetFurnitureStage(staging,column,row){
+      const items=urbanStreetFurnitureByChunk.get(column+':'+row)||[],byType=new Map(),dummy=new THREE.Object3D();
+      for(let index=0;index<items.length;index++){
+        const item=items[index],bucket=byType.get(item.type)||[];bucket.push(item);byType.set(item.type,bucket);
+        if((index&31)===31)yield {phase:'grouping',completed:index+1,total:items.length};
+      }
+      staging.userData.streetFurnitureMeshes=[];staging.userData.streetFurnitureCount=items.length;
+      function* addInstances(geometry,material,entries,pose){
+        if(!entries.length)return;
+        const mesh=new THREE.InstancedMesh(geometry,material,entries.length);mesh.castShadow=true;mesh.receiveShadow=true;staging.add(mesh);staging.userData.streetFurnitureMeshes.push(mesh);
+        yield* populateInstanceBatches(mesh,entries,(entry,index)=>{const item=entry.item||entry,transform=pose(entry,item),p=worldToLegacy(item.x,item.z);dummy.position.set(p.x+(transform.dx||0),renderedTerrainHeight(p.x,p.z)+(transform.dy||0),p.z+(transform.dz||0));dummy.rotation.set(transform.rx||0,transform.yaw??item.yaw,transform.rz||0);dummy.scale.set(1,1,1);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix)});
+      }
+      const bins=byType.get('trash-bin')||[],hydrants=byType.get('hydrant')||[],benches=byType.get('bench')||[],benchPose=(_entry,item)=>({yaw:item.yaw+(item.side<0?Math.PI:0)});
+      yield* addInstances(urbanBinBodyGeometry,urbanBinMaterial,bins,(_entry,item)=>({dy:.51,yaw:item.yaw}));
+      yield* addInstances(urbanBinFootGeometry,urbanBinFootMaterial,bins,(_entry,item)=>({dy:.1,yaw:item.yaw}));
+      yield* addInstances(urbanBinLidGeometry,urbanBinLidMaterial,bins,(_entry,item)=>({dy:.94,yaw:item.yaw}));
+      yield* addInstances(urbanHydrantBodyGeometry,urbanHydrantMaterial,hydrants,(_entry,item)=>({dy:.39,yaw:item.yaw}));
+      yield* addInstances(urbanHydrantCapGeometry,urbanHydrantCapMaterial,hydrants,(_entry,item)=>({dy:.81,yaw:item.yaw}));
+      const outlets=hydrants.flatMap(item=>[-1,1].map(side=>({item,side})));
+      yield* addInstances(urbanHydrantOutletGeometry,urbanHydrantOutletMaterial,outlets,(entry,item)=>({dx:entry.side*.17*Math.cos(item.yaw),dy:.43,dz:-entry.side*.17*Math.sin(item.yaw),yaw:item.yaw,rz:Math.PI/2}));
+      yield* addInstances(urbanBenchWoodGeometry,urbanBenchWoodMaterial,benches,benchPose);
+      yield* addInstances(urbanBenchFrameGeometry,urbanBenchFrameMaterial,benches,benchPose);
+    }
+    function disposeStagedStreetFurniture(staging){for(const mesh of [...staging.children]){staging.remove(mesh);mesh.dispose?.()}staging.userData.streetFurnitureMeshes=[]}
+    function queueRegionalStreetFurnitureBuild(group,chunkKey){
+      if(group.userData.streetFurnitureBuilt||group.userData.streetFurnitureBuildTarget==='full')return;
+      const staging=new THREE.Group();staging.userData.streetFurnitureMeshes=[];
+      const iterator=buildRegionalStreetFurnitureStage(staging,group.userData.chunkColumn,group.userData.chunkRow),jobKey=chunkKey+':street-furniture';
+      regionalChunkBuildQueue.enqueue({key:jobKey,chunkKey,kind:'street-furniture',targetLod:'full',group,staging,iterator,commit:commitRegionalStreetFurnitureStage,dispose:()=>{disposeStagedStreetFurniture(staging);if(group.userData.streetFurnitureBuildTarget==='full')group.userData.streetFurnitureBuildTarget=null}});
+      group.userData.streetFurnitureBuildTarget='full';
+    }
+    function commitRegionalStreetFurnitureStage(job){
+      const {group,staging}=job;
+      if(activeTerrainChunks.get(job.chunkKey)!==group||group.userData.lodLevel!=='full'||!group.userData.fullDetailMeshesBuilt||group.userData.streetFurnitureBuildTarget!=='full'){disposeStagedStreetFurniture(staging);return}
+      for(const mesh of group.userData.streetFurnitureMeshes||[]){group.remove(mesh);mesh.dispose?.()}
+      group.userData.streetFurnitureMeshes=staging.userData.streetFurnitureMeshes||[];staging.userData.streetFurnitureMeshes=[];
+      for(const mesh of [...staging.children]){staging.remove(mesh);group.add(mesh)}
+      group.userData.streetFurnitureBuilt=true;group.userData.streetFurnitureBuildTarget=null;
+    }
     const roadGeometryBatchesByChunk=new Array(WORLD_GRID.columns*WORLD_GRID.rows);
     function addRegionalRoadMeshes(group,column,row){
       const batches=roadGeometryBatchesByChunk[row*WORLD_GRID.columns+column];if(!batches)return;
@@ -744,7 +803,7 @@ for(const bed of park.beds){
       const deferredDetailCount=courtyardPlans.length+portYardDetails.length+shrubs.length+flowers.length+streetFurniture.length+trees.length;
       if(!shouldRetainWorldChunk(indices.length,group.children.length||deferredDetailCount))return null;applyChunkLodVisibility(group,initialVisibleLod);scene.add(group);return group;
     }
-    function disposeWorldTerrainChunk(key,group){chunkLodTransitionQueue.cancel(key);regionalBuildingBuildQueue.cancel(key);scene.remove(group);disposeRegionalBuildingTier(group);group.userData.terrainGeometry?.dispose();group.userData.artDecoFacadeGeometry?.dispose();group.userData.storefrontSignGeometry?.dispose();group.userData.entryPathGeometry?.dispose();group.userData.entryPathDetailGeometry?.dispose();for(const geometry of group.userData.roadTileGeometries||[])geometry.dispose();for(const geometry of group.userData.courtyardGeometries||[])geometry.dispose();group.traverse(child=>{if(child.isInstancedMesh)child.dispose?.()});activeTerrainChunks.delete(key)}
+    function disposeWorldTerrainChunk(key,group){chunkLodTransitionQueue.cancel(key);regionalChunkBuildQueue.cancel(key);regionalChunkBuildQueue.cancel(key+':tree-lod');regionalChunkBuildQueue.cancel(key+':street-furniture');scene.remove(group);disposeRegionalBuildingTier(group);group.userData.terrainGeometry?.dispose();group.userData.artDecoFacadeGeometry?.dispose();group.userData.storefrontSignGeometry?.dispose();group.userData.entryPathGeometry?.dispose();group.userData.entryPathDetailGeometry?.dispose();for(const geometry of group.userData.roadTileGeometries||[])geometry.dispose();for(const geometry of group.userData.courtyardGeometries||[])geometry.dispose();group.traverse(child=>{if(child.isInstancedMesh)child.dispose?.()});activeTerrainChunks.delete(key)}
     function updateWorldTerrainChunks(localX,localZ){
       const world=legacyToWorld(localX,localZ),center=chunkAddress(world.x,world.z);if(!center)return;
       const mode=inPlane?'flight':inCar||inBoat?'vehicle':'ground',speed=Math.abs(inPlane?planeSpeed:inBoat?boatSpeed:inCar?carSpeed:walkSpeed),altitude=inPlane?Math.max(0,plane.position.y):0;
@@ -1211,7 +1270,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       });
       return {...result,blocked:result.blocked||parkedBlockers.length>0,blockers:[...result.blockers,...parkedBlockers],position:{x,z,y},mode,actor,vehicle:vehicleProfile?{classId:vehicleProfile.id,label:vehicleProfile.label,widthScale:vehicleProfile.widthScale,lengthScale:vehicleProfile.lengthScale,yaw,halfExtents:{x:halfExtents.x,z:halfExtents.z}}:null};
     },snapshot(){const player=inBoat?playerBoat.position:inCar?car.position:inPlane?plane.position:avatar.group.position,mode=inInterior?'interior':inBoat?'boat':inCar?'car':inPlane?'plane':'onFoot',heading=mode==='boat'?playerBoat.rotation.y:mode==='car'?car.rotation.y:mode==='plane'?plane.rotation.y:avatar.group.rotation.y,speed=mode==='boat'?boatSpeed:mode==='car'?carSpeed:mode==='plane'?planeSpeed:walkSpeed,direction=mode==='onFoot'?-1:1;return {playerHealth,interior:{inside:inInterior,id:activeInterior?.id??null,name:activeInterior?.name??null,visited:[...visitedPublicInteriors].sort(),visitedCount:visitedPublicInteriors.size,total:PUBLIC_INTERIORS.length},publicInteriors:PUBLIC_INTERIORS.map(({id,name,landmarkName,center,entrance})=>({id,name,landmarkName,center,entrance})),world:{seed:WORLD_MANIFEST.seed,coordinateSystem:'legacy local meters translated to a 10 km world envelope; Z is reflected to preserve the original city layout',manifest:{id:WORLD_MANIFEST.id,version:WORLD_MANIFEST.version,envelope:WORLD_MANIFEST.envelope,chunkSize:WORLD_MANIFEST.chunkSize,regionCount:REGIONS.length,treeCount:TREES.length+regionalStreetTrees.length+regionalParkTrees.length,parkTreeCount:regionalParkTrees.length,streetTreeCount:regionalStreetTrees.length,treeArchetypeCount:TREE_ARCHETYPES.length,shrubArchetypeCount:SHRUB_ARCHETYPES.length,flowerArchetypeCount:FLOWER_ARCHETYPES.length,shrubCount:shrubPopulationReady?60000:0,flowerClusterCount:flowerPopulationReady?180000:0,roadEdgeCount:ROAD_EDGES.length,roadLengthKm:+(roadLengthMeters(ROAD_EDGES)/1000).toFixed(1),sampledLandKm2:sampledLandAreaKm2(100),developedArea:getDevelopedAreaKm2()},streaming:{enabled:true,activeChunkCount:activeTerrainChunks.size,activeRegionalParcels:Array.from(activeTerrainChunks.values(),group=>group.userData.regionalParcelCount||0).reduce((a,b)=>a+b,0),activeStreetFurniture:Array.from(activeTerrainChunks.values(),group=>group.userData.streetFurnitureCount||0).reduce((a,b)=>a+b,0),activeGardenBeds:Array.from(activeTerrainChunks.values(),group=>group.userData.gardenBedCount||0).reduce((a,b)=>a+b,0),activeCourtyards:Array.from(activeTerrainChunks.values(),group=>group.userData.urbanCourtyardCount||0).reduce((a,b)=>a+b,0),activeTrees:Array.from(activeTerrainChunks.values(),group=>group.userData.treeCount||0).reduce((a,b)=>a+b,0),activeShrubs:Array.from(activeTerrainChunks.values(),group=>group.userData.shrubCount||0).reduce((a,b)=>a+b,0),activeFlowerClusters:Array.from(activeTerrainChunks.values(),group=>group.userData.flowerCount||0).reduce((a,b)=>a+b,0),activeChunkIds:Array.from(activeTerrainChunks.values(),mesh=>mesh.userData.chunkId)},movementClampByMode:{onFoot:LEGACY_WORLD_BOUNDS,car:LEGACY_WORLD_BOUNDS,plane:LEGACY_WORLD_BOUNDS,boat:LEGACY_WORLD_BOUNDS}},player:{position:{x:player.x,y:player.y,z:player.z},mode,velocity:{x:-direction*Math.sin(heading)*speed,y:0,z:-direction*Math.cos(heading)*speed}},camera:{position:camera.position.toArray(),yaw:cameraYaw,pitch:cameraPitch,firstPerson},mission:{started:mission.started,completed:mission.completed,kind:mission.started?mission.kind:null,objective:mission.started?mission.objectiveName:null},navigation:{destination:selectedDestination?.name??null,routeKm:selectedRoute?+(selectedRoute.distanceMeters/1000).toFixed(1):null,routeEdges:selectedRoute?.edgeIds.length??0},weather:{rainy},settings:{...currentSettings,pixelRatio:renderer.getPixelRatio(),shadows:renderer.shadowMap.enabled},entities:{westbrookTraffic:westbrookTraffic.length,westbrookTrafficRoutes:westbrookTraffic.map(v=>({id:v.route.id,x:v.g.position.x,z:v.g.position.z,yaw:v.g.rotation.y,speed:v.currentSpeed,yieldingAtJunction:Boolean(v.yieldingAtJunction),distanceToNode:v.route.segment.length-v.route.distance,from:[v.route.from.x,v.route.from.z],to:[v.route.to.x,v.route.to.z]})),nearestWestbrookTraffic:westbrookTraffic.map(v=>({x:v.g.position.x,z:v.g.position.z,speed:v.currentSpeed,distance:Math.hypot(v.g.position.x-player.x,v.g.position.z-player.z)})).sort((a,b)=>a.distance-b.distance)[0]??null,westbrookCrosswalks:westbrookCrosswalks.length,nearestWestbrookCrosswalk:westbrookCrosswalks.map(c=>{const p=worldToLegacy(c.x,c.z);return {x:p.x,z:p.z,distance:Math.hypot(p.x-player.x,p.z-player.z)}}).sort((a,b)=>a.distance-b.distance)[0]??null,streetlights:streetlights.length,activeStreetlights:streetLightPool.filter(light=>light.visible).length,nearestStreetlight:streetlights.map(light=>({x:light.x,z:light.z,distance:Math.hypot(light.x-player.x,light.z-player.z)})).sort((a,b)=>a.distance-b.distance)[0]??null,westbrookStreetlights:streetlights.filter(light=>light.edgeId.startsWith('local-westbrook-')).length,activeWestbrookLights:streetLightPool.filter(light=>light.visible&&light.userData.edgeId?.startsWith('local-westbrook-')).length,nearestWestbrookStreetlight:streetlights.filter(light=>light.edgeId.startsWith('local-westbrook-')).map(light=>({x:light.x,z:light.z,distance:Math.hypot(light.x-player.x,light.z-player.z)})).sort((a,b)=>a.distance-b.distance)[0]??null,buildings:buildingBounds.length+regionalBuildingBounds.length,npcs:npcs.length+backgroundPedestrians.length,traffic:traffic.length+roadTraffic.length,scenicSpots:scenicSpots.length,urbanBlockFurnishings:urbanBlockFurnishingPlan.length,trees:TREES.length+regionalStreetTrees.length,streetTrees:regionalStreetTrees.length,shrubs:shrubPopulationReady?60000:0,flowerClusters:flowerPopulationReady?180000:0,destinations:DESTINATIONS.length,discoveries:scenicSpots.filter(s=>s.found).length},render:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures},vegetation:{windActive:Boolean(treeMaterial.userData.windShader),windSeconds:treeMaterial.userData.windShader?.uniforms.uWindTime.value??0,highDetailChunks:Array.from(activeTerrainChunks.values()).filter(group=>group.userData.treeMeshes?.some(mesh=>mesh.visible)).length,midDetailChunks:Array.from(activeTerrainChunks.values()).filter(group=>group.userData.treeLowMeshes?.some(mesh=>mesh.visible)).length,farImpostorChunks:Array.from(activeTerrainChunks.values()).filter(group=>group.userData.treeFarMeshes?.some(mesh=>mesh.visible)).length},decorativeMotion:{waterOffset:[waterTexture.offset.x,worldWaterTexture.offset.x],scenicRingRotation:scenicSpots[0].ring.rotation.y,scenicBeamY:scenicSpots[0].beam.position.y,rainVisible:rainLines.visible,missionRingScale:missionRing.scale.x},mapOpen,paused};},prepareTrafficMixedJunction(){const node=[...westbrookTrafficGraph.nodes.values()].filter(n=>n.edges.filter(e=>e.length>30&&e.roadId.startsWith('local-westbrook-')).length>=2&&n.edges.filter(e=>e.length>30&&westbrookArterialIds.includes(e.sourceRoadId??e.roadId)).length>=2)[1];if(!node)return null;const edges=[node.edges.find(e=>e.length>30&&e.roadId.startsWith('local-westbrook-')),node.edges.find(e=>e.length>30&&westbrookArterialIds.includes(e.sourceRoadId??e.roadId))];for(let i=0;i<2;i++){const v=westbrookTraffic[i],edge=edges[i];v.route.segment=edge;v.route.to=node;v.route.from=edge.a===node?edge.b:edge.a;v.route.distance=edge.length-13;v.route.turns=i===0?1:0;v.route.incoming=null;v.route.localOnly=i===0;v.currentSpeed=6;positionWestbrookTraffic(v)}return {node:[node.x,node.z],roads:edges.map(edge=>edge.roadId)};},prepareTrafficJunction(){const node=[...westbrookTrafficGraph.nodes.values()].find(n=>n.edges.filter(e=>e.roadId.startsWith('local-westbrook-')&&e.length>30).length>=3);if(!node)return null;const edges=node.edges.filter(e=>e.roadId.startsWith('local-westbrook-')&&e.length>30);for(let i=0;i<2;i++){const v=westbrookTraffic[i],edge=edges[i];v.route.segment=edge;v.route.to=node;v.route.from=edge.a===node?edge.b:edge.a;v.route.distance=edge.length-13;v.route.turns=0;v.route.incoming=null;v.currentSpeed=6;positionWestbrookTraffic(v)}return {node:[node.x,node.z],cars:[westbrookTraffic[0].id,westbrookTraffic[1].id]};},look(yaw,pitch){if(Number.isFinite(yaw))cameraYaw=yaw;if(Number.isFinite(pitch))cameraPitch=THREE.MathUtils.clamp(pitch,-.05,.62);},setRainy(value){rainyOverride=typeof value==='boolean'?value:null;},setHour(value){hourOverride=Number.isFinite(value)?((value%24)+24)%24:null;},teleport(x,z,allowUnsafe=false){if(inCar||inPlane||inBoat||inInterior||!Number.isFinite(x)||!Number.isFinite(z)||(!allowUnsafe&&!walkableLand(x,z)))return false;for(const k in keys)keys[k]=false;jumpQueued=false;jumpVelocity=0;walkSpeed=0;avatar.group.position.set(x,terrainHeight(x,z),z);updateTreeVisibility(x,z,true);const y=avatar.group.position.y,forwardX=Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);if(firstPerson){camera.position.set(x,y+1.58,z);camera.lookAt(x+forwardX*12,y+1.58-(cameraPitch-.19)*8,z+forwardZ*12)}else{const anchor=new THREE.Vector3(x,y+1.25,z),desired=new THREE.Vector3(x-forwardX*8.4,y+3.6+cameraPitch*6,z-forwardZ*8.4);resolveTerrainCamera(anchor,desired,nearbyBuildingBounds(x,z));camera.position.copy(desired);camera.lookAt(anchor)}return true;}};
-    if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.streamingStats=()=>{const lodCounts={full:0,simplified:0,coarse:0,skyline:0},buildingLodCounts={full:0,simplified:0,coarse:0,unknown:0};let buildingTierMeshCount=0;for(const group of activeTerrainChunks.values()){const level=group.userData.lodLevel;if(Object.hasOwn(lodCounts,level))lodCounts[level]+=1;const buildingLod=group.userData.buildingLod;if(Object.hasOwn(buildingLodCounts,buildingLod))buildingLodCounts[buildingLod]+=1;else buildingLodCounts.unknown+=1;buildingTierMeshCount+=(group.userData.buildingTierChildren||[]).length}return {activeChunkCount:activeTerrainChunks.size,knownEmptyChunkCount:knownEmptyTerrainChunkKeys.size,pendingChunkCount:pendingTerrainChunkKeys.length,pendingLodTransitionCount:chunkLodTransitionQueue.size,lodCounts,buildingLodCounts,buildingTierMeshCount,activeRadiusMeters:currentStreamingRadii.activeRadius,retentionRadiusMeters:currentStreamingRadii.retentionRadius,lastChunkBuildMs:+lastChunkBuildMs.toFixed(2),maxChunkBuildMs:+maxChunkBuildMs.toFixed(2),lastChunkBuildsPerFrame,totalChunkBuilds,lastChunkLodTransitionMs:+lastChunkLodTransitionMs.toFixed(2),maxChunkLodTransitionMs:+maxChunkLodTransitionMs.toFixed(2),lastChunkLodTransitionsPerFrame,totalChunkLodTransitions,pendingBuildingBuildCount:regionalBuildingBuildQueue.size,maxBuildingParcelsPerFrame:MAX_BUILDING_PARCELS_PER_FRAME,lastBuildingParcelBatchMs:+lastBuildingParcelBatchMs.toFixed(2),maxBuildingParcelBatchMs:+maxBuildingParcelBatchMs.toFixed(2),lastBuildingFinalizeMs:+lastBuildingFinalizeMs.toFixed(2),maxBuildingFinalizeMs:+maxBuildingFinalizeMs.toFixed(2),maxBuildingFinalizeStepMs:+maxBuildingFinalizeStepMs.toFixed(2),lastBuildingCommitMs:+lastBuildingCommitMs.toFixed(2),maxBuildingCommitMs:+maxBuildingCommitMs.toFixed(2),totalBuildingParcelSteps}};
+    if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.streamingStats=()=>{const lodCounts={full:0,simplified:0,coarse:0,skyline:0},buildingLodCounts={full:0,simplified:0,coarse:0,unknown:0};let buildingTierMeshCount=0;for(const group of activeTerrainChunks.values()){const level=group.userData.lodLevel;if(Object.hasOwn(lodCounts,level))lodCounts[level]+=1;const buildingLod=group.userData.buildingLod;if(Object.hasOwn(buildingLodCounts,buildingLod))buildingLodCounts[buildingLod]+=1;else buildingLodCounts.unknown+=1;buildingTierMeshCount+=(group.userData.buildingTierChildren||[]).length}return {activeChunkCount:activeTerrainChunks.size,knownEmptyChunkCount:knownEmptyTerrainChunkKeys.size,pendingChunkCount:pendingTerrainChunkKeys.length,pendingLodTransitionCount:chunkLodTransitionQueue.size,lodCounts,buildingLodCounts,buildingTierMeshCount,activeRadiusMeters:currentStreamingRadii.activeRadius,retentionRadiusMeters:currentStreamingRadii.retentionRadius,lastChunkBuildMs:+lastChunkBuildMs.toFixed(2),maxChunkBuildMs:+maxChunkBuildMs.toFixed(2),lastChunkBuildsPerFrame,totalChunkBuilds,lastChunkLodTransitionMs:+lastChunkLodTransitionMs.toFixed(2),maxChunkLodTransitionMs:+maxChunkLodTransitionMs.toFixed(2),lastChunkLodTransitionsPerFrame,totalChunkLodTransitions,pendingIncrementalBuildCount:regionalChunkBuildQueue.size,lastTreeLodBuildMs:+lastTreeLodBuildMs.toFixed(2),maxTreeLodBuildMs:+maxTreeLodBuildMs.toFixed(2),maxTreeLodBuildStepMs:+maxTreeLodBuildStepMs.toFixed(2),totalTreeLodBuildSteps,lastStreetFurnitureBuildMs:+lastStreetFurnitureBuildMs.toFixed(2),maxStreetFurnitureBuildMs:+maxStreetFurnitureBuildMs.toFixed(2),maxStreetFurnitureBuildStepMs:+maxStreetFurnitureBuildStepMs.toFixed(2),totalStreetFurnitureBuildSteps,maxIncrementalBuildStepsPerFrame:MAX_INCREMENTAL_CHUNK_BUILD_STEPS_PER_FRAME,lastBuildingWorkMs:+lastBuildingWorkMs.toFixed(2),maxBuildingWorkMs:+maxBuildingWorkMs.toFixed(2),lastIncrementalBuildBatchMs:+lastIncrementalBuildBatchMs.toFixed(2),maxIncrementalBuildBatchMs:+maxIncrementalBuildBatchMs.toFixed(2),lastIncrementalBuildItems,maxIncrementalBuildItems,lastStaleBuildCancellations,totalStaleBuildCancellations,lastBuildingFinalizeMs:+lastBuildingFinalizeMs.toFixed(2),maxBuildingFinalizeMs:+maxBuildingFinalizeMs.toFixed(2),maxBuildingFinalizeStepMs:+maxBuildingFinalizeStepMs.toFixed(2),lastBuildingCommitMs:+lastBuildingCommitMs.toFixed(2),maxBuildingCommitMs:+maxBuildingCommitMs.toFixed(2),totalBuildingParcelSteps}};
     if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.buildStreamingBatch=(limit=8)=>{const target=inBoat?playerBoat.position:inCar?car.position:inPlane?plane.position:avatar.group.position,before=totalChunkBuilds,maxChunks=Math.max(1,Math.min(64,Math.floor(Number.isFinite(limit)?limit:8)));updateWorldTerrainChunks(target.x,target.z);let processed=0;while(pendingTerrainChunkKeys.length&&processed<maxChunks){const key=pendingTerrainChunkKeys.shift(),[column,row]=key.split(':').map(Number);if(activeTerrainChunks.has(key))continue;const buildStart=performance.now(),group=buildWorldTerrainChunk(column,row,target.x,target.z),duration=performance.now()-buildStart;lastChunkBuildMs=duration;maxChunkBuildMs=Math.max(maxChunkBuildMs,duration);totalChunkBuilds+=1;processed+=1;if(group)activeTerrainChunks.set(key,group);else knownEmptyTerrainChunkKeys.add(key)}updateTreeVisibility(target.x,target.z);return {builtThisCall:totalChunkBuilds-before,pendingChunkCount:pendingTerrainChunkKeys.length,activeChunkCount:activeTerrainChunks.size,knownEmptyChunkCount:knownEmptyTerrainChunkKeys.size,maxChunkBuildMs:+maxChunkBuildMs.toFixed(2)}};
     if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.renderObjectStats=()=>{
   const rows=[];
