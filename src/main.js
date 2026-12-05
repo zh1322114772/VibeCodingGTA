@@ -1431,6 +1431,30 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     };
     if(window.__VIBE_DEBUG__){const previousStreamingStats=window.__VIBE_DEBUG__.streamingStats;window.__VIBE_DEBUG__.streamingStats=()=>({...previousStreamingStats(),lastRoadMeshBuildMs:+lastRoadMeshBuildMs.toFixed(2),maxRoadMeshBuildMs:+maxRoadMeshBuildMs.toFixed(2),maxRoadMeshBuildStepMs:+maxRoadMeshBuildStepMs.toFixed(2),totalRoadMeshBuildSteps,lastGroundCoverBuildMs:+lastGroundCoverBuildMs.toFixed(2),maxGroundCoverBuildMs:+maxGroundCoverBuildMs.toFixed(2),maxGroundCoverBuildStepMs:+maxGroundCoverBuildStepMs.toFixed(2),totalGroundCoverBuildSteps,lastPortYardBuildMs:+lastPortYardBuildMs.toFixed(2),maxPortYardBuildMs:+maxPortYardBuildMs.toFixed(2),maxPortYardBuildStepMs:+maxPortYardBuildStepMs.toFixed(2),totalPortYardBuildSteps,lastCourtyardBuildMs:+lastCourtyardBuildMs.toFixed(2),maxCourtyardBuildMs:+maxCourtyardBuildMs.toFixed(2),maxCourtyardBuildStepMs:+maxCourtyardBuildStepMs.toFixed(2),totalCourtyardBuildSteps})}
     if(window.__VIBE_DEBUG__){const previousStreamingStats=window.__VIBE_DEBUG__.streamingStats;window.__VIBE_DEBUG__.streamingStats=()=>({...previousStreamingStats(),pendingChunkCount:pendingTerrainChunkKeys.length+pendingTerrainChunks.size,pendingTerrainActivationCount:pendingTerrainChunks.size,lastTerrainActivationsQueuedPerFrame,lastTerrainActivationBuildMs:+lastTerrainActivationBuildMs.toFixed(2),maxTerrainActivationStepMs:+maxTerrainActivationStepMs.toFixed(2),totalTerrainActivationSteps,cameraFar:+camera.far.toFixed(1),fogNear:+scene.fog.near.toFixed(1),fogFar:+scene.fog.far.toFixed(1)})}
+    if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.renderFrustumAudit=()=>{
+      scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+      const projection=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),frustum=new THREE.Frustum().setFromProjectionMatrix(projection),fields={regionalBuildingMeshes:'building shells',regionalRoofMeshes:'building roofs',facadeDetailMeshes:'proxy facades',treeMeshes:'full trees',treeLowMeshes:'mid trees',treeFarMeshes:'far trees',treeWellMeshes:'tree wells',shrubMeshes:'shrubs',flowerMeshes:'flowers',plantMeshes:'plants',streetFurnitureMeshes:'street furniture',portYardMeshes:'port yards',portYardDetailMeshes:'port details',courtyardDetailMeshes:'courtyard details',roofDetailMeshes:'roof details'},totals=new Map(),chunks=[];
+      let meshCount=0,visibleTriangleEstimate=0,culledTriangleEstimate=0,uncullableMeshCount=0,invalidBoundsCount=0;
+      for(const group of activeTerrainChunks.values()){
+        const categoryByMesh=new Map();for(const [field,label]of Object.entries(fields))for(const mesh of group.userData[field]||[])categoryByMesh.set(mesh,label);
+        const chunk={id:group.userData.chunkId||`${group.userData.chunkColumn}:${group.userData.chunkRow}`,triangles:0,visibleTriangles:0,culledTriangles:0};
+        group.traverse(object=>{
+          if(!object.isMesh||!object.geometry?.attributes?.position||object.isInstancedMesh&&object.count===0)return;
+          for(let parent=object;parent&&parent!==scene;parent=parent.parent)if(!parent.visible)return;
+          const geometry=object.geometry,base=(geometry.index?.count??geometry.attributes.position.count)/3,count=object.isInstancedMesh?object.count:1,triangles=base*count;let bounds=object.isInstancedMesh?object.boundingSphere:geometry.boundingSphere;
+          if(!bounds){if(object.isInstancedMesh)object.computeBoundingSphere();else geometry.computeBoundingSphere();bounds=object.isInstancedMesh?object.boundingSphere:geometry.boundingSphere}
+          const validBounds=Boolean(bounds&&Number.isFinite(bounds.radius)&&bounds.radius>=0&&Number.isFinite(bounds.center?.x)&&Number.isFinite(bounds.center?.y)&&Number.isFinite(bounds.center?.z));
+          if(!validBounds)invalidBoundsCount++;
+          let inFrustum=true;
+          if(object.frustumCulled&&validBounds){inFrustum=frustum.intersectsSphere(bounds.clone().applyMatrix4(object.matrixWorld));if(!inFrustum)culledTriangleEstimate+=triangles}
+          else if(!object.frustumCulled)uncullableMeshCount++;
+          meshCount++;chunk.triangles+=triangles;if(inFrustum){visibleTriangleEstimate+=triangles;chunk.visibleTriangles+=triangles}else chunk.culledTriangles+=triangles;
+          const sourceLabel=categoryByMesh.get(object),label=sourceLabel==='proxy facades'&&group.userData.buildingLod==='full'?'full facade details':sourceLabel||'unclassified',row=totals.get(label)||{category:label,meshes:0,instances:0,visibleTriangles:0,culledTriangles:0};row.meshes++;row.instances+=object.isInstancedMesh?count:0;if(inFrustum)row.visibleTriangles+=triangles;else row.culledTriangles+=triangles;totals.set(label,row);
+        });
+        chunks.push(chunk);
+      }
+      return {renderer:{calls:renderer.info.render.calls,triangles:renderer.info.render.triangles},activeChunkCount:activeTerrainChunks.size,meshCount,visibleTriangleEstimate,culledTriangleEstimate,uncullableMeshCount,invalidBoundsCount,categories:[...totals.values()].sort((a,b)=>b.visibleTriangles-a.visibleTriangles).map(row=>({...row,visibleTriangles:Math.round(row.visibleTriangles),culledTriangles:Math.round(row.culledTriangles)})),heaviestChunks:chunks.sort((a,b)=>b.visibleTriangles-a.visibleTriangles).slice(0,12).map(row=>({...row,triangles:Math.round(row.triangles),visibleTriangles:Math.round(row.visibleTriangles),culledTriangles:Math.round(row.culledTriangles)}))};
+    };
     if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.renderObjectStats=()=>{
   const rows=[];
   for(const root of scene.children){

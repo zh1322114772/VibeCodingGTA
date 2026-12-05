@@ -1,0 +1,55 @@
+{
+  "cycle": 220,
+  "date": "2026-12-05",
+  "url": "http://127.0.0.1:4177/",
+  "location": "Palm Avenue, Neon Mile",
+  "player": {
+    "positionMeters": [-147.444876, 0, 84.6847],
+    "mode": "onFoot",
+    "cameraYawRadians": 0,
+    "cameraPitchRadians": 0.19
+  },
+  "viewport": [1920, 1080],
+  "quality": "high",
+  "pixelRatio": 1.0,
+  "shadows": true,
+  "weather": "clear night, 23 C",
+  "visibility": {
+    "activeRadiusMeters": 1000,
+    "fogFarMeters": 1280,
+    "cameraFarMeters": 1440
+  },
+  "normalStreamingSample": {
+    "elapsedSecondsApprox": 15,
+    "activeChunks": 62,
+    "pendingChunks": 11,
+    "image": "neon-mile-high-ground.png",
+    "result": "partial stream; not acceptance evidence"
+  },
+  "settledDiagnosticSample": {
+    "activeChunks": 73,
+    "pendingChunks": 0,
+    "setupHelperBuiltRemainingChunks": 11,
+    "image": "neon-mile-high-ground-debug-settled.png",
+    "rendererCallsObserved": [1222, 1236],
+    "rendererTrianglesObserved": [5673546, 5675254],
+    "frustumAuditEstimatedVisibleTriangles": 5174122,
+    "frustumAuditEstimatedCulledTriangles": 4102496,
+    "invalidBounds": 0,
+    "uncullableMeshes": 0,
+    "frameSampleMs": {
+      "update": 6.6,
+      "render": 9.7,
+      "total": 16.3
+    },
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "result": "visual diagnostic only; setup-assisted streaming is not a performance or latency pass"
+  },
+  "notes": [
+    "Building facade and roof geometry, materials, shadows, and existing LOD boundaries were left unchanged.",
+    "Frustum triangle counts are estimates and do not equal renderer.info counters.",
+    "The inspected street still has broad dark pavement; city visual acceptance remains open.",
+    "No acceptance status advances."
+  ]
+}
