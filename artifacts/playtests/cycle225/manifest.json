@@ -1,0 +1,78 @@
+{
+  "cycle": 225,
+  "date": "2026-12-05",
+  "baseSha": "33a8a732a6355fb1bece182461a6a0d59ff572cd",
+  "route": "http://127.0.0.1:4177/",
+  "seed": 1313034049,
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "scale": "css"
+  },
+  "scene": {
+    "location": "Palm Avenue",
+    "playerPosition": [-147, 0, 85],
+    "mode": "onFoot",
+    "cameraYawRadians": 0,
+    "cameraPitchRadians": 0.19,
+    "camera": "thirdPerson",
+    "quality": "high",
+    "hour": 12,
+    "weather": "dry"
+  },
+  "before": {
+    "devicePixelRatio": 1.25,
+    "activeRadiusMeters": 1000,
+    "retentionRadiusMeters": 1250,
+    "activeChunks": 73,
+    "pendingChunks": 0,
+    "fogNearMeters": 614.4,
+    "fogFarMeters": 1280,
+    "cameraFarMeters": 1440,
+    "rendererCalls": 1221,
+    "rendererTriangles": 5994110,
+    "frameWorkSampleMs": 16.6,
+    "screenshot": "before-visibility.png"
+  },
+  "after": {
+    "devicePixelRatio": 1.0,
+    "activeRadiusMeters": 1000,
+    "retentionRadiusMeters": 1250,
+    "activeChunks": 73,
+    "pendingChunks": 0,
+    "fogNearMeters": 614.4,
+    "fogFarMeters": 1280,
+    "cameraFarMeters": 1350,
+    "rendererCalls": 1221,
+    "rendererTriangles": 5994110,
+    "frameWorkSampleMs": 19.5,
+    "frustumAudit": {
+      "meshCount": 1366,
+      "visibleTriangleEstimate": 5494686,
+      "culledTriangleEstimate": 4805292,
+      "invalidBounds": 0,
+      "uncullableMeshes": 0
+    },
+    "screenshot": "after-visibility.png"
+  },
+  "comparison": {
+    "nearView": "No visible change observed.",
+    "performance": "No speedup demonstrated; renderer calls and triangles were unchanged, the frame samples are single observations, and DPR differs.",
+    "unverified": [
+      "Far-horizon cutoff at the fog edge",
+      "Fast-ground camera visibility",
+      "Aircraft camera cutoff"
+    ],
+    "consoleErrors": 0,
+    "consoleWarnings": [
+      "Multiple instances of Three.js being imported"
+    ],
+    "browserTabs": "Project page closed; browser closed after review."
+  },
+  "validation": {
+    "npmTest": "pass",
+    "npmRunBuild": "pass; existing Vite chunk-size advisory",
+    "gitDiffCheck": "pass; Git line-ending notices only"
+  },
+  "acceptance": "No status advances."
+}

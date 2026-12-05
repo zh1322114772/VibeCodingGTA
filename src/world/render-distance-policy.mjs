@@ -44,7 +44,9 @@ export function chooseRenderCameraFar({
 } = {}) {
   const fogDistance = finiteNonNegative(fogFar);
   const chunkDistance = finiteNonNegative(activeRadius);
-  const fogHorizon = fogDistance + 160;
+  // Keep a small safety margin past opaque fog, instead of submitting an
+  // additional 160 m of geometry that is already fully hidden.
+  const fogHorizon = fogDistance + 20;
   const chunkHorizon = chunkDistance + 350;
 
   if (String(mode).toLowerCase() === 'flight') {

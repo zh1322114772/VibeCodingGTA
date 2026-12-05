@@ -16,13 +16,15 @@ const highFlightFog = chooseFogDistances({ mode: 'flight', activeRadius: 1750, a
 assert.equal(highFlightFog.far, 2530, 'flight visibility scales with altitude but stays within its active coverage buffer');
 assert.ok(Math.abs(highFlightFog.near - 1416.8) < 1e-9);
 
-assert.equal(chooseRenderCameraFar({ fogFar: 1280, activeRadius: 1000 }), 1440,
-  'ground camera stops shortly beyond the fully fogged horizon');
-assert.equal(chooseRenderCameraFar({ fogFar: 2030, activeRadius: 1750 }), 2190,
+assert.equal(chooseRenderCameraFar({ fogFar: 1280, activeRadius: 1000 }), 1350,
+  'ground camera retains active chunk coverage but trims geometry beyond opaque fog');
+assert.equal(chooseRenderCameraFar({ fogFar: 1150, activeRadius: 800 }), 1170,
+  'title camera keeps a small guard beyond its fog horizon');
+assert.equal(chooseRenderCameraFar({ fogFar: 2030, activeRadius: 1750 }), 2100,
   'fast travel keeps its active chunk edge inside the frustum');
-assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: 2150, activeRadius: 1500, altitude: 0 }), 2310,
-  'flight retains more view range than ground mode');
-assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: 2530, activeRadius: 1750, altitude: 7000 }), 2690,
+assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: 2150, activeRadius: 1500, altitude: 0 }), 2170,
+  'flight retains its extended horizon with a small fog guard');
+assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: 2530, activeRadius: 1750, altitude: 7000 }), 2550,
   'high altitude extends the fogged horizon without submitting distant invisible geometry');
 assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: -1, activeRadius: Number.NaN, altitude: Infinity }), 1000,
   'invalid inputs remain finite and bounded');

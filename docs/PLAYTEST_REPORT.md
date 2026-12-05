@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 225 — Camera far plane behind opaque fog
+
+- **Setup:** One Playwright page at `http://127.0.0.1:4177/`, seed `1313034049`, 1920×1080 CSS viewport, High preset, Palm Avenue `(-147, 0, 85)`, on foot, yaw 0 / pitch 0.19, noon and dry. The local game page and browser were closed after capture.
+- **Visibility and culling:** Before: fog near/far 614.4/1,280 m, camera far 1,440 m. After: fog unchanged, camera far 1,350 m. Ground active/retention radii stayed 1,000/1,250 m; 73 chunks were active and 0 pending. Three.js frustum audit reported 0 invalid bounds and 0 uncullable meshes, estimating 4,805,292 triangles outside the view.
+- **Renderer sample:** Before and after both reported 1,221 calls / 5,994,110 triangles. Single frame-work samples were 16.6/19.5 ms; DPR differed (1.25/1.0). These are not a controlled performance comparison and show no speed gain. The fog-edge view and aircraft cutoff were not sampled.
+- **Visual review:** `artifacts/playtests/cycle225/before-visibility.png` and `after-visibility.png` show the same nearby Palm Avenue view; no visible local change was found. Broad asphalt and simple building forms remain visible, so A13 remains Partial. The far-horizon appearance is still unverified.
+- **Validation:** Full `npm test`, `npm run build`, and `git -c core.whitespace=cr-at-eol diff --check` pass. Browser console had 0 errors and one `Multiple instances of Three.js being imported` warning. No acceptance statuses advance.
+
 ## Cycle 196 — Deferred ground cover and indexed street clearance
 
 - **Setup:** Local production preview at `http://127.0.0.1:4178/`, seed `1313034049`, Playwright with browser network cache disabled. One tab was used and closed; zero tabs remained. This is a local preview measurement, not a cross-device performance result.

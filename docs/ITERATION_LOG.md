@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 225 — 2026-12-05 — Trim camera range beyond opaque fog
+
+- **Base SHA:** `33a8a732a6355fb1bece182461a6a0d59ff572cd` (`master`, equal to `origin/master`).
+- **Requirements:** T01, T02, A13. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Change:** Three.js camera-frustum culling was already active, with valid bounds on the audited ordinary and instanced meshes. `chooseRenderCameraFar` now keeps a 20 m fog guard rather than 160 m, while retaining `activeRadius + 350 m` chunk coverage and existing caps. Normal ground camera far changes from 1,440 m to 1,350 m; fog remains 1,280 m. Fog distances, 1 km ground active radius, 300/800/2,000 m LOD boundaries, meshes, materials, shadows and near detail are unchanged. The spec and regression cases now describe the shorter submission horizon.
+- **Automated checks:** Full `npm test` passes, including the render-distance boundary cases; `npm run build` passes (114 modules; existing Vite >500 kB JavaScript chunk advisory); `git -c core.whitespace=cr-at-eol diff --check` passes.
+- **Live run:** One Playwright page at `http://127.0.0.1:4177/`, 1920×1080 CSS viewport, seed `1313034049`, Palm Avenue player `(-147, 0, 85)`, on foot, yaw 0, pitch 0.19, High preset, noon and dry. The settled view had 73 active / 0 pending chunks. Before/after renderer values were identical at 1,221 calls and 5,994,110 triangles; the manual frustum audit estimated 4,805,292 culled triangles and reported 0 invalid bounds / 0 uncullable meshes. The one frame sample changed from 16.6 ms to 19.5 ms and DPR from 1.25 to 1.0, so there is no paired performance result and no speedup is claimed. Screenshots were visually reviewed; nearby geometry appears unchanged, but this view does not reach the far fog boundary. Console: 0 errors, 1 warning (`Multiple instances of Three.js being imported`). The project page and browser were closed.
+- **Evidence and limits:** `artifacts/playtests/cycle225/manifest.json`, `before-visibility.png`, and `after-visibility.png`. The spawn view still shows broad asphalt and simple building forms; A13 remains Partial. Far-horizon cutoff, fast ground and flight views remain unverified; T01/T02 do not advance. This trims the invisible far-plane buffer but does not demonstrate a runtime gain in the sampled view.
+- **Git:** Checkpoint pending.
+
 ## Cycle 224 — 2026-12-05 — Attach stepped balconies to their floor walls
 
 - **Base SHA:** `9f25f80` (`master`, equal to `origin/master` before this cycle).
