@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 199 — 2026-12-05 — Enforce per-frame LOD limits and index tree clearance
+
+- **Start SHA:** `10f010ca706f1d8d10cfa9cca5ec042e2dab27cc` (local Cycle198 docs checkpoint; last verified `origin/master` is `c077417718e74773a59009db27932f6c3a0a1b0e`).
+- **Requirements:** T01, T02, T04, E02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** Two GPT-6 Luna agents reviewed separate paths. The LOD review found that the earlier one-job cap applied per scheduler call, allowing debug batch callers to process twice before a render. The performance review measured a linear building-bound scan in street-tree placement.
+- **Changes:** The queue now accepts an animation-frame ID and only returns a transition once for that frame. Runtime callers share the monotonically increasing RAF token, and a caller-level guard preserves per-frame transition metrics. Street-tree clearance builds a 24 m building-AABB index once and queries candidate bounds at each site, retaining the original strict clearance predicate and a linear fallback for invalid or unusually large bounds.
+- **Performance and parity:** The five-run canonical street-tree callback benchmark measured 205.30 ms linear and 20.37 ms indexed medians (~90.1% lower; 10.1×), across the same 9,370 queries and 5,489 sites. Indexed results preserve canonical membership and order. This is an isolated planning callback measurement; it is not a browser frame or FPS measurement.
+- **Validation:** LOD queue tests pass 8/8, street-tree tests pass 9/9, full `npm test` passes, `npm run build` passes (103 modules; 1,153.65 kB JS / 334.62 kB gzip; Vite >500 kB advisory remains), and syntax/CRLF-aware diff checks pass.
+- **Playwright:** C: reports 0 MiB free. The browser service returned ENOSPC before listing tabs. No new tabs or screenshots were created; live visual review, frame percentiles, and T04 repeated eviction/return remain unverified.
+- **Git:** Commit `82bcf3b916845c1139a4f8540ada20787bc55664` is local; together with `f41f2f9`, `1a75e61`, `10f010c`, and this Cycle199 progress-log follow-up, the branch is five commits ahead of last verified remote `c077417`. No new push was attempted because the required approval review previously failed to initialize while C: had no space. No acceptance status advances.
+
 ## Cycle 198 — 2026-12-05 — Accelerate Port Azure service-yard planning
 
 - **Start SHA:** `f41f2f91bdc21617f346641bc48f6cf24b4e1228` (local Cycle197; `origin/master` last verified at `c077417718e74773a59009db27932f6c3a0a1b0e`).
