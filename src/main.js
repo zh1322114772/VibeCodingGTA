@@ -71,7 +71,7 @@ import { ChunkLodTransitionQueue } from './world/chunk-lod-transition-queue.mjs'
 import { IncrementalBuildQueue } from './world/incremental-build-queue.mjs';
 import { populateInstanceBatches } from './world/instanced-mesh-batches.mjs';
 import { buildPortYardInstanceStage } from './world/port-yard-instance-build.mjs';
-import { buildRegionalRoadMeshStage } from './world/regional-road-mesh-stage.mjs';
+import { buildRegionalRoadMeshStage, hasRegionalRoadMeshStageData } from './world/regional-road-mesh-stage.mjs';
 import { shouldDeferTreeLodPromotion } from './world/tree-lod-warmup.mjs';
 import { shouldScanChunkLod } from './world/chunk-lod-scan-cadence.mjs';
 import { planRegionalBuildingLodInstances } from './world/regional-building-lod.mjs';
@@ -702,7 +702,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       let finalizeMs=0,commitMs=0,buildingBatchMs=0,roadMeshBuildMs=0,treeBuildMs=0,streetFurnitureBuildMs=0,groundCoverBuildMs=0,portYardBuildMs=0,courtyardBuildMs=0;
       for(const step of result.steps){
         const durationMs=step.durationMs;
-        if(step.job.kind==='road-tiles'){totalRoadMeshBuildSteps++;roadMeshBuildMs+=durationMs;maxRoadMeshBuildStepMs=Math.max(maxRoadMeshBuildStepMs,durationMs)}
+        if(step.job.kind==='road-tiles'){const commitDurationMs=step.commitDurationMs||0;totalRoadMeshBuildSteps++;roadMeshBuildMs+=durationMs+commitDurationMs;maxRoadMeshBuildStepMs=Math.max(maxRoadMeshBuildStepMs,durationMs,commitDurationMs)}
         else if(step.job.kind==='tree-lod'){totalTreeLodBuildSteps++;treeBuildMs+=durationMs;maxTreeLodBuildStepMs=Math.max(maxTreeLodBuildStepMs,durationMs)}
         else if(step.job.kind==='street-furniture'){totalStreetFurnitureBuildSteps++;streetFurnitureBuildMs+=durationMs;maxStreetFurnitureBuildStepMs=Math.max(maxStreetFurnitureBuildStepMs,durationMs)}
         else if(step.job.kind==='ground-cover'){totalGroundCoverBuildSteps++;groundCoverBuildMs+=durationMs;maxGroundCoverBuildStepMs=Math.max(maxGroundCoverBuildStepMs,durationMs)}
@@ -851,11 +851,11 @@ for(const bed of park.beds){
       group.userData.streetFurnitureBuilt=true;group.userData.streetFurnitureBuildTarget=null;
     }
     const roadGeometryBatchesByChunk=new Array(WORLD_GRID.columns*WORLD_GRID.rows);
+    function regionalRoadBatchForChunk(column,row){const batches=roadGeometryBatchesByChunk[row*WORLD_GRID.columns+column];return hasRegionalRoadMeshStageData(batches)?batches:null}
     function disposeStagedRegionalRoadMeshes(staging){for(const mesh of [...staging.children])staging.remove(mesh);for(const geometry of staging.userData.roadTileGeometries||[])geometry.dispose();staging.userData.roadTileGeometries=[]}
     function queueRegionalRoadMeshBuild(group,column,row){
-      const chunkKey=column+':'+row,batches=roadGeometryBatchesByChunk[row*WORLD_GRID.columns+column];group.userData.roadTileGeometries=[];
-      const hasRoadData=batches&&['road','sidewalk','westbrookWalk','marking','yellowMarking'].some(kind=>batches[kind+'Positions']?.length&&batches[kind+'Indices']?.length);
-      if(!hasRoadData){group.userData.roadTilesBuilt=true;group.userData.roadTileBuildTarget=null;return}
+      const chunkKey=column+':'+row,batches=regionalRoadBatchForChunk(column,row);group.userData.roadTileGeometries=[];
+      if(!batches){group.userData.roadTilesBuilt=true;group.userData.roadTileBuildTarget=null;return}
       const staging=new THREE.Group();staging.userData.roadTileGeometries=[];
       const iterator=buildRegionalRoadMeshStage({staging,batches,THREE,materials:{road:regionalRoadTileMaterial,sidewalk:regionalSidewalkTileMaterial,westbrookWalk:regionalSidewalkTileMaterial,marking:regionalMarkTileMaterial,yellowMarking:regionalYellowMarkTileMaterial},column,row});
       regionalChunkBuildQueue.enqueue({key:chunkKey+':road-tiles',chunkKey,kind:'road-tiles',group,staging,iterator,commit:commitRegionalRoadMeshStage,dispose:()=>{disposeStagedRegionalRoadMeshes(staging);if(group.userData.roadTileBuildTarget==='queued')group.userData.roadTileBuildTarget=null}});
@@ -885,7 +885,7 @@ for(const bed of park.beds){
       group.userData.courtyardGeometries=[];group.userData.courtyardDetailMeshes=[];group.userData.portYardDetailMeshes=[];group.userData.plantMeshes=[];group.userData.streetFurnitureMeshes=[];group.userData.fullDetailRequested=false;group.userData.initialTreeLodWarmupTarget=initialLod==='full'&&trees.length?'simplified':null;
       addRegionalTrees(group,column,row);
       const deferredDetailCount=courtyardPlans.length+portYardDetails.length+shrubs.length+flowers.length+streetFurniture.length+trees.length;
-      if(!shouldRetainWorldChunk(indices.length,group.children.length||deferredDetailCount))return null;queueRegionalRoadMeshBuild(group,column,row);applyChunkLodVisibility(group,initialVisibleLod);scene.add(group);return group;
+      const retainedContentCount=group.children.length||deferredDetailCount||(regionalRoadBatchForChunk(column,row)?1:0);if(!shouldRetainWorldChunk(indices.length,retainedContentCount))return null;queueRegionalRoadMeshBuild(group,column,row);applyChunkLodVisibility(group,initialVisibleLod);scene.add(group);return group;
     }
     function disposeWorldTerrainChunk(key,group){chunkLodTransitionQueue.cancel(key);regionalChunkBuildQueue.cancel(key);regionalChunkBuildQueue.cancel(key+':tree-lod');regionalChunkBuildQueue.cancel(key+':road-tiles');regionalChunkBuildQueue.cancel(key+':port-yard');regionalChunkBuildQueue.cancel(key+':courtyard');regionalChunkBuildQueue.cancel(key+':shrubs');regionalChunkBuildQueue.cancel(key+':flowers');regionalChunkBuildQueue.cancel(key+':street-furniture');scene.remove(group);disposeRegionalBuildingTier(group);group.userData.terrainGeometry?.dispose();group.userData.artDecoFacadeGeometry?.dispose();group.userData.storefrontSignGeometry?.dispose();group.userData.entryPathGeometry?.dispose();group.userData.entryPathDetailGeometry?.dispose();for(const geometry of group.userData.roadTileGeometries||[])geometry.dispose();for(const geometry of group.userData.courtyardGeometries||[])geometry.dispose();group.traverse(child=>{if(child.isInstancedMesh)child.dispose?.()});activeTerrainChunks.delete(key)}
     function updateWorldTerrainChunks(localX,localZ){

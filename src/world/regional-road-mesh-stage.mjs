@@ -6,6 +6,10 @@ const ROAD_KINDS = [
   { kind: 'yellowMarking', tileSize: 0, normals: false, receiveShadow: false, renderOrder: 3 },
 ];
 
+export function hasRegionalRoadMeshStageData(batches) {
+  return Boolean(batches && ROAD_KINDS.some(({ kind }) => batches[kind + 'Positions']?.length && batches[kind + 'Indices']?.length));
+}
+
 /** Build a detached, incrementally populated stage for one regional road chunk. */
 export function* buildRegionalRoadMeshStage({
   staging,

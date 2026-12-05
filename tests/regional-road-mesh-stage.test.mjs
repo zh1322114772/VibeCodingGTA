@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildRegionalRoadMeshStage } from '../src/world/regional-road-mesh-stage.mjs';
+import { buildRegionalRoadMeshStage, hasRegionalRoadMeshStageData } from '../src/world/regional-road-mesh-stage.mjs';
 
 class FakeBufferAttribute {
   constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; }
@@ -30,6 +30,12 @@ const batches = {
   markingPositions: [3, 4, 5, 6, 7, 8, 9, 10, 11], markingIndices: [2, 1, 0],
   yellowMarkingPositions: [11, 12, 13, 14, 15, 16, 17, 18, 19], yellowMarkingIndices: [0, 2, 1],
 };
+
+assert.equal(hasRegionalRoadMeshStageData(null), false);
+assert.equal(hasRegionalRoadMeshStageData({ roadPositions: [0, 0, 0], roadIndices: [0] }), true,
+  'road-only content must retain a chunk even when terrain clipping leaves no triangles');
+assert.equal(hasRegionalRoadMeshStageData({ roadPositions: [0, 0, 0], roadIndices: [] }), false);
+assert.equal(hasRegionalRoadMeshStageData({ yellowMarkingPositions: [0, 0, 0], yellowMarkingIndices: [0] }), true);
 
 {
   const staging = new FakeGroup();
