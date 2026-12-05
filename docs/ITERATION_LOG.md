@@ -1,5 +1,12 @@
 # Playtest Iteration Log
 
+## Cycle 213 — 2026-12-05 — Stage terrain activation and preserve full near detail
+
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Changes:** Initial terrain chunk clipping now runs in row batches in a detached stage and can be cancelled/disposed on eviction. Full-detail buildings in the full ring are also completed before that chunk becomes active, so the selected near appearance never warms up through a simplified proxy; later LOD upgrades keep the currently committed tier until replacement is ready. Added a tested render-distance policy that keeps the ground camera just past fog/active coverage and retains a larger, altitude-dependent flight horizon. Ordinary meshes continue to use Three.js frustum culling; parked-vehicle instance pools now recompute bounds from active vehicle geometry and permit culling.
+- **Validation:** Full `npm test`, production build, source syntax checks, and CRLF-aware diff check pass. One settled 45-frame browser sample reported 15.3 ms median, 17 ms p95, and 29.4 ms max; camera far was 2,494 m against a 2,244 m fog far at night. Browser console/page errors and warnings were 0/0. Near full-detail facades were visually confirmed in `artifacts/playtests/cycle213/nearby-full-detail.png`.
+- **Visual quality/performance limits:** No near building detail was removed. Existing far LOD tiers remain distance-selected. One waterfront view still shows a large empty sandy/foreground area (`artifacts/playtests/cycle213/waterfront-view.png`). The single frame sample has no baseline and does not establish a speedup; flight cutoff, T04 eviction/return soak, citywide visual gates, and acceptance routes remain unverified. No acceptance status advances. The existing production bundle warning (>500 kB JavaScript) remains.
+
 ## Cycle 212 — 2026-12-05 — Stage initial building proxies
 
 - **Start SHA:** `9ca573f` (Cycle 211 docs checkpoint); code checkpoint `f93bfc7`.

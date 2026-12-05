@@ -6,6 +6,7 @@ import { getVehicleBodyStyle } from '../src/gameplay/vehicle-body-styles.mjs';
 import { getVehicleMeshProfile } from '../src/gameplay/vehicle-mesh-profiles.mjs';
 import {
   createParkedVehicleRenderPools,
+  resetParkedVehicleRenderBounds,
   updateParkedVehicleRenderInstance,
 } from '../src/gameplay/parked-vehicle-rendering.mjs';
 
@@ -86,4 +87,25 @@ test('parked instance transform preserves class scale, site yaw, and class paint
   const position = new THREE.Vector3();
   hidden.decompose(position, new THREE.Quaternion(), new THREE.Vector3());
   assert.equal(position.y, -1000);
+});
+
+test('parked instance pools frustum-cull to visible instances and exclude hidden fleet slots', () => {
+  const visibleSite = { id: 'visible-sedan', classId: 'sedan', x: 18, z: -24, yaw: .4 };
+  const hiddenSite = { id: 'hidden-sedan', classId: 'sedan', x: 9000, z: 8000, yaw: -.8 };
+  const pool = createPools([visibleSite, hiddenSite]).byClass.get('sedan');
+  pool.visibleCount = 0;
+  resetParkedVehicleRenderBounds(pool.bodyMesh);
+  resetParkedVehicleRenderBounds(pool.cabinMesh);
+
+  updateParkedVehicleRenderInstance(pool, visibleSite, 4.5, true);
+  updateParkedVehicleRenderInstance(pool, hiddenSite, 0, false);
+
+  assert.equal(pool.bodyMesh.frustumCulled, true);
+  assert.equal(pool.cabinMesh.frustumCulled, true);
+  assert.equal(pool.visibleCount, 1);
+  assert.ok(pool.bodyMesh.boundingSphere.center.distanceTo(new THREE.Vector3(visibleSite.x, 4.5, visibleSite.z)) < 5);
+  assert.ok(pool.bodyMesh.boundingSphere.radius < 10, 'the off-world hidden slot does not inflate culling bounds');
+
+  resetParkedVehicleRenderBounds(pool.bodyMesh);
+  assert.equal(pool.bodyMesh.boundingSphere.isEmpty(), true, 'empty pools are safely outside the camera frustum');
 });

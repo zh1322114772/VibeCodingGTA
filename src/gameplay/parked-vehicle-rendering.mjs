@@ -53,7 +53,6 @@ export function createParkedVehicleRenderPools(sites, { bodyMaterial, cabinMater
     cabinMesh.name = `parked-${vehicleClass.id}-cabin`;
     bodyMesh.castShadow = bodyMesh.receiveShadow = false;
     cabinMesh.castShadow = cabinMesh.receiveShadow = false;
-    bodyMesh.frustumCulled = cabinMesh.frustumCulled = false;
     bodyMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     cabinMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     byClass.set(vehicleClass.id, {
@@ -64,9 +63,34 @@ export function createParkedVehicleRenderPools(sites, { bodyMaterial, cabinMater
       cabinMesh,
       dummy: new THREE.Object3D(),
       capacity,
+      visibleCount: 0,
     });
   }
   return { byClass, meshCount: byClass.size * 2 };
+}
+
+/** Reset a dynamic instance pool's bounds before updating its visible members. */
+export function resetParkedVehicleRenderBounds(mesh) {
+  if (!mesh?.isInstancedMesh) throw new TypeError('Parked vehicle bounds need an InstancedMesh');
+  if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  if (!mesh.boundingSphere) mesh.boundingSphere = new THREE.Sphere();
+  mesh.boundingSphere.makeEmpty();
+  mesh.frustumCulled = true;
+  return mesh.boundingSphere;
+}
+
+/** Include one visible transformed instance in a dynamic pool's culling bounds. */
+export function includeParkedVehicleRenderInstanceBounds(mesh, matrix) {
+  if (!mesh?.isInstancedMesh || !matrix?.isMatrix4) {
+    throw new TypeError('Parked vehicle bounds need an InstancedMesh and Matrix4');
+  }
+  if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  if (!mesh.boundingSphere) mesh.boundingSphere = new THREE.Sphere().makeEmpty();
+  const instanceSphere = mesh.geometry.boundingSphere.clone().applyMatrix4(matrix);
+  if (mesh.boundingSphere.isEmpty()) mesh.boundingSphere.copy(instanceSphere);
+  else mesh.boundingSphere.union(instanceSphere);
+  mesh.frustumCulled = true;
+  return mesh.boundingSphere;
 }
 
 /** Update one preallocated parked instance, hiding it below the world if inactive. */
@@ -86,6 +110,9 @@ export function updateParkedVehicleRenderInstance(pool, site, groundY, visible =
   pool.bodyMesh.setMatrixAt(index, dummy.matrix);
   pool.cabinMesh.setMatrixAt(index, dummy.matrix);
   if (visible) {
+    pool.visibleCount = (pool.visibleCount || 0) + 1;
+    includeParkedVehicleRenderInstanceBounds(pool.bodyMesh, dummy.matrix);
+    includeParkedVehicleRenderInstanceBounds(pool.cabinMesh, dummy.matrix);
     const color = new THREE.Color(profile.paint);
     pool.bodyMesh.setColorAt(index, color);
     pool.cabinMesh.setColorAt(index, color);

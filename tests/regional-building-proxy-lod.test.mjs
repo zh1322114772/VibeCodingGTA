@@ -6,8 +6,6 @@ const state = overrides => ({
   visibleLod: 'simplified',
   targetLod: 'simplified',
   buildTargetLod: 'simplified',
-  warmupLod: null,
-  builtLod: 'coarse',
   ...overrides,
 });
 
@@ -23,16 +21,7 @@ assert.equal(isRegionalBuildingProxyTargetCurrent(state({
 })), false, 'old visible tier is stale when desired LOD changes');
 assert.equal(isRegionalBuildingProxyTargetCurrent(state({
   desiredLod: 'full', visibleLod: 'simplified', targetLod: 'simplified', buildTargetLod: 'simplified',
-  warmupLod: 'simplified', builtLod: null,
-})), true, 'active initial simplified warmup remains valid while full is desired');
-assert.equal(isRegionalBuildingProxyTargetCurrent(state({
-  desiredLod: 'full', visibleLod: 'simplified', targetLod: 'simplified', buildTargetLod: 'simplified',
-  warmupLod: null, builtLod: null,
-})), false, 'expired warmup does not keep an old simplified job current');
-assert.equal(isRegionalBuildingProxyTargetCurrent(state({
-  desiredLod: 'full', visibleLod: 'simplified', targetLod: 'simplified', buildTargetLod: 'simplified',
-  warmupLod: 'simplified', builtLod: 'simplified',
-})), false, 'built warmup does not justify another simplified proxy job');
+})), false, 'full-detail chunks cannot publish a reduced-geometry proxy');
 assert.equal(isRegionalBuildingProxyTargetCurrent(state({
   desiredLod: 'simplified', visibleLod: 'simplified', targetLod: 'simplified', buildTargetLod: 'coarse',
 })), false, 'build target must match the staged tier');
