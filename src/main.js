@@ -71,6 +71,7 @@ import { ChunkLodTransitionQueue } from './world/chunk-lod-transition-queue.mjs'
 import { IncrementalBuildQueue } from './world/incremental-build-queue.mjs';
 import { populateInstanceBatches } from './world/instanced-mesh-batches.mjs';
 import { buildPortYardInstanceStage } from './world/port-yard-instance-build.mjs';
+import { shouldDeferTreeLodPromotion } from './world/tree-lod-warmup.mjs';
 import { shouldScanChunkLod } from './world/chunk-lod-scan-cadence.mjs';
 import { planRegionalBuildingLodInstances } from './world/regional-building-lod.mjs';
 import { residentialYardPlanting } from './world/neighborhood-landscape.mjs';
@@ -344,11 +345,6 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         if(group.userData.treeBuildTargetLod===lod)return;
         const staging=new THREE.Group();for(const name of ['treeMeshes','treeLowMeshes','treeFarMeshes','treeWellMeshes'])staging.userData[name]=[];
         const iterator=buildRegionalTreeLod(group,lod,staging);
-        if(group.userData.treeBuiltLod===null&&!activeTerrainChunks.has(chunkKey)){
-          while(!iterator.next().done){}
-          adoptRegionalTreeLodStage(group,staging,lod);
-          return;
-        }
         regionalChunkBuildQueue.enqueue({key:jobKey,chunkKey,kind:'tree-lod',group,targetLod:lod,staging,iterator,commit:commitRegionalTreeLodStage,dispose:()=>{disposeStagedTreeLod(staging);if(group.userData.treeBuildTargetLod===lod)group.userData.treeBuildTargetLod=null}});
         group.userData.treeBuildTargetLod=lod;
       };
@@ -392,10 +388,11 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       for(const name of ['treeMeshes','treeLowMeshes','treeFarMeshes','treeWellMeshes']){for(const mesh of group.userData[name]||[]){group.remove(mesh);mesh.dispose?.()}group.userData[name]=staging.userData[name]||[];staging.userData[name]=[]}
       for(const mesh of [...staging.children]){staging.remove(mesh);group.add(mesh)}
       group.userData.treeBuiltLod=lod;group.userData.treeBuildTargetLod=null;setTreeLodVisibility(group,lod);
+      if(group.userData.initialTreeLodWarmupTarget===lod)group.userData.initialTreeLodWarmupTarget=null;
     }
     function commitRegionalTreeLodStage(job){
       const {group,staging,targetLod}=job;
-      if(activeTerrainChunks.get(job.chunkKey)!==group||group.userData.lodLevel!==targetLod||group.userData.treeBuildTargetLod!==targetLod){disposeStagedTreeLod(staging);return}
+      if(activeTerrainChunks.get(job.chunkKey)!==group||group.userData.visibilityLodLevel!==targetLod||group.userData.treeBuildTargetLod!==targetLod){disposeStagedTreeLod(staging);return}
       adoptRegionalTreeLodStage(group,staging,targetLod);
     }
     function* buildRegionalShrubMeshes(staging,shrubs){
@@ -582,8 +579,10 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         const distance=Math.hypot(world.x-center.x,world.z-center.z);
         const currentLod=group.userData.visibilityLodLevel??group.userData.lodLevel;
         const lod=classifyChunkLodWithHysteresis(distance,group.userData.lodLevel);
+        const warmupLod=group.userData.initialTreeLodWarmupTarget;
+        if(warmupLod&&lod!=='full')group.userData.initialTreeLodWarmupTarget=null;
         group.userData.lodLevel=lod;
-        if(currentLod!==lod)jobs.push({key,group,currentLod,targetLod:lod,distanceSquared:distance*distance});
+        if(currentLod!==lod&&!shouldDeferTreeLodPromotion({desiredLod:lod,warmupLod,builtLod:group.userData.treeBuiltLod,buildTargetLod:group.userData.treeBuildTargetLod}))jobs.push({key,group,currentLod,targetLod:lod,distanceSquared:distance*distance});
       }
         chunkLodTransitionQueue.sync(jobs);
       }
@@ -690,7 +689,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
     function processRegionalChunkBuilds(){
       const startedAt=performance.now(),result=regionalChunkBuildQueue.processFrame(animationFrameId,MAX_INCREMENTAL_CHUNK_BUILD_STEPS_PER_FRAME,job=>{
         if(activeTerrainChunks.get(job.chunkKey||job.key)!==job.group)return false;
-        if(job.kind==='tree-lod')return job.group.userData.lodLevel===job.targetLod&&job.group.userData.treeBuildTargetLod===job.targetLod;
+        if(job.kind==='tree-lod')return job.group.userData.visibilityLodLevel===job.targetLod&&job.group.userData.treeBuildTargetLod===job.targetLod;
         if(job.kind==='courtyard')return job.group.userData.lodLevel==='full'&&job.group.userData.fullDetailRequested&&job.group.userData.courtyardBuildTarget==='full';
         if(job.kind==='port-yard')return job.group.userData.lodLevel==='full'&&job.group.userData.fullDetailRequested&&job.group.userData.portYardBuildTarget==='full';
         if(job.kind==='ground-cover')return job.group.userData.lodLevel==='full'&&job.group.userData.fullDetailRequested&&(job.detailKind==='shrub'?shrubPopulationReady:flowerPopulationReady)&&job.group.userData[job.detailKind+'BuildTarget']==='full';
@@ -868,7 +867,7 @@ for(const bed of park.beds){
       group.userData.gardenBedCount=(group.userData.buildingGardenBedCount||0)+group.userData.courtyardGardenBedCount;
       group.userData.portYardDetailCount=portYardDetails.length;group.userData.portYardStackCount=portYardDetails.filter(item=>item.kind==='containerStack').length;
       group.userData.shrubCount=shrubs.length;group.userData.flowerCount=flowers.length;group.userData.streetFurnitureCount=streetFurniture.length;
-      group.userData.courtyardGeometries=[];group.userData.courtyardDetailMeshes=[];group.userData.portYardDetailMeshes=[];group.userData.plantMeshes=[];group.userData.streetFurnitureMeshes=[];group.userData.fullDetailRequested=false;
+      group.userData.courtyardGeometries=[];group.userData.courtyardDetailMeshes=[];group.userData.portYardDetailMeshes=[];group.userData.plantMeshes=[];group.userData.streetFurnitureMeshes=[];group.userData.fullDetailRequested=false;group.userData.initialTreeLodWarmupTarget=initialLod==='full'&&trees.length?'simplified':null;
       addRegionalTrees(group,column,row);
       const deferredDetailCount=courtyardPlans.length+portYardDetails.length+shrubs.length+flowers.length+streetFurniture.length+trees.length;
       if(!shouldRetainWorldChunk(indices.length,group.children.length||deferredDetailCount))return null;applyChunkLodVisibility(group,initialVisibleLod);scene.add(group);return group;
