@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 224 — 2026-12-05 — Attach stepped balconies to their floor walls
+
+- **Base SHA:** `9f25f80` (`master`, equal to `origin/master` before this cycle).
+- **Requirements:** A13, E01. No acceptance statuses advance; A13 remains Partial and the six-view gate remains open.
+- **Finding/change:** The committed Cycle 223 High-quality view 5 shows detached-looking balcony pieces. The nearest parcel is `parcel-v2-local-neon-mile-cinema-street-10--1`, an Art Deco building 18.0 m from the camera with a 16.27 m parcel depth. Its balconies used the ground floor's 8.13 m front offset even though the stepped upper wall front was at 6.51 m, leaving them 1.63 m away from the facade. `createCommercialBalconies` now returns the floor-specific front face offset and the renderer uses it for decks, rails and door hardware. No mesh detail or LOD threshold was reduced.
+- **Automated checks:** Focused `node tests/commercial-balconies.test.mjs` passes 4/4; full `npm test` passes; `npm run build` passes (114 modules, 1,198.76 kB JavaScript / 348.05 kB gzip; existing Vite chunk-size advisory).
+- **Visual verification:** The before image is `artifacts/playtests/cycle223/neon-mile-view-5.png`; the matching after capture is not yet available. Playwright initialization returned `ENOSPC` before navigation; the system temp volume reports 0 MiB free, and local Playwright/Chrome is not installed. No visual pass is claimed. Broad empty turf, blank massing and repetitive buildings remain open.
+- **Evidence:** `artifacts/playtests/cycle224/manifest.json` records the parcel math, test/build results and browser limitation.
+- **Git:** Pending reviewed source, test, docs and evidence checkpoint.
+
 ## Cycle 223 — 2026-12-05 — Prioritize visible terrain and full-building work
 
 - **Base SHA:** `35c3bc1` (`master`, previously equal to `origin/master`).

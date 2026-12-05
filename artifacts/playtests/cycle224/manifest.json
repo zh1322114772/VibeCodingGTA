@@ -1,0 +1,33 @@
+{
+  "cycle": 224,
+  "baseSha": "9f25f8044b80bbf91f4d0ba7efacb4c883a8eb5d",
+  "scenario": {
+    "beforeImage": "artifacts/playtests/cycle223/neon-mile-view-5.png",
+    "region": "Neon Mile Cinema Street",
+    "cameraPosition": [963, -595],
+    "yaw": 2.82,
+    "resolution": "1920x1080",
+    "quality": "High",
+    "seed": 1313034049
+  },
+  "diagnosis": {
+    "parcelId": "parcel-v2-local-neon-mile-cinema-street-10--1",
+    "kit": "art-deco",
+    "parcelRenderCenter": [978.5982, -585.9871],
+    "cameraDistanceMeters": 18.0149,
+    "parcelDepthMeters": 16.2695,
+    "balconyFloorHeightsMeters": [10.9, 7.75],
+    "oldFrontOffsetMeters": 8.1348,
+    "profiledFrontOffsetMeters": 6.5078,
+    "inwardCorrectionMeters": 1.627
+  },
+  "change": "Balcony deck, rail, and door details now use the stepped wall depth at their floor height.",
+  "preserved": ["building meshes", "materials", "shadows", "LOD thresholds"],
+  "validation": {
+    "focusedTest": "node tests/commercial-balconies.test.mjs: 4 passed",
+    "fullTestSuite": "npm test: passed",
+    "productionBuild": "npm run build: passed",
+    "browserAfterCapture": "not run; Playwright initialization returned ENOSPC before navigation; C temp volume had 0 MiB free and no local Playwright/Chrome package was available",
+    "acceptance": "A13 remains Partial; the before image shows broad empty lots and repetitive massing; no post-fix visual pass is claimed."
+  }
+}

@@ -36,6 +36,7 @@ export function createCommercialBalconies(parcel) {
     return Object.freeze({
       localX: frontageSlots[slot] * width * wall.width,
       localY,
+      frontFaceOffset: depth * wall.depth / 2,
       width: 2.35 + ((hash >>> (index + 8)) % 3) * .28,
       depth: .95 + ((hash >>> (index + 10)) % 2) * .18,
       railHeight: .78,

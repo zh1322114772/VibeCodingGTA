@@ -19,6 +19,8 @@ test('Neon Mile commercial facades receive deterministic upper-floor balconies',
       const wall = urbanBuildingDimensionsAt(parcel.kit, balcony.localY / parcel.height, urbanBuildingVariantForParcel(parcel));
       assert.ok(Math.abs(balcony.localX) + balcony.width / 2 < parcel.width * wall.width / 2,
         `${parcel.id} balcony must fit its stepped frontage`);
+      assert.equal(balcony.frontFaceOffset, parcel.depth * wall.depth / 2,
+        `${parcel.id} balcony must touch the wall depth at its floor`);
       assert.ok(balcony.localY > 3 && balcony.localY + balcony.railHeight < parcel.height,
         `${parcel.id} balcony and rail must fit above the entrance floor`);
       assert.ok(balcony.depth >= .9 && balcony.depth < 1.2);
@@ -48,6 +50,7 @@ test('commercial balconies stay within all four deterministic wall profiles', ()
     for (const balcony of balconies) {
       const wall = urbanBuildingDimensionsAt(parcel.kit, balcony.localY / parcel.height, variant);
       assert.ok(Math.abs(balcony.localX) + balcony.width / 2 <= parcel.width * wall.width / 2 + 1e-6);
+      assert.equal(balcony.frontFaceOffset, parcel.depth * wall.depth / 2);
     }
   }
   assert.deepEqual(covered, new Set([0, 1, 2, 3]));
