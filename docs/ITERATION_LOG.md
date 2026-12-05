@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 207 — 2026-12-05 — Stage shrub and flower chunk detail
+
+- **Start SHA:** `8b581ed` (Cycle206 docs checkpoint); code checkpoint `3729ba6`.
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** Two GPT-6 Luna read-only reviews checked plant parity/lifecycle and remaining synchronous work. The plant review confirmed source ordering, transforms, colors, separate category ownership, readiness guards, and cancellation/rebuild behavior. The hotspot audit ranked full-detail courtyard assembly next: geometry creation, instance fills, merges and final bounds/normals still occur synchronously during an LOD transition.
+- **Changes:** Shrub grouping now yields every 32 records and shrub/flower instance buffers fill through the shared 16-instance helper. Each chunk/category receives a separate detached staging job; completed meshes atomically replace only that category, while the other category remains intact. Downgrade and eviction cancel both jobs, clear targets and release staged instance buffers without disposing shared assets. Per-frame and maximum ground-cover step timing is added to streaming diagnostics.
+- **Validation:** `node --check src/main.js`, full `npm test` and `npm run build` pass. The build transforms 105 modules and emits 1,169.87 kB JavaScript (339.64 kB gzip), with the existing Vite large-chunk advisory. No Playwright, rendered-mesh comparison, runtime frame measurement, or repeated T04 eviction/return leak check ran.
+- **Performance and limits:** Queue processing retains the eight-examined-item limit and 4 ms start-next-item target, not a hard frame ceiling. Mesh allocation, final instance bounds computation and atomic attachment remain indivisible steps. Full-detail courtyards/port-yard, initial terrain/road/proxy work and some geometry finalization remain synchronous. No measured speedup is claimed; acceptance statuses remain open.
+
 ## Cycle 206 — 2026-12-05 — Stage tree and street-furniture LOD work
 
 - **Start SHA:** `f6318ac` (Cycle205 docs checkpoint); code checkpoint `939d91a`.
