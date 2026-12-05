@@ -8,9 +8,13 @@ test('limits repeated scans to one per 100 ms', () => {
   assert.equal(shouldScanChunkLod({ now: 100, lastScanAt: 0 }), true);
 });
 
-test('scans immediately on chunk or active membership changes', () => {
+test('scans immediately when the player changes chunks', () => {
   assert.equal(shouldScanChunkLod({ now: 10, lastScanAt: 0, chunkChanged: true }), true);
-  assert.equal(shouldScanChunkLod({ now: 10, lastScanAt: 0, membershipChanged: true }), true);
+});
+
+test('active chunk membership changes do not bypass the scan cadence', () => {
+  assert.equal(shouldScanChunkLod({ now: 10, lastScanAt: 0, membershipChanged: true }), false);
+  assert.equal(shouldScanChunkLod({ now: 100, lastScanAt: 0, membershipChanged: true }), true);
 });
 
 test('supports explicit immediate refreshes', () => {

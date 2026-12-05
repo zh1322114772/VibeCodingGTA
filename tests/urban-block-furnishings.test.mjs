@@ -1,9 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
+
+const plannerSource = await readFile(new URL('../src/world/urban-block-furnishings.mjs', import.meta.url), 'utf8');
+const exhaustivePlannerSource = plannerSource.replace(
+  `const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
+      && polygonsOverlap(parcel.polygon, face.polygon));`,
+  'const faceParcels = parcelFootprints.filter(parcel => polygonsOverlap(parcel.polygon, face.polygon));',
+);
+assert.notEqual(exhaustivePlannerSource, plannerSource, 'the exhaustive reference must bypass only the AABB prefilter');
+const exhaustivePlannerUrl = `data:text/javascript;base64,${Buffer.from(exhaustivePlannerSource).toString('base64')}`;
+const { planUrbanBlockFurnishings: planUrbanBlockFurnishingsExhaustive } = await import(exhaustivePlannerUrl);
 
 function pointInPolygon(point, polygon) {
   let inside = false;
@@ -147,6 +158,26 @@ test('features avoid existing oriented parcel footprints and access walks', () =
         >= 1.15 - 1e-8, 'the 1.6 m access walk and its buffer remain clear');
     }
   }
+});
+
+test('AABB filtering matches exhaustive polygon checks for rotated, touching, and sparse parcels', () => {
+  const faces = [
+    { ...concaveFace, id: 'rotated-parcel-face', polygon: [[0, 0], [40, 0], [40, 40], [0, 40]], centroid: [20, 20], area: 1600 },
+    { ...concaveFace, id: 'touching-parcel-face', polygon: [[100, 0], [140, 0], [140, 40], [100, 40]], centroid: [120, 20], area: 1600 },
+    { ...concaveFace, id: 'sparse-parcel-face', polygon: [[200, 0], [240, 0], [240, 40], [200, 40]], centroid: [220, 20], area: 1600 },
+  ];
+  const parcels = [
+    { center: [38, 22], width: 10, depth: 4, rotation: .6 },
+    { center: [144, 20], width: 8, depth: 8, rotation: 0 },
+    { center: [1000, 1000], width: 12, depth: 9, rotation: .35 },
+    { center: [-1500, 800], width: 5, depth: 18, rotation: 1.1 },
+  ];
+  const options = { parcels };
+  const actual = planUrbanBlockFurnishings(faces, options);
+  const exhaustive = planUrbanBlockFurnishingsExhaustive(faces, options);
+  assert.deepEqual(actual, exhaustive);
+  assert.deepEqual(actual.map(feature => feature.id), exhaustive.map(feature => feature.id));
+  assert.ok(actual.length > 0, 'the sparse face should still receive furnishings');
 });
 
 test('planner validates its bounded inputs', () => {

@@ -73,6 +73,27 @@ export function chooseStreamingRadii({
   };
 }
 
+/**
+ * Limit chunk activation while the title screen is visible. Retention stays
+ * governed by the regular streaming policy so starting the game can expand
+ * the active footprint without changing world or LOD distance bands.
+ *
+ * @param {{activeRadius: number, retentionRadius: number}} radii
+ * @param {{started?: boolean, activeRadiusCap?: number}} options
+ * @returns {{activeRadius: number, retentionRadius: number}}
+ */
+export function limitTitleScreenChunkActivation(
+  radii,
+  { started = false, activeRadiusCap = 800 } = {},
+) {
+  if (started) return { ...radii };
+  const activeRadius = Math.min(radii.activeRadius, finiteNonNegative(activeRadiusCap));
+  return {
+    activeRadius,
+    retentionRadius: Math.max(activeRadius, radii.retentionRadius),
+  };
+}
+
 function qualityScaleFor(quality) {
   if (typeof quality === 'number' && Number.isFinite(quality)) {
     return quality <= 0 ? 0.75 : quality < 0.5 ? 0.85 : 1;

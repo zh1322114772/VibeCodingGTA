@@ -226,8 +226,8 @@ export function isWorldRoad(x, z, halfWidth = 8) {
   return false;
 }
 
-export function worldElevation(x, z) {
-  if (!isWorldLand(x, z)) return 0;
+/** Return elevation for a coordinate already known to be land. */
+export function worldElevationOnLand(x, z) {
   const local = worldToLegacy(x, z);
   if (isLegacyBay(local.x, local.z) || local.x >= -810 && local.x <= 810 && local.z >= -270 && local.z <= 1010) return 0;
   const mainPeak = 775 * Math.exp(-(((x - 120) / 1750) ** 2 + ((z + 3500) / 1900) ** 2));
@@ -235,6 +235,11 @@ export function worldElevation(x, z) {
   const rolling = 11 + 12 * Math.sin(x * 0.0017 + z * 0.0008) * Math.cos(z * 0.00135 - x * 0.0005);
   const coastalFade = Math.min(1, Math.max(0.2, (x + 4600) / 750), Math.max(0.2, (4450 - x) / 800));
   return Math.max(0, rolling * coastalFade + mainPeak + westRidge);
+}
+
+export function worldElevation(x, z) {
+  if (!isWorldLand(x, z)) return 0;
+  return worldElevationOnLand(x, z);
 }
 
 export function sampledLandAreaKm2(step = 100) {

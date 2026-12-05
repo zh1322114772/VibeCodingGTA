@@ -6,8 +6,7 @@ export function shouldScanChunkLod({
   lastScanAt = -Infinity,
   intervalMs = CHUNK_LOD_SCAN_INTERVAL_MS,
   chunkChanged = false,
-  membershipChanged = false,
   force = false,
 } = {}) {
-  return force || chunkChanged || membershipChanged || now - lastScanAt >= intervalMs;
+  return force || chunkChanged || now - lastScanAt >= intervalMs;
 }

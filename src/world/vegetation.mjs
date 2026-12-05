@@ -1,6 +1,6 @@
 import { BUILDING_PARCELS } from './buildings.mjs';
 import { chunkAddress, WORLD_GRID } from './grid.mjs';
-import { REGIONS, WORLD_MANIFEST, isWorldLand, isWorldRoad, worldElevation, worldToLegacy } from './manifest.mjs';
+import { REGIONS, WORLD_MANIFEST, isWorldLand, isWorldRoad, worldElevationOnLand, worldToLegacy } from './manifest.mjs';
 
 export const TREE_ARCHETYPES = Object.freeze([
   { id: 'tall-palm', shape: 'palm', height: 16, color: '#477b53' },
@@ -134,7 +134,7 @@ export function generateTrees(seed = WORLD_MANIFEST.seed, count = 35_000) {
       height,
       radius: height * crownRatio * (0.88 + random() * 0.24),
       rotation: random() * Math.PI * 2,
-      elevation: worldElevation(x, z),
+      elevation: worldElevationOnLand(x, z),
       chunk: `${address.column}:${address.row}`,
     }));
     const spacingCell = `${spacingCellX},${spacingCellZ}`;
@@ -198,7 +198,7 @@ function generateGroundCover(seed, count, type, roadClearance, minSpacing) {
       regionId: region.id,
       variant,
       center: Object.freeze([x, z]),
-      elevation: worldElevation(x, z),
+      elevation: worldElevationOnLand(x, z),
       chunk: `${address.column}:${address.row}`,
     }));
   }

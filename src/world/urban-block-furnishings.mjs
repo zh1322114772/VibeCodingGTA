@@ -117,7 +117,24 @@ function parcelFootprint(parcel) {
   const rotation = Number.isFinite(parcel.rotation) ? parcel.rotation : 0;
   if (!center.every(Number.isFinite) || !Number.isFinite(width) || width <= 0
       || !Number.isFinite(depth) || depth <= 0) return null;
-  return rectangleAt(center[0], center[1], width, depth, rotation);
+  const polygon = rectangleAt(center[0], center[1], width, depth, rotation);
+  return { polygon, bounds: polygonBounds(polygon) };
+}
+
+function polygonBounds(polygon) {
+  let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+  for (const [x, z] of polygon) {
+    minX = Math.min(minX, x);
+    minZ = Math.min(minZ, z);
+    maxX = Math.max(maxX, x);
+    maxZ = Math.max(maxZ, z);
+  }
+  return { minX, minZ, maxX, maxZ };
+}
+
+function boundsOverlap(first, second) {
+  return first.minX <= second.maxX && first.maxX >= second.minX
+    && first.minZ <= second.maxZ && first.maxZ >= second.minZ;
 }
 
 function publicAccessPaths(face) {
@@ -183,7 +200,7 @@ function candidateIsClear(face, feature, roads, parcels, paths, placed) {
   for (const road of roads) for (let edge = 0; edge < footprint.length; edge += 1) {
     if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], road.a, road.b) < road.minimumDistance) return false;
   }
-  for (const parcel of parcels) if (polygonsOverlap(footprint, parcel)) return false;
+  for (const parcel of parcels) if (polygonsOverlap(footprint, parcel.polygon)) return false;
   for (const path of paths) for (let edge = 0; edge < footprint.length; edge += 1) {
     if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], path.a, path.b)
         < ACCESS_HALF_WIDTH + ACCESS_CLEARANCE) return false;
@@ -233,7 +250,9 @@ export function planUrbanBlockFurnishings(faces, {
     const hardscapeDetail = HARDSCAPE_DETAIL_FACES.has(face.id) && face.program === 'vacant-land';
     if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || face.parcelCount > 0
         || (!hardscapeDetail && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
-    const faceParcels = parcelFootprints.filter(parcel => polygonsOverlap(parcel, face.polygon));
+    const faceBounds = polygonBounds(face.polygon);
+    const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
+      && polygonsOverlap(parcel.polygon, face.polygon));
     const roads = roadSegments(face), paths = publicAccessPaths(face), candidates = featureCandidates(face);
     const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 4 : 3;
     const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 550 : 900;

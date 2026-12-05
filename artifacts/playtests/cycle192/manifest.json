@@ -1,0 +1,90 @@
+{
+  "cycle": 192,
+  "date": "2026-12-05",
+  "url": "http://127.0.0.1:4177/",
+  "seed": 1313034049,
+  "quality": "high",
+  "viewportCssPixels": {
+    "width": 1678,
+    "height": 692
+  },
+  "player": {
+    "x": -72.65554966436318,
+    "y": 0,
+    "z": -2.464678103954937,
+    "mode": "onFoot"
+  },
+  "screenshot": "downtown-lazy-lod.png",
+  "streaming": {
+    "activeChunkCount": 258,
+    "knownEmptyChunkCount": 13,
+    "pendingChunkCount": 0,
+    "chunkLodCounts": {
+      "full": 3,
+      "simplified": 26,
+      "coarse": 171,
+      "skyline": 58
+    },
+    "buildingLodCounts": {
+      "full": 3,
+      "simplified": 26,
+      "coarse": 229,
+      "unknown": 0
+    },
+    "buildingTierMeshCount": 358,
+    "activeRadiusMeters": 2000,
+    "retentionRadiusMeters": 2250,
+    "maxChunkBuildMs": 69.6,
+    "totalChunkBuilds": 452
+  },
+  "renderer": {
+    "calls": 1364,
+    "triangles": 2459483,
+    "geometries": 456,
+    "textures": 35
+  },
+  "frameTimingSampleMs": {
+    "update": 6.9,
+    "render": 10.9,
+    "cpuWork": 17.8
+  },
+  "playwright": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "tabsAtCapture": 1,
+    "tabsAtHandoff": 0,
+    "initialRingBuild": {
+      "startingPosition": {
+        "x": 871.115,
+        "z": -755.529
+      },
+      "builtChunks": 241,
+      "batchCalls": 4,
+      "elapsedMs": 208.4
+    },
+    "debugTeleportOutAndBack": [
+      {
+        "region": "Neon Mile",
+        "activeChunks": 248,
+        "pendingChunks": 0,
+        "preparedChunks": 57
+      },
+      {
+        "region": "Downtown",
+        "activeChunks": 258,
+        "pendingChunks": 0,
+        "preparedChunks": 67
+      }
+    ]
+  },
+  "visualReview": [
+    "Downtown still shows broad dark pavement and simple low-rise skyline shapes.",
+    "This optimization does not address the reported city-composition and realism defects."
+  ],
+  "limits": [
+    "Renderer targets remain unmet: 600 calls and 2000000 triangles.",
+    "Frame timings are one idle Playwright sample, not a warmed five-minute drive or a 15-minute soak.",
+    "Chunk build maximum is one observed maximum; first-time transitions into full building detail remain synchronous."
+  ],
+  "checkpoint": "2c6bf454c54667eb22c83eaf402a2fed6ed61bbc"
+}

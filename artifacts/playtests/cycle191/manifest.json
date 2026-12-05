@@ -1,0 +1,55 @@
+{
+  "cycle": 191,
+  "date": "2026-12-05",
+  "url": "http://127.0.0.1:4177/",
+  "seed": 1313034049,
+  "quality": "high",
+  "player": {
+    "x": -72.65554966436318,
+    "z": -2.464678103954937,
+    "mode": "onFoot"
+  },
+  "screenshot": "downtown-streaming.png",
+  "streaming": {
+    "activeChunkCount": 258,
+    "knownEmptyChunkCount": 25,
+    "pendingChunkCount": 0,
+    "lodCounts": {
+      "full": 3,
+      "simplified": 26,
+      "coarse": 171,
+      "skyline": 58
+    },
+    "maxChunkBuildMs": 83.3
+  },
+  "renderer": {
+    "calls": 1279,
+    "triangles": 2433597,
+    "geometries": 548,
+    "textures": 38
+  },
+  "frameTimingSampleMs": {
+    "update": 7.4,
+    "render": 11.4,
+    "cpuWork": 18.8
+  },
+  "playwright": {
+    "rafCallbacksIn2200ms": 2,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "openTabs": 1,
+    "tabsAtHandoff": 0,
+    "streamBatchBuiltChunks": 220,
+    "streamBatchElapsedMs": 1072.5,
+    "streamBatchPlayer": {
+      "x": 871.115,
+      "z": -755.529
+    },
+    "teleportOutAndBack": true
+  },
+  "limits": [
+    "Single idle view, not a warmed five-minute city drive or percentile frame-time sample.",
+    "Renderer targets remain unmet: 600 calls and 2,000,000 triangles."
+  ],
+  "checkpoint": "37ecdafd280ac0a1118c167266b544d243c61b82"
+}

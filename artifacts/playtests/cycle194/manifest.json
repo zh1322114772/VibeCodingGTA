@@ -1,0 +1,94 @@
+{
+  "cycle": 194,
+  "date": "2026-12-05",
+  "url": "http://127.0.0.1:4177/",
+  "sourceRevision": "2c6bf454c54667eb22c83eaf402a2fed6ed61bbc",
+  "seed": 1313034049,
+  "quality": "high",
+  "browser": {
+    "userAgent": "Chrome 157, Mozilla/5.0 Windows NT 10.0 x64",
+    "renderer": "ANGLE (NVIDIA GeForce RTX 3080, Direct3D11)",
+    "viewportCssPixels": { "width": 1538, "height": 686 },
+    "devicePixelRatio": 1.25
+  },
+  "changes": [
+    "Title-screen chunk activation is capped at 800 m; starting restores the travel-mode radius.",
+    "Building LOD tiers and optional courtyard, port-yard, planting, and furniture detail are created on demand for their active chunk tier and released on downgrade.",
+    "LOD scans stay on their 100 ms cadence when chunk membership changes; a newly built chunk receives its initial LOD immediately.",
+    "Rendered terrain-grid samples are returned before the analytic elevation fallback is calculated.",
+    "Urban furnishings use inclusive parcel/face AABB rejection before the existing exact polygon-overlap test.",
+    "Vegetation uses a land-only elevation helper after its existing land predicate, avoiding a duplicate land test.",
+    "The Start click no longer performs an immediate chunk-planning/build pass; the frame loop expands streaming after play begins."
+  ],
+  "loadComparison": {
+    "previousSingleSampleMs": { "domContentLoaded": 30102, "load": 30240 },
+    "currentSingleSampleMs": { "domContentLoaded": 26089.5, "load": 26242.6 },
+    "observedDclDeltaMs": -4012.5,
+    "note": "Uncontrolled one-run comparison; timing variance means this is not a benchmark pass. The 15 s play-ready target remains unmet."
+  },
+  "titleScreen": {
+    "activeRadiusMeters": 800,
+    "retentionRadiusMeters": 2250,
+    "activeChunks": 44,
+    "knownEmptyChunks": 1,
+    "pendingChunks": 0,
+    "renderer": { "calls": 1103, "triangles": 2373689, "geometries": 322, "textures": 35 }
+  },
+  "startAndStreaming": {
+    "measuredClickDispatchMs": 75.6,
+    "activeRadiusAfterStartMeters": 2000,
+    "retentionRadiusAfterStartMeters": 2250,
+    "after900ms": { "activeChunks": 105, "pendingChunks": 133 },
+    "settled": { "activeChunks": 238, "knownEmptyChunks": 3, "pendingChunks": 0 },
+    "maxObservedChunkBuildMs": 66.2
+  },
+  "rendererFinalSnapshot": {
+    "calls": 1355,
+    "triangles": 3074993,
+    "geometries": 407,
+    "textures": 35,
+    "singleFrameWorkSampleMs": { "update": 9.7, "render": 12.8, "total": 22.5 }
+  },
+  "benchmarks": {
+    "urbanFurnishings": {
+      "fixture": "84 faces / 3330 parcels / 68 output features",
+      "exhaustiveMedianMs": 3254.58,
+      "aabbMedianMs": 1161.62,
+      "speedup": "2.80x",
+      "outputsEqual": true
+    },
+    "vegetationImportMs": {
+      "before": 5763.6,
+      "afterSamples": [5484.1, 5561.0],
+      "countsPreserved": { "trees": 35000, "shrubs": 60000, "flowerClusters": 180000 }
+    },
+    "roadGroundFit": {
+      "samples": 350134,
+      "maximumRoadGroundSeparationMeters": 0.0478313
+    }
+  },
+  "parallelWork": [
+    { "agent": "GPT-6 Luna", "task": "Measure and implement parcel/face AABB prefilter; 2.80x planner improvement with identical output." },
+    { "agent": "GPT-6 Luna", "task": "Implement land-only elevation helper and equality/collision-preservation regression." },
+    { "agent": "GPT-6 Luna", "task": "Read-only synchronous startup audit; identified static parcel/vegetation generation and terrain sampling bottlenecks." },
+    { "agent": "GPT-6 Luna", "task": "Reorder terrain-height lookup to use rendered grid before analytic fallback; focused terrain/road checks pass." }
+  ],
+  "visualReview": [
+    "The captured street still has a broad dark pavement area and simple block-like facades; the latest changes target loading and startup cost, not city composition.",
+    "One view only; road/barrier/minimap routes and citywide alignment were not surveyed in this cycle."
+  ],
+  "playwright": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "tabsAtCapture": 1,
+    "tabsAtHandoff": 0,
+    "screenshot": "downtown-after-start.png"
+  },
+  "limits": [
+    "One DCL run is not a controlled benchmark; current DCL is about 26.1 s and still misses the 15 s target.",
+    "One frame sample and one streamed startup are not the five-minute drive, frame-time distribution, repeated return-loop, or 15-minute soak acceptance.",
+    "The 600-call and 2000000-triangle targets remain unmet (1355 calls, 3074993 triangles).",
+    "Larger chunk transitions still have synchronous generation; the observed maximum was 66.2 ms in this one run.",
+    "Reported city geometry, road alignment, collision/barrier, and minimap defects remain open."
+  ]
+}

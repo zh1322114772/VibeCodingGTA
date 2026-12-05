@@ -1,0 +1,53 @@
+{
+  "cycle": 193,
+  "date": "2026-12-05",
+  "url": "http://127.0.0.1:4177/",
+  "sourceRevision": "2c6bf454c54667eb22c83eaf402a2fed6ed61bbc",
+  "seed": 1313034049,
+  "quality": "high",
+  "titleScreen": {
+    "activeRadiusMeters": 800,
+    "retentionRadiusMeters": 2250,
+    "activeChunks": 44,
+    "knownEmptyChunks": 1,
+    "pendingChunks": 0,
+    "totalChunkBuilds": 45
+  },
+  "playReady": {
+    "domContentLoadedMs": 30102,
+    "loadMs": 30240,
+    "startRestoredActiveRadiusMeters": 2000,
+    "activeChunks": 238,
+    "knownEmptyChunks": 3,
+    "pendingChunks": 0,
+    "totalChunkBuilds": 241,
+    "maxChunkBuildMs": 77.9
+  },
+  "renderer": {
+    "calls": 1356,
+    "triangles": 3075673,
+    "geometries": 407,
+    "textures": 35,
+    "frameWorkSampleMs": 20.8
+  },
+  "screenshots": [
+    "downtown-after-start-cap.png",
+    "downtown-lazy-details.png"
+  ],
+  "playwright": {
+    "appConsoleErrors": 0,
+    "appConsoleWarnings": 0,
+    "diagnosticLongTaskProbeWarning": 1,
+    "tabsAtCapture": 1,
+    "tabsAtHandoff": 0
+  },
+  "visualReview": [
+    "Downtown still shows broad dark pavement and simple block-like buildings.",
+    "This title-screen streaming cap did not improve the roughly 30-second DOMContentLoaded sample."
+  ],
+  "limits": [
+    "Single idle render sample, not a warmed five-minute drive, frame-time percentile, or 15-minute soak.",
+    "Draw-call and triangle targets remain unmet.",
+    "The one diagnostic Long Task probe emitted a browser deprecation warning; app console remained clear."
+  ]
+}

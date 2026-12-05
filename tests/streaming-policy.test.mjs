@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseStreamingRadii } from '../src/world/streaming-policy.mjs';
+import { chooseStreamingRadii, limitTitleScreenChunkActivation } from '../src/world/streaming-policy.mjs';
 
 test('ground startup uses a materially smaller footprint than fast or high travel', () => {
   const ground = chooseStreamingRadii({ mode: 'ground', speed: 0, altitude: 0 });
@@ -40,4 +40,20 @@ test('low quality and invalid inputs remain bounded and deterministic', () => {
   const low = chooseStreamingRadii({ quality: 'low' });
   assert.deepEqual(low, { activeRadius: 1500, retentionRadius: 1750 });
   assert.deepEqual(chooseStreamingRadii({ quality: 'low', speed: Infinity, altitude: NaN }), low);
+});
+
+test('title screen caps activation at 800 m and starting restores normal radii', () => {
+  const ground = chooseStreamingRadii({ mode: 'ground', quality: 'high' });
+  const fast = chooseStreamingRadii({ mode: 'flight', speed: 80, altitude: 1200, quality: 'high' });
+
+  assert.deepEqual(limitTitleScreenChunkActivation(ground), {
+    activeRadius: 800,
+    retentionRadius: ground.retentionRadius,
+  });
+  assert.deepEqual(limitTitleScreenChunkActivation(fast), {
+    activeRadius: 800,
+    retentionRadius: fast.retentionRadius,
+  });
+  assert.deepEqual(limitTitleScreenChunkActivation(ground, { started: true }), ground);
+  assert.deepEqual(limitTitleScreenChunkActivation(fast, { started: true }), fast);
 });
