@@ -46,6 +46,13 @@ function randomSource(seed) {
   };
 }
 
+// Vegetation cell coordinates stay within the signed 16-bit range for this
+// 10 km world. Packing both integer coordinates avoids allocating a key string
+// for every neighbor lookup during seeded placement.
+function spatialCellKey(cellX, cellZ) {
+  return (cellX + 0x8000) * 0x1_0000 + (cellZ + 0x8000);
+}
+
 function legacyCore(x, z) {
   const local = worldToLegacy(x, z);
   return local.x >= -810 && local.x <= 810 && local.z >= -1000 && local.z <= 1030;
@@ -70,7 +77,7 @@ function makeParcelIndex() {
   const cellSize = 50;
   for (const parcel of BUILDING_PARCELS) {
     const [x, z] = parcel.center;
-    const key = `${Math.floor(x / cellSize)},${Math.floor(z / cellSize)}`;
+    const key = spatialCellKey(Math.floor(x / cellSize), Math.floor(z / cellSize));
     const cell = cells.get(key) ?? [];
     cell.push(parcel);
     cells.set(key, cell);
@@ -98,7 +105,7 @@ export function generateTrees(seed = WORLD_MANIFEST.seed, count = 35_000) {
     let insideLot = false;
     for (let dz = -1; dz <= 1 && !insideLot; dz += 1) {
       for (let dx = -1; dx <= 1 && !insideLot; dx += 1) {
-        const nearby = parcels.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+        const nearby = parcels.get(spatialCellKey(cellX + dx, cellZ + dz)) ?? [];
         insideLot = nearby.some(parcel => Math.abs(x - parcel.center[0]) < Math.max(parcel.width, parcel.depth) / 2 + 7 && Math.abs(z - parcel.center[1]) < Math.max(parcel.width, parcel.depth) / 2 + 7);
       }
     }
@@ -108,7 +115,7 @@ export function generateTrees(seed = WORLD_MANIFEST.seed, count = 35_000) {
     let tooClose = false;
     for (let dz = -1; dz <= 1 && !tooClose; dz += 1) {
       for (let dx = -1; dx <= 1 && !tooClose; dx += 1) {
-        const nearby = treeCells.get(`${spacingCellX + dx},${spacingCellZ + dz}`) ?? [];
+        const nearby = treeCells.get(spatialCellKey(spacingCellX + dx, spacingCellZ + dz)) ?? [];
         tooClose = nearby.some(tree => Math.hypot(x - tree.x, z - tree.z) < 12);
       }
     }
@@ -137,7 +144,7 @@ export function generateTrees(seed = WORLD_MANIFEST.seed, count = 35_000) {
       elevation: worldElevationOnLand(x, z),
       chunk: `${address.column}:${address.row}`,
     }));
-    const spacingCell = `${spacingCellX},${spacingCellZ}`;
+    const spacingCell = spatialCellKey(spacingCellX, spacingCellZ);
     const existingTrees = treeCells.get(spacingCell) ?? [];
     existingTrees.push({ x, z });
     treeCells.set(spacingCell, existingTrees);
@@ -171,7 +178,7 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
       let insideLot = false;
       for (let dz = -1; dz <= 1 && !insideLot; dz += 1) {
         for (let dx = -1; dx <= 1 && !insideLot; dx += 1) {
-          const nearby = parcels.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+          const nearby = parcels.get(spatialCellKey(cellX + dx, cellZ + dz)) ?? [];
           insideLot = nearby.some(parcel => Math.abs(x - parcel.center[0]) < Math.max(parcel.width, parcel.depth) / 2 + 4 && Math.abs(z - parcel.center[1]) < Math.max(parcel.width, parcel.depth) / 2 + 4);
         }
       }
@@ -181,7 +188,7 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
       let overlap = false;
       for (let dz = -1; dz <= 1 && !overlap; dz += 1) {
         for (let dx = -1; dx <= 1 && !overlap; dx += 1) {
-          const nearby = occupied.get(`${spacingCellX + dx},${spacingCellZ + dz}`) ?? [];
+          const nearby = occupied.get(spatialCellKey(spacingCellX + dx, spacingCellZ + dz)) ?? [];
           overlap = nearby.some(point => Math.hypot(x - point.x, z - point.z) < minSpacing * 0.6);
         }
       }
@@ -189,7 +196,7 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
       const region = nearestRegion(x, z);
       const address = chunkAddress(x, z);
       if (!address) continue;
-      const cellKey = `${spacingCellX},${spacingCellZ}`;
+      const cellKey = spatialCellKey(spacingCellX, spacingCellZ);
       const cell = occupied.get(cellKey) ?? [];
       cell.push({ x, z });
       occupied.set(cellKey, cell);

@@ -140,8 +140,13 @@ export function generateSidewalkStreetTreeSites(roads, {
     const phase = (hashUnit(edge.id, 19) - 0.5) * spacing * 0.16;
     let station = spacing * 0.5 + phase;
     let stationIndex = 0;
+    let segmentIndex = 0;
     while (station <= length - spacing * 0.25) {
-      const segment = segments.find(item => station <= item.start + item.length) ?? segments.at(-1);
+      while (segmentIndex < segments.length - 1
+          && station > segments[segmentIndex].start + segments[segmentIndex].length) {
+        segmentIndex += 1;
+      }
+      const segment = segments[segmentIndex];
       if (segment) {
         const t = Math.max(0, Math.min(1, (station - segment.start) / segment.length));
         const x = segment.ax + segment.dx * t, z = segment.az + segment.dz * t;

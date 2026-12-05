@@ -38,6 +38,34 @@ test('per-side tree spacing remains varied and within the target interval', () =
   }
 });
 
+test('tree sites on segmented roads retain the matching segment position', () => {
+  const edge = {
+    id: 'segmented-tree-road', from: 'palm-heights', kind: 'local', sidewalk: true,
+    points: [[0, 0], [20, 0], [20, 0], [20, 40], [60, 40]],
+  };
+  const sites = generateSidewalkStreetTreeSites([edge], options);
+  const segments = [];
+  let length = 0;
+  for (let i = 1; i < edge.points.length; i += 1) {
+    const [ax, az] = edge.points[i - 1], [bx, bz] = edge.points[i];
+    const dx = bx - ax, dz = bz - az, segmentLength = Math.hypot(dx, dz);
+    if (segmentLength < 1e-6) continue;
+    segments.push({ ax, az, dx, dz, length: segmentLength, start: length });
+    length += segmentLength;
+  }
+  const laterSegmentSites = sites.filter(site => site.station > 20);
+  assert.ok(laterSegmentSites.length > 0);
+  for (const site of laterSegmentSites) {
+    const segment = segments.find(item => site.station <= item.start + item.length) ?? segments.at(-1);
+    const t = (site.station - segment.start) / segment.length;
+    const centerX = segment.ax + segment.dx * t, centerZ = segment.az + segment.dz * t;
+    const normalX = -segment.dz / segment.length, normalZ = segment.dx / segment.length;
+    const offset = 3.8 + 3.7;
+    assert.ok(Math.abs(site.x - (centerX + normalX * offset * site.side)) < 1e-9);
+    assert.ok(Math.abs(site.z - (centerZ + normalZ * offset * site.side)) < 1e-9);
+  }
+});
+
 test('junction, land, and obstruction filters leave clear tree sites', () => {
   const sites = generateSidewalkStreetTreeSites(roads, {
     ...options,
