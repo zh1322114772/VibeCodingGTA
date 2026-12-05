@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 201 — 2026-12-05 — Defer the debug-only developed-area scan
+
+- **Start SHA:** `2e1532321041ce6f4ba99120fa32601da266c5df`; code checkpoint `d27f82d`.
+- **Requirements:** T01, T02, E02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Profiling:** A GPT-6 Luna fresh-process import audit found that `sampleDevelopedAreaKm2(25)` cost 343.79 ms over 160,000 world samples, but its value was read only by the debug snapshot. `generateBuildingParcels()` remains a larger 1.90 s phase for 3,330 parcels and is needed by normal setup, so it was not deferred.
+- **Changes:** The developed-area diagnostic is now memoized on first debug-snapshot access; the normal parcel data and computed value remain unchanged. A regression checks the canonical area result and that later reads return the cached object.
+- **Performance:** Three fresh Node imports of `buildings.mjs` after the change measured 2,048.40, 2,054.10 and 2,003.41 ms (2,048.40 ms median), versus the two pre-change samples 2,384 and 2,356 ms (2,370 ms median), about 13.6% lower. The isolated diagnostic scan itself measured 343.79 ms. These are Node module-import timings, not browser startup or frame measurements.
+- **Validation:** `tests/world-grid.test.mjs` passes 54/54; full `npm test` exits 0; `npm run build` passes (103 modules; 1,155.20 kB JS / 335.15 kB gzip; existing Vite >500 kB advisory). Main/buildings syntax checks and CRLF-aware diff check pass.
+- **Playwright and limits:** C: remains at 0 MiB free. The Playwright list call failed during initialization with ENOSPC, then `browser_close` confirmed there were no open tabs. No browser observations were made in this cycle. Main still synchronously generates 3,330 parcels, and full-detail chunk construction still handles one whole chunk per transition; no overall startup/FPS or hard frame-time claim is made.
+- **Git:** Code checkpoint `d27f82d` is local. With this docs checkpoint, `master` is nine commits ahead of last verified remote `c077417`. Publication remains pending recovery of disk space and the required approval service; no push was attempted.
+
 ## Cycle 200 — 2026-12-05 — Index parked-vehicle road checks and close streaming queue gaps
 
 - **Start SHA:** `fd3cbed2444278aae8f85acf589ab9c80bfb30d9`; code checkpoint `5a236ee`.
