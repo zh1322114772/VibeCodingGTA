@@ -1,0 +1,119 @@
+{
+  "cycle": 195,
+  "date": "2026-12-05",
+  "setup": {
+    "localServer": "http://127.0.0.1:4180/",
+    "seed": 1313034049,
+    "quality": "High",
+    "browser": "Chrome 157",
+    "viewportCss": [1538, 686],
+    "devicePixelRatio": 1.25,
+    "playwrightTabsDuringCapture": 1,
+    "playwrightTabsAtHandoff": 0
+  },
+  "changes": [
+    "Route each road, sidewalk, crosswalk, lane-marking, and corner-apron quad into its 250 m world chunk while the source geometry is generated.",
+    "Create road BufferGeometry only when its owning terrain chunk activates and dispose that geometry when the chunk unloads.",
+    "Keep the shared road graph, terrain profiles, collision, and navigation data authoritative.",
+    "Use a spatial hash for parked-vehicle candidate spacing, preserving the exhaustive result order and strict distance comparison."
+  ],
+  "startupAndTitle": {
+    "domContentLoadedMs": 25739,
+    "loadEventMs": 25891,
+    "activeChunks": 44,
+    "activeRadiusMeters": 800,
+    "rendererCalls": 1131,
+    "rendererTriangles": 1741389,
+    "geometries": 366,
+    "textures": 35,
+    "frameWorkMs": 14.0,
+    "maxChunkBuildMs": 80.9
+  },
+  "startedNeonMile": {
+    "activeChunks": 230,
+    "pendingChunks": 0,
+    "activeRadiusMeters": 2000,
+    "rendererCalls": 1469,
+    "rendererTriangles": 1899119,
+    "geometries": 528,
+    "textures": 35,
+    "frameWorkMs": 16.5
+  },
+  "regionalViews": [
+    {
+      "region": "Downtown",
+      "legacyPosition": [0, 0],
+      "activeChunks": 260,
+      "pendingChunks": 0,
+      "rendererCalls": 1477,
+      "rendererTriangles": 1893373,
+      "frameWorkMs": 16.7
+    },
+    {
+      "region": "Port Azure",
+      "legacyPosition": [-1000, -2000],
+      "activeChunks": 238,
+      "pendingChunks": 0,
+      "rendererCalls": 2166,
+      "rendererTriangles": 1426465,
+      "frameWorkMs": 17.3
+    },
+    {
+      "region": "Westbrook",
+      "legacyPosition": [-2600, 300],
+      "activeChunks": 255,
+      "pendingChunks": 0,
+      "rendererCalls": 919,
+      "rendererTriangles": 1147377,
+      "frameWorkMs": 12.1
+    },
+    {
+      "region": "Pinewood",
+      "legacyPosition": [1000, 4100],
+      "activeChunks": 241,
+      "pendingChunks": 0,
+      "rendererCalls": 573,
+      "rendererTriangles": 672924,
+      "frameWorkMs": 10.4
+    }
+  ],
+  "returnCheck": {
+    "teleportPath": [[-2600, 300], [0, 0], [-2600, 300]],
+    "finalActiveChunks": 254,
+    "finalPendingChunks": 0,
+    "geometryAuditIssues": 0,
+    "newWindowErrors": 0,
+    "roadMeshCount": 486,
+    "oversizedRoadMeshesBeyondChunkTolerance": 0,
+    "largestObservedRoadMeshTileExcessMeters": 2.4
+  },
+  "parkedVehicleSpacingBenchmark": {
+    "candidateCount": 13183,
+    "selectedCount": 150,
+    "medianExhaustiveMs": 902.04,
+    "medianSpatialHashMs": 202.42,
+    "speedup": 4.46,
+    "outputsMatchExactly": true
+  },
+  "screenshots": [
+    "downtown-after-road-streaming.png",
+    "downtown-streamed-road.png",
+    "port-azure-streamed-road.png",
+    "westbrook-streamed-road.png",
+    "westbrook-daylight.png",
+    "pinewood-streamed-road.png"
+  ],
+  "limits": [
+    "The single-run 25.739 s DOMContentLoaded still misses the 15 s target; this is not a controlled before/after benchmark.",
+    "The 600-call target is missed in downtown and urban-region views; Pinewood is the only sampled view below it.",
+    "The 2M-triangle budget is met in these samples, but no frame-time percentile, five-minute drive, 20-seam vehicle crossing, or 15-minute soak was run.",
+    "This used debug teleports for regional snapshots, not normal-input travel. The user-reported barrier locations and exact minimap/building offset checks remain unverified.",
+    "Broad pavement and sparse/simple building composition remain visible in some screenshots; no city-art acceptance status advances.",
+    "Road source buffers are still generated for the full network during initialization; only Three.js road meshes and rendering are chunk-lazy."
+  ],
+  "validation": {
+    "npmTest": "passed; npm test exit 0",
+    "productionBuild": "passed; 102 modules, 1145.53 kB JS / 332.01 kB gzip; existing Vite chunk-size advisory",
+    "geometryAudit": "0 invalid geometry attributes in sampled scenes"
+  }
+}

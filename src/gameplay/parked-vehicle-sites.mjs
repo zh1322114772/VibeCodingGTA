@@ -1,5 +1,45 @@
 import { VEHICLE_CLASSES } from './vehicle-classes.mjs';
 
+function spaceCandidatesExhaustively(candidates, spacing) {
+  const spaced = [];
+  for (const candidate of candidates) {
+    if (spaced.some(site => Math.hypot(candidate.x - site.x, candidate.z - site.z) < spacing)) continue;
+    spaced.push(candidate);
+  }
+  return spaced;
+}
+
+function spaceCandidates(candidates, spacing) {
+  if (!Number.isFinite(spacing) || spacing <= 0) return spaceCandidatesExhaustively(candidates, spacing);
+
+  const spaced = [], cells = new Map();
+  for (const candidate of candidates) {
+    // Non-finite local coordinates never satisfy the original strict distance
+    // comparison, so they are retained without entering the spatial index.
+    if (!Number.isFinite(candidate.x) || !Number.isFinite(candidate.z)) {
+      spaced.push(candidate);
+      continue;
+    }
+
+    const cellX = Math.floor(candidate.x / spacing), cellZ = Math.floor(candidate.z / spacing);
+    if (!Number.isSafeInteger(cellX) || !Number.isSafeInteger(cellZ)) return spaceCandidatesExhaustively(candidates, spacing);
+    let tooClose = false;
+    for (let dz = -1; dz <= 1 && !tooClose; dz += 1) {
+      for (let dx = -1; dx <= 1 && !tooClose; dx += 1) {
+        const nearby = cells.get(`${cellX + dx}:${cellZ + dz}`);
+        if (nearby?.some(site => Math.hypot(candidate.x - site.x, candidate.z - site.z) < spacing)) tooClose = true;
+      }
+    }
+    if (tooClose) continue;
+
+    spaced.push(candidate);
+    const key = `${cellX}:${cellZ}`, bucket = cells.get(key) ?? [];
+    bucket.push(candidate);
+    cells.set(key, bucket);
+  }
+  return spaced;
+}
+
 export function generateParkedVehicleSites({ regions, roads, worldToLocal, isLand, isRoad, isBlocked = () => false, count = 150, spacing = 24, roadOffset = 21, sampleStep = 80 }) {
   if (!Array.isArray(regions) || !regions.length || !Array.isArray(roads) || typeof worldToLocal !== 'function'
     || typeof isLand !== 'function' || typeof isRoad !== 'function') return [];
@@ -24,11 +64,7 @@ export function generateParkedVehicleSites({ regions, roads, worldToLocal, isLan
     }
   }
   candidates.sort((a, b) => a.roadId.localeCompare(b.roadId) || a.worldX - b.worldX || a.worldZ - b.worldZ);
-  const spaced = [];
-  for (const candidate of candidates) {
-    if (spaced.some(site => Math.hypot(candidate.x - site.x, candidate.z - site.z) < spacing)) continue;
-    spaced.push(candidate);
-  }
+  const spaced = spaceCandidates(candidates, spacing);
   if (!spaced.length) return [];
   const selected = [spaced[0]], minDistance = new Float64Array(spaced.length).fill(Infinity);
   const used = new Uint8Array(spaced.length); used[0] = 1;

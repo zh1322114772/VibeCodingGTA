@@ -1,5 +1,16 @@
 # Playtest report
 
+## Cycle 195 — Chunked road geometry and faster parked-site spacing
+
+- **Setup:** Local Vite at `http://127.0.0.1:4180/`, seed `1313034049`, High, Chrome 157, 1538×686 CSS, DPR 1.25. One project tab was used and closed after the review; zero tabs remained at handoff.
+- **Load/stream:** DOMContentLoaded/load measured 25.739/25.891 s; the 15 s target remains unmet, and this single run is not a controlled comparison. Before Start, 44 chunks were active at 800 m. After Continue, the 2,000 m radius settled at 230 chunks with 0 pending. The starting view reported 1,469 renderer calls, 1,899,119 triangles, 528 geometries and 35 textures; one frame-work sample was 16.5 ms.
+- **Road streaming:** Road surfaces, sidewalks, Westbrook walks, crosswalks, lane markings and aprons are assigned to 250 m chunk buffers during quad generation. Chunk activation creates the Three.js buffers; unloading disposes them. A read-only audit across four regions found zero invalid geometry attributes and no road mesh more than 30 m beyond its tile. The maximum observed overhang was 2.4 m. A streamed Downtown→Westbrook return settled with no pending chunks or new page errors. This was debug teleport setup, not a normal-input trip.
+- **Regional samples:** At Downtown `(0,0)`: 1,477 calls / 1,893,373 triangles / 16.7 ms work. Port Azure `(-1000,-2000)`: 2,166 / 1,426,465 / 17.3 ms. Westbrook `(-2600,300)`: 919 / 1,147,377 / 12.1 ms. Pinewood `(1000,4100)`: 573 / 672,924 / 10.4 ms. These are single settled snapshots, not frame-time percentiles. The suggested 600-call target remains open in city views; all samples were below 2M triangles.
+- **Parked-site benchmark:** On the production road/region fixture, 13,183 candidates produced the same 150 selected sites. Median runtime changed from 902.04 ms exhaustive to 202.42 ms hashed (4.46× faster). A regression test compares exact output, including unusual spacing semantics.
+- **Visual limits:** Screenshots show broad paved/open surfaces in Port Azure, Westbrook and Pinewood and simple building/terrain detail. Tile bounds are correct, but that does not establish local road-width, minimap, collision, barrier or visual-quality acceptance. No normal-input city drive, 20-seam vehicle crossing, five-minute drive or 15-minute soak was run. Full-network road source arrays are still generated before the first frame, so load time remains the main unresolved performance issue.
+- **Evidence:** `artifacts/playtests/cycle195/manifest.json`; `downtown-after-road-streaming.png`, `downtown-streamed-road.png`, `port-azure-streamed-road.png`, `westbrook-streamed-road.png`, `westbrook-daylight.png`, `pinewood-streamed-road.png`.
+- **Validation:** Full `npm test`, production build, JavaScript syntax and CRLF-aware `git diff --check` pass. Build transforms 102 modules and emits 1,145.61 kB JS / 332.02 kB gzip; the existing Vite large-chunk advisory remains. No acceptance status advances.
+
 ## Cycle 194 — Streaming/startup optimization
 
 - **Setup:** Local Vite at `http://127.0.0.1:4177/`, seed `1313034049`, High, Chrome 157, 1538×686 CSS, DPR 1.25. The browser exposed an ANGLE/NVIDIA RTX 3080 renderer string. One project tab was used and all tabs were closed at handoff.
