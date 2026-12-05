@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 203 — 2026-12-05 — Index global point-to-road checks
+
+- **Start SHA:** `94ee17ed6784b21bc7dc832f9a56c71c15d23632` (Cycle202 docs checkpoint); code checkpoint `0a91f97`.
+- **Requirements:** T01, T02, A01, E02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** GPT-6 Luna audits identified that `isWorldRoad()` scans 230 edge bounds and 3,655 segments per query, including eager tree-placement attempts. A separate tree-field experiment found no measurable gain from removing elevation (430 ms with vs. 442 ms without in one sample pair), so the exported tree record shape was preserved.
+- **Changes:** `manifest.mjs` now builds a 250 m cell index over canonical road-segment centerline AABBs. `isWorldRoad()` gathers nearby candidate segments and runs the unchanged exact projection/distance predicate. Negative, nonfinite, unsafe, excessively wide and malformed cases use the prior exhaustive road-bounds path. A new oracle test compares varied canonical boundaries, widths, exterior points and unusual inputs; the full seeded 35,000-tree dataset is checked against its pre-index SHA-256.
+- **Performance and parity:** On the same 4,000 deterministic queries repeated five times, `isWorldRoad(x,z,12)` median fell from 17.79 ms before indexing to 3.07 ms after (82.7% lower, 5.8× faster); both runs recorded 840 hits across the five repetitions. Five 35,000-tree generations after indexing preserve the complete canonical hash `700b7086cd7faa2bef126da8cd0c85923aca8a653f8b8e7be6bfe34d57f135b3` and have a 239.20 ms median. Fresh Node imports currently measure 658.20 ms for `buildings.mjs` and 910.19 ms for `vegetation.mjs` medians across three processes; these are cumulative module timings, not browser first-frame or FPS measurements.
+- **Validation:** Full `npm test` exits 0, including 7,285-point road parity, the 3,330-record indexed-vs-exhaustive parcel comparison, and exact full-tree hash. `npm run build` passes (103 modules; 1,158.51 kB JS / 336.28 kB gzip; existing Vite >500 kB advisory). `npm run audit:road-grades` covers all 230 roads/eight bridges with zero grade-limit violations; syntax, package JSON and CRLF-aware diff checks pass.
+- **Playwright and limits:** C: remains at 0 MiB free. The Playwright session remains closed with no open tabs; no live visual, startup, frame-percentile or chunk-return measurement was made. World placement still has synchronous work, and full-detail chunk assembly is still one whole chunk per transition. Do not claim an FPS or end-to-end frame-time gain from these module and query measurements.
+- **Git:** Code checkpoint `0a91f97` is local. With this docs checkpoint, `master` is thirteen commits ahead of last verified remote `c077417`. No push was attempted while C: is full and the required approval service remains unavailable. No acceptance statuses advance.
+
 ## Cycle 202 — 2026-12-05 — Index compact-city road clearance
 
 - **Start SHA:** `88a1d811592f3d39a2d784edee463845b368f6bb` (Cycle201 docs checkpoint); code checkpoint `6e9861d`.
