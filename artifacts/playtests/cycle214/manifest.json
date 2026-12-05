@@ -1,0 +1,35 @@
+{
+  "cycle": 214,
+  "date": "2026-12-05",
+  "purpose": "Dynamic frustum bounds smoke check",
+  "server": "http://127.0.0.1:4177",
+  "mode": "onFoot",
+  "quality": "high",
+  "position": {
+    "x": -72.6555,
+    "z": -2.4647
+  },
+  "weather": "rain forced with the development debug hook",
+  "renderDistance": {
+    "cameraFarMeters": 2494,
+    "fogFarMeters": 2244
+  },
+  "result": {
+    "rainVisible": true,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "screenshots": [
+    "rain-frustum-test.png"
+  ],
+  "observations": [
+    "Rain streaks remained visible after enabling frustum culling with the camera-centered 54 m bound.",
+    "The Palm Avenue view still shows broad asphalt and disconnected pale pavement islands; city visual gates remain open."
+  ],
+  "notVerified": [
+    "Ferry and player-boat wakes were not separately exercised in the browser.",
+    "Aircraft frustum and fog cutoff were not live-checked.",
+    "No before-and-after frame timing or T04 eviction/return soak was run."
+  ],
+  "browserTabs": "Closed after the check."
+}

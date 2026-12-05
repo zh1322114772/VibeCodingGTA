@@ -1,5 +1,12 @@
 # Playtest Iteration Log
 
+## Cycle 214 — 2026-12-05 — Cull dynamic wakes and weather safely
+
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Changes:** Removed the final explicit world-renderable frustum-culling opt-outs. Ferry and player boat wakes now recompute their geometry bounds after vertex updates. Rain lines use a conservative 54 m sphere that follows the active camera target, so rain remains visible around the player without keeping the weather mesh in every view. A focused helper test covers anchor updates and invalid bounds.
+- **Validation:** Focused bounds tests (2/2), full `npm test`, `node --check src/main.js`, production build (113 modules; 1,190.50 kB JS / 345.41 kB gzip), source scan for `frustumCulled=false`, and CRLF-aware diff check pass. Playwright on the local 4177 server enabled rainy weather, confirmed the rain mesh remained visible with camera far 2,494 m / fog far 2,244 m, and recorded 0 console errors / 0 warnings. Reviewed screenshot: `artifacts/playtests/cycle214/rain-frustum-test.png`.
+- **Visual/performance limits:** The Palm Avenue screenshot still has broad asphalt and disconnected pale pavement islands; this is an existing open city-quality issue. Ferry and player-boat wakes were not separately exercised in the browser. No before/after frame measurement or T04 soak was run; no acceptance status advances. Playwright was closed after the check.
+
 ## Cycle 213 — 2026-12-05 — Stage terrain activation and preserve full near detail
 
 - **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
