@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 202 — 2026-12-05 — Index compact-city road clearance
+
+- **Start SHA:** `88a1d811592f3d39a2d784edee463845b368f6bb` (Cycle201 docs checkpoint); code checkpoint `6e9861d`.
+- **Requirements:** T01, T02, E02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** Two GPT-6 Luna audits ran on disjoint startup paths. The parcel audit found that compact-city entry paths sample each candidate every meter and call a full road/segment scan. The tree audit found no safe time gain from dropping the unused elevation field (430.38 ms with it vs. 441.74 ms without in one 35k-tree pair), so the exported tree records remain unchanged.
+- **Changes:** `road-surface.mjs` now exposes a 128 m segment index for corridor queries. It uses expanded segment AABBs only to narrow candidates, then applies the exact existing inclusive closest-point predicate. Invalid, zero-length, oversized, malformed, extreme-coordinate, and mismatched-array cases fall back to exhaustive checks. Compact-city `generateBuildingParcels()` builds one index and passes it to entry-path checks; `useRoadIndex:false` provides an exhaustive reference for the canonical test. `road-corridor-index.test.mjs` is now part of `npm test`.
+- **Performance and parity:** Five paired sequential Node runs preserved the exact ordered 3,330-record parcel array. Linear generation medians were 1,927.88 ms; indexed generation medians were 559.23 ms (71.0% lower, 3.45× faster). These are isolated planner timings, not browser startup/FPS results.
+- **Validation:** The corridor index matches exhaustive queries at 11,226 canonical/synthetic points across three margins. Full `npm test` exits 0, including the exhaustive canonical parcel comparison; `npm run build` passes (103 modules; 1,157.12 kB JS / 335.86 kB gzip; existing Vite >500 kB advisory). Main/buildings/road-surface syntax, package JSON, and CRLF-aware diff checks pass.
+- **Playwright and limits:** C: remains at 0 MiB free. No browser observations were made in this cycle; the Playwright session remains closed with no open tabs. Parcel planning is faster but still synchronous, and full-detail chunk construction still processes a whole chunk per transition. No hard frame-time or overall startup/FPS claim is made.
+- **Git:** Code checkpoint `6e9861d` is local. With this docs checkpoint, `master` is eleven commits ahead of last verified remote `c077417`. No push was attempted because C: is still full and the required approval service previously could not initialize. No acceptance statuses advance.
+
 ## Cycle 201 — 2026-12-05 — Defer the debug-only developed-area scan
 
 - **Start SHA:** `2e1532321041ce6f4ba99120fa32601da266c5df`; code checkpoint `d27f82d`.
