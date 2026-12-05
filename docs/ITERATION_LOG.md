@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 206 — 2026-12-05 — Stage tree and street-furniture LOD work
+
+- **Start SHA:** `f6318ac` (Cycle205 docs checkpoint); code checkpoint `939d91a`.
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** GPT-6 Luna audits identified synchronous tree LOD swaps, full-detail street-furniture population, and stale-job cleanup that could bypass the frame budget. An independent parity review confirmed the tree and furniture transforms, category order, colors and shared-resource ownership are retained. Initial chunk activation still needs immediate trees, so only subsequent tree LOD changes are staged.
+- **Changes:** `populateInstanceBatches` fills instanced meshes in deterministic 16-item batches and finalizes dirty buffers/bounds once. Tree LOD transitions and full-detail street furniture now build off-scene and attach atomically; the prior tree tier remains visible during replacement. Building, tree and street-furniture work share one queue capped at eight examined items and a 4 ms start-next-item target per frame. Stale candidates consume both limits, and linked nodes make cancellation O(1). Eviction/downgrade cleanup releases staged instance buffers without disposing shared geometry or materials. Streaming diagnostics report pending jobs, examined/stale counts, wall time, per-category work and maximum step time.
+- **Validation:** Queue regressions pass 14/14; batch-helper tests pass 4/4; full `npm test` exits 0; `npm run build` passes (105 modules; 1,168.37 kB JS / 339.14 kB gzip; existing Vite >500 kB advisory). Syntax, package JSON and CRLF-aware diff checks pass. No rendered-mesh comparison ran.
+- **Performance and limits:** No live load, frame or FPS measurement was collected. The 4 ms target allows one indivisible work item to overrun. Initial terrain/road/landmark/proxy construction and initial tree instancing remain synchronous, as do courtyard, port-yard and plant setup, deferred shrub/flower attachment, and some building/geometry finalization and disposal work. T04 repeated eviction/return and resource-leak acceptance remain open; no acceptance status advances.
+- **Playwright and Git:** Playwright was not started because C: has zero free bytes; no tabs were opened. Code checkpoint `939d91a` is local. With this docs checkpoint, `master` will be nineteen commits ahead of last verified remote `c077417`. Publishing remains blocked by the earlier approval-service session-store failure under zero disk space; no bypass was attempted.
+
 ## Cycle 205 — 2026-12-05 — Stage full-detail building tiers
 
 - **Start SHA:** `2c33de9` (Cycle204 docs checkpoint); code checkpoint `97bc2b5`.
