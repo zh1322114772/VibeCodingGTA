@@ -25,10 +25,26 @@ export function planWorldChunkActivation({
   activeRadius,
   retentionRadius = activeRadius,
   loadedKeys = [],
+  viewDirection = null,
+  viewPriorityDistance = 0,
+  viewHalfAngleRadians = Math.PI / 4,
 }) {
   const dimensions = [centerColumn, centerRow, gridColumns, gridRows, chunkSize, activeRadius, retentionRadius];
   if (!dimensions.every(Number.isFinite) || gridColumns <= 0 || gridRows <= 0 || chunkSize <= 0 || activeRadius < 0 || retentionRadius < activeRadius) {
     throw new RangeError('Invalid world chunk activation dimensions or radii');
+  }
+  if (!Number.isFinite(viewPriorityDistance) || viewPriorityDistance < 0
+    || !Number.isFinite(viewHalfAngleRadians) || viewHalfAngleRadians <= 0 || viewHalfAngleRadians >= Math.PI / 2) {
+    throw new RangeError('Invalid camera-view chunk priority settings');
+  }
+  let normalizedViewDirection = null;
+  if (viewDirection !== null) {
+    if (!Number.isFinite(viewDirection?.x) || !Number.isFinite(viewDirection?.z)) {
+      throw new TypeError('Camera view direction must be finite');
+    }
+    const directionLength = Math.hypot(viewDirection.x, viewDirection.z);
+    if (directionLength <= 0) throw new RangeError('Camera view direction must not be zero');
+    normalizedViewDirection = { x: viewDirection.x / directionLength, z: viewDirection.z / directionLength };
   }
 
   const centerX = (centerColumn + 0.5) * chunkSize;
@@ -53,11 +69,23 @@ export function planWorldChunkActivation({
       const distanceSquared = (nearestX - centerX) ** 2 + (nearestY - centerY) ** 2;
       const key = `${column}:${row}`;
       if (distanceSquared <= retentionRadius ** 2) retained.push({ key, column, row, distanceSquared });
-      if (distanceSquared <= activeRadius ** 2 && !loaded.has(key)) desired.push({ key, column, row, distanceSquared });
+      if (distanceSquared <= activeRadius ** 2 && !loaded.has(key)) {
+        let viewPriority = 1;
+        if (normalizedViewDirection && viewPriorityDistance > 0) {
+          const dx = (column - centerColumn) * chunkSize;
+          const dz = (row - centerRow) * chunkSize;
+          const forward = dx * normalizedViewDirection.x + dz * normalizedViewDirection.z;
+          const lateral = Math.abs(dx * normalizedViewDirection.z - dz * normalizedViewDirection.x);
+          const distanceLimit = viewPriorityDistance + chunkSize * Math.SQRT2 / 2;
+          const lateralLimit = Math.max(0, forward) * Math.tan(viewHalfAngleRadians) + chunkSize * Math.SQRT2 / 2;
+          if (forward >= -chunkSize / 2 && dx * dx + dz * dz <= distanceLimit ** 2 && lateral <= lateralLimit) viewPriority = 0;
+        }
+        desired.push({ key, column, row, distanceSquared, viewPriority });
+      }
     }
   }
 
-  desired.sort(compareChunks);
+  desired.sort((a, b) => a.viewPriority - b.viewPriority || compareChunks(a, b));
   retained.sort(compareChunks);
   const retainSet = new Set(retained.map(chunk => chunk.key));
   const unloadKeys = [...new Set(loadedKeys)].filter(key => !retainSet.has(key)).sort((a, b) => {

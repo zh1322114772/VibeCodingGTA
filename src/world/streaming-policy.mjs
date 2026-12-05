@@ -8,6 +8,7 @@ const GROUND_ACTIVE_METRES = 1000;
 const GROUND_RETENTION_METRES = 1250;
 const HYSTERESIS_METRES = 125;
 const HYSTERESIS_SPEED_MPS = 2.5;
+const STREAMING_WORK_FRAME_LIMIT_MS = 14.5;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const finiteNonNegative = (value, fallback = 0) =>
@@ -92,6 +93,14 @@ export function limitTitleScreenChunkActivation(
     activeRadius,
     retentionRadius: Math.max(activeRadius, radii.retentionRadius),
   };
+}
+
+/** Use a small amount of measured frame headroom to advance chunk work faster. */
+export function chooseIncrementalStreamingBudget(previousFrameWorkMs) {
+  if (Number.isFinite(previousFrameWorkMs) && previousFrameWorkMs < STREAMING_WORK_FRAME_LIMIT_MS) {
+    return { maxSteps: 16, budgetMs: 5 };
+  }
+  return { maxSteps: 8, budgetMs: 4 };
 }
 
 function qualityScaleFor(quality) {

@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 221 — 2026-12-05 — Prioritize visible streaming work without lowering quality
+
+- **Start SHA:** `9479f3b` (`master`).
+- **Requirements:** T01, T02, T04, P04, V02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Changes:** Pending chunks inside the active ring are ordered with the player and camera-forward 500 m / 45-degree view first; all required chunks remain scheduled. The incremental build scheduler uses a 5 ms / 16-step budget only when the previous measured frame is below 14.5 ms, otherwise 4 ms / 8 steps. Startup stays on the conservative budget until a frame sample exists. Spec now states fog/far distance must not reduce nearby detail or move LOD boundaries. No building geometry, materials, shadows, or visual tiers changed in this cycle.
+- **Validation:** `npm test`, `npm run build` (114 modules; 1,198.21 kB JS / 347.87 kB gzip), `node --check src/main.js`, and CRLF-aware `git diff --check` pass. Live Playwright on the existing 4177 tab produced 0 console errors/warnings; at Palm Avenue after Continue, it showed 59 active chunks, 14 pending, 17.1 ms frame work, and selected the 8-step / 4 ms fallback. Existing ground fog/camera values were 1.28 km / 1.44 km. The tab was closed after inspection.
+- **Limits:** This is a short startup sample, not a controlled latency or hardware benchmark. No before/after visual parity capture was made, and pending chunks remained; normal stream completion and all citywide visual gates stay open.
+
 ## Cycle 220 — 2026-12-05 — Audit frustum savings while preserving building geometry
 
 - **Start SHA:** `2888665` (`master`).

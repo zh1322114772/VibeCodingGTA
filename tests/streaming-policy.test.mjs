@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseStreamingRadii, limitTitleScreenChunkActivation } from '../src/world/streaming-policy.mjs';
+import { chooseIncrementalStreamingBudget, chooseStreamingRadii, limitTitleScreenChunkActivation } from '../src/world/streaming-policy.mjs';
 
 test('ground startup uses a materially smaller footprint than fast or high travel', () => {
   const ground = chooseStreamingRadii({ mode: 'ground', speed: 0, altitude: 0 });
@@ -56,4 +56,13 @@ test('title screen caps activation at 800 m and starting restores normal radii',
   });
   assert.deepEqual(limitTitleScreenChunkActivation(ground, { started: true }), ground);
   assert.deepEqual(limitTitleScreenChunkActivation(fast, { started: true }), fast);
+});
+
+test('spends a small measured frame-time margin on pending streaming work', () => {
+  assert.deepEqual(chooseIncrementalStreamingBudget(0), { maxSteps: 16, budgetMs: 5 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(14.49), { maxSteps: 16, budgetMs: 5 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(14.5), { maxSteps: 8, budgetMs: 4 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(20), { maxSteps: 8, budgetMs: 4 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(Infinity), { maxSteps: 8, budgetMs: 4 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(NaN), { maxSteps: 8, budgetMs: 4 });
 });
