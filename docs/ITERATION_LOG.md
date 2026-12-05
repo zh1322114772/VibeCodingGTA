@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 204 — 2026-12-05 — Reduce seeded placement lookup work
+
+- **Start SHA:** `8f09f6b1a3e94823395b9a0dc5d61eacf358533b` (Cycle203 code checkpoint); code checkpoint `6a6b1cf`.
+- **Requirements:** T01, T02, A01, E02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** GPT-6 Luna agents independently profiled vegetation placement, street-tree placement, and chunk loading. Full, simplified, and coarse building tiers are already created one at a time and replaced on transition. One measured chunk build took 66.2 ms; the 4 ms check only prevents a second build after the first exceeds budget. Separately, full-detail building preparation remains a whole-chunk synchronous job with no elapsed-time cap. A safe resumable builder needs an atomic proxy-to-full swap, per-parcel progress, and cleanup on cancellation/eviction, so that broad refactor was not attempted in this cycle.
+- **Changes:** `vegetation.mjs` packs bounded signed 16-bit vegetation cell coordinates into numeric Map keys for parcel, tree-spacing, shrub, and flower lookups, avoiding repeated key-string allocation. `street-trees.mjs` advances a segment cursor along monotonically increasing placement stations instead of rescanning all road segments for every site. Neither change alters random-number calls or placement order.
+- **Performance and parity:** Three 35,000-tree generation samples measured a 256.38 ms median before and 221.78 ms after the numeric keys (13.5% lower); the full seeded tree dataset retains SHA-256 `700b7086cd7faa2bef126da8cd0c85923aca8a653f8b8e7be6bfe34d57f135b3`. Across seven runs on canonical `ROAD_EDGES`, sidewalk street-tree planning kept 8,093 sites and hash `0fc6fa72282fc7e098701866dbd2e1ddf08f3afcd56bcc6fcde40a8e7bc24f4c`; median fell from 16.915 ms to 12.671 ms (25.1% lower). These are isolated CPU timings, not end-to-end startup, rendering, or FPS measurements.
+- **Validation:** `tests/world-grid.test.mjs` passes 54/54, the focused sidewalk-tree tests pass 10/10, full `npm test` exits 0, and `npm run build` passes (103 modules; 1,158.54 kB JS / 336.32 kB gzip; existing Vite >500 kB advisory). `git diff --check` passes.
+- **Playwright and limits:** Browser initialization still fails with `ENOSPC: no space left on device`; no tab was opened, and the previous Playwright session remains closed. No live startup, frame-time, visual, or T04 chunk-return measurement was made. Chunked visual tiers already avoid allocating all three building LODs together, but whole-chunk detail preparation remains unbounded. No acceptance statuses advance.
+- **Git:** Code checkpoint `6a6b1cf` is local. With this docs checkpoint, `master` will be fifteen commits ahead of last verified remote `c077417`. The user-authorized push will be attempted after the docs commit; earlier automatic approval initialization failed because its C: thread store was out of disk space.
+
 ## Cycle 203 — 2026-12-05 — Index global point-to-road checks
 
 - **Start SHA:** `94ee17ed6784b21bc7dc832f9a56c71c15d23632` (Cycle202 docs checkpoint); code checkpoint `0a91f97`.
