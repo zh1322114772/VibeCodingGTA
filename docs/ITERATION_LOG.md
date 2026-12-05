@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 211 — 2026-12-05 — Stage initial regional road meshes
+
+- **Start SHA:** `65d2311` (Cycle 210 docs checkpoint); code checkpoints `fad517d` and `0f2d383` (road-only retention fix).
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Changes:** A GPT-6 Luna implementation task added a standalone, yieldable builder for road, sidewalk, Westbrook walkway, white marking, and yellow marking meshes; the orchestrator integrated it with the shared queue. Vertex/UV copies yield in 256-vertex slices and indices in 512-index slices. Geometry ownership is recorded before yielding; meshes attach only after the job completes and the active chunk still owns it. Eviction cancels the `:road-tiles` job and disposes partial geometry. A Luna review found that a road-only chunk could be misclassified as empty after roads moved out of synchronous children; a shared road-data predicate now drives both retention and queue setup. Queue timing reports road mesh build and commit work separately.
+- **Validation:** Focused road-stage and road-only retention tests, full `npm test`, `node --check src/main.js`, production build, and CRLF-aware `git diff --check` pass. Follow-up Luna lifecycle review found no blocker. Build transforms 108 modules and emits 1,179.15 kB JavaScript (342.20 kB gzip), with the existing Vite large-chunk advisory.
+- **Performance and limits:** Road geometry conversion now yields through the queue, but typed-array allocation, normal computation, commit, and terrain clipping are indivisible work. This is not a hard frame-time cap or measured FPS improvement. Initial building proxies and landmarks still run synchronously; browser render/parity, frame timing, and repeated T04 eviction/return leak checks did not run. C: remains full, so the requested GitHub publish cannot be retried until the prior local session-store block is cleared. Acceptance statuses remain open.
+
 ## Cycle 210 — 2026-12-05 — Queue initial tree LOD builds
 
 - **Start SHA:** `444a58f` (Cycle209 docs checkpoint); code checkpoint `fea1af9`.
