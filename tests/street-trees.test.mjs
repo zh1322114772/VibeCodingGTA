@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateSidewalkStreetTreeSites, isStreetTreeClearOfBuildings, streetTreeBuildingClearance, streetTreeHeight } from '../src/world/street-trees.mjs';
+import { generateSidewalkStreetTreeSites, isStreetTreeClearOfBuildings, createStreetTreeBuildingIndex, streetTreeBuildingClearance, streetTreeHeight } from '../src/world/street-trees.mjs';
+import { BUILDING_PARCELS, roofSilhouetteAllowance } from '../src/world/buildings.mjs';
+import { ROAD_EDGES, isWorldLand, worldToLegacy } from '../src/world/manifest.mjs';
+import { worldYawToLegacy } from '../src/world/map-geometry.mjs';
+import { regionalBuildingMapBound } from '../src/world/building-map-bounds.mjs';
+import { roadHalfWidth } from '../src/world/road-surface.mjs';
 
 const roads = [
   { id: 'palm-terrace', from: 'palm-heights', kind: 'local', sidewalk: true, points: [[0, 0], [100, 0]] },
@@ -71,6 +76,69 @@ test('dense urban trees can use narrow frontage strips while trunks stay clear o
   assert.equal(isStreetTreeClearOfBuildings(11.3, 0, [building], 'neon-mile'), true);
   assert.equal(isStreetTreeClearOfBuildings(11.2, 0, [building], 'neon-mile'), false);
   assert.equal(isStreetTreeClearOfBuildings(11.3, 0, [building], 'westbrook'), false);
+});
+
+test('building index preserves strict clearance at cell and footprint boundaries', () => {
+  const bounds = [
+    { x: 12, z: 0, w: 20, d: 16 },
+    { x: 24, z: 24, w: 8, d: 8 },
+    { x: -24, z: -24, w: 30, d: 18 },
+  ];
+  const index = createStreetTreeBuildingIndex(bounds);
+  for (const [x, z, regionId] of [
+    [23.25, 0, 'neon-mile'],
+    [23.249999, 0, 'neon-mile'],
+    [24, 20, 'westbrook'],
+    [28.249999, 24, 'port-azure'],
+    [-8.749999, -24, 'downtown'],
+    [100, 100, 'palm-heights'],
+  ]) {
+    assert.equal(
+      isStreetTreeClearOfBuildings(x, z, bounds, regionId, index),
+      isStreetTreeClearOfBuildings(x, z, bounds, regionId),
+      `indexed clearance must match the exhaustive check at ${x}, ${z}`,
+    );
+  }
+  assert.equal(isStreetTreeClearOfBuildings(23.25, 0, bounds, 'neon-mile', index), true,
+    'the existing strict comparison treats exact clearance equality as clear');
+  assert.equal(isStreetTreeClearOfBuildings(23.249999, 0, bounds, 'neon-mile', index), false);
+});
+
+test('invalid and unusually large bounds use the exact fallback path', () => {
+  const huge = { x: 0, z: 0, w: 10_000, d: 8_000 };
+  const invalid = { x: Number.NaN, z: 0, w: 8, d: 8 };
+  const bounds = [huge, invalid];
+  const index = createStreetTreeBuildingIndex(bounds);
+  assert.deepEqual(index.fallbackBounds, bounds);
+  for (const [x, z, regionId] of [[0, 0, 'downtown'], [4990, 3990, 'westbrook'], [1e100, -1e100, 'port-azure']]) {
+    assert.equal(
+      isStreetTreeClearOfBuildings(x, z, bounds, regionId, index),
+      isStreetTreeClearOfBuildings(x, z, bounds, regionId),
+    );
+  }
+  assert.throws(() => createStreetTreeBuildingIndex([], { cellSize: 0 }), RangeError);
+  assert.throws(() => isStreetTreeClearOfBuildings(Number.NaN, 0, bounds, 'downtown', index), TypeError);
+});
+
+test('indexed canonical building clearance preserves road site membership and order', () => {
+  const bounds = BUILDING_PARCELS.map(parcel => regionalBuildingMapBound(parcel, {
+    worldToLegacy,
+    worldYawToLegacy,
+    terrainHeight: () => 0,
+    roofSilhouetteAllowance,
+  }));
+  const index = createStreetTreeBuildingIndex(bounds);
+  const generate = buildingIndex => generateSidewalkStreetTreeSites(ROAD_EDGES, {
+    roadHalfWidth,
+    isLand: isWorldLand,
+    nearJunction: () => false,
+    isClear: (x, z, edge) => {
+      const local = worldToLegacy(x, z);
+      return isStreetTreeClearOfBuildings(local.x, local.z, bounds, edge.from, buildingIndex);
+    },
+  });
+
+  assert.deepEqual(generate(index), generate(null));
 });
 
 test('core street trees stay below the building-canopy scale while regional trees keep their natural height', () => {

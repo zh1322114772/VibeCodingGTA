@@ -72,6 +72,27 @@ test('enforces the caller frame cap and retains work not yet started', () => {
   assert.equal(queue.size, 1);
 });
 
+test('enforces the transition cap across repeated scheduler calls in one animation frame', () => {
+  const queue = new ChunkLodTransitionQueue();
+  queue.sync([
+    job('a', 'coarse', 'full', 100),
+    job('b', 'coarse', 'full', 200),
+  ]);
+
+  assert.deepEqual(queue.takeForFrame(12, 1).map(item => item.key), ['a']);
+  assert.deepEqual(queue.takeForFrame(12, 1), []);
+  assert.equal(queue.size, 1);
+  assert.deepEqual(queue.takeForFrame(13, 1).map(item => item.key), ['b']);
+  assert.equal(queue.size, 0);
+});
+
+test('frame-scoped scheduling rejects invalid animation frame IDs', () => {
+  const queue = new ChunkLodTransitionQueue();
+  assert.throws(() => queue.takeForFrame(-1, 1), RangeError);
+  assert.throws(() => queue.takeForFrame(1.5, 1), RangeError);
+  assert.throws(() => queue.takeForFrame(Number.MAX_SAFE_INTEGER + 1, 1), RangeError);
+});
+
 test('does not scan past the frame cap when prioritized jobs have gone stale', () => {
   const queue = new ChunkLodTransitionQueue();
   queue.sync([

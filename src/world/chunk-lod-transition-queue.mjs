@@ -33,6 +33,7 @@ function isValidJob(job) {
  */
 export class ChunkLodTransitionQueue {
   #jobs = new Map();
+  #lastTakenFrameId = null;
   #ordered = [];
   #nodesByKey = new Map();
   #cursor = 0;
@@ -95,6 +96,16 @@ export class ChunkLodTransitionQueue {
       this.#nodesByKey.clear();
       this.#cursor = 0;
     }
+    return taken;
+  }
+
+  takeForFrame(frameId, maxJobs, isCurrent = () => true) {
+    if (!Number.isSafeInteger(frameId) || frameId < 0) {
+      throw new RangeError('Chunk LOD frame ID must be a non-negative safe integer');
+    }
+    if (frameId === this.#lastTakenFrameId) return [];
+    const taken = this.take(maxJobs, isCurrent);
+    if (taken.length) this.#lastTakenFrameId = frameId;
     return taken;
   }
 }

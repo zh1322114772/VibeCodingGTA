@@ -3,6 +3,10 @@ const DEFAULT_SIDEWALK_OFFSET = 3.7;
 const MIN_SITE_DISTANCE = 9;
 const URBAN_TREE_REGIONS = new Set(['downtown', 'neon-mile', 'port-azure']);
 const URBAN_STREET_TREE_MAX_HEIGHT = 9.5;
+const DEFAULT_BUILDING_INDEX_CELL_SIZE = 24;
+const MAX_BUILDING_CLEARANCE = 2.5;
+const MAX_BUILDING_INDEX_CELL_RANGE = 16;
+const MAX_BUILDING_INDEX_CELLS = 256;
 
 /** Keep street-tree trunks clear while making room for canopy in dense frontages. */
 export function streetTreeBuildingClearance(regionId) {
@@ -18,12 +22,66 @@ export function streetTreeHeight(archetypeHeight, regionId, variant) {
   return URBAN_TREE_REGIONS.has(regionId) ? Math.min(height, URBAN_STREET_TREE_MAX_HEIGHT) : height;
 }
 
-export function isStreetTreeClearOfBuildings(x, z, buildingBounds, regionId) {
+function buildingIndexCellRange(building, cellSize) {
+  if (!building || ![building.x, building.z, building.w, building.d].every(Number.isFinite)
+      || building.w <= 0 || building.d <= 0) return null;
+  const minCellX = Math.floor((building.x - building.w / 2 - MAX_BUILDING_CLEARANCE) / cellSize);
+  const maxCellX = Math.floor((building.x + building.w / 2 + MAX_BUILDING_CLEARANCE) / cellSize);
+  const minCellZ = Math.floor((building.z - building.d / 2 - MAX_BUILDING_CLEARANCE) / cellSize);
+  const maxCellZ = Math.floor((building.z + building.d / 2 + MAX_BUILDING_CLEARANCE) / cellSize);
+  if (![minCellX, maxCellX, minCellZ, maxCellZ].every(Number.isSafeInteger)) return null;
+  const rangeX = maxCellX - minCellX + 1, rangeZ = maxCellZ - minCellZ + 1;
+  if (rangeX <= 0 || rangeZ <= 0 || rangeX > MAX_BUILDING_INDEX_CELL_RANGE
+      || rangeZ > MAX_BUILDING_INDEX_CELL_RANGE || rangeX * rangeZ > MAX_BUILDING_INDEX_CELLS) return null;
+  return { minCellX, maxCellX, minCellZ, maxCellZ };
+}
+
+/** Build a reusable 24 m grid index for axis-aligned building bounds. */
+export function createStreetTreeBuildingIndex(buildingBounds, { cellSize = DEFAULT_BUILDING_INDEX_CELL_SIZE } = {}) {
+  if (!Array.isArray(buildingBounds)) throw new TypeError('Street-tree building index needs an array of bounds');
+  if (!Number.isFinite(cellSize) || cellSize <= 0) throw new RangeError('Street-tree building index cell size must be positive and finite');
+
+  const cells = new Map(), fallbackBounds = [];
+  for (const building of buildingBounds) {
+    const range = buildingIndexCellRange(building, cellSize);
+    if (!range) {
+      fallbackBounds.push(building);
+      continue;
+    }
+    for (let cellZ = range.minCellZ; cellZ <= range.maxCellZ; cellZ += 1) {
+      for (let cellX = range.minCellX; cellX <= range.maxCellX; cellX += 1) {
+        const key = `${cellX}:${cellZ}`;
+        const bucket = cells.get(key) ?? [];
+        bucket.push(building);
+        cells.set(key, bucket);
+      }
+    }
+  }
+
+  return Object.freeze({
+    buildingBounds,
+    cellSize,
+    fallbackBounds,
+    candidatesAt(x, z) {
+      const cellX = Math.floor(x / cellSize), cellZ = Math.floor(z / cellSize);
+      if (!Number.isSafeInteger(cellX) || !Number.isSafeInteger(cellZ)) return buildingBounds;
+      const nearby = cells.get(`${cellX}:${cellZ}`) ?? [];
+      if (!fallbackBounds.length) return nearby;
+      return [...nearby, ...fallbackBounds];
+    },
+  });
+}
+
+export function isStreetTreeClearOfBuildings(x, z, buildingBounds, regionId, buildingIndex = null) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Array.isArray(buildingBounds)) {
     throw new TypeError('Street-tree building clearance needs a position and building bounds');
   }
   const clearance = streetTreeBuildingClearance(regionId);
-  return !buildingBounds.some(building => Math.abs(x - building.x) < building.w / 2 + clearance
+  const indexedBounds = buildingIndex?.buildingBounds === buildingBounds
+    && typeof buildingIndex.candidatesAt === 'function'
+    ? buildingIndex.candidatesAt(x, z)
+    : buildingBounds;
+  return !indexedBounds.some(building => Math.abs(x - building.x) < building.w / 2 + clearance
     && Math.abs(z - building.z) < building.d / 2 + clearance);
 }
 
