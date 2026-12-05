@@ -115,6 +115,17 @@ function downtownRoads() {
     // the museum/university streets and the eastern boulevard.
     curvedRoad('gallery-quarter-link', region, [[1320,680],[1385,650],[1450,690],[1510,770],[1590,850]], 6, 'collector'),
     curvedRoad('east-campus-lane', region, [[1270,850],[1340,900],[1420,920],[1510,900],[1590,930],[1640,1010]], 6, 'street'),
+    // Subdivide the oversized City Hall / Theatre / Campus block with a
+    // crooked two-lane interior spine. Both ends meet City Hall Crescent in
+    // open frontage gaps; the short campus branch forms a real T-junction at
+    // the spine instead of stopping as a decorative stub.
+    road('civic-interior-lane', region, [
+      [1042.1931377069768,796.1685543967217],[1090,824],[1140,860],[1190,900],
+      [1250,950],[1310,1000],[1359.2,1038],[1387.2,1039.6],
+    ], 'street'),
+    road('campus-court-link', region, [
+      [1202.2901216406942,813.3229326013865],[1190,835],[1175,855],[1140,860],
+    ], 'street'),
   ];
 }
 
@@ -176,20 +187,21 @@ function portAzureRoads() {
   const ring = ellipseRoad('container-terminal-loop', region, [-30,3280], 465, 275,
     { segments: 48, phase: .42, roughness: .07, eccentricity: .09 });
   const yardCrossStreet = road('yard-cross-street', region, [
-    [-170,3275],[-100,3270],[-40,3300],[0,3300],[50,3310],[100,3290],[170,3285],
+    [-170,3280],[-140,3240],[-110,3230],[-80,3220],[-15,3240],
+    [40,3220],[75,3210],[100,3200],
   ], 'local');
   const containerServiceLane = road('container-service-lane', region, [
-    ring.points[38],[0,3120],[25,3185],[-15,3240],[0,3300],[25,3360],[5,3420],[70,3480],
+    ring.points[38],[0,3120],[25,3185],[-15,3240],
   ], 'local');
   const connectorLayouts = [
-    { ringIndex: 2, junction: [100,3290], bend: [250,3325] },
-    { ringIndex: 8, junction: [25,3360], bend: [115,3435] },
-    { ringIndex: 14, junction: [5,3420], bend: [-95,3490] },
-    { ringIndex: 20, junction: [-40,3300], bend: [-220,3380] },
-    { ringIndex: 26, junction: [-170,3275], bend: [-265,3270] },
+    { ringIndex: 2, junction: [75,3210], bend: [300,3270] },
+    { ringIndex: 8, junction: [40,3220], bend: [115,3435] },
+    { ringIndex: 14, junction: [-80,3220], bend: [-95,3490] },
+    { ringIndex: 20, junction: [-140,3240], bend: [-300,3350] },
+    { ringIndex: 26, junction: [-110,3230], bend: [-265,3200] },
     { ringIndex: 32, junction: [-15,3240], bend: [-150,3140] },
     { ringIndex: 38, junction: [25,3185], bend: [60,3100] },
-    { ringIndex: 44, junction: [170,3285], bend: [300,3230] },
+    { ringIndex: 44, junction: [100,3200], bend: [300,3230] },
   ];
   const connectors = connectorLayouts.map(({ ringIndex, junction, bend }, index) => curvedRoad(
     `yard-connector-${String(index + 1).padStart(2, '0')}`,
@@ -201,9 +213,9 @@ function portAzureRoads() {
   return [ring, ...connectors,
     yardCrossStreet,
     containerServiceLane,
-    road('warehouse-loading-road', region, [[50,3310],[170,3390],[260,3420]], 'local'),
-    curvedRoad('customs-approach', region, [[-100,3270],[-160,3350],[-250,3480],[-410,3440]], 6, 'boulevard'),
-    road('pier-service-road', region, [[100,3290],[300,3230],[390,3190]], 'collector'),
+    road('warehouse-loading-road', region, [[40,3220],[100,3280],[120,3316],[170,3390],[260,3420]], 'local'),
+    curvedRoad('customs-approach', region, [[-170,3280],[-160,3350],[-250,3480],[-410,3440]], 6, 'boulevard'),
+    road('pier-service-road', region, [[100,3200],[300,3230],[390,3190]], 'collector'),
   ];
 }
 
@@ -361,10 +373,11 @@ function starfishRoads() {
 function pinewoodRoads() {
   const region = 'pinewood';
   const center = [2000, -2800];
-  // Follow the broad forest contour on both sides of the hub, with the two
-  // open legs meeting at the shared Pinewood junction instead of repeating
-  // logging loops around it.
-  const northForestSpine = road('forest-spine-north', region, [
+  // Keep the forest spine 40 m southwest of its former airfield-parallel
+  // alignment. Both roads meet only at the Pinewood hub, and the campground
+  // spur now branches from the offset contour instead of the airfield ribbon.
+  const forestContourOffset = [-80 / Math.sqrt(5), -40 / Math.sqrt(5)];
+  const originalNorthContour = [
     center, [1962.435940808697,-2707.3324236522953], [1920.876997140253,-2616.3857571906965],
     [1875.5195365793993,-2527.272168762539], [1826.54486186106,-2440.0936932419963],
     [1774.1185877130667,-2354.9458722656923], [1718.3902146130672,-2271.921417785752],
@@ -375,7 +388,10 @@ function pinewoodRoads() {
     [1084.644480019996,-1639.743131130909], [1000.5807075937506,-1585.60152285303],
     [913.9455063939795,-1535.6800558126793], [824.8300290251825,-1490.3368355376429],
     [788.5182630379135,-1473.5623734118997],
-  ]);
+  ];
+  const northForestSpine = road('forest-spine-north', region, originalNorthContour.map((point, index) => (
+    index === 0 ? point : [point[0] + forestContourOffset[0], point[1] + forestContourOffset[1]]
+  )));
   const southForestSpine = road('forest-spine-south', region, [
     center, [2033.3589900829509,-2894.262387509653], [2062.2914385239887,-2989.9755076812535],
     [2086.5692397823736,-3086.973104594849], [2105.9653325389518,-3185.062808482911],
@@ -393,7 +409,7 @@ function pinewoodRoads() {
     southForestSpine,
     road('forest-road-south', region, [center, [2220,-3060], [2320,-2370]]),
     road('pinewood-campground-access', region, [
-      northForestSpine.points[2], [1839.5005983200879,-2516.872533370636], [1758.1241994999227,-2417.3593095505757],
+      northForestSpine.points[4], [1768,-2440], [1758.1241994999227,-2417.3593095505757],
     ]),
     road('logging-creek-access', region, [
       southForestSpine.points[8], [2095.1638078158867,-3706.959054442234], [2059.363611803658,-3830.423000456793],

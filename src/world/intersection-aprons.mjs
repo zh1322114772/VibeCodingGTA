@@ -53,14 +53,16 @@ function apronIsOnLand(corners, isLand) {
 /** Build sidewalk corner panels from shared endpoints in the authored road graph. */
 export function createIntersectionAprons(roads, {
   includeRoad = edge => Boolean(edge.sidewalk),
+  includeCorner = () => true,
   roadHalfWidth,
   sidewalkWidth = DEFAULT_SIDEWALK_WIDTH,
   curbInset = DEFAULT_CURB_INSET,
   isLand = () => true,
 } = {}) {
   if (!Array.isArray(roads)) throw new TypeError('Intersection aprons need a road list');
-  if (typeof includeRoad !== 'function' || typeof roadHalfWidth !== 'function' || typeof isLand !== 'function') {
-    throw new TypeError('Intersection aprons need road, width, and land functions');
+  if (typeof includeRoad !== 'function' || typeof includeCorner !== 'function'
+      || typeof roadHalfWidth !== 'function' || typeof isLand !== 'function') {
+    throw new TypeError('Intersection aprons need road, corner, width, and land functions');
   }
   if (!Number.isFinite(sidewalkWidth) || sidewalkWidth <= 0 || !Number.isFinite(curbInset) || curbInset < 0) {
     throw new RangeError('Intersection apron dimensions must be positive and finite');
@@ -80,7 +82,8 @@ export function createIntersectionAprons(roads, {
   const addArm = (node, edge, ux, uz) => {
     const halfWidth = roadHalfWidth(edge);
     if (!Number.isFinite(halfWidth) || halfWidth <= 0) throw new RangeError(`Invalid road width for ${edge.id}`);
-    node.arms.push({ edge, angle: Math.atan2(uz, ux), ux, uz, halfWidth });
+    node.arms.push({ edge, edgeIds: [edge.id], angle: Math.atan2(uz, ux), ux, uz, halfWidth,
+      hasSidewalk: Boolean(edge.sidewalk) });
   };
 
   for (const edge of roads) {
@@ -109,9 +112,27 @@ export function createIntersectionAprons(roads, {
       const x = first.ax + first.dx * firstT, z = first.az + first.dz * firstT;
       const node = nodeAt(x, z);
       const addSegmentDirections = (segment, t) => {
-        const ux = segment.dx / segment.length, uz = segment.dz / segment.length;
-        if (t > 1e-6) addArm(node, segment.edge, -ux, -uz);
-        if (t < 1 - 1e-6) addArm(node, segment.edge, ux, uz);
+        const endpointTolerance = 1e-6;
+        if (t > endpointTolerance && t < 1 - endpointTolerance) {
+          const ux = segment.dx / segment.length, uz = segment.dz / segment.length;
+          addArm(node, segment.edge, -ux, -uz);
+          addArm(node, segment.edge, ux, uz);
+          return;
+        }
+
+        // A polyline vertex is a junction arm even though the two adjoining
+        // segments belong to the same road edge. Pairwise intersection
+        // discovery skips same-edge segments, so collect every segment that
+        // terminates at this node when another road meets the vertex.
+        for (const incident of segments) {
+          if (incident.edge !== segment.edge) continue;
+          const startsAtNode = Math.hypot(incident.ax - node.x, incident.az - node.z) < .11;
+          const endsAtNode = Math.hypot(incident.bx - node.x, incident.bz - node.z) < .11;
+          if (!startsAtNode && !endsAtNode) continue;
+          const ux = incident.dx / incident.length, uz = incident.dz / incident.length;
+          if (startsAtNode) addArm(node, incident.edge, ux, uz);
+          if (endsAtNode) addArm(node, incident.edge, -ux, -uz);
+        }
       };
       addSegmentDirections(first, firstT);
       addSegmentDirections(second, secondT);
@@ -124,7 +145,11 @@ export function createIntersectionAprons(roads, {
     for (const arm of node.arms) {
       const existing = arms.find(other => angleDistance(other.angle, arm.angle) < 12 * Math.PI / 180);
       if (existing) {
+        const hasSidewalk = existing.hasSidewalk || arm.hasSidewalk;
+        const edgeIds = [...new Set([...existing.edgeIds, ...arm.edgeIds])];
         if (arm.halfWidth > existing.halfWidth) Object.assign(existing, arm);
+        existing.hasSidewalk = hasSidewalk;
+        existing.edgeIds = edgeIds;
         continue;
       }
       arms.push(arm);
@@ -134,6 +159,7 @@ export function createIntersectionAprons(roads, {
 
     for (let index = 0; index < arms.length; index += 1) {
       const first = arms[index], second = arms[(index + 1) % arms.length];
+      if (first.edge.id === second.edge.id || !includeCorner(first, second, node)) continue;
       let angle = (second.angle - first.angle + Math.PI * 2) % (Math.PI * 2);
       if (angle < MIN_CORNER_ANGLE || angle > MAX_CORNER_ANGLE) continue;
       const sine = Math.sin(angle);
@@ -157,7 +183,7 @@ export function createIntersectionAprons(roads, {
       aprons.push(Object.freeze({
         id: `apron-${pointKey(node.x, node.z)}-${index}`,
         center: Object.freeze([node.x, node.z]),
-        roadIds: Object.freeze([first.edge.id, second.edge.id]),
+        roadIds: Object.freeze([...new Set([...first.edgeIds, ...second.edgeIds])]),
         corners: Object.freeze(corners.map(point => Object.freeze(point))),
       }));
     }

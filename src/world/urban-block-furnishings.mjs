@@ -4,6 +4,7 @@ const ACCESS_HALF_WIDTH = .8;
 const ACCESS_CLEARANCE = .35;
 const FOOTPRINT_MARGIN = .2;
 const FEATURE_GAP = .45;
+const HARDSCAPE_DETAIL_FACES = new Set(['urban-block-91ea5533']);
 
 const FEATURE_SHAPES = Object.freeze({
   fountain: Object.freeze({ width: 3.2, depth: 3.2, height: .72 }),
@@ -197,7 +198,9 @@ function featureCandidates(face) {
   // The former 6 m grid could miss narrow residual faces between curved
   // streets. A 3 m interval stays bounded at the urban face area limit while
   // finding sidewalk-side pockets for small lights, beds, and benches.
-  const seed = hash(face.id), step = 3;
+  // This narrow hardscape remnant needs a finer search to find its small
+  // residual pocket between road buffers and public access walks.
+  const seed = hash(face.id), step = HARDSCAPE_DETAIL_FACES.has(face.id) ? .5 : 3;
   const offsetX = (seed % 400) / 100, offsetZ = ((seed >>> 9) % 400) / 100;
   const candidates = [face.centroid];
   for (let x = minX + offsetX; x <= maxX; x += step) for (let z = minZ + offsetZ; z <= maxZ; z += step) {
@@ -227,14 +230,16 @@ export function planUrbanBlockFurnishings(faces, {
   for (const face of faces) {
     if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3 || !Array.isArray(face.centroid)
         || !Number.isFinite(face.area) || !face.id || !face.regionId) throw new TypeError('Urban furnishing faces need identity, polygon, centroid, and area');
+    const hardscapeDetail = HARDSCAPE_DETAIL_FACES.has(face.id) && face.program === 'vacant-land';
     if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || face.parcelCount > 0
-        || !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use)) continue;
+        || (!hardscapeDetail && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
     const faceParcels = parcelFootprints.filter(parcel => polygonsOverlap(parcel, face.polygon));
     const roads = roadSegments(face), paths = publicAccessPaths(face), candidates = featureCandidates(face);
     const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 4 : 3;
     const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 550 : 900;
-    const desiredCount = Math.min(maxFeaturesPerFace, Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
-    const scheme = featureScheme(face), placed = [];
+    const desiredCount = Math.min(maxFeaturesPerFace, hardscapeDetail
+      ? 1 : Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
+    const scheme = hardscapeDetail ? ['lamp'] : featureScheme(face), placed = [];
     for (const candidate of candidates) {
       if (placed.length >= desiredCount) break;
       const firstKindIndex = placed.length % scheme.length;

@@ -1,4 +1,5 @@
 import { playerWorldMarkerMapRotation } from '../world/map-geometry.mjs';
+import { roadHalfWidth } from '../world/road-surface.mjs';
 
 /** Return whether any segment in a local-coordinate polyline meets a rectangle. */
 export function polylineIntersectsBounds(points, bounds, margin = 0) {
@@ -50,6 +51,24 @@ export function worldToMinimapCanvas(x, z, centerX, centerZ, {
     throw new RangeError('Minimap projection needs finite world coordinates and a positive scale');
   }
   return [center + (x - centerX) * pixelsPerMeter, center + (z - centerZ) * pixelsPerMeter];
+}
+
+/** Scale the local radar road stroke from the same authored pavement width as the world. */
+export function minimapRoadWidthPixels(edge, pixelsPerMeter = 1.12, minimum = 2.5) {
+  if (!edge || typeof edge !== 'object' || !Number.isFinite(pixelsPerMeter) || pixelsPerMeter <= 0
+      || !Number.isFinite(minimum) || minimum <= 0) {
+    throw new RangeError('Minimap road width needs a road and positive finite scale and minimum');
+  }
+  return Math.max(minimum, roadHalfWidth(edge) * 2 * pixelsPerMeter);
+}
+
+/** Expand local radar road culling by at least the rendered stroke's half-width. */
+export function minimapRoadCullMarginMeters(edge, pixelsPerMeter = 1.12, minimum = 5) {
+  if (!Number.isFinite(pixelsPerMeter) || pixelsPerMeter <= 0
+      || !Number.isFinite(minimum) || minimum < 0) {
+    throw new RangeError('Minimap road culling needs a positive scale and non-negative margin');
+  }
+  return Math.max(minimum, minimapRoadWidthPixels(edge, pixelsPerMeter) / (2 * pixelsPerMeter));
 }
 
 /** Backward-compatible UI name backed by the runtime's shared world transform. */

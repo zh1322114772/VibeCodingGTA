@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cameraRelativeFootMovement } from '../src/world/on-foot-controls.mjs';
+import {
+  cameraRelativeFootMovement,
+  footYawFromDisplacement,
+  resolveFootMovementStep,
+} from '../src/world/on-foot-controls.mjs';
 
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9,
   `expected ${actual} to be close to ${expected}`);
@@ -42,4 +46,26 @@ test('opposing movement inputs cancel', () => {
     left: true,
     right: true,
   }), { x: 0, z: 0 });
+});
+
+test('resolved foot steps report open, axis-blocked, and fully blocked displacement', () => {
+  const position = { x: 10, z: 20 };
+  const delta = { x: 1, z: 1 };
+  const open = resolveFootMovementStep(position, delta, () => false);
+  assert.deepEqual(open, { x: 11, z: 21, deltaX: 1, deltaZ: 1 });
+
+  const xBlocked = resolveFootMovementStep(position, delta, (x, z) => x > position.x);
+  assert.deepEqual(xBlocked, { x: 10, z: 21, deltaX: 0, deltaZ: 1 });
+
+  const zBlocked = resolveFootMovementStep(position, delta, (x, z) => z > position.z);
+  assert.deepEqual(zBlocked, { x: 11, z: 20, deltaX: 1, deltaZ: 0 });
+
+  const fullyBlocked = resolveFootMovementStep(position, delta, () => true);
+  assert.deepEqual(fullyBlocked, { x: 10, z: 20, deltaX: 0, deltaZ: 0 });
+});
+
+test('foot facing follows actual displacement and preserves facing at zero displacement', () => {
+  close(footYawFromDisplacement(0, 1, 1.2), 0);
+  close(footYawFromDisplacement(1, 0, 1.2), Math.PI / 2);
+  close(footYawFromDisplacement(0, 0, -0.7), -0.7);
 });

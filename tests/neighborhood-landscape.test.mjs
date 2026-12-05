@@ -54,6 +54,48 @@ test('different residential parcels vary their plant palette while retaining fro
   }
 });
 
+test('planned residential streets meet the frontage and street-edge continuity targets', () => {
+  const parcels = Array.from({ length: 100 }, (_, index) => ({
+    ...parcel,
+    id: `seeded-residential-${index}`,
+    width: 16 + (index % 5),
+    frontageWidth: 20 + (index % 4) * 4,
+    palette: index % 8,
+  }));
+  const withFrontageLayer = parcels.filter(item => residentialYardPlanting(item)
+    .some(site => site.role === 'street-hedge' || site.role === 'entry-bed'));
+  const frontageShare = withFrontageLayer.length / parcels.length;
+  assert.ok(frontageShare >= 0.7,
+    `${Math.round(frontageShare * 100)}% of planned residential lots have a frontage layer`);
+
+  // Four contiguous lots cover a 100 m review segment. Project the street-edge
+  // shrub footprints onto the frontage and reject any featureless run of 30 m.
+  const segmentParcels = Array.from({ length: 4 }, (_, index) => ({
+    ...parcel,
+    id: `street-segment-${index}`,
+    frontageWidth: 28,
+    width: 16,
+  }));
+  const intervals = [];
+  for (let index = 0; index < segmentParcels.length; index += 1) {
+    const centerX = -42 + index * 28;
+    for (const site of residentialYardPlanting(segmentParcels[index])) {
+      if (site.role !== 'street-hedge') continue;
+      const radius = Math.max(...site.scale) * 0.5;
+      intervals.push([centerX + site.localX - radius, centerX + site.localX + radius]);
+    }
+  }
+  intervals.sort((left, right) => left[0] - right[0]);
+  let rightEdge = -50;
+  let longestGap = 0;
+  for (const [left, right] of intervals) {
+    longestGap = Math.max(longestGap, left - rightEdge);
+    rightEdge = Math.max(rightEdge, right);
+  }
+  longestGap = Math.max(longestGap, 50 - rightEdge);
+  assert.ok(longestGap < 30, `street-edge featureless run is ${longestGap.toFixed(1)} m`);
+});
+
 test('unsupported building kits do not receive residential planting', () => {
   assert.deepEqual(residentialYardPlanting({ ...parcel, kit: 'office-tower' }), []);
   assert.deepEqual(residentialYardPlanting(null), []);

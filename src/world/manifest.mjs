@@ -47,6 +47,10 @@ export const REGIONS = Object.freeze([
 const ARTERIAL_ROADS = Object.freeze([
   Object.freeze({ id: 'ring-westbrook-golden-valley', from: 'westbrook', to: 'golden-valley', points: [[-1600, 1000], [-2250, 600], [-2850, 50], [-3000, -400]] }),
   Object.freeze({ id: 'ring-golden-valley-redstone', from: 'golden-valley', to: 'redstone', points: [[-3000, -400], [-3320, -1100], [-3470, -1850], [-3400, -2600]] }),
+  Object.freeze({ id: 'port-westbrook-access-highway', from: 'westbrook', to: 'port-azure', points: [
+    [-2010.366166, 747.466974], [-2600, 400], [-3100, 600], [-3450, 1400],
+    [-3400, 2250], [-2550, 2700], [-850, 3200], [-48, 3294],
+  ] }),
   Object.freeze({ id: 'ring-redstone-silver-lake', from: 'redstone', to: 'silver-lake', postedSpeedLimitKph: 35, points: [
     [-3400, -2600], [-3675, -2875], [-3725, -2975], [-3725, -3025], [-3700, -3075],
     [-3675, -3100], [-3625, -3125], [-3575, -3125], [-3475, -3075], [-2700, -2300], [-2200, -2050],
@@ -101,6 +105,7 @@ const ARTERIAL_ROADS = Object.freeze([
 const ARTERIAL_ROAD_CLASSES = Object.freeze({
   'ring-westbrook-golden-valley': 'highway',
   'ring-golden-valley-redstone': 'highway',
+  'port-westbrook-access-highway': 'highway',
   'ring-redstone-silver-lake': 'scenic',
   'ring-silver-lake-range': 'mountain',
   'range-pinewood-scenic': 'mountain',

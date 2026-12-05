@@ -4,6 +4,7 @@ import { BUILDING_HUBS, BUILDING_PARCELS, districtLots, generateBuildingParcels,
 import { renderedLocalOffsetToWorld, rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
+import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { REGIONS, ROAD_EDGES, WORLD_MANIFEST, isLegacyGroundWorldArea, isWorldLand, legacyToWorld, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
 import { roadLengthMeters } from '../src/world/roads.mjs';
@@ -162,16 +163,26 @@ test('Port Azure distributes yard access across connected service streets', () =
   assert.equal(connectors.length, 8, 'the terminal loop should retain eight named yard access routes');
 
   const oldHub = [0, 3300];
-  const coincidentHubRoads = portRoads.filter(edge => distanceToRoad(oldHub, edge.points) < 0.1);
-  assert.deepEqual(coincidentHubRoads.map(edge => edge.id).sort(), [crossStreet.id, serviceLane.id].sort(),
-    'the former ten-road convergence should now be a single four-way crossing');
+  const cityHubRoads = ROAD_EDGES.filter(edge => distanceToRoad(oldHub, edge.points) < 0.1);
+  assert.deepEqual(cityHubRoads.map(edge => edge.id).sort(), [
+    'downtown-port-truck-route', 'ocean-drive-port-coast-road', 'port-azure-west-cape',
+  ].sort(), 'the coast, cape and truck route should form a clear three-road arterial junction');
+  assert.ok(!portRoads.some(edge => distanceToRoad(oldHub, edge.points) < 0.1),
+    'port service roads should connect to the regional arterials away from the main junction');
+  const customsGate = ROAD_EDGES.filter(edge => distanceToRoad([-170, 3280], edge.points) < 0.1);
+  assert.ok(customsGate.some(edge => edge.id === 'port-azure-west-cape')
+    && customsGate.some(edge => edge.id === crossStreet.id)
+    && customsGate.some(edge => edge.id === customs.id),
+  'the customs gate should meet the cape arterial at a separate, legible junction');
+  assert.ok(!customsGate.some(edge => edge.id === serviceLane.id),
+    'the inner container lane must not continue through the arterial junction');
   const roadsAt = point => portRoads.filter(edge => distanceToRoad(point, edge.points) < 0.1);
-  const pierJunction = roadsAt([100,3290]);
+  const pierJunction = roadsAt([100,3200]);
   assert.deepEqual(pierJunction.map(edge => edge.id).sort(), [
     crossStreet.id,
-    'local-port-azure-yard-connector-01',
+    'local-port-azure-yard-connector-08',
     pier.id,
-  ].sort(), 'the east pier junction should be a four-arm crossing with separate approaches');
+  ].sort(), 'the east pier junction should stay separate from the arterial hub');
   for (const connector of connectors) {
     assert.ok(roadsAt(connector.points.at(-1)).length <= 3,
       `${connector.id} should meet one internal through street without creating another hub`);
@@ -299,6 +310,86 @@ test('Neon Mile lantern cross street breaks an oversized block with connected fr
     { center: pointAlong(edge.points, 0.5), regionId: 'neon-mile' },
   );
   assert.ok(route, 'the new diagonal should remain reachable from the connected street network');
+});
+
+test('Downtown civic interior streets subdivide the oversized City Hall block with connected frontage', () => {
+  const spine = ROAD_EDGES.find(edge => edge.id === 'local-downtown-civic-interior-lane');
+  const branch = ROAD_EDGES.find(edge => edge.id === 'local-downtown-campus-court-link');
+  const crescent = ROAD_EDGES.find(edge => edge.id === 'local-downtown-city-hall-crescent');
+  assert.ok(spine && branch && crescent, 'the interior street pair and its boundary road should be in the shared graph');
+
+  for (const edge of [spine, branch]) {
+    assert.equal(edge.roadClass, 'street');
+    assert.equal(edge.pavedWidthM, 7.6);
+    assert.equal(edge.laneCount, 2);
+    assert.ok(edge.speedLimitKph <= 30, `${edge.id} stays a low-speed local street`);
+    assert.equal(edge.sidewalk, true);
+  }
+  assert.ok(distanceToRoad(spine.points[0], crescent.points) < 0.1);
+  assert.ok(distanceToRoad(spine.points.at(-1), crescent.points) < 0.1,
+    'the crooked spine should rejoin City Hall Crescent at both ends');
+  assert.ok(distanceToRoad(branch.points[0], crescent.points) < 0.1,
+    'the short court link should enter from City Hall Crescent');
+  assert.ok(distanceToRoad(branch.points.at(-1), spine.points) < 0.01,
+    'the court link should terminate at the spine as a true T-junction');
+
+  // Every point on these flat Downtown centerlines stays within the urban
+  // local-street grade limit, sampled at no more than 2 m spacing.
+  for (const edge of [spine, branch]) {
+    for (let index = 1; index < edge.points.length; index += 1) {
+      const start = edge.points[index - 1], end = edge.points[index];
+      const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+      const steps = Math.max(1, Math.ceil(length / 2));
+      let previous = worldElevation(...start);
+      for (let step = 1; step <= steps; step += 1) {
+        const t = step / steps;
+        const x = start[0] + (end[0] - start[0]) * t;
+        const z = start[1] + (end[1] - start[1]) * t;
+        const height = worldElevation(x, z);
+        assert.ok(Math.abs(height - previous) / (length / steps) <= 0.12,
+          `${edge.id} exceeds the 12% local-street grade limit near ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        previous = height;
+      }
+    }
+  }
+
+  const targetBoundary = [
+    'local-downtown-central-bridge-street',
+    'local-downtown-city-hall-crescent',
+    'local-downtown-east-campus-lane',
+    'local-downtown-theatre-row',
+  ];
+  const splitFaces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, minArea: 0 })
+    .filter(face => face.boundaryRoadIds.some(id => id === spine.id || id === branch.id)
+      && face.boundaryRoadIds.some(id => targetBoundary.includes(id)));
+  assert.ok(splitFaces.length >= 2, 'the pair should split the audited City Hall block into usable street faces');
+  assert.ok(splitFaces.every(face => face.area > 1_000 && face.area < 60_000),
+    'the resulting faces should be block-scale parcels instead of the original oversized face');
+
+  const pointInPolygon = (point, polygon) => {
+    let inside = false;
+    for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+      const current = polygon[index], prior = polygon[previous];
+      if ((current[1] > point[1]) !== (prior[1] > point[1])
+          && point[0] < (prior[0] - current[0]) * (point[1] - current[1])
+            / (prior[1] - current[1]) + current[0]) inside = !inside;
+    }
+    return inside;
+  };
+  const newFrontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith(`parcel-v2-${spine.id}-`)
+    || parcel.id.startsWith(`parcel-v2-${branch.id}-`));
+  assert.ok(newFrontage.length >= 15, 'the interior streets should generate a substantive row of new buildings');
+  assert.ok(newFrontage.every(parcel => splitFaces.some(face => pointInPolygon(parcel.center, face.polygon))),
+    'new parcels should occupy the split target block faces');
+
+  const route = planRegionalRoute(
+    { x: spine.points[0][0], z: spine.points[0][1] },
+    { center: [1175, 855], regionId: 'downtown' },
+  );
+  assert.ok(route && route.edgeIds.includes(spine.id) && route.edgeIds.includes(branch.id),
+    'the spine and T-branch should both be reachable through the shared routing graph');
+  assert.ok(BUILDING_PARCELS.every(parcel => !parcelIntersectsRoads(parcel, ROAD_EDGES)),
+    'all generated building footprints must clear every paved road corridor');
 });
 
 test('Downtown core lots form compact, sidewalk-close commercial frontages', () => {
@@ -757,6 +848,7 @@ test('regional mountain, forest, desert and lake roads follow accessible contour
 
   const pinewoodHub = [2000, -2800];
   const pinewoodRoads = ROAD_EDGES.filter(edge => edge.from === 'pinewood' && edge.kind === 'local');
+  const pinewoodAirfield = ROAD_EDGES.find(edge => edge.id === 'pinewood-airfield');
   const pinewoodSpines = [
     'local-pinewood-forest-spine-north',
     'local-pinewood-forest-spine-south',
@@ -768,7 +860,7 @@ test('regional mountain, forest, desert and lake roads follow accessible contour
   ].map(id => pinewoodRoads.find(edge => edge.id === id));
   const pinewoodCollectorLink = pinewoodRoads.find(edge => edge.id === 'local-pinewood-forest-road-south');
   assert.equal(pinewoodRoads.length, 6,
-    'Pinewood should use two connected contour legs, one collector link and three short destination spurs');
+    'Pinewood should use two contour legs, one collector link and three destination spurs');
   assert.ok(pinewoodSpines.every(Boolean) && pinewoodSpurs.every(Boolean),
     'the forest spine should reach the campground, creek and trailhead access roads');
   assert.ok(pinewoodCollectorLink, 'the eastern forest spine should connect to the shared Pinewood collector');
@@ -776,9 +868,48 @@ test('regional mountain, forest, desert and lake roads follow accessible contour
     'the existing forest road should retain the collector junction at its expected point');
   assert.deepEqual(pinewoodCollectorLink.points[0], pinewoodHub,
     'the collector link should meet the forest spine at the published hub');
-  assert.ok(pinewoodSpines.every(edge => edge.points[0][0] === pinewoodHub[0]
-    && edge.points[0][1] === pinewoodHub[1]),
-  'both contour legs should meet at the published Pinewood hub');
+  assert.deepEqual(pinewoodSpines[1].points[0], pinewoodHub,
+    'the south contour leg should remain on the published Pinewood hub');
+  assert.deepEqual(pinewoodSpines[0].points[0], pinewoodHub,
+    'the north spine should leave the shared Pinewood hub');
+  assert.ok(distanceToRoad(pinewoodSpines[0].points[0], pinewoodAirfield.points) < 0.01,
+    'the north spine should share only its Pinewood hub with the airfield approach');
+  const airfieldHeading = Math.atan2(
+    pinewoodAirfield.points[1][1] - pinewoodAirfield.points[0][1],
+    pinewoodAirfield.points[1][0] - pinewoodAirfield.points[0][0],
+  );
+  const northSpineHeading = Math.atan2(
+    pinewoodSpines[0].points[1][1] - pinewoodSpines[0].points[0][1],
+    pinewoodSpines[0].points[1][0] - pinewoodSpines[0].points[0][0],
+  );
+  const junctionAngle = Math.abs(Math.atan2(Math.sin(airfieldHeading - northSpineHeading),
+    Math.cos(airfieldHeading - northSpineHeading)));
+  assert.ok(junctionAngle >= 15 * Math.PI / 180,
+    'the forest spine should leave the nearly coincident airfield alignment');
+  assert.ok(distanceToRoad(pinewoodSpines[0].points[1], pinewoodAirfield.points) > 30,
+    'the offset contour should not overlap the airfield pavement');
+
+  let northSpineStation = 0;
+  let minimumNorthSpineSeparationAfterJunction = Infinity;
+  for (let segment = 1; segment < pinewoodSpines[0].points.length; segment += 1) {
+    const start = pinewoodSpines[0].points[segment - 1];
+    const end = pinewoodSpines[0].points[segment];
+    const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+    const steps = Math.max(1, Math.ceil(length / 2));
+    for (let step = 0; step <= steps; step += 1) {
+      const station = northSpineStation + length * (step / steps);
+      if (station < 60) continue; // The two roads intentionally meet at their shared hub.
+      const fraction = step / steps;
+      const point = [start[0] + (end[0] - start[0]) * fraction, start[1] + (end[1] - start[1]) * fraction];
+      minimumNorthSpineSeparationAfterJunction = Math.min(
+        minimumNorthSpineSeparationAfterJunction,
+        distanceToRoad(point, pinewoodAirfield.points),
+      );
+    }
+    northSpineStation += length;
+  }
+  assert.ok(minimumNorthSpineSeparationAfterJunction > 15,
+    `the forest spine should stay separate from the airfield after the junction (${minimumNorthSpineSeparationAfterJunction.toFixed(2)} m)`);
 
   let pinewoodLength = 0;
   for (const edge of pinewoodRoads) {
@@ -799,8 +930,9 @@ test('regional mountain, forest, desert and lake roads follow accessible contour
         assert.ok(isWorldLand(...point), `${edge.id} should stay on land at ${point.join(', ')}`);
         const sampleLength = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
         const grade = Math.abs(elevation - previousElevation) / sampleLength;
-        assert.ok(grade <= 0.15,
-          `${edge.id} sampled grade ${(grade * 100).toFixed(2)}% should not exceed 15%`);
+        const gradeLimit = edge.roadClass === 'rural' ? 0.12 : 0.15;
+        assert.ok(grade <= gradeLimit,
+          `${edge.id} sampled grade ${(grade * 100).toFixed(2)}% should not exceed ${(gradeLimit * 100).toFixed(0)}%`);
         const renderedGrade = Math.abs(ground - previousRenderedElevation) / sampleLength;
         assert.ok(renderedGrade <= 0.15,
           `${edge.id} rendered terrain grade ${(renderedGrade * 100).toFixed(2)}% should not exceed 15%`);

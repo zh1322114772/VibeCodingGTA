@@ -85,9 +85,15 @@ export function buildingCollisionVolumes(building) {
       w: width, d: depth, y: building.y, h: height, rotation: building.rotation,
     });
     const { main, wings } = layout;
+    const front = building.depth / 2;
     const volumes = [volume(main.x, main.z, main.width, main.depth, main.height),
       ...wings.map(wing => volume(wing.x, wing.z, wing.width, wing.depth, wing.height)),
-      volume(0, building.depth / 2 + .7, layout.porchWidth, layout.porchDepth, 2.6)];
+      // The rendered porch is an open roof on four narrow columns. A single
+      // porch-sized prism blocks the walkable space between those columns.
+      volume(-layout.porchWidth * .42, front + 1.06, .16, .16, 3),
+      volume(layout.porchWidth * .42, front + 1.06, .16, .16, 3),
+      volume(-layout.porchWidth * .52, front + .12, .12, .12, 2.1),
+      volume(layout.porchWidth * .52, front + .12, .12, .12, 2.1)];
     if (layout.bayWindow) {
       const bayX = (building.palette % 2 ? 1 : -1) * building.width * .16;
       volumes.push(volume(bayX, building.depth / 2 + .28, 2.8, .56, 2.8));

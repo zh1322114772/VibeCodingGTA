@@ -50,6 +50,10 @@ export function residentialYardPlanting(parcel) {
   const salt = parcelSalt(parcel);
   const frontageWidth = parcel.frontageWidth ?? parcel.width + 4;
   const frontageEnd = frontageWidth / 2 - 0.9;
+  // Planned residential streets use a slightly tighter rhythm than rural
+  // parcels, so the planted edge stays legible across the narrower frontage
+  // cadence. Wide rural/desert lots keep the existing sparse rhythm.
+  const frontageStep = frontageWidth <= 36 ? 1.15 : 1.35;
   const pathHalfWidth = 0.7;
 
   const sideX = parcel.width / 2 + 1.35;
@@ -79,7 +83,7 @@ export function residentialYardPlanting(parcel) {
   // Stagger the side runs and interrupt them near the walk to avoid the
   // repetitive unbroken hedge strip of the earlier layout.
   for (const side of [-1, 1]) {
-    for (let localX = 1.65, index = 0; localX <= frontageEnd; localX += 1.35, index += 1) {
+    for (let localX = 1.65, index = 0; localX <= frontageEnd; localX += frontageStep, index += 1) {
       const scale = 0.74 + ((parcel.palette + index + (side > 0 ? 2 : 0)) % 4) * 0.045;
       const z = frontageZ + ((index + (side > 0 ? 1 : 0)) % 2) * 0.42;
       if (Math.abs(z - (parcel.depth / 2 + 1.6)) < 0.55 && localX < 3.4) continue;

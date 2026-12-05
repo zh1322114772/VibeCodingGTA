@@ -58,7 +58,8 @@ test('actual extracted public faces receive deterministic bounded world-space fe
   for (const feature of features) {
     const face = faces.find(candidate => candidate.id === feature.id.split(':furnishing:')[0]);
     assert.ok(face && face.parcelCount === 0);
-    assert.ok(['park', 'civic-plaza', 'forecourt'].includes(face.program));
+    assert.ok(['park', 'civic-plaza', 'forecourt'].includes(face.program)
+      || (face.program === 'vacant-land' && face.id === 'urban-block-91ea5533'));
     assert.ok(Number.isInteger(feature.seed) && feature.seed >= 0);
     assert.deepEqual(feature.position, {
       x: feature.footprint.reduce((sum, point) => sum + point[0], 0) / 4,
@@ -79,6 +80,35 @@ test('actual extracted public faces receive deterministic bounded world-space fe
     countByFace.set(id, (countByFace.get(id) ?? 0) + 1);
   }
   assert.ok([...countByFace.values()].every(count => count <= 10), 'per-face counts remain bounded');
+});
+
+test('vacant hardscape only receives detail where a full lamp footprint clears roads and access', () => {
+  const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
+  const targets = ['urban-block-91ea5533', 'urban-block-cbf89bc4'].map(id => faces.find(face => face.id === id));
+  assert.ok(targets.every(Boolean));
+  assert.deepEqual(targets.map(face => face.program), ['vacant-land', 'vacant-land'],
+    'furnishing details must not relabel vacant land as a civic program');
+  assert.deepEqual(targets.map(face => face.area), [1281.7823499998776, 1037.1531499999692]);
+
+  const features = planUrbanBlockFurnishings(targets, { parcels: BUILDING_PARCELS });
+  assert.equal(features.length, 1, 'only the face with a collision-free full-size lamp is detailed');
+  const feature = features[0], face = targets[0];
+  assert.equal(feature.kind, 'lamp');
+  assert.ok(feature.footprint.every(point => pointInPolygon(point, face.polygon)));
+  for (const segment of face.boundarySegments) for (const road of segment.roads) {
+    for (let edge = 0; edge < feature.footprint.length; edge += 1) {
+      assert.ok(segmentDistance(feature.footprint[edge], feature.footprint[(edge + 1) % feature.footprint.length], segment.a, segment.b)
+        >= road.pavedWidthM / 2 + .25 - 1e-8, 'lamp clears the full road pavement buffer');
+    }
+  }
+  for (const access of face.plan.accessPoints) {
+    for (let edge = 0; edge < feature.footprint.length; edge += 1) {
+      assert.ok(segmentDistance(feature.footprint[edge], feature.footprint[(edge + 1) % feature.footprint.length], access.point, face.centroid)
+        >= 1.15 - 1e-8, 'the full public access walk and buffer remain clear');
+    }
+  }
+  assert.deepEqual(planUrbanBlockFurnishings([targets[1]], { parcels: BUILDING_PARCELS }), [],
+    'the smaller face remains empty when its road buffers leave no safe furnishing pocket');
 });
 
 test('concave faces keep complete feature footprints inside and occupied faces are skipped', () => {

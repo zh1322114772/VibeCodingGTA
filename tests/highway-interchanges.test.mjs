@@ -41,7 +41,7 @@ function maximumTerrainGrade(edge) {
 }
 
 test('four authored interchanges preserve grade separation and have exactly two clean ramp joins', () => {
-  assert.equal(HIGHWAY_INTERCHANGE_PLANS.length, 4);
+  assert.equal(HIGHWAY_INTERCHANGE_PLANS.length, 7);
   for (const plan of HIGHWAY_INTERCHANGE_PLANS) {
     const roads = interchangeEdges(plan);
     const overpass = roads.find(edge => edge.interchangeRole === 'overpass');
@@ -49,7 +49,8 @@ test('four authored interchanges preserve grade separation and have exactly two 
     const ramps = roads.filter(edge => edge.interchangeRole === 'access-ramp');
 
     assert.ok(overpass?.bridge, `${plan.id} has an elevated highway span`);
-    assert.equal(ramps.length, 2, `${plan.id} has two access ramps`);
+    assert.equal(ramps.length, plan.accessRamps === false ? 0 : 2,
+      `${plan.id} has the access ramps specified by its plan`);
     assert.ok(Math.abs(bridgeDeckOffsetAtPoint(overpass, plan.point[0], plan.point[1]) - 4.2) < 1e-6,
       `${plan.id} deck clears its surface street by 4.2 m`);
 
@@ -63,6 +64,47 @@ test('four authored interchanges preserve grade separation and have exactly two 
         `${ramp.id} joins the surface street exactly once`);
     }
   }
+});
+
+test('the Westbrook-Port access highway adds a continuous limited-access route with three exits', () => {
+  const sourceId = 'port-westbrook-access-highway';
+  const corridor = ROAD_EDGES.filter(edge => edge.sourceRoadId === sourceId || edge.id === sourceId);
+  const highwayParts = corridor.filter(edge => edge.roadClass === 'highway');
+  const highwayLengthM = highwayParts.reduce((sum, edge) => {
+    for (let index = 1; index < edge.points.length; index += 1) {
+      sum += Math.hypot(edge.points[index][0] - edge.points[index - 1][0],
+        edge.points[index][1] - edge.points[index - 1][1]);
+    }
+    return sum;
+  }, 0);
+  assert.ok(highwayLengthM > 6_300 && highwayLengthM < 6_800,
+    `the new port access corridor should add about 6.54 km of highway (${highwayLengthM.toFixed(1)} m)`);
+  assert.equal(HIGHWAY_INTERCHANGE_PLANS.filter(plan => plan.highwayId === sourceId).length, 3);
+
+  for (const plan of HIGHWAY_INTERCHANGE_PLANS.filter(item => item.highwayId === sourceId)) {
+    const group = interchangeEdges(plan);
+    assert.ok(group.some(edge => edge.interchangeRole === 'overpass' && edge.roadClass === 'highway'),
+      `${plan.id} splits the access highway into a raised through span`);
+    assert.equal(group.filter(edge => edge.interchangeRole === 'access-ramp').length,
+      plan.accessRamps === false ? 0 : 2,
+      `${plan.id} provides the access ramps specified by its plan`);
+  }
+
+  const corridorInterchangeIds = new Set(HIGHWAY_INTERCHANGE_PLANS
+    .filter(plan => plan.highwayId === sourceId).map(plan => plan.id));
+  const accessRoadIds = new Set(HIGHWAY_INTERCHANGE_PLANS
+    .filter(plan => plan.highwayId === sourceId).map(plan => plan.crossingRoadId));
+  const corridorRoads = ROAD_EDGES.filter(edge => edge.sourceRoadId === sourceId || edge.id === sourceId
+    || corridorInterchangeIds.has(edge.interchangeId) || accessRoadIds.has(edge.id));
+  const route = planRegionalRoute(
+    { x: -2010.366166, z: 747.466974 },
+    { center: [0, 3300], regionId: 'port-azure' },
+    corridorRoads,
+    REGIONS,
+  );
+  assert.ok(route, 'the Westbrook highway fork reaches the Port Azure arterial network');
+  assert.ok(route.edgeIds.some(id => highwayParts.some(edge => edge.id === id)),
+    'regional routing can use the new limited-access corridor');
 });
 
 test('Pinewood uses a slower rural airfield route and keeps the collector connected to forest roads', () => {
@@ -113,6 +155,7 @@ test('arterial traffic selection retains each split highway, overpass, and inter
     const ids = new Set(roads.map(edge => edge.id));
     const graph = createLocalTrafficGraph(roads);
     assert.ok(ids.has(`${plan.id}-overpass`), `${plan.id} overpass is in the traffic graph`);
+    if (plan.accessRamps === false) continue;
     assert.ok(ids.has(`${plan.id}-west-ramp`), `${plan.id} west ramp is in the traffic graph`);
     assert.ok(ids.has(`${plan.id}-east-ramp`), `${plan.id} east ramp is in the traffic graph`);
     assert.ok(graph.segments.some(segment => segment.roadId === `${plan.id}-overpass`),

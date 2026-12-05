@@ -1,0 +1,100 @@
+/**
+ * Conservative distance policy for a 250 m world chunk grid.
+ * Distances are in metres. This module has no runtime or renderer dependencies.
+ */
+
+const CHUNK_SIZE_METRES = 250;
+const GROUND_ACTIVE_METRES = 1500;
+const GROUND_RETENTION_METRES = 1750;
+const HYSTERESIS_METRES = 125;
+const HYSTERESIS_SPEED_MPS = 2.5;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const finiteNonNegative = (value, fallback = 0) =>
+  Number.isFinite(value) ? Math.max(0, value) : fallback;
+
+/**
+ * Select active and retention radii for chunk streaming.
+ *
+ * @param {{mode?: string, quality?: string|number, speed?: number,
+ *   altitude?: number, previous?: {activeRadius?: number, retentionRadius?: number}}} options
+ *   Speed and altitude are metres/second and metres. `previous` is the policy
+ *   result from the preceding update and provides one chunk of downward
+ *   hysteresis at tier boundaries.
+ * @returns {{activeRadius: number, retentionRadius: number}}
+ */
+export function chooseStreamingRadii({
+  mode = 'ground',
+  quality = 'high',
+  speed = 0,
+  altitude = 0,
+  previous,
+} = {}) {
+  const normalizedMode = String(mode).toLowerCase();
+  const speedMps = finiteNonNegative(speed);
+  const altitudeM = finiteNonNegative(altitude);
+
+  // Four tiers keep the ground footprint small while adding lead distance for
+  // vehicles and aircraft. Radii are rounded to the 250 m chunk grid.
+  let tier = 0;
+  if (normalizedMode === 'air' || normalizedMode === 'flight' || normalizedMode === 'plane' || altitudeM >= 300) tier = 2;
+  if (altitudeM >= 1000) tier = 3;
+  if (speedMps >= 18 || altitudeM >= 300) tier = Math.max(tier, 1);
+  if (speedMps >= 40 || altitudeM >= 1000) tier = Math.max(tier, 2);
+  if (speedMps >= 75 || altitudeM >= 2500) tier = 3;
+
+  const qualityScale = qualityScaleFor(quality);
+  const activeByTier = [2000, 2250, 2500, 2750];
+  const retentionByTier = [2250, 2500, 2750, 3000];
+
+  // Quality reduces extra coverage instead of increasing it. Ground at normal
+  // quality remains two chunks active and four chunks retained in radius.
+  let activeRadius = roundToChunk(activeByTier[tier] * qualityScale);
+  let retentionRadius = roundToChunk(retentionByTier[tier] * qualityScale);
+  activeRadius = Math.max(GROUND_ACTIVE_METRES, activeRadius);
+  retentionRadius = Math.max(GROUND_RETENTION_METRES, retentionRadius);
+
+  // When conditions fall, retain the prior tier until they fall at least one
+  // chunk below its entry boundary. This avoids radius oscillation around a
+  // speed/altitude threshold. Never apply this when the prior result is invalid.
+  const priorActive = previous?.activeRadius;
+  const priorRetention = previous?.retentionRadius;
+  if (Number.isFinite(priorActive) && Number.isFinite(priorRetention)) {
+    const priorTier = activeByTier.findIndex((radius) => roundToChunk(radius * qualityScale) === priorActive);
+    if (priorTier > tier && isWithinTierExitHysteresis(priorTier, speedMps, altitudeM, normalizedMode)) {
+      activeRadius = Math.max(activeRadius, priorActive);
+      retentionRadius = Math.max(retentionRadius, priorRetention);
+    }
+  }
+
+  return {
+    activeRadius,
+    retentionRadius: Math.max(activeRadius, retentionRadius),
+  };
+}
+
+function qualityScaleFor(quality) {
+  if (typeof quality === 'number' && Number.isFinite(quality)) {
+    return quality <= 0 ? 0.75 : quality < 0.5 ? 0.85 : 1;
+  }
+  switch (String(quality).toLowerCase()) {
+    case 'low':
+    case 'performance': return 0.75;
+    case 'medium': return 0.85;
+    default: return 1;
+  }
+}
+
+function roundToChunk(distance) {
+  return Math.max(CHUNK_SIZE_METRES, Math.ceil(distance / CHUNK_SIZE_METRES) * CHUNK_SIZE_METRES);
+}
+
+function isWithinTierExitHysteresis(priorTier, speed, altitude, mode) {
+  const speedEntry = [0, 18, 40, 75][priorTier];
+  const altitudeEntry = [0, 300, 1000, 1000][priorTier];
+  const speedHoldsTier = speed >= Math.max(0, speedEntry - HYSTERESIS_SPEED_MPS);
+  const altitudeHoldsTier = (mode === 'air' || mode === 'flight' || mode === 'plane')
+    && altitude >= Math.max(0, altitudeEntry - HYSTERESIS_METRES);
+  return speedHoldsTier || altitudeHoldsTier;
+}
+

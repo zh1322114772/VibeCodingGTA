@@ -2,9 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { headingToMapRotation, playerMarkerMapRotation, playerWorldMarkerMapRotation as runtimePlayerWorldMarkerMapRotation, renderedLocalOffsetToWorld, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { polylineIntersectsBounds } from '../src/ui/map-geometry.mjs';
-import { playerWorldMarkerMapRotation, worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
+import { minimapRoadCullMarginMeters, minimapRoadWidthPixels, playerWorldMarkerMapRotation, worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
 import { sampleMinimapLandMask } from '../src/ui/minimap-terrain.mjs';
-import { cameraRelativeFootMovement } from '../src/world/on-foot-controls.mjs';
+import {
+  cameraRelativeFootMovement,
+  footYawFromDisplacement,
+  resolveFootMovementStep,
+} from '../src/world/on-foot-controls.mjs';
 import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
 
 test('map arrow rotation points along the player forward vector', () => {
@@ -61,6 +65,17 @@ test('north-up minimap projection follows source-world X/Z and keeps positive Z 
   assert.deepEqual(worldToMinimapCanvas(110, 240, 100, 200), [169.2, 202.8]);
   assert.deepEqual(worldToMinimapCanvas(100, 190, 100, 200), [158, 146.8]);
   assert.throws(() => worldToMinimapCanvas(0, 0, 0, 0, { pixelsPerMeter: 0 }), RangeError);
+});
+
+test('local radar road strokes use authored paved width at its source-world scale', () => {
+  assert.ok(Math.abs(minimapRoadWidthPixels({ pavedWidthM: 15.2 }) - 17.024) < 1e-9,
+    'a 15.2 m highway renders at the 1.12 px/m radar scale');
+  assert.ok(Math.abs(minimapRoadWidthPixels({ pavedWidthM: 7.6 }) - 8.512) < 1e-9,
+    'a 7.6 m local road retains its narrower world width');
+  assert.equal(minimapRoadWidthPixels({ pavedWidthM: 7.6 }, 0.1), 2.5,
+    'subpixel roads use a small readability floor when zoomed out');
+  assert.throws(() => minimapRoadWidthPixels({ pavedWidthM: 0 }), RangeError);
+  assert.throws(() => minimapRoadWidthPixels({ pavedWidthM: 7.6 }, 0), RangeError);
 });
 
 test('north-up player marker points along reflected world travel in every mode', () => {
@@ -147,6 +162,34 @@ test('runtime minimap arrow follows camera-relative foot travel and signed vehic
   const worldCenter = legacyToWorld(center.x, center.z);
   assert.deepEqual(worldToMinimapCanvas(worldCenter.x, worldCenter.z, worldCenter.x, worldCenter.z), [158, 158],
     'the live player position and fixed marker center use the same north-up projection');
+});
+
+test('on-foot minimap arrow follows post-collision displacement and keeps prior facing when blocked', () => {
+  const start = { x: 10, z: 20 }, delta = { x: 1, z: 1 };
+  const cases = [
+    { name: 'open step', blocked: () => false, expected: [1, 1] },
+    { name: 'blocked X axis', blocked: x => x > start.x, expected: [0, 1] },
+    { name: 'blocked Z axis', blocked: (_x, z) => z > start.z, expected: [1, 0] },
+  ];
+
+  for (const scenario of cases) {
+    const step = resolveFootMovementStep(start, delta, scenario.blocked);
+    const yaw = footYawFromDisplacement(step.deltaX, step.deltaZ, 0.37);
+    const rotation = playerWorldMarkerMapRotation({ mode: 'onFoot', yaw, speed: 1 });
+    const arrowDirection = [Math.sin(rotation), -Math.cos(rotation)];
+    const projectedTravel = [scenario.expected[0], -scenario.expected[1]];
+    const length = Math.hypot(...projectedTravel);
+    assert.ok(Math.hypot(arrowDirection[0] - projectedTravel[0] / length,
+      arrowDirection[1] - projectedTravel[1] / length) < 1e-9,
+    `${scenario.name}: arrow follows the actual post-collision world displacement`);
+  }
+
+  const fullyBlocked = resolveFootMovementStep(start, delta, () => true);
+  const retainedYaw = footYawFromDisplacement(fullyBlocked.deltaX, fullyBlocked.deltaZ, 0.37);
+  assert.equal(retainedYaw, 0.37, 'a fully blocked step preserves the last facing');
+  const retainedRotation = playerWorldMarkerMapRotation({ mode: 'onFoot', yaw: retainedYaw, speed: 0 });
+  assert.ok(Math.abs(retainedRotation - playerWorldMarkerMapRotation({ mode: 'onFoot', yaw: 0.37, speed: 0 })) < 1e-12,
+    'a stationary marker continues to use the preserved avatar facing');
 });
 
 test('map footprint corners preserve parcel size and renderer yaw convention', () => {
@@ -277,6 +320,31 @@ test('road culling includes exact rectangle edges and expanded-boundary tangenci
     'a degenerate segment on the boundary is retained');
   assert.equal(polylineIntersectsBounds([{ x: Number.NaN, z: 0 }, { x: 12, z: 12 }], bounds), false,
     'a non-finite segment is ignored');
+});
+
+test('local radar culling keeps a wide road whose rendered stroke overlaps the clipped map edge', () => {
+  const pixelsPerMeter = 1.12;
+  const mapRadiusPixels = 157;
+  const mapHalfExtentMeters = mapRadiusPixels / pixelsPerMeter;
+  const road = { pavedWidthM: 15.2 };
+  const halfStrokeMeters = minimapRoadWidthPixels(road, pixelsPerMeter) / (2 * pixelsPerMeter);
+  const bounds = {
+    minX: -mapHalfExtentMeters,
+    maxX: mapHalfExtentMeters,
+    minZ: -mapHalfExtentMeters,
+    maxZ: mapHalfExtentMeters,
+  };
+  const centerline = mapHalfExtentMeters + 7;
+  const segment = [{ x: centerline, z: -5 }, { x: centerline, z: 5 }];
+
+  assert.ok(centerline * pixelsPerMeter - halfStrokeMeters * pixelsPerMeter < mapRadiusPixels,
+    'the 17.024px rendered road stroke reaches inside the 157px circular clip');
+  assert.equal(polylineIntersectsBounds(segment, bounds, 5), false,
+    'the previous fixed 5m margin wrongly discarded this still-visible road edge');
+  assert.equal(minimapRoadCullMarginMeters(road, pixelsPerMeter), 7.6,
+    'the cull margin reaches the rendered road half-stroke');
+  assert.equal(polylineIntersectsBounds(segment, bounds, minimapRoadCullMarginMeters(road, pixelsPerMeter)), true,
+    'runtime culling retains the segment while its stroke overlaps the clipped map edge');
 });
 
 test('minimap land mask samples shared world coordinates through reflected local Z', () => {

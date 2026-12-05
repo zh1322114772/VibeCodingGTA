@@ -28,6 +28,29 @@ export const HIGHWAY_INTERCHANGE_PLANS = Object.freeze([
     point: Object.freeze([-3457.119228, -1988.00827]),
     rampLengthM: 150,
   }),
+  Object.freeze({
+    id: 'golden-valley-field-expressway',
+    highwayId: 'port-westbrook-access-highway',
+    crossingRoadId: 'local-golden-valley-outer-field-lane',
+    point: Object.freeze([-2420.39, 505.84]),
+    halfSpanM: 230,
+    accessRamps: false,
+  }),
+  Object.freeze({
+    id: 'west-cape-westbrook-expressway',
+    highwayId: 'port-westbrook-access-highway',
+    crossingRoadId: 'west-cape-westbrook',
+    point: Object.freeze([-3233.98, 2337.89]),
+    halfSpanM: 420,
+    rampJoinDistanceM: 80,
+  }),
+  Object.freeze({
+    id: 'port-azure-terminal-expressway',
+    highwayId: 'port-westbrook-access-highway',
+    crossingRoadId: 'local-port-azure-container-terminal-loop',
+    point: Object.freeze([-454.928, 3246.479]),
+    halfSpanM: 400,
+  }),
 ]);
 
 function measurePolyline(points) {
@@ -184,13 +207,15 @@ export function createHighwayInterchanges(roads, plans = HIGHWAY_INTERCHANGE_PLA
     const halfSpan = plan.halfSpanM ?? 180;
     const joinDistance = plan.rampJoinDistanceM ?? 120;
     const start = highwayCrossing.station - halfSpan, end = highwayCrossing.station + halfSpan;
+    const hasAccessRamps = plan.accessRamps !== false;
     if (!Number.isFinite(halfSpan) || !Number.isFinite(joinDistance) || halfSpan < 120 || joinDistance < 40
         || start <= 0 || end >= highwayLine.length
-        || roadCrossing.station - joinDistance <= 0 || roadCrossing.station + joinDistance >= crossingLine.length) {
+        || (hasAccessRamps && (roadCrossing.station - joinDistance <= 0
+          || roadCrossing.station + joinDistance >= crossingLine.length))) {
       throw new RangeError(`${plan.id} lacks enough through-road and cross-road length for safe ramps`);
     }
     const interval = { plan, highway, highwayLine, crossingRoad, crossingLine, start, end,
-      highwayCrossing, roadCrossing, halfSpan, joinDistance };
+      highwayCrossing, roadCrossing, halfSpan, joinDistance, hasAccessRamps };
     const list = highwayPlans.get(highway.id) ?? [];
     list.push(interval);
     highwayPlans.set(highway.id, list);
@@ -232,6 +257,7 @@ export function createHighwayInterchanges(roads, plans = HIGHWAY_INTERCHANGE_PLA
   for (const interchange of prepared) {
     const { plan, highway, highwayLine, crossingRoad, crossingLine, start, end, halfSpan, joinDistance,
       highwayCrossing, roadCrossing } = interchange;
+    if (!interchange.hasAccessRamps) continue;
     const hStart = pointAtStation(highwayLine, start), hEnd = pointAtStation(highwayLine, end);
     const hTangent = tangentAtStation(highwayLine, highwayCrossing.station);
     const roadBefore = pointAtStation(crossingLine, roadCrossing.station - joinDistance);
@@ -239,12 +265,22 @@ export function createHighwayInterchanges(roads, plans = HIGHWAY_INTERCHANGE_PLA
     const cTangentBefore = tangentAtStation(crossingLine, roadCrossing.station - joinDistance);
     const cTangentAfter = tangentAtStation(crossingLine, roadCrossing.station + joinDistance);
     const bend = 0.62;
+    const roadApproachControl = (start, end, tangent) => {
+      if (plan.id !== 'west-cape-westbrook-expressway') {
+        return [end[0] - tangent[0] * joinDistance * bend,
+          end[1] - tangent[1] * joinDistance * bend];
+      }
+      const normal = [-tangent[1], tangent[0]];
+      const side = Math.sign((start[0] - end[0]) * normal[0] + (start[1] - end[1]) * normal[1]) || 1;
+      return [end[0] + normal[0] * side * joinDistance * bend,
+        end[1] + normal[1] * side * joinDistance * bend];
+    };
     const westRamp = createRamp(highway, plan, `${plan.id}-west-ramp`, hStart, roadBefore,
       [hStart[0] + hTangent[0] * halfSpan * bend, hStart[1] + hTangent[1] * halfSpan * bend],
-      [roadBefore[0] - cTangentBefore[0] * joinDistance * bend, roadBefore[1] - cTangentBefore[1] * joinDistance * bend], 'west');
+      roadApproachControl(hStart, roadBefore, cTangentBefore), 'west');
     const eastRamp = createRamp(highway, plan, `${plan.id}-east-ramp`, hEnd, roadAfter,
       [hEnd[0] - hTangent[0] * halfSpan * bend, hEnd[1] - hTangent[1] * halfSpan * bend],
-      [roadAfter[0] - cTangentAfter[0] * joinDistance * bend, roadAfter[1] - cTangentAfter[1] * joinDistance * bend], 'east');
+      roadApproachControl(hEnd, roadAfter, cTangentAfter), 'east');
     assertLandPolyline(westRamp.points, isLand, westRamp.id);
     assertLandPolyline(eastRamp.points, isLand, eastRamp.id);
     output.push(westRamp, eastRamp);

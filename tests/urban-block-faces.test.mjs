@@ -196,14 +196,18 @@ test('empty core faces without usable fixture space do not get mislabeled as com
       assert.ok(featureIds.has(face.id), `${face.id} should receive actual furnishings before its program changes`);
     }
   }
-  for (const [id, area] of [['urban-block-91ea5533', 1282], ['urban-block-cbf89bc4', 1037]]) {
+  for (const [id, area, program, hasFeature] of [
+    ['urban-block-91ea5533', 1282, 'forecourt', true],
+    ['urban-block-cbf89bc4', 1037, 'ground-hardscape', false],
+  ]) {
     const face = selected.find(candidate => candidate.id === id);
     assert.equal(Math.round(face?.area ?? 0), area, `${id}: the production regression face should retain its measured area`);
-    assert.equal(face?.program, 'ground-hardscape',
-      `${id}: a large reachable face with no safe furnishing fit receives ground-only treatment`);
-    assert.equal(face?.use, 'ground-hardscape');
+    assert.equal(face?.program, program,
+      `${id}: only a face with a collision-clear fixture may be promoted to a furnished forecourt`);
+    assert.equal(face?.use, program === 'ground-hardscape' ? 'ground-hardscape' : 'forecourt');
     assert.equal(face?.plan.accessCount > 0, true, `${id}: retain the validated street access`);
-    assert.ok(!featureIds.has(id), `${id}: hardscape must not claim furnishings were placed`);
+    assert.equal(featureIds.has(id), hasFeature,
+      `${id}: retain ground-only treatment unless a safe visible fixture is actually planned`);
   }
   assert.throws(() => selectFurnishedEmptyBlockFaces(null, [], []), TypeError);
 });

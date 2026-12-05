@@ -20,7 +20,7 @@ test('residential districts use four deterministic house massing forms', () => {
   for (const form of forms) {
     const house = houseOfForm(form), layout = residentialHouseLayout(house);
     const volumes = buildingCollisionVolumes(house);
-    assert.equal(volumes.length, layout.wings.length + 1 + 1 + Number(layout.bayWindow));
+    assert.equal(volumes.length, layout.wings.length + 1 + 4 + Number(layout.bayWindow));
     assert.equal(blocksWalking(house, layout.main.x, layout.main.z), true, `${form} main shell should block walking`);
     for (const wing of layout.wings) {
       assert.equal(blocksWalking(house, wing.x, wing.z), true, `${form} wing should block walking`);
@@ -29,11 +29,16 @@ test('residential districts use four deterministic house massing forms', () => {
   }
 });
 
-test('craftsman house leaves its front recesses open but blocks the wing and porch', () => {
+test('craftsman house leaves its front recesses and open porch passable', () => {
   const b = houseOfForm('craftsman');
   assert.equal(blocksWalking(b, 8, 8, .48), false);
   assert.equal(blocksWalking(b, 0, 8, .48), true);
-  assert.equal(blocksWalking(b, 0, 11, .48), true);
+  assert.equal(blocksWalking(b, 0, 11, .48), false,
+    'the walkable area between the rendered porch columns stays clear');
+  assert.equal(blocksWalking(b, -3.12, 10.12, .1), true,
+    'the rendered porch columns remain collidable');
+  assert.equal(blocksWalking(b, 2.52, 11.06, .1), true,
+    'the rendered outer porch columns remain collidable');
   assert.equal(blocksWalking(b, 8, 3, .48), true);
   assert.equal(blocksWalking(b, -3.2, 10.5, .1), true);
 });

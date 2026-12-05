@@ -111,6 +111,18 @@ function parcelPolygon(parcel) {
   return rectangleAt(center[0], center[1], width, depth, Number.isFinite(parcel.rotation) ? parcel.rotation : 0);
 }
 
+function polygonBounds(polygon) {
+  return {
+    minX: Math.min(...polygon.map(point => point[0])), maxX: Math.max(...polygon.map(point => point[0])),
+    minZ: Math.min(...polygon.map(point => point[1])), maxZ: Math.max(...polygon.map(point => point[1])),
+  };
+}
+
+function boundsIntersect(first, second) {
+  return first.minX <= second.maxX && first.maxX >= second.minX
+    && first.minZ <= second.maxZ && first.maxZ >= second.minZ;
+}
+
 function longestAxis(face) {
   let longest = null;
   for (const edge of face.boundarySegments ?? []) {
@@ -272,7 +284,7 @@ function placeSpecials(face, grid, angle, roads, parcels, lanes, containerRecord
     const record = makeRecord(face, kind, candidate.point, shape.widthM, shape.depthM, shape.heightM,
       angle + (seed % 2) * Math.PI / 2, seed, { serviceRole: kind === 'gantryCrane' ? 'cargo-lift' : kind === 'loadingCanopy' ? 'covered-loading' : 'utilities' });
     record.position = Object.freeze({ x: candidate.point[0], y: groundHeightAt(candidate.point[0], candidate.point[1]), z: candidate.point[1] });
-    if (!fitsYard(face, record, roads, parcels, lanes, [...containerRecords, ...placed], .35)) continue;
+    if (!fitsYard(face, record, roads, parcels, lanes, [...containerRecords, ...placed], .5)) continue;
     record.footprint = Object.freeze(record.footprint.map(point => Object.freeze(point)));
     placed.push(Object.freeze(record));
   }
@@ -289,13 +301,23 @@ export function planPortYardDetails(faces, {
       || !Number.isInteger(maxContainersPerFace) || maxContainersPerFace < 0 || maxContainersPerFace > 96) {
     throw new TypeError('Port yard details need faces, parcel footprints, a height sampler, and a bounded container limit');
   }
-  const parcelFootprints = parcels.map(parcelPolygon).filter(Boolean);
+  const parcelFootprints = parcels.map(parcel => {
+    const polygon = parcelPolygon(parcel);
+    return polygon ? { polygon, bounds: polygonBounds(polygon) } : null;
+  }).filter(Boolean);
   const output = [];
   for (const face of faces) {
     if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3 || !Array.isArray(face.centroid)
         || !Number.isFinite(face.area) || !face.id || !face.regionId) throw new TypeError('Port yards need face identity, polygon, centroid, and area');
     if (face.regionId !== 'port-azure' || (face.program ?? face.use) !== 'service-yard' || maxContainersPerFace === 0) continue;
-    const footprint = parcelFootprints.filter(parcel => polygonsOverlap(parcel, face.polygon));
+    // Yard fixtures can sit just inside a block boundary while their required
+    // safety margin crosses into the neighboring parcel. Include those nearby
+    // footprints before exact polygon checks so a face edge cannot hide a clash.
+    const faceBounds = polygonBounds(face.polygon);
+    const expandedFaceBounds = { minX: faceBounds.minX - 12, maxX: faceBounds.maxX + 12,
+      minZ: faceBounds.minZ - 12, maxZ: faceBounds.maxZ + 12 };
+    const footprint = parcelFootprints.filter(parcel => boundsIntersect(parcel.bounds, expandedFaceBounds))
+      .map(parcel => parcel.polygon);
     const roads = boundaryRoads(face), lanes = accessLanes(face), angle = longestAxis(face);
     const featureGrid = yardGrid(face, angle, 8, 7.5);
     const specials = placeSpecials(face, featureGrid, angle, roads, footprint, lanes, [], groundHeightAt);
