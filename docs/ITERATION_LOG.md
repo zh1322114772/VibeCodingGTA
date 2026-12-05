@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 196 — 2026-12-05 — Defer ground cover and accelerate street clearance
+
+- **Start SHA:** `b44d16e0e62e6bf32c8fe344fa65094d32a4eb9c` (`master`, `origin/master`).
+- **Requirements:** T01, T02, T04, E02. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and profiling:** GPT-6 Luna subagents independently reviewed startup costs, the acceptance gaps, test-cycle speed, and the junction-index correctness conditions. The profile isolated an all-world tree scan in streetlight placement; the clearance audit confirmed expanded-AABB hashing can retain exact behavior with an overflow fallback. One optional source-review task could not open the Windows workspace and made no edits. The primary agent retained implementation and acceptance decisions.
+- **Changes:** Shrub and flower generation now runs in bounded cooperative slices after first render; a seeded regression fixture confirms identical ordered records from the synchronous and cooperative paths. The previously unpopulated shrub chunk path now attaches generated shrubs to active full-detail chunks. Existing global tree and collision data remain available before first render. `createJunctionClearance` uses a 250 m expanded-AABB cell index, with safe overflow handling for large/unsafe ranges and the original exact predicate. Streetlight placement reuses the existing 24 m tree grid and original `tree.radius * 0.8 + 1.5` cutoff, replacing a scan of all 35,000 trees per candidate.
+- **Playwright:** Three cache-disabled local production-preview navigations rendered their first Three.js frame in 10.348 s, 10.317 s, and 10.273 s (median 10.317 s); DCL matched within 1 ms and load measured 10.570 s, 10.499 s, and 10.458 s. Initial title activation had 7–8 chunks; after deferred generation, 44 chunks were active with 60,000 shrubs and 180,000 flowers complete. Background generation measured 6.760 s for shrubs and 19.864 s for flowers. Continue city followed by real W input for 500 ms on foot moved 1.792 m on Z. Console errors, page errors, and non-aborted request failures were 0. The screenshot still shows broad dark pavement and simple detail.
+- **Validation and limits:** Full `npm test`, focused road-marking/clearance tests (7/7), production build, syntax checks, and CRLF-aware diff check pass. Build output is 1,149.23 kB JS / 333.16 kB gzip; the Vite large-chunk advisory remains. Three first-render samples do not establish p95/p99, and no five-minute drive, 20-seam traversal, required city views, renderer budget, or 15-minute soak was performed. Keep T01 partial and do not advance other acceptance statuses. Evidence: `artifacts/playtests/cycle196/manifest.json` and `streamed-world.png`.
+- **Git:** Cycle196 code, tests, documentation, manifest, and screenshot are prepared for the regular non-force push; remote publication will be recorded after verification.
+
 ## Cycle 195 — 2026-12-05 — stream regional road geometry
 
 - **Start SHA:** `619c702` (`master`, `origin/master`).

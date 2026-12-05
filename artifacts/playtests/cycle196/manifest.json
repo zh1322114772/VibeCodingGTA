@@ -1,0 +1,60 @@
+{
+  "cycle": 196,
+  "date": "2026-12-05",
+  "baseSha": "b44d16e0e62e6bf32c8fe344fa65094d32a4eb9c",
+  "scenario": "deferred ground-cover generation and indexed street-clearance queries",
+  "runtime": {
+    "server": "local Vite production preview at 127.0.0.1:4178",
+    "browser": "Playwright, production build, Network cache disabled",
+    "seed": 1313034049,
+    "tabCountDuringReview": 1,
+    "tabsAtHandoff": 0
+  },
+  "startup": {
+    "metric": "first completed Three.js renderer frame after navigation",
+    "samples": [
+      { "sample": 1, "domContentLoadedMs": 10349.0, "loadMs": 10569.7, "firstFrameMs": 10348.4, "initialActiveChunks": 7 },
+      { "sample": 2, "domContentLoadedMs": 10317.8, "loadMs": 10499.2, "firstFrameMs": 10317.4, "initialActiveChunks": 8 },
+      { "sample": 3, "domContentLoadedMs": 10273.3, "loadMs": 10458.4, "firstFrameMs": 10272.8, "initialActiveChunks": 8 }
+    ],
+    "medianFirstFrameMs": 10317.4,
+    "rangeFirstFrameMs": [10272.8, 10348.4],
+    "p95Ms": null,
+    "p99Ms": null,
+    "limitations": [
+      "Three cold-cache local preview samples do not establish p95 or p99.",
+      "This is a first-render timing proxy; it does not establish the full startup, drive, renderer-budget, or soak gates.",
+      "Cycle 195's 25.739 s DOMContentLoaded was a single uncontrolled sample."
+    ]
+  },
+  "deferredGroundCover": {
+    "treeCountReadyBeforeFirstFrame": 38999,
+    "shrubCount": 60000,
+    "shrubGenerationMs": 6760.4,
+    "flowerClusterCount": 180000,
+    "flowerGenerationMs": 19863.8,
+    "activeChunksAfterGeneration": 44,
+    "activeShrubInstances": 40,
+    "activeFlowerClusters": 177,
+    "seededSyncAndCooperativeOutputMatch": true
+  },
+  "interactiveInput": {
+    "action": "Continue city, then hold W for 500 ms on foot",
+    "playerBefore": [-147.444876, 0, 82.8931],
+    "playerAfter": [-147.444876, 0, 84.68472790919728],
+    "deltaMeters": 1.79162790919728,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedNonAbortedRequests": 0
+  },
+  "evidence": ["streamed-world.png"],
+  "validation": {
+    "fullNpmTest": "passed",
+    "focusedRoadMarkingTests": "7 passed",
+    "productionBuild": "passed; 102 modules, 1149.23 kB JS / 333.16 kB gzip; existing large-chunk advisory",
+    "syntaxChecks": "passed",
+    "crlfAwareDiffCheck": "passed",
+    "acceptanceStatusesAdvanced": false,
+    "traceability": "48% (8 Pass, 45 Partial, 9 Not run, 1 Fail)"
+  }
+}

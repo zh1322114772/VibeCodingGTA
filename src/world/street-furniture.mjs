@@ -1,6 +1,23 @@
 const STREETLIGHT_SPACING = 48;
 const SIDEWALK_CENTER_OFFSET = 1.15;
 
+export function isClearOfStreetlightTrees(treeGrid, x, z, { cellSize = 24, cellRange = 1 } = {}) {
+  if (!(treeGrid instanceof Map)) throw new TypeError('Tree grid must be a Map');
+  if (!Number.isFinite(cellSize) || cellSize <= 0) throw new RangeError('Tree grid cell size must be positive and finite');
+  if (!Number.isInteger(cellRange) || cellRange < 0) throw new RangeError('Tree grid cell range must be a non-negative integer');
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return true;
+
+  const cellX = Math.floor(x / cellSize), cellZ = Math.floor(z / cellSize);
+  for (let dz = -cellRange; dz <= cellRange; dz += 1) {
+    for (let dx = -cellRange; dx <= cellRange; dx += 1) {
+      for (const tree of treeGrid.get(`${cellX + dx}:${cellZ + dz}`) ?? []) {
+        if (Math.hypot(x - tree.center[0], z - tree.center[1]) < tree.radius * .8 + 1.5) return false;
+      }
+    }
+  }
+  return true;
+}
+
 /** Place collision-clear streetlights along streets with usable sidewalks. */
 export function generateSidewalkStreetlights(roads, {
   spacing = STREETLIGHT_SPACING,

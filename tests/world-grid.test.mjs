@@ -7,7 +7,7 @@ import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
 import { BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelStructureIntersectsRoads, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
-import { FLOWER_ARCHETYPES, FLOWER_CLUSTERS, SHRUB_ARCHETYPES, SHRUBS, TREE_ARCHETYPES, TREES, generateTrees } from '../src/world/vegetation.mjs';
+import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREE_ARCHETYPES, TREES, generateFlowerClusters, generateGroundCover, generateGroundCoverAsync, generateTrees } from '../src/world/vegetation.mjs';
 import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
 import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from '../src/world/interiors.mjs';
@@ -538,6 +538,8 @@ test('seeded vegetation includes all tree archetypes and four variants with vali
 });
 
 test('ground cover meets shrub and flower-cluster targets with eight archetypes and exclusion masks', () => {
+  const SHRUBS = generateGroundCover(WORLD_MANIFEST.seed ^ 0x51a7, 60_000, 'shrub', 10, 5);
+  const FLOWER_CLUSTERS = generateFlowerClusters();
   assert.equal(SHRUBS.length, 60_000);
   assert.equal(FLOWER_CLUSTERS.length, 180_000);
   assert.equal(SHRUB_ARCHETYPES.length, 8);
@@ -569,6 +571,18 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
       }
     }
   }
+});
+
+test('cooperatively generated ground cover preserves exact seeded output across yields', async () => {
+  const options = [WORLD_MANIFEST.seed ^ 0xa613, 1500, 'flower', 7, 2];
+  const expected = generateGroundCover(...options);
+  let yields = 0;
+  const actual = await generateGroundCoverAsync(...options, {
+    attemptsPerSlice: 128,
+    yieldControl: async () => { yields += 1; },
+  });
+  assert.ok(yields > 0, 'the async path must yield between bounded batches');
+  assert.deepEqual(actual, expected);
 });
 
 test('ten named public interiors have unique, land-accessible entrances', () => {

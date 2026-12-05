@@ -149,7 +149,7 @@ export function generateTrees(seed = WORLD_MANIFEST.seed, count = 35_000) {
 
 export const TREES = generateTrees();
 
-function generateGroundCover(seed, count, type, roadClearance, minSpacing) {
+function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing) {
   const random = randomSource(seed);
   const parcels = makeParcelIndex();
   const cover = [];
@@ -157,54 +157,91 @@ function generateGroundCover(seed, count, type, roadClearance, minSpacing) {
   const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
   let attempts = 0;
   const maxAttempts = count * 12;
-  while (cover.length < count && attempts < maxAttempts) {
-    attempts += 1;
-    const x = minX + random() * (maxX - minX);
-    const z = minZ + random() * (maxZ - minZ);
-    if (!isWorldLand(x, z) || legacyCore(x, z) || isWorldRoad(x, z, roadClearance)) continue;
-    const cellX = Math.floor(x / 50);
-    const cellZ = Math.floor(z / 50);
-    let insideLot = false;
-    for (let dz = -1; dz <= 1 && !insideLot; dz += 1) {
-      for (let dx = -1; dx <= 1 && !insideLot; dx += 1) {
-        const nearby = parcels.get(`${cellX + dx},${cellZ + dz}`) ?? [];
-        insideLot = nearby.some(parcel => Math.abs(x - parcel.center[0]) < Math.max(parcel.width, parcel.depth) / 2 + 4 && Math.abs(z - parcel.center[1]) < Math.max(parcel.width, parcel.depth) / 2 + 4);
+  let result = null;
+
+  function advance(attemptBudget = Infinity) {
+    const sliceEnd = Math.min(maxAttempts, attempts + attemptBudget);
+    while (cover.length < count && attempts < sliceEnd) {
+      attempts += 1;
+      const x = minX + random() * (maxX - minX);
+      const z = minZ + random() * (maxZ - minZ);
+      if (!isWorldLand(x, z) || legacyCore(x, z) || isWorldRoad(x, z, roadClearance)) continue;
+      const cellX = Math.floor(x / 50);
+      const cellZ = Math.floor(z / 50);
+      let insideLot = false;
+      for (let dz = -1; dz <= 1 && !insideLot; dz += 1) {
+        for (let dx = -1; dx <= 1 && !insideLot; dx += 1) {
+          const nearby = parcels.get(`${cellX + dx},${cellZ + dz}`) ?? [];
+          insideLot = nearby.some(parcel => Math.abs(x - parcel.center[0]) < Math.max(parcel.width, parcel.depth) / 2 + 4 && Math.abs(z - parcel.center[1]) < Math.max(parcel.width, parcel.depth) / 2 + 4);
+        }
       }
-    }
-    if (insideLot) continue;
-    const spacingCellX = Math.floor(x / minSpacing);
-    const spacingCellZ = Math.floor(z / minSpacing);
-    let overlap = false;
-    for (let dz = -1; dz <= 1 && !overlap; dz += 1) {
-      for (let dx = -1; dx <= 1 && !overlap; dx += 1) {
-        const nearby = occupied.get(`${spacingCellX + dx},${spacingCellZ + dz}`) ?? [];
-        overlap = nearby.some(point => Math.hypot(x - point.x, z - point.z) < minSpacing * 0.6);
+      if (insideLot) continue;
+      const spacingCellX = Math.floor(x / minSpacing);
+      const spacingCellZ = Math.floor(z / minSpacing);
+      let overlap = false;
+      for (let dz = -1; dz <= 1 && !overlap; dz += 1) {
+        for (let dx = -1; dx <= 1 && !overlap; dx += 1) {
+          const nearby = occupied.get(`${spacingCellX + dx},${spacingCellZ + dz}`) ?? [];
+          overlap = nearby.some(point => Math.hypot(x - point.x, z - point.z) < minSpacing * 0.6);
+        }
       }
+      if (overlap) continue;
+      const region = nearestRegion(x, z);
+      const address = chunkAddress(x, z);
+      if (!address) continue;
+      const cellKey = `${spacingCellX},${spacingCellZ}`;
+      const cell = occupied.get(cellKey) ?? [];
+      cell.push({ x, z });
+      occupied.set(cellKey, cell);
+      const variant = Math.floor(random() * 8);
+      const archetype = type === 'shrub' ? SHRUB_ARCHETYPES[variant] : FLOWER_ARCHETYPES[variant];
+      cover.push(Object.freeze({
+        id: `${type}-v1-${(seed >>> 0).toString(36)}-${cover.length.toString(36)}`,
+        type,
+        archetype,
+        regionId: region.id,
+        variant,
+        center: Object.freeze([x, z]),
+        elevation: worldElevationOnLand(x, z),
+        chunk: `${address.column}:${address.row}`,
+      }));
     }
-    if (overlap) continue;
-    const region = nearestRegion(x, z);
-    const address = chunkAddress(x, z);
-    if (!address) continue;
-    const cellKey = `${spacingCellX},${spacingCellZ}`;
-    const cell = occupied.get(cellKey) ?? [];
-    cell.push({ x, z });
-    occupied.set(cellKey, cell);
-    const variant = Math.floor(random() * 8);
-    const archetype = type === 'shrub' ? SHRUB_ARCHETYPES[variant] : FLOWER_ARCHETYPES[variant];
-    cover.push(Object.freeze({
-      id: `${type}-v1-${(seed >>> 0).toString(36)}-${cover.length.toString(36)}`,
-      type,
-      archetype,
-      regionId: region.id,
-      variant,
-      center: Object.freeze([x, z]),
-      elevation: worldElevationOnLand(x, z),
-      chunk: `${address.column}:${address.row}`,
-    }));
+
+    if (cover.length === count) result = Object.freeze(cover);
+    else if (attempts >= maxAttempts) throw new Error(`Could place only ${cover.length} of ${count} ${type} clusters after ${attempts} attempts`);
+    return result !== null;
   }
-  if (cover.length !== count) throw new Error(`Could place only ${cover.length} of ${count} ${type} clusters after ${attempts} attempts`);
-  return Object.freeze(cover);
+
+  return { advance, get done() { return result !== null; }, get value() { return result; } };
 }
 
-export const SHRUBS = generateGroundCover(WORLD_MANIFEST.seed ^ 0x51a7, 60_000, 'shrub', 10, 5);
-export const FLOWER_CLUSTERS = generateGroundCover(WORLD_MANIFEST.seed ^ 0xa613, 180_000, 'flower', 7, 2);
+export function generateGroundCover(seed, count, type, roadClearance, minSpacing) {
+  const generator = createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing);
+  generator.advance();
+  return generator.value;
+}
+
+export async function generateGroundCoverAsync(seed, count, type, roadClearance, minSpacing, {
+  attemptsPerSlice = 1024,
+  yieldControl = () => new Promise(resolve => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(resolve, { timeout: 50 });
+    else setTimeout(resolve, 0);
+  }),
+} = {}) {
+  if (!Number.isInteger(attemptsPerSlice) || attemptsPerSlice < 1) throw new RangeError('Ground-cover slice must be a positive integer');
+  const generator = createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing);
+  while (!generator.done) {
+    generator.advance(attemptsPerSlice);
+    if (!generator.done) await yieldControl();
+  }
+  return generator.value;
+}
+
+export function generateFlowerClusters(seed = WORLD_MANIFEST.seed ^ 0xa613, count = 180_000) {
+  return generateGroundCover(seed, count, 'flower', 7, 2);
+}
+
+export function generateFlowerClustersAsync(options = {}) {
+  const { seed = WORLD_MANIFEST.seed ^ 0xa613, count = 180_000, ...scheduler } = options;
+  return generateGroundCoverAsync(seed, count, 'flower', 7, 2, scheduler);
+}
