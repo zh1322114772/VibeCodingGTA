@@ -1,13 +1,31 @@
 import assert from 'node:assert/strict';
 import { ROAD_EDGES, WORLD_MANIFEST, isLegacyGroundWorldArea, isWorldLand, legacyToWorld, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { ROAD_SURFACE_LIFT, roadHalfWidth, roadSurfaceOffsets } from '../src/world/road-surface.mjs';
-import { sampleClippedTriangulatedGridHeight } from '../src/world/terrain-surface.mjs';
+import { buildRenderedTerrainHeightGrid, sampleClippedTriangulatedGridHeight, sampleTriangulatedGridHeight } from '../src/world/terrain-surface.mjs';
 import { blendLegacyEdgeElevation } from '../src/world/terrain-edge.mjs';
 
+const smallGrid = buildRenderedTerrainHeightGrid({
+  minX: 0,
+  minZ: -1,
+  maxX: 2,
+  maxZ: 1,
+  cellsX: 2,
+  cellsZ: 1,
+  includeVertex: x => x < 2,
+  heightAt: (x, z) => x + z,
+});
+assert.ok(smallGrid.values instanceof Float32Array);
+assert.deepEqual(smallGrid.grid, { columns: 3, rows: 2, minX: 0, minZ: -1, stepX: 1, stepZ: 2 });
+assert.deepEqual(Array.from(smallGrid.values), [-1, 0, 0, 1, 2, 0]);
+assert.equal(sampleTriangulatedGridHeight(smallGrid.values, smallGrid.grid, 0.5, 0), 0.5);
+assert.throws(() => buildRenderedTerrainHeightGrid({
+  minX: 1, minZ: 0, maxX: 0, maxZ: 1, cellsX: 1, cellsZ: 1, heightAt: () => 0,
+}), /finite bounds/);
+assert.throws(() => buildRenderedTerrainHeightGrid({
+  minX: 0, minZ: 0, maxX: 1, maxZ: 1, cellsX: 1, cellsZ: 1, heightAt: () => Number.NaN,
+}), /must be finite/);
+
 const GRID_CELLS = 400;
-const step = (WORLD_MANIFEST.envelope.maxX - WORLD_MANIFEST.envelope.minX) / GRID_CELLS;
-const side = GRID_CELLS + 1;
-const heights = new Float32Array(side * side);
 const ridgeHeight = (x, z) => {
   const smoothstep = (value, low, high) => {
     const t = Math.max(0, Math.min(1, (value - low) / (high - low)));
@@ -18,13 +36,28 @@ const ridgeHeight = (x, z) => {
   const cross = smoothstep(1 - Math.abs(x + 300) / 120, 0, 1);
   return Math.max(0, 16 * rise * fall * cross);
 };
-for (let iz = 0; iz <= GRID_CELLS; iz += 1) for (let ix = 0; ix <= GRID_CELLS; ix += 1) {
-  const wx = WORLD_MANIFEST.envelope.minX + ix * step;
-  const wz = WORLD_MANIFEST.envelope.minZ + iz * step;
-  const local = worldToLegacy(wx, wz);
-  heights[iz * side + ix] = blendLegacyEdgeElevation(local.x, local.z, worldElevation(wx, wz), ridgeHeight(local.x, local.z));
-}
-const terrainGrid = { columns: side, rows: side, minX: WORLD_MANIFEST.envelope.minX, minZ: WORLD_MANIFEST.envelope.minZ, stepX: step, stepZ: step };
+const { values: heights, grid: terrainGrid } = buildRenderedTerrainHeightGrid({
+  minX: WORLD_MANIFEST.envelope.minX,
+  minZ: WORLD_MANIFEST.envelope.minZ,
+  maxX: WORLD_MANIFEST.envelope.maxX,
+  maxZ: WORLD_MANIFEST.envelope.maxZ,
+  cellsX: GRID_CELLS,
+  cellsZ: GRID_CELLS,
+  includeVertex: isWorldLand,
+  heightAt: (worldX, worldZ) => {
+    const local = worldToLegacy(worldX, worldZ);
+    return blendLegacyEdgeElevation(local.x, local.z, worldElevation(worldX, worldZ), ridgeHeight(local.x, local.z));
+  },
+});
+assert.ok(heights instanceof Float32Array);
+assert.deepEqual(terrainGrid, {
+  columns: GRID_CELLS + 1,
+  rows: GRID_CELLS + 1,
+  minX: WORLD_MANIFEST.envelope.minX,
+  minZ: WORLD_MANIFEST.envelope.minZ,
+  stepX: (WORLD_MANIFEST.envelope.maxX - WORLD_MANIFEST.envelope.minX) / GRID_CELLS,
+  stepZ: (WORLD_MANIFEST.envelope.maxZ - WORLD_MANIFEST.envelope.minZ) / GRID_CELLS,
+});
 function groundY(x, z) {
   const world = legacyToWorld(x, z);
   if (isLegacyGroundWorldArea(world.x, world.z)) return ridgeHeight(x, z);

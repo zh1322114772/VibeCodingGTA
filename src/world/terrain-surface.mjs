@@ -1,3 +1,45 @@
+/** Build scalar height samples and metadata for a regularly spaced rendered terrain grid. */
+export function buildRenderedTerrainHeightGrid({
+  minX,
+  minZ,
+  maxX,
+  maxZ,
+  cellsX,
+  cellsZ,
+  heightAt,
+  includeVertex = () => true,
+} = {}) {
+  if (![minX, minZ, maxX, maxZ].every(Number.isFinite)
+      || maxX <= minX || maxZ <= minZ
+      || !Number.isInteger(cellsX) || cellsX < 1
+      || !Number.isInteger(cellsZ) || cellsZ < 1
+      || typeof heightAt !== 'function' || typeof includeVertex !== 'function') {
+    throw new RangeError('Rendered terrain grid needs finite bounds, positive cell counts and sampling functions');
+  }
+
+  const columns = cellsX + 1;
+  const rows = cellsZ + 1;
+  const stepX = (maxX - minX) / cellsX;
+  const stepZ = (maxZ - minZ) / cellsZ;
+  const values = new Float32Array(columns * rows);
+  for (let iz = 0; iz < rows; iz += 1) {
+    const z = minZ + iz * stepZ;
+    for (let ix = 0; ix < columns; ix += 1) {
+      const x = minX + ix * stepX;
+      const value = includeVertex(x, z) ? heightAt(x, z) : 0;
+      if (!Number.isFinite(value)) {
+        throw new RangeError(`Rendered terrain height must be finite at (${x}, ${z})`);
+      }
+      values[iz * columns + ix] = value;
+    }
+  }
+
+  return {
+    values,
+    grid: { columns, rows, minX, minZ, stepX, stepZ },
+  };
+}
+
 /**
  * Samples the same two triangles used by the rendered terrain grid.
  * Heights may be stored in a packed interleaved buffer (for example XYZ).

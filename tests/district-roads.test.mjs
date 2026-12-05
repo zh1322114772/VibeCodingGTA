@@ -392,6 +392,57 @@ test('Downtown civic interior streets subdivide the oversized City Hall block wi
     'all generated building footprints must clear every paved road corridor');
 });
 
+test('Palm Avenue mid-block connector halves the oversized Downtown face without cutting existing lots', () => {
+  const connector = ROAD_EDGES.find(edge => edge.id === 'local-downtown-palm-market-connector');
+  const bayview = ROAD_EDGES.find(edge => edge.id === 'local-downtown-bayview-market-link');
+  const crescent = ROAD_EDGES.find(edge => edge.id === 'local-downtown-city-hall-crescent');
+  assert.ok(connector && bayview && crescent, 'the connector and both existing streets must share the live graph');
+  assert.equal(connector.kind, 'local');
+  assert.equal(connector.roadClass, 'street');
+  assert.equal(connector.pavedWidthM, 7.6);
+  assert.equal(connector.sidewalk, true);
+  assert.ok(distanceToRoad(connector.points[0], bayview.points) < 0.02,
+    'the west junction must meet Bayview Market Link');
+  assert.ok(distanceToRoad(connector.points.at(-1), crescent.points) < 0.02,
+    'the east junction must meet City Hall Crescent');
+
+  const reviewedFaces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, minArea: 0 })
+    .filter(face => face.regionId === 'downtown' && face.boundaryRoadIds.includes(connector.id));
+  assert.equal(reviewedFaces.length, 2, 'the old 59,785 m² Palm Avenue megablock should become two faces');
+  assert.ok(reviewedFaces.every(face => face.area < 31_000 && face.area > 28_000),
+    'the new frontage faces should each be about half the original block');
+  assert.ok(Math.abs(reviewedFaces.reduce((sum, face) => sum + face.area, 0) - 59_784.57) < 1,
+    'the connector must partition the audited face without losing block area');
+
+  const newFrontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith(`parcel-v2-${connector.id}-`));
+  assert.ok(newFrontage.length >= 8, 'the new street should produce a substantive deterministic frontage row');
+  assert.ok(newFrontage.every(parcel => parcel.frontageWidth === 24),
+    'new Downtown frontage should retain the established 24 m rhythm');
+  assert.ok(BUILDING_PARCELS.every(parcel => !parcelIntersectsRoads(parcel, ROAD_EDGES)),
+    'existing and generated building footprints must all clear the new paved corridor');
+
+  const route = planRegionalRoute(
+    { x: connector.points[0][0], z: connector.points[0][1] },
+    { center: [700, 1280], regionId: 'downtown' },
+  );
+  assert.ok(route?.edgeIds.includes(connector.id), 'the new frontage must be reachable through the shared route graph');
+
+  for (let index = 1; index < connector.points.length; index += 1) {
+    const start = connector.points[index - 1], end = connector.points[index];
+    const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
+    const steps = Math.max(1, Math.ceil(length / 2));
+    let previous = worldElevation(...start);
+    for (let step = 1; step <= steps; step += 1) {
+      const t = step / steps;
+      const height = worldElevation(start[0] + (end[0] - start[0]) * t,
+        start[1] + (end[1] - start[1]) * t);
+      assert.ok(Math.abs(height - previous) / (length / steps) <= 0.12,
+        'the local connector must remain within the urban street grade limit');
+      previous = height;
+    }
+  }
+});
+
 test('Downtown core lots form compact, sidewalk-close commercial frontages', () => {
   const downtown = BUILDING_PARCELS.filter(parcel => parcel.hub === 'downtown');
   assert.ok(downtown.length >= 500, 'Downtown needs dense, seeded frontage along its mixed-grain streets');

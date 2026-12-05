@@ -105,6 +105,14 @@ function downtownRoads() {
     curvedRoad('arts-quarter-link', region, [[1210,1250],[1370,1320],[1500,1430]], 6, 'collector'),
     curvedRoad('southwest-esplanade', region, [[470,1450],[450,1320],[510,1270],[620,1380]], 5, 'street'),
     curvedRoad('bayview-market-link', region, [[510,1270],[640,1180],[780,1140],[890,1220]], 6, 'street'),
+    // A direct mid-block connector subdivides the oversized Palm Avenue block
+    // between Bayview Market Link and City Hall Crescent. Its junctions use
+    // shared centerline coordinates so parcels, routing, collision and maps
+    // all receive the same frontage cut.
+    road('palm-market-connector', region, [
+      [517.0145188224108,1264.8143491213862],
+      [827.5644062740901,1293.2802729892153],
+    ], 'street'),
     curvedRoad('grand-theatre-avenue', region, [[950,830],[1040,760],[1180,690],[1270,850]], 6, 'collector'),
     curvedRoad('academy-street', region, [[700,760],[850,720],[1020,610]], 6, 'street'),
     curvedRoad('central-bridge-street', region, [[720,1080],[830,940],[950,1000],[1100,930],[1210,1090]], 6, 'collector'),

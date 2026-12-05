@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 226 — Palm Avenue block and terrain-fit checkpoint
+
+- **World change:** The shared road graph now includes Palm Market Connector between Bayview Market Link and City Hall Crescent. Geometry checks split the 59,784.57 m² face into 30,559.89 m² and 29,224.53 m² blocks, add nine frontage parcels, clear all generated building footprints from road corridors, preserve route reachability, and keep the connector within the street-grade target. Combined footprint coverage improves from 14.9% to 19.5%.
+- **Terrain-fit change:** Runtime and regression use one rendered-terrain height-grid sampler. The 350,310 road samples reproduce the previous values; maximum road/terrain separation is 0.047831 m against the 0.08 m target.
+- **Quality/performance:** No building geometry, materials, shadows, or LOD boundaries changed. Existing frustum culling and fog-backed camera range remain. A streetlight batch partition test was reverted after draw calls increased 1,280→1,378 and median/p95/p99 work worsened 9.0/10.0/10.1→9.5/10.4/10.6 ms; no performance gain is claimed.
+- **Validation:** `npm test` passes after updating the canonical developed-area sample for one additional 25 m road cell. `npm run build` passes (114 modules; 1,199.68 kB JS / 348.44 kB gzip). `npm run audit:road-grades` passes for 231 roads and 8 bridges, with no above-target grades, off-land roads, invalid bridge endpoints, or invalid profiles. Syntax and CRLF-aware diff checks pass.
+- **Visual limits/status:** The available six Palm Avenue captures predate this connector, and one is obstructed by the camera. Playwright could not initialize with 0 bytes free on C:, so there is no post-change screenshot. The remaining block faces are still large and the scene still has simple building forms. A13 and W10 remain Partial; no acceptance status advances, and traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+
 ## Cycle 225 — Camera far plane behind opaque fog
 
 - **Setup:** One Playwright page at `http://127.0.0.1:4177/`, seed `1313034049`, 1920×1080 CSS viewport, High preset, Palm Avenue `(-147, 0, 85)`, on foot, yaw 0 / pitch 0.19, noon and dry. The local game page and browser were closed after capture.

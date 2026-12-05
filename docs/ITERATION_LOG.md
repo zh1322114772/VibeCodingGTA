@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 226 — 2026-12-05 — Preserve building detail while improving Palm Avenue layout and terrain fit
+
+- **Requirements:** A13 and W10. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Change:** Added the at-grade Palm Market Connector to the shared road graph between Bayview Market Link and City Hall Crescent. It divides the reviewed 59,784.57 m² face into 30,559.89 m² and 29,224.53 m² faces and generates nine new 24 m frontage parcels. Combined parcel coverage rises from 14.9% to 19.5%; substantial open areas remain. The runtime now builds its rendered terrain-height grid with the same scalar sampler used by the road-fit regression, preserving the measured road/terrain result. Building meshes, materials, shadows and 300/800/2,000 m LOD bands are unchanged.
+- **Validation:** `npm test`, `npm run build` (114 modules; 1,199.68 kB JS / 348.44 kB gzip), `npm run audit:road-grades` (231 roads, 8 bridges, no above-target grades, off-land roads, invalid bridge endpoints or invalid profiles), `node --check src/main.js`, and CRLF-aware `git diff --check` pass. The shared terrain sampler reproduces 350,310 road samples and a maximum separation of 0.047831 m, within the 0.08 m gate. The connector test checks shared junctions, face areas, parcel clearance, route inclusion and grade. One canonical developed-area snapshot was updated because the new road claims one 25 m sampling cell.
+- **Optimization audit:** Three.js frustum culling and the Cycle 225 fog-backed far plane remain in place; this cycle makes no additional camera or building-quality reduction. A matched streetlight-instancing partition experiment was discarded: calls rose from 1,280 to 1,378 and median/p95/p99 frame work worsened from 9.0/10.0/10.1 ms to 9.5/10.4/10.6 ms. No speedup is claimed.
+- **Playtest/evidence limits:** The six Palm Avenue captures were taken before the connector and only diagnose the large open block; one view was camera-obstructed. No post-connector screenshot was captured. Playwright could not initialize because `C:\` had 0 bytes free, so the in-game visual result, fog edge and aircraft cutoff remain unverified. The simple building forms still fail the requested visual bar; A13 and W10 remain Partial.
+- **Next:** Restore browser runtime availability, capture the connector at 1920×1080 High, and continue the six-view Downtown and Neon Mile frontage survey. Keep full near-building geometry and materials intact while doing further framework optimization.
+
 ## Cycle 225 — 2026-12-05 — Trim camera range beyond opaque fog
 
 - **Base SHA:** `33a8a732a6355fb1bece182461a6a0d59ff572cd` (`master`, equal to `origin/master`).
