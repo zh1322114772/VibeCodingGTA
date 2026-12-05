@@ -1,0 +1,74 @@
+{
+  "cycle": 219,
+  "date": "2026-12-05",
+  "site": "Palm Avenue",
+  "sceneLocalStartMeters": [-147.444876, 84.6847],
+  "viewportCssPixels": [1536, 738],
+  "devicePixelRatio": 1.25,
+  "quality": "high",
+  "shadows": true,
+  "minimap": {
+    "canvasPixels": [316, 316],
+    "cssPixels": [158, 158],
+    "centerCanvasPixels": [158, 158],
+    "northUp": true,
+    "pixelsPerMeter": 1.12
+  },
+  "input": {
+    "key": "KeyW",
+    "method": "Synthetic keydown/keyup dispatched through the game's runtime window input handlers",
+    "keydownDurationMs": 500
+  },
+  "markerProbe": "Canvas fill transform captured from the live minimap draw call; expected marker angle derived from measured scene-local displacement after the legacy Z reflection.",
+  "samples": [
+    {
+      "heading": "north",
+      "cameraYawRadians": 0,
+      "sceneLocalDeltaMeters": [0, 1.891618],
+      "playerYawRadians": 0,
+      "markerAngleRadians": 0,
+      "expectedAngleRadians": 0,
+      "angularErrorRadians": 0,
+      "screenshot": "on-foot-north.png"
+    },
+    {
+      "heading": "east",
+      "cameraYawRadians": 1.570796,
+      "sceneLocalDeltaMeters": [1.933131, 0],
+      "playerYawRadians": 1.570796,
+      "markerAngleRadians": 1.570796,
+      "expectedAngleRadians": 1.570796,
+      "angularErrorRadians": 0,
+      "screenshot": "on-foot-east.png"
+    },
+    {
+      "heading": "south",
+      "cameraYawRadians": 3.141593,
+      "sceneLocalDeltaMeters": [0, -1.856395],
+      "playerYawRadians": 3.141593,
+      "markerAngleRadians": 3.141593,
+      "expectedAngleRadians": 3.141593,
+      "angularErrorRadians": 0,
+      "screenshot": "on-foot-south.png"
+    },
+    {
+      "heading": "west",
+      "cameraYawRadians": -1.570796,
+      "sceneLocalDeltaMeters": [-1.897976, 0],
+      "playerYawRadians": -1.570796,
+      "markerAngleRadians": -1.570796,
+      "expectedAngleRadians": -1.570796,
+      "angularErrorRadians": 0,
+      "screenshot": "on-foot-west.png"
+    }
+  ],
+  "console": {
+    "errors": 0,
+    "warnings": 1,
+    "warningSource": "Canvas2D readback advisory caused by the diagnostic's repeated getImageData calls"
+  },
+  "limits": [
+    "One location only; car heading and multi-site road/building map parity remain open.",
+    "Input events were scripted through the live game handlers rather than entered through a physical keyboard."
+  ]
+}

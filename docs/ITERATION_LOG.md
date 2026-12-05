@@ -1,5 +1,10 @@
 # Playtest Iteration Log
 
+## Cycle 219 — 2026-12-05 — Verify live on-foot minimap heading
+
+- **Requirement:** U02 remains Partial. At Palm Avenue scene-local start (-147.444876, 84.6847), scripted W keydown/keyup events exercised the runtime movement handlers at north/east/south/west camera headings. Measured travel and the live minimap canvas rotation agreed at each heading (0 rad angular error); four minimap crops and measurements are in `artifacts/playtests/cycle219/on-foot-cardinal-minimap.json` and the adjacent PNGs.
+- **Limits:** This checks one on-foot location only. In-car arrow behavior and pixel-accurate road/building parity at four locations, including rural and legacy/regional boundary sites, remain open. The diagnostic produced one Canvas2D readback advisory due to its repeated pixel sampling; there were no console errors. The Playwright tab was closed after capture. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+
 ## Cycle 218 — 2026-12-05 — Tighten ground visibility and verify frustum behavior
 
 - **Requirements:** T01, T02, T04, A13. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
