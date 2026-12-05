@@ -4,7 +4,7 @@ import './save-system.test.mjs';
 import { WORLD_GRID, chunkAddress } from '../src/world/grid.mjs';
 import { LEGACY_WORLD_BOUNDS, REGIONS, ROAD_EDGES, WORLD_MANIFEST, hasRenderableWorldTerrain, isLegacyGroundWorldArea, isWorldLand, isWorldRoad, legacyToWorld, sampledLandAreaKm2, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
-import { BUILDING_PARCELS, generateBuildingParcels, parcelFootprintsOverlap, parcelStructureIntersectsRoads, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, generateBuildingParcels, getDevelopedAreaKm2, parcelFootprintsOverlap, parcelStructureIntersectsRoads, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREE_ARCHETYPES, TREES, generateFlowerClusters, generateGroundCover, generateGroundCoverAsync, generateTrees } from '../src/world/vegetation.mjs';
@@ -487,6 +487,17 @@ test('developed hub land clears the 12 square kilometre target after a road-area
   assert.ok(area.routableRoadKm2 > 0);
   assert.ok(area.nonRoadLandKm2 >= 12);
   assert.ok(area.nonRoadLandKm2 <= area.developedLandKm2);
+});
+
+test('debug developed-area metric is memoized and preserves its canonical sample', () => {
+  const area = getDevelopedAreaKm2();
+  assert.deepEqual(area, {
+    samplingStepMeters: 25,
+    developedLandKm2: 20.13375,
+    routableRoadKm2: 1.146875,
+    nonRoadLandKm2: 18.986874999999998,
+  });
+  assert.strictEqual(getDevelopedAreaKm2(), area);
 });
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {

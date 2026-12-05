@@ -663,5 +663,10 @@ export function sampleDevelopedAreaKm2(step = 25) {
   });
 }
 
+let developedAreaCache;
+export function getDevelopedAreaKm2() {
+  if (!developedAreaCache) developedAreaCache = sampleDevelopedAreaKm2(25);
+  return developedAreaCache;
+}
+
 export const BUILDING_PARCELS = generateBuildingParcels();
-export const DEVELOPED_AREA = sampleDevelopedAreaKm2(25);
