@@ -8,7 +8,7 @@
 - **Automated checks:** Focused `node tests/commercial-balconies.test.mjs` passes 4/4; full `npm test` passes; `npm run build` passes (114 modules, 1,198.76 kB JavaScript / 348.05 kB gzip; existing Vite chunk-size advisory).
 - **Visual verification:** The before image is `artifacts/playtests/cycle223/neon-mile-view-5.png`; the matching after capture is not yet available. Playwright initialization returned `ENOSPC` before navigation; the system temp volume reports 0 MiB free, and local Playwright/Chrome is not installed. No visual pass is claimed. Broad empty turf, blank massing and repetitive buildings remain open.
 - **Evidence:** `artifacts/playtests/cycle224/manifest.json` records the parcel math, test/build results and browser limitation.
-- **Git:** Pending reviewed source, test, docs and evidence checkpoint.
+- **Git:** Feature/test/docs/evidence checkpoint `725594a959eebe8be43929dee7b3f69803f28c29` is pushed to `origin/master` and verified through the GitHub commit API.
 
 ## Cycle 223 — 2026-12-05 — Prioritize visible terrain and full-building work
 
