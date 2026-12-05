@@ -13,7 +13,7 @@ const clamp01 = value => Math.min(1, Math.max(0, Number.isFinite(value) ? value 
 export function chooseFogDistances({
   mode = 'ground',
   daylight = 1,
-  activeRadius = 1500,
+  activeRadius = 1000,
   altitude = 0,
 } = {}) {
   const normalizedMode = String(mode).toLowerCase();
@@ -28,7 +28,7 @@ export function chooseFogDistances({
     return { near: Math.max(1100, far * 0.56), far };
   }
 
-  const groundHorizon = 1500 + daylightAmount * 100;
+  const groundHorizon = 1050 + daylightAmount * 100;
   const far = Math.max(contentEdge, Math.min(groundHorizon, contentEdge + 250));
   return { near: Math.max(500, far * 0.48), far };
 }
@@ -39,8 +39,8 @@ export function chooseFogDistances({
  */
 export function chooseRenderCameraFar({
   mode = 'ground',
-  fogFar = 1780,
-  activeRadius = 1500,
+  fogFar = 1280,
+  activeRadius = 1000,
 } = {}) {
   const fogDistance = finiteNonNegative(fogFar);
   const chunkDistance = finiteNonNegative(activeRadius);

@@ -4,8 +4,8 @@
  */
 
 const CHUNK_SIZE_METRES = 250;
-const GROUND_ACTIVE_METRES = 1500;
-const GROUND_RETENTION_METRES = 1750;
+const GROUND_ACTIVE_METRES = 1000;
+const GROUND_RETENTION_METRES = 1250;
 const HYSTERESIS_METRES = 125;
 const HYSTERESIS_SPEED_MPS = 2.5;
 
@@ -44,8 +44,8 @@ export function chooseStreamingRadii({
   if (speedMps >= 75 || altitudeM >= 2500) tier = 3;
 
   const qualityScale = qualityScaleFor(quality);
-  const activeByTier = [1500, 1750, 2000, 2250];
-  const retentionByTier = [1750, 2000, 2250, 2500];
+  const activeByTier = [1000, 1250, 1500, 1750];
+  const retentionByTier = [1250, 1500, 1750, 2000];
 
   // Keep the local gameplay radius fixed and spend additional coverage on
   // faster travel. The 250 m rings preserve collision and prefetch headroom.

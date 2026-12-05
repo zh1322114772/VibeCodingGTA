@@ -7,7 +7,7 @@ test('ground startup uses a materially smaller footprint than fast or high trave
   const fast = chooseStreamingRadii({ mode: 'ground', speed: 80, altitude: 0 });
   const high = chooseStreamingRadii({ mode: 'air', speed: 0, altitude: 1800 });
 
-  assert.deepEqual(ground, { activeRadius: 1500, retentionRadius: 1750 });
+  assert.deepEqual(ground, { activeRadius: 1000, retentionRadius: 1250 });
   assert.ok(fast.activeRadius > ground.activeRadius);
   assert.ok(fast.retentionRadius > ground.retentionRadius);
   assert.ok(high.activeRadius > ground.activeRadius);
@@ -38,7 +38,7 @@ test('prior high tier is retained across a small downward threshold crossing', (
 
 test('low quality and invalid inputs remain bounded and deterministic', () => {
   const low = chooseStreamingRadii({ quality: 'low' });
-  assert.deepEqual(low, { activeRadius: 1500, retentionRadius: 1750 });
+  assert.deepEqual(low, { activeRadius: 1000, retentionRadius: 1250 });
   assert.deepEqual(chooseStreamingRadii({ quality: 'low', speed: Infinity, altitude: NaN }), low);
 });
 

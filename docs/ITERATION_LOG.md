@@ -1,5 +1,12 @@
 # Playtest Iteration Log
 
+## Cycle 218 — 2026-12-05 — Tighten ground visibility and verify frustum behavior
+
+- **Requirements:** T01, T02, T04, A13. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Finding/change:** Normal ground chunk activation is now 1 km, with 250 m speed tiers up to 1.75 km and retention 250 m farther. Ground fog/camera far follow the active content edge: 1.28 km fog and 1.44 km camera at the normal radius. The 300 m full-detail, 800 m simplified and 2 km coarse visual tiers, high preset, shadows, building geometry and near materials remain unchanged. Three.js ordinary mesh and bounded instance frustum culling was already enabled; a 125 m tree-batch subdivision trial increased renderer submission without a useful triangle reduction and was reverted.
+- **Validation:** Full `npm test`, production build, `node --check src/main.js` and CRLF-aware `git diff --check` pass. At Palm Avenue (-147.4, 84.7), High quality, pixel ratio 1.25 and shadows on, the settled scene had 73 active chunks, no pending chunks, a 1 km active radius, 1.28 km fog and 1.44 km camera far. Across four camera headings at 1536×738, renderer counts ranged from 817–1,282 calls and 2.82–4.22 million triangles. The nearby view is captured at `artifacts/playtests/cycle218/high-quality-near-city.png`.
+- **Limits:** The viewport is below the 1920×1080 acceptance size, and the development-only `buildStreamingBatch(64)` helper settled 10 chunks after teleport; this is not a normal streaming-latency result. The render budgets of 600 calls and 2 million triangles are still exceeded. The screenshot keeps near facade/sidewalk details visible but still shows broad asphalt; the city visual gates remain open. Flight cutoff, T04 eviction/return soak and citywide review remain unverified.
+
 ## Cycle 217 — 2026-12-05 — Shorten ground visibility without lowering near detail
 
 - **Requirements:** T01, T02, T04, A13. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
