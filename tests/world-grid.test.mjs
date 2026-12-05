@@ -497,8 +497,8 @@ test('debug developed-area metric is memoized and preserves its canonical sample
   assert.deepEqual(area, {
     samplingStepMeters: 25,
     developedLandKm2: 20.13375,
-    routableRoadKm2: 1.146875,
-    nonRoadLandKm2: 18.986874999999998,
+    routableRoadKm2: 1.151875,
+    nonRoadLandKm2: 18.981875,
   });
   assert.strictEqual(getDevelopedAreaKm2(), area);
 });

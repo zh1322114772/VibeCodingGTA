@@ -1,5 +1,19 @@
 # Playtest Iteration Log
 
+## Cycle 216 — 2026-12-05 — Keep the full-detail ring aligned to chunk content
+
+- **Requirements:** T01, T02, T04, A13. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Finding/change:** The reported loss of nearby building detail came from classifying a 250 m chunk by its center. Objects near a chunk edge could be inside the 300 m full-detail ring while their whole chunk was assigned a simplified proxy. LOD distance now measures from the player to the nearest point of the chunk bounds, with a 30 m content-overhang allowance. Initial activation, transition revalidation and ongoing LOD updates use the same helper.
+- **Validation:** The focused LOD regression verifies a chunk 350 m center-distance away remains full when its nearest boundary is 225 m away. Targeted LOD, Downtown junction, urban-block, furnishing and world-grid tests pass. Full-suite/build result is recorded after the final run below.
+- **Visual-check limit:** No post-fix street screenshot has been captured. The previous Playwright view was still streaming, so it remains non-acceptance evidence. All Playwright tabs are closed.
+
+## Cycle 215 — 2026-12-05 — Separate Downtown civic approaches
+
+- **Requirements:** A13, W03, W06, U02, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Finding/change:** The saved Palm Avenue position is the Downtown civic-circle west entry. The arterial and two local approaches crossed within 2.4 m, so the renderer made ten corner panels around one physical junction. City Hall Crescent now approaches its authored southwestern exit, and Harbor Market Avenue uses a separate northwestern circle exit. The west entry now generates exactly two corner panels at one center. The re-routed graph retains the 15,816 m² roundabout island as an accessible park with ten planned furnishing details.
+- **Geometry validation:** `tests/intersection-aprons.test.mjs` verifies both panels meet their contributing sidewalk strips within 0.25 m and excludes the two auxiliary roads from this junction. Focused apron, district-road, block-face and furnishing tests pass. Updated canonical furnishing/map metrics reflect the new road graph; no acceptance status advances.
+- **Live-check limit:** On local port 4177, the page reported 0 console errors / 0 warnings. A 30-RAF sample was paced at about 1,000 ms per callback while reported app frame work was 12.1 ms. About 45 seconds after Continue City, 14 chunks were active and 227 remained pending; the capture was still mid-stream and is not valid visual acceptance evidence. No pavement before/after judgment, vehicle traversal, or map parity claim is made. All Playwright tabs were closed.
+
 ## Cycle 214 — 2026-12-05 — Cull dynamic wakes and weather safely
 
 - **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).

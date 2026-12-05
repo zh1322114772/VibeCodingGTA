@@ -67,7 +67,7 @@ import { mountainTerrainColor } from './world/terrain-appearance.mjs';
 import { shouldRetainWorldChunk, worldChunkRetainedContentCount } from './world/world-chunk-content.mjs';
 import { chooseStreamingRadii, limitTitleScreenChunkActivation } from './world/streaming-policy.mjs';
 import { planWorldChunkActivation } from './world/world-chunk-activation.mjs';
-import { classifyChunkLodWithHysteresis } from './world/world-chunk-lod.mjs';
+import { classifyChunkLodWithHysteresis, distanceToExpandedChunkBounds } from './world/world-chunk-lod.mjs';
 import { ChunkLodTransitionQueue } from './world/chunk-lod-transition-queue.mjs';
 import { IncrementalBuildQueue } from './world/incremental-build-queue.mjs';
 import { populateInstanceBatches } from './world/instanced-mesh-batches.mjs';
@@ -104,6 +104,7 @@ import { createNeonMileGardenPlan } from './world/urban-courtyard-park.mjs';
 import { createDowntownCivicPlazaPlan } from './world/downtown-civic-plaza.mjs';
 import { createCommercialPublicSpacePlan } from './world/commercial-public-space.mjs';
 
+const CHUNK_LOD_CONTENT_PADDING_METRES = 30;
 const COMMERCIAL_COURTYARD_PLANS = BUILDING_PARCELS.map(parcel => createCommercialPublicSpacePlan(parcel, WORLD_MANIFEST.seed))
   .filter(Boolean)
   .map(plan => {
@@ -565,7 +566,8 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         const group=activeTerrainChunks.get(job.key);
         if(group!==job.group||group.userData.lodLevel!==job.targetLod||group.userData.visibilityLodLevel===job.targetLod)return false;
         const center=group.userData.worldCenter;if(!center)return false;
-        const currentDesired=classifyChunkLodWithHysteresis(Math.hypot(world.x-center.x,world.z-center.z),group.userData.lodLevel);
+        const currentDistance=distanceToExpandedChunkBounds(world.x,world.z,center.x,center.z,WORLD_MANIFEST.chunkSize/2,CHUNK_LOD_CONTENT_PADDING_METRES);
+        const currentDesired=classifyChunkLodWithHysteresis(currentDistance,group.userData.lodLevel);
         if(currentDesired!==job.targetLod){group.userData.lodLevel=currentDesired;return false}
         return true;
       });
@@ -585,7 +587,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         const jobs=[];
         for(const [key,group] of activeTerrainChunks){
         const center=group.userData.worldCenter;if(!center)continue;
-        const distance=Math.hypot(world.x-center.x,world.z-center.z);
+        const distance=distanceToExpandedChunkBounds(world.x,world.z,center.x,center.z,WORLD_MANIFEST.chunkSize/2,CHUNK_LOD_CONTENT_PADDING_METRES);
         const currentLod=group.userData.visibilityLodLevel??group.userData.lodLevel;
         const lod=classifyChunkLodWithHysteresis(distance,group.userData.lodLevel);
         const warmupLod=group.userData.initialTreeLodWarmupTarget;
@@ -888,7 +890,7 @@ for(const bed of park.beds){
           return {x:local.x,y,z:local.z,color:a.color.map((value,index)=>value+(b.color[index]-value)*t),u:a.u+(b.u-a.u)*t,v:a.v+(b.v-a.v)*t};
         },
       });
-      const {positions,colors,uvs,indices}=surface,worldCenter={x:WORLD_MANIFEST.envelope.minX+(column+.5)*WORLD_MANIFEST.chunkSize,z:WORLD_MANIFEST.envelope.minZ+(row+.5)*WORLD_MANIFEST.chunkSize},playerPosition=inBoat?playerBoat.position:inCar?car.position:inPlane?plane.position:avatar.group.position,playerWorld=legacyToWorld(playerPosition.x,playerPosition.z),initialLod=classifyChunkLodWithHysteresis(Math.hypot(playerWorld.x-worldCenter.x,playerWorld.z-worldCenter.z)),initialVisibleLod=initialLod,address=chunkAddress(worldCenter.x,worldCenter.z);
+      const {positions,colors,uvs,indices}=surface,worldCenter={x:WORLD_MANIFEST.envelope.minX+(column+.5)*WORLD_MANIFEST.chunkSize,z:WORLD_MANIFEST.envelope.minZ+(row+.5)*WORLD_MANIFEST.chunkSize},playerPosition=inBoat?playerBoat.position:inCar?car.position:inPlane?plane.position:avatar.group.position,playerWorld=legacyToWorld(playerPosition.x,playerPosition.z),initialDistance=distanceToExpandedChunkBounds(playerWorld.x,playerWorld.z,worldCenter.x,worldCenter.z,WORLD_MANIFEST.chunkSize/2,CHUNK_LOD_CONTENT_PADDING_METRES),initialLod=classifyChunkLodWithHysteresis(initialDistance),initialVisibleLod=initialLod,address=chunkAddress(worldCenter.x,worldCenter.z);
       group.userData.chunkId=address.id;group.userData.worldCenter=worldCenter;group.userData.lodLevel=initialLod;group.userData.chunkColumn=column;group.userData.chunkRow=row;
       if(indices.length){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeVertexNormals();const terrain=new THREE.Mesh(geometry,worldTerrainMaterial);terrain.receiveShadow=true;group.userData.terrainGeometry=geometry;group.add(terrain)}
       prepareRegionalBuildings(group,column,row,initialVisibleLod);

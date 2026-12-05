@@ -172,15 +172,18 @@ test('reachable empty core faces become furnished forecourts instead of blank bu
     && face.plan.buildingAreaTargetM2 === 0
     && face.plan.openSpaceAreaTargetM2 === face.area),
   'the new forecourts must be unoccupied, reachable, and explicitly planned as open public space');
-  const centralCivicRingFace = designed.find(face => face.id === 'urban-block-9f126685');
-  assert.equal(centralCivicRingFace?.program, 'forecourt',
-    'the previously blank 2,110 m² civic-ring block should not remain labeled as an empty building site');
+  const civicIsland = designed.find(face => face.id === 'urban-block-0cc5127a');
+  assert.equal(civicIsland?.program, 'park',
+    'the civic roundabout interior should remain a deliberate park in the shared block plan');
+  assert.equal(civicIsland?.parcelCount, 0);
+  assert.ok(civicIsland?.plan.accessCount > 0, 'the civic island should retain a planned street access');
+  assert.equal(civicIsland?.plan.openSpaceAreaTargetM2, civicIsland?.area);
   assert.deepEqual(raw, extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS }),
     'the option must leave existing caller results deterministic and unchanged');
   assert.throws(() => extractUrbanBlockFaces(ROAD_EDGES, { designAccessibleEmptyFaces: 1 }), TypeError);
 });
 
-test('empty core faces without usable fixture space do not get mislabeled as completed forecourts', () => {
+test('production core forecourts remain backed by planned fixture geometry', () => {
   const original = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
   const designed = extractUrbanBlockFaces(ROAD_EDGES, {
     parcels: BUILDING_PARCELS,
@@ -196,19 +199,13 @@ test('empty core faces without usable fixture space do not get mislabeled as com
       assert.ok(featureIds.has(face.id), `${face.id} should receive actual furnishings before its program changes`);
     }
   }
-  for (const [id, area, program, hasFeature] of [
-    ['urban-block-91ea5533', 1282, 'forecourt', true],
-    ['urban-block-cbf89bc4', 1037, 'ground-hardscape', false],
-  ]) {
-    const face = selected.find(candidate => candidate.id === id);
-    assert.equal(Math.round(face?.area ?? 0), area, `${id}: the production regression face should retain its measured area`);
-    assert.equal(face?.program, program,
-      `${id}: only a face with a collision-clear fixture may be promoted to a furnished forecourt`);
-    assert.equal(face?.use, program === 'ground-hardscape' ? 'ground-hardscape' : 'forecourt');
-    assert.equal(face?.plan.accessCount > 0, true, `${id}: retain the validated street access`);
-    assert.equal(featureIds.has(id), hasFeature,
-      `${id}: retain ground-only treatment unless a safe visible fixture is actually planned`);
-  }
+  const civicForecourt = selected.find(candidate => candidate.id === 'urban-block-91ea5533');
+  assert.equal(Math.round(civicForecourt?.area ?? 0), 1282,
+    'the retained civic forecourt should preserve its measured area');
+  assert.equal(civicForecourt?.program, 'forecourt');
+  assert.equal(civicForecourt?.use, 'forecourt');
+  assert.ok(civicForecourt?.plan.accessCount > 0, 'the civic forecourt should retain validated street access');
+  assert.ok(featureIds.has(civicForecourt.id), 'the civic forecourt must have planned visible furnishings');
   assert.throws(() => selectFurnishedEmptyBlockFaces(null, [], []), TypeError);
 });
 

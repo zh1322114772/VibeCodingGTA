@@ -192,3 +192,25 @@ test('urban district junctions receive deterministic corner paving on land', () 
   assert.ok(customsGateAprons.every(apron => apronSidewalkGap(apron, customsGateStrips) <= .25),
     'every customs corner panel should touch a rendered sidewalk on one of its own streets');
 });
+
+test('Downtown west approach meets the civic circle as one pedestrian junction', () => {
+  const aprons = createIntersectionAprons(ROAD_EDGES, {
+    includeRoad: () => true,
+    includeCorner: (first, second) => first.hasSidewalk || second.hasSidewalk,
+    roadHalfWidth,
+    sidewalkWidth: 3.5,
+    isLand: isWorldLand,
+  }).filter(apron => Math.hypot(apron.center[0] - 928, apron.center[1] - 1300) < 20);
+  const centers = new Set(aprons.map(apron => apron.center.map(value => value.toFixed(1)).join(':')));
+  const roadIds = new Set(aprons.flatMap(apron => apron.roadIds));
+  const sidewalkStrips = sidewalkStripsNear(ROAD_EDGES, [928, 1300]);
+  const sidewalkGaps = aprons.map(apron => apronSidewalkGap(apron, sidewalkStrips));
+  assert.equal(aprons.length, 2, 'the three-arm west entry should create its two proper sidewalk corners');
+  assert.equal(centers.size, 1, 'closely spaced approaches should not create separate corner paving centers');
+  assert.ok(sidewalkGaps.every(gap => gap <= 0.25),
+    'both civic-circle corners should touch their contributing sidewalk strips');
+  assert.ok(roadIds.has('westbrook-downtown-arterial'));
+  assert.ok(roadIds.has('local-downtown-civic-roundabout'));
+  assert.ok(!roadIds.has('local-downtown-city-hall-crescent'));
+  assert.ok(!roadIds.has('local-downtown-harbor-market-avenue'));
+});

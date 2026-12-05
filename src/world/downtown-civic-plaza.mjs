@@ -30,7 +30,7 @@ export const DOWNTOWN_CIVIC_ROUNDABOUT_POINTS = Object.freeze([
 export const DOWNTOWN_CIVIC_EXITS = Object.freeze({
   neonMile: downtownCivicRoundaboutPoint(0),
   waterfront: downtownCivicRoundaboutPoint(8),
-  harborMarket: downtownCivicRoundaboutPoint(14),
+  harborMarket: downtownCivicRoundaboutPoint(18),
   westbrook: downtownCivicRoundaboutPoint(16),
   portAzure: downtownCivicRoundaboutPoint(20),
   marketAvenue: downtownCivicRoundaboutPoint(22),

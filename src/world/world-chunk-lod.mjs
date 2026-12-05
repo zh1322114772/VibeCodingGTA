@@ -1,6 +1,6 @@
 /**
  * Distance based chunk detail policy. Distances are measured in metres from
- * the player to the chunk's chosen reference point.
+ * the player to the nearest point of a chunk's expanded horizontal bounds.
  */
 export const CHUNK_LOD_LEVELS = Object.freeze([
   'full',
@@ -19,6 +19,19 @@ export const CHUNK_LOD_HYSTERESIS_METRES = 50;
 
 const levelIndex = new Map(CHUNK_LOD_LEVELS.map((level, index) => [level, index]));
 const boundaries = [300, 800, 2_000];
+
+/** Distance from a point to a chunk square, expanded for geometry overhang. */
+export function distanceToExpandedChunkBounds(x, z, centerX, centerZ, halfExtent, padding = 0) {
+  if (![x, z, centerX, centerZ, halfExtent, padding].every(Number.isFinite)
+      || halfExtent < 0 || padding < 0) {
+    throw new RangeError('Chunk bounds and point coordinates must be finite with non-negative extents');
+  }
+
+  const extent = halfExtent + padding;
+  const dx = Math.max(0, Math.abs(x - centerX) - extent);
+  const dz = Math.max(0, Math.abs(z - centerZ) - extent);
+  return Math.hypot(dx, dz);
+}
 
 function validateDistance(distanceMetres) {
   if (typeof distanceMetres !== 'number' || !Number.isFinite(distanceMetres) || distanceMetres < 0) {

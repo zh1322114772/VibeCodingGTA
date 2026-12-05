@@ -3,7 +3,17 @@ import assert from 'node:assert/strict';
 import {
   classifyChunkLod,
   classifyChunkLodWithHysteresis,
+  distanceToExpandedChunkBounds,
 } from '../src/world/world-chunk-lod.mjs';
+
+test('chunk detail distance follows its nearest bounds instead of its center', () => {
+  assert.equal(distanceToExpandedChunkBounds(0, 0, 0, 0, 125), 0);
+  assert.equal(distanceToExpandedChunkBounds(150, 0, 0, 0, 125), 25);
+  assert.equal(distanceToExpandedChunkBounds(200, 200, 0, 0, 125), Math.hypot(75, 75));
+  assert.equal(distanceToExpandedChunkBounds(140, 0, 0, 0, 125, 20), 0);
+  assert.equal(classifyChunkLod(distanceToExpandedChunkBounds(350, 0, 0, 0, 125)), 'full');
+  assert.throws(() => distanceToExpandedChunkBounds(0, 0, 0, 0, -1), RangeError);
+});
 
 test('classifies deterministic distance boundaries', () => {
   assert.equal(classifyChunkLod(0), 'full');
