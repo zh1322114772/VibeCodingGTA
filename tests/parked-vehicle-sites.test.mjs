@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { REGIONS, ROAD_EDGES, isWorldLand, isWorldRoad, worldToLegacy } from '../src/world/manifest.mjs';
-import { generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
+import { createParkedVehicleRoadIndex, generateParkedVehicleSites } from '../src/gameplay/parked-vehicle-sites.mjs';
 
 const source = await readFile(new URL('../src/gameplay/parked-vehicle-sites.mjs', import.meta.url), 'utf8');
 const exhaustiveSource = source
@@ -22,8 +22,18 @@ function assertMatchesExhaustive(options) {
   const actual = runWithCandidateCount(generateParkedVehicleSites, options);
   const expected = runWithCandidateCount(generateParkedVehicleSitesExhaustive, options);
   assert.equal(actual.candidateCount, expected.candidateCount);
-  assert.deepEqual(actual.sites, expected.sites);
+  assert.deepEqual(actual.sites, expected.sites, `selected sites differ at spacing ${options.spacing}`);
   return actual;
+}
+
+function exhaustiveRoadQuery(roads, x, z, halfWidth = 8) {
+  for (const road of roads) for (let index = 1; index < road.points.length; index += 1) {
+    const [ax, az] = road.points[index - 1], [bx, bz] = road.points[index];
+    const dx = bx - ax, dz = bz - az, lengthSquared = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / lengthSquared));
+    if (Math.hypot(x - (ax + dx * t), z - (az + dz * t)) <= halfWidth) return true;
+  }
+  return false;
 }
 
 const syntheticRoads = [
@@ -64,6 +74,24 @@ test('nonfinite local coordinates preserve the original strict-distance behavior
   assertMatchesExhaustive(options);
 });
 
+test('road segment index matches the original inclusive corridor test at boundaries', () => {
+  const roads = [
+    { id: 'horizontal', points: [[0, 0], [100, 0], [100, 100]] },
+    { id: 'zero-length', points: [[200, 200], [200, 200]] },
+    { id: 'wide-fallback', points: [[-3000, 0], [3000, 0]] },
+  ];
+  const index = createParkedVehicleRoadIndex(roads);
+  assert.equal(index.fallbackSegments.length, 1, 'oversized segments remain on the exhaustive fallback');
+  for (const [x, z] of [
+    [50, 0], [50, 8], [50, 8.000001], [100, 50], [200, 200], [0, 5000], [-3000, 8], [3000, -8],
+  ]) {
+    assert.equal(index.isRoad(x, z), exhaustiveRoadQuery(roads, x, z), `road result differs at ${x}, ${z}`);
+  }
+  assert.equal(index.isRoad(Number.NaN, 0), false);
+  assert.throws(() => createParkedVehicleRoadIndex([], { cellSize: 0 }), RangeError);
+  assert.throws(() => createParkedVehicleRoadIndex([], { halfWidth: -1 }), RangeError);
+});
+
 test('production road and region inputs preserve all candidate and selected-site results', () => {
   const coreLand = (x, z) => {
     const local = worldToLegacy(x, z);
@@ -77,6 +105,17 @@ test('production road and region inputs preserve all candidate and selected-site
     isLand: coreLand,
     isRoad: isWorldRoad,
   });
+  const options = {
+    regions: REGIONS,
+    roads: ROAD_EDGES,
+    worldToLocal: worldToLegacy,
+    isLand: coreLand,
+    isRoad: isWorldRoad,
+  };
+  const roadIndex = createParkedVehicleRoadIndex(ROAD_EDGES);
+  const indexedSites = generateParkedVehicleSites({ ...options, roadIndex });
+  const linearSites = generateParkedVehicleSites(options);
+  assert.deepEqual(indexedSites, linearSites, 'indexed corridor lookup preserves canonical site membership and order');
   assert.equal(result.sites.length, 150);
   assert.ok(result.candidateCount > result.sites.length);
 });

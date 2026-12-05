@@ -93,6 +93,19 @@ test('frame-scoped scheduling rejects invalid animation frame IDs', () => {
   assert.throws(() => queue.takeForFrame(Number.MAX_SAFE_INTEGER + 1, 1), RangeError);
 });
 
+test('stale work consumes the frame budget even when no transition is returned', () => {
+  const queue = new ChunkLodTransitionQueue();
+  queue.sync([
+    job('stale-first', 'coarse', 'full', 10, { active: false }),
+    job('still-valid', 'coarse', 'full', 20, { active: true }),
+  ]);
+
+  assert.deepEqual(queue.takeForFrame(21, 1, item => item.group.active), []);
+  assert.deepEqual(queue.takeForFrame(21, 1, item => item.group.active), []);
+  assert.equal(queue.size, 1);
+  assert.deepEqual(queue.takeForFrame(22, 1, item => item.group.active).map(item => item.key), ['still-valid']);
+});
+
 test('does not scan past the frame cap when prioritized jobs have gone stale', () => {
   const queue = new ChunkLodTransitionQueue();
   queue.sync([

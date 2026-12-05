@@ -104,8 +104,8 @@ export class ChunkLodTransitionQueue {
       throw new RangeError('Chunk LOD frame ID must be a non-negative safe integer');
     }
     if (frameId === this.#lastTakenFrameId) return [];
+    this.#lastTakenFrameId = frameId;
     const taken = this.take(maxJobs, isCurrent);
-    if (taken.length) this.#lastTakenFrameId = frameId;
     return taken;
   }
 }
