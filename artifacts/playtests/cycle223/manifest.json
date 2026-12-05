@@ -24,7 +24,7 @@
       "Several balcony slabs appear detached in the captures.",
       "Only Neon Mile was captured; Downtown and measured lot areas are not covered."
     ],
-    "acceptance": "A13 remains failed/open; no acceptance statuses advance."
+    "acceptance": "A13 remains Partial; the six-view visual gate is unmet; no statuses advance."
   },
   "runtimeReview": {
     "url": "http://127.0.0.1:4177/",
