@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { planPortYardDetails } from '../src/world/port-yard-details.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
@@ -101,6 +102,12 @@ test('production Port Azure faces get deterministic container rows and service f
   const planned = planPortYardDetails(faces, options);
   assert.ok(planned.length > 0);
   assert.deepEqual(planned, planPortYardDetails(faces, options));
+  assert.equal(planned.length, 212);
+  assert.equal(
+    createHash('sha256').update(JSON.stringify(planned)).digest('hex'),
+    '26de28005fb952a49d0b570a28467e125e6cb2f415b22b53d51a661fb47a18cd',
+    'AABB prefilters and incremental container counts must preserve the canonical planned output',
+  );
   assert.equal(new Set(planned.map(item => item.id)).size, planned.length);
   assert.ok(planned.some(item => item.kind === 'containerStack'));
   assert.ok(planned.some(item => item.kind !== 'containerStack'), 'some yards should receive a loading or crane feature');

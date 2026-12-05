@@ -118,9 +118,16 @@ function polygonBounds(polygon) {
   };
 }
 
-function boundsIntersect(first, second) {
-  return first.minX <= second.maxX && first.maxX >= second.minX
-    && first.minZ <= second.maxZ && first.maxZ >= second.minZ;
+function segmentBounds(a, b) {
+  return {
+    minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]),
+    minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]),
+  };
+}
+
+function boundsIntersect(first, second, clearance = 0) {
+  return first.minX <= second.maxX + clearance && first.maxX >= second.minX - clearance
+    && first.minZ <= second.maxZ + clearance && first.maxZ >= second.minZ - clearance;
 }
 
 function longestAxis(face) {
@@ -187,7 +194,7 @@ function accessLanes(face) {
   return (face.plan?.accessPoints ?? []).flatMap(access => {
     const point = access.point;
     return Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)
-      ? [{ a: point, b: face.centroid }] : [];
+      ? [{ a: point, b: face.centroid, bounds: segmentBounds(point, face.centroid) }] : [];
   });
 }
 
@@ -195,6 +202,7 @@ function boundaryRoads(face) {
   return (face.boundarySegments ?? []).flatMap(segment => (segment.roads ?? []).map(road => ({
     a: segment.a,
     b: segment.b,
+    bounds: segmentBounds(segment.a, segment.b),
     minDistance: (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8) + ROAD_MARGIN_M,
   })));
 }
@@ -203,18 +211,30 @@ function expandedFootprint(item, margin) {
   return rectangleAt(item.position.x, item.position.z, item.widthM + margin * 2, item.depthM + margin * 2, item.rotation);
 }
 
-function fitsYard(face, item, roads, parcels, lanes, previous, margin) {
+function fitsYard(face, faceBounds, item, roads, parcels, lanes, previous, margin) {
   const footprint = expandedFootprint(item, margin);
-  if (!footprintInside(footprint, face.polygon)) return false;
-  for (const road of roads) for (let edge = 0; edge < footprint.length; edge += 1) {
-    if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], road.a, road.b) < road.minDistance) return false;
+  const footprintBounds = polygonBounds(footprint);
+  if (!boundsIntersect(footprintBounds, faceBounds) || !footprintInside(footprint, face.polygon)) return false;
+  for (const road of roads) {
+    if (!boundsIntersect(footprintBounds, road.bounds, road.minDistance)) continue;
+    for (let edge = 0; edge < footprint.length; edge += 1) {
+      if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], road.a, road.b) < road.minDistance) return false;
+    }
   }
-  for (const parcel of parcels) if (polygonsOverlap(footprint, parcel)) return false;
-  for (const lane of lanes) for (let edge = 0; edge < footprint.length; edge += 1) {
-    if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], lane.a, lane.b)
-        < ACCESS_LANE_HALF_WIDTH_M + margin) return false;
+  for (const parcel of parcels) {
+    if (boundsIntersect(footprintBounds, parcel.bounds) && polygonsOverlap(footprint, parcel.polygon)) return false;
   }
-  for (const other of previous) if (polygonsOverlap(footprint, expandedFootprint(other, margin))) return false;
+  const laneClearance = ACCESS_LANE_HALF_WIDTH_M + margin;
+  for (const lane of lanes) {
+    if (!boundsIntersect(footprintBounds, lane.bounds, laneClearance)) continue;
+    for (let edge = 0; edge < footprint.length; edge += 1) {
+      if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], lane.a, lane.b) < laneClearance) return false;
+    }
+  }
+  for (const other of previous) {
+    const otherFootprint = expandedFootprint(other, margin);
+    if (boundsIntersect(footprintBounds, polygonBounds(otherFootprint)) && polygonsOverlap(footprint, otherFootprint)) return false;
+  }
   return true;
 }
 
@@ -271,7 +291,7 @@ export function portYardCollisionBounds(feature, { x, z, y = 0 } = {}) {
   };
 }
 
-function placeSpecials(face, grid, angle, roads, parcels, lanes, containerRecords, groundHeightAt) {
+function placeSpecials(face, faceBounds, grid, angle, roads, parcels, lanes, containerRecords, groundHeightAt) {
   if (face.area < 5_000) return [];
   const wanted = face.area >= 20_000 ? 3 : face.area >= 12_000 ? 2 : 1;
   const types = ['gantryCrane', 'loadingCanopy', 'serviceTank'];
@@ -284,7 +304,7 @@ function placeSpecials(face, grid, angle, roads, parcels, lanes, containerRecord
     const record = makeRecord(face, kind, candidate.point, shape.widthM, shape.depthM, shape.heightM,
       angle + (seed % 2) * Math.PI / 2, seed, { serviceRole: kind === 'gantryCrane' ? 'cargo-lift' : kind === 'loadingCanopy' ? 'covered-loading' : 'utilities' });
     record.position = Object.freeze({ x: candidate.point[0], y: groundHeightAt(candidate.point[0], candidate.point[1]), z: candidate.point[1] });
-    if (!fitsYard(face, record, roads, parcels, lanes, [...containerRecords, ...placed], .5)) continue;
+    if (!fitsYard(face, faceBounds, record, roads, parcels, lanes, [...containerRecords, ...placed], .5)) continue;
     record.footprint = Object.freeze(record.footprint.map(point => Object.freeze(point)));
     placed.push(Object.freeze(record));
   }
@@ -316,16 +336,16 @@ export function planPortYardDetails(faces, {
     const faceBounds = polygonBounds(face.polygon);
     const expandedFaceBounds = { minX: faceBounds.minX - 12, maxX: faceBounds.maxX + 12,
       minZ: faceBounds.minZ - 12, maxZ: faceBounds.maxZ + 12 };
-    const footprint = parcelFootprints.filter(parcel => boundsIntersect(parcel.bounds, expandedFaceBounds))
-      .map(parcel => parcel.polygon);
+    const footprint = parcelFootprints.filter(parcel => boundsIntersect(parcel.bounds, expandedFaceBounds));
     const roads = boundaryRoads(face), lanes = accessLanes(face), angle = longestAxis(face);
     const featureGrid = yardGrid(face, angle, 8, 7.5);
-    const specials = placeSpecials(face, featureGrid, angle, roads, footprint, lanes, [], groundHeightAt);
+    const specials = placeSpecials(face, faceBounds, featureGrid, angle, roads, footprint, lanes, [], groundHeightAt);
     const records = [...specials];
     const containerGrid = containerRowGrid(face, angle);
     const desired = Math.min(maxContainersPerFace, Math.max(1, Math.floor(face.area / 700)));
+    let containerCount = records.reduce((count, record) => count + Number(record.kind === 'containerStack'), 0);
     for (const candidate of containerGrid) {
-      if (records.filter(record => record.kind === 'containerStack').length >= desired) break;
+      if (containerCount >= desired) break;
       const seed = hash(`${face.id}:container:${candidate.row}:${candidate.u.toFixed(1)}:${candidate.v.toFixed(1)}`);
       const long = candidate.lengthM === CONTAINER.longLengthM;
       const lengthM = candidate.lengthM;
@@ -343,10 +363,11 @@ export function planPortYardDetails(faces, {
           containerSize: long ? '40ft' : '20ft',
         });
       record.position.y = groundHeightAt(candidate.point[0], candidate.point[1]);
-      if (!fitsYard(face, record, roads, footprint, lanes, records, .4)) continue;
+      if (!fitsYard(face, faceBounds, record, roads, footprint, lanes, records, .4)) continue;
       record.position = Object.freeze(record.position);
       record.footprint = Object.freeze(record.footprint.map(point => Object.freeze(point)));
       records.push(Object.freeze(record));
+      containerCount += 1;
     }
     output.push(...records);
   }
