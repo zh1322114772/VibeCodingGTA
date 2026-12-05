@@ -11,6 +11,9 @@ export function* buildRegionalBuildingProxyStage({
   roofInstanceForParcel,
   roofGeometry,
   roofMaterial,
+  facadeGeometry,
+  facadeMaterial,
+  facadeInstancesForParcel,
   lod,
   batchSize = 16,
 }) {
@@ -24,6 +27,12 @@ export function* buildRegionalBuildingProxyStage({
   for (const [value, name] of [[geometryForPlan, 'geometryForPlan'], [materialForInstance, 'materialForInstance'], [roofInstanceForParcel, 'roofInstanceForParcel']]) {
     if (typeof value !== 'function') throw new TypeError(`${name} must be a function`);
   }
+  if (facadeInstancesForParcel !== undefined && typeof facadeInstancesForParcel !== 'function') {
+    throw new TypeError('facadeInstancesForParcel must be a function when supplied');
+  }
+  if (facadeInstancesForParcel && (!facadeGeometry || !facadeMaterial)) {
+    throw new TypeError('Facade geometry and material are required when proxy facade instances are supplied');
+  }
   if (!roofGeometry || !roofMaterial) throw new TypeError('Roof geometry and material are required');
   if (lod !== 'simplified' && lod !== 'coarse') throw new RangeError("lod must be 'simplified' or 'coarse'");
   if (!Number.isInteger(batchSize) || batchSize <= 0) throw new RangeError('Batch size must be a positive integer');
@@ -31,19 +40,34 @@ export function* buildRegionalBuildingProxyStage({
   const buildingTierChildren = staging.userData.buildingTierChildren ?? (staging.userData.buildingTierChildren = []);
   const regionalBuildingMeshes = staging.userData.regionalBuildingMeshes ?? (staging.userData.regionalBuildingMeshes = []);
   const regionalRoofMeshes = staging.userData.regionalRoofMeshes ?? (staging.userData.regionalRoofMeshes = []);
-  if (![buildingTierChildren, regionalBuildingMeshes, regionalRoofMeshes].every(Array.isArray)) {
+  const facadeDetailMeshes = staging.userData.facadeDetailMeshes ?? (staging.userData.facadeDetailMeshes = []);
+  if (![buildingTierChildren, regionalBuildingMeshes, regionalRoofMeshes, facadeDetailMeshes].every(Array.isArray)) {
     throw new TypeError('Staging building ownership fields must be arrays');
   }
   const initialChildCount = buildingTierChildren.length;
   const initialBodyCount = regionalBuildingMeshes.length;
   const initialRoofCount = regionalRoofMeshes.length;
+  const initialFacadeCount = facadeDetailMeshes.length;
   const sourceById = new Map();
+  const facadeInstances = [];
   for (let index = 0; index < source.length; index++) {
     const parcel = source[index];
     if (!parcel || typeof parcel.id !== 'string' || sourceById.has(parcel.id)) {
       throw new TypeError(`Building source entry ${index} must have a unique string id`);
     }
     sourceById.set(parcel.id, parcel);
+    if (facadeInstancesForParcel) {
+      const details = facadeInstancesForParcel(parcel, index);
+      if (!Array.isArray(details)) throw new TypeError(`facadeInstancesForParcel must return an array for source[${index}]`);
+      for (const detail of details) {
+        if (!detail || !Array.isArray(detail.position) || detail.position.length !== 3
+            || !detail.position.every(Number.isFinite) || !Array.isArray(detail.scale) || detail.scale.length !== 3
+            || !detail.scale.every(value => Number.isFinite(value) && value > 0) || !Number.isFinite(detail.yaw)) {
+          throw new TypeError(`facadeInstancesForParcel returned an invalid transform for source[${index}]`);
+        }
+        facadeInstances.push(detail);
+      }
+    }
     if ((index + 1) % batchSize === 0) {
       yield { phase: 'source-index', completed: index + 1, total: source.length };
     }
@@ -117,10 +141,29 @@ export function* buildRegionalBuildingProxyStage({
     }, { batchSize });
   }
 
+  if (facadeInstances.length > 0) {
+    const facades = new THREE.InstancedMesh(facadeGeometry, facadeMaterial, facadeInstances.length);
+    facades.castShadow = false;
+    facades.receiveShadow = false;
+    staging.add(facades);
+    buildingTierChildren.push(facades);
+    facadeDetailMeshes.push(facades);
+    yield* populateInstanceBatches(facades, facadeInstances, (instance, index) => {
+      dummy.position.set(...instance.position);
+      dummy.rotation.set(0, instance.yaw, 0);
+      dummy.scale.set(...instance.scale);
+      dummy.updateMatrix();
+      facades.setMatrixAt(index, dummy.matrix);
+      facades.setColorAt(index, new THREE.Color(instance.color ?? '#ffffff'));
+    }, { batchSize });
+  }
+
   return {
     childCount: buildingTierChildren.length - initialChildCount,
     bodyMeshCount: regionalBuildingMeshes.length - initialBodyCount,
     roofMeshCount: regionalRoofMeshes.length - initialRoofCount,
+    facadeMeshCount: facadeDetailMeshes.length - initialFacadeCount,
+    facadeInstanceCount: facadeInstances.length,
     parcelCount: source.length,
   };
 }

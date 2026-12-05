@@ -75,7 +75,7 @@ const baseOptions = {
   assert.equal(staging.children.length, 0, 'source indexing is detached from rendering');
   while (!result.done) { phases.push(result.value.phase); result = iterator.next(); }
 
-  assert.deepEqual(result.value, { childCount: 4, bodyMeshCount: 3, roofMeshCount: 1, parcelCount: 3 });
+  assert.deepEqual(result.value, { childCount: 4, bodyMeshCount: 3, roofMeshCount: 1, facadeMeshCount: 0, facadeInstanceCount: 0, parcelCount: 3 });
   assert.deepEqual(staging.userData.buildingTierChildren, staging.children);
   assert.deepEqual(staging.userData.regionalBuildingMeshes, staging.children.slice(0, 3));
   assert.deepEqual(staging.userData.regionalRoofMeshes, staging.children.slice(3));
@@ -112,7 +112,7 @@ const baseOptions = {
 {
   const staging = new FakeGroup();
   const iterator = buildRegionalBuildingProxyStage({ ...baseOptions, source: [], plans: [], staging });
-  assert.deepEqual(iterator.next(), { done: true, value: { childCount: 0, bodyMeshCount: 0, roofMeshCount: 0, parcelCount: 0 } });
+  assert.deepEqual(iterator.next(), { done: true, value: { childCount: 0, bodyMeshCount: 0, roofMeshCount: 0, facadeMeshCount: 0, facadeInstanceCount: 0, parcelCount: 0 } });
   assert.deepEqual(staging.children, []);
 }
 
@@ -128,5 +128,33 @@ const baseOptions = {
 }
 
 assert.throws(() => buildRegionalBuildingProxyStage({ ...baseOptions, staging: new FakeGroup(), batchSize: 0 }).next(), RangeError);
+
+{
+  const staging = new FakeGroup();
+  const detailsFor = parcel => parcel.id === 'a'
+    ? [{ position: [2, 7, 3], yaw: .5, scale: [1.2, 1.4, .15], color: '#ffffff' }]
+    : [];
+  const iterator = buildRegionalBuildingProxyStage({
+    ...baseOptions,
+    staging,
+    facadeGeometry: { name: 'facade-window' },
+    facadeMaterial: { name: 'facade-material' },
+    facadeInstancesForParcel: detailsFor,
+    batchSize: 2,
+  });
+  let result = iterator.next();
+  while (!result.done) result = iterator.next();
+  assert.deepEqual(result.value, {
+    childCount: 5, bodyMeshCount: 3, roofMeshCount: 1,
+    facadeMeshCount: 1, facadeInstanceCount: 1, parcelCount: 3,
+  });
+  const [facades] = staging.userData.facadeDetailMeshes;
+  assert.equal(facades.geometry.name, 'facade-window');
+  assert.equal(facades.count, 1);
+  assert.deepEqual(facades.matrices[0], { position: [2, 7, 3], rotation: [0, .5, 0], scale: [1.2, 1.4, .15] });
+  assert.deepEqual(facades.colors, ['#ffffff']);
+  assert.equal(facades.castShadow, false);
+  assert.equal(facades.receiveShadow, false);
+}
 
 console.log('regional building proxy stage tests passed');

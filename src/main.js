@@ -73,6 +73,7 @@ import { IncrementalBuildQueue } from './world/incremental-build-queue.mjs';
 import { populateInstanceBatches } from './world/instanced-mesh-batches.mjs';
 import { buildPortYardInstanceStage } from './world/port-yard-instance-build.mjs';
 import { buildRegionalBuildingProxyStage } from './world/regional-building-proxy-stage.mjs';
+import { createRegionalBuildingProxyFacades } from './world/regional-building-proxy-facades.mjs';
 import { isRegionalBuildingProxyTargetCurrent } from './world/regional-building-proxy-lod.mjs';
 import { buildRegionalRoadMeshStage, hasRegionalRoadMeshStageData } from './world/regional-road-mesh-stage.mjs';
 import { chooseFogDistances, chooseRenderCameraFar } from './world/render-distance-policy.mjs';
@@ -624,7 +625,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
     function prepareRegionalBuildings(group,column,row,lod){
       const parcels=regionalBuildingsByChunk.get(column+':'+row)||[];
       group.userData.regionalParcelCount=parcels.length;group.userData.regionalBuildingData=parcels;group.userData.chunkColumn=column;group.userData.chunkRow=row;
-      group.userData.buildingTierChildren=[];group.userData.regionalBuildingMeshes=[];group.userData.regionalRoofMeshes=[];group.userData.buildingProxyBuildTarget=null;group.userData.buildingBuildTarget=null;
+      group.userData.buildingTierChildren=[];group.userData.regionalBuildingMeshes=[];group.userData.regionalRoofMeshes=[];group.userData.facadeDetailMeshes=[];group.userData.buildingProxyBuildTarget=null;group.userData.buildingBuildTarget=null;
       group.userData.buildingLod=parcels.length?null:lod==='skyline'?'coarse':lod;
     }
     function* buildRegionalBuildingProxyTier(staging,source,lod){
@@ -638,6 +639,8 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       yield {phase:'plans',completed:plans.length,total:plans.length};
       yield* buildRegionalBuildingProxyStage({
         staging,source,plans,THREE,lod,roofGeometry:box,roofMaterial:regionalRoofSurfaceMaterial,
+        facadeGeometry:facadeDetailGeometry,facadeMaterial:facadeDetailMaterial,
+        facadeInstancesForParcel:lod==='simplified'||lod==='coarse'?parcel=>createRegionalBuildingProxyFacades(parcel,{coarse:lod==='coarse'}):undefined,
         geometryForPlan:plan=>lod==='simplified'?plan.geometryKey==='regional-shell'?regionalBuildingShellGeometry:urbanBuildingShellGeometries.get(plan.geometryKey)||regionalBuildingShellGeometry:box,
         materialForInstance:(instance,parcel,plan)=>lod==='simplified'?instance.kit==='detached-house'?regionalHouseMaterials[parcel.palette%regionalHouseMaterials.length]:plan.geometryKey==='regional-shell'?regionalBodyMaterial:urbanFacadeMaterials.get(plan.geometryKey)||regionalBodyMaterial:coarseRegionalBuildingMaterial,
         roofInstanceForParcel:parcel=>{
@@ -662,9 +665,9 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       const {group,staging,targetLod}=job;
       if(activeTerrainChunks.get(job.chunkKey)!==group||!isRegionalBuildingProxyTargetCurrent({desiredLod:group.userData.lodLevel,visibleLod:group.userData.visibilityLodLevel,targetLod,buildTargetLod:group.userData.buildingProxyBuildTarget})){disposeRegionalBuildingTier(staging);if(group.userData.buildingProxyBuildTarget===targetLod)group.userData.buildingProxyBuildTarget=null;return}
       disposeRegionalBuildingTier(group);
-      for(const key of ['buildingTierChildren','regionalBuildingMeshes','regionalRoofMeshes'])group.userData[key]=staging.userData[key]||[];
+      for(const key of ['buildingTierChildren','regionalBuildingMeshes','regionalRoofMeshes','facadeDetailMeshes'])group.userData[key]=staging.userData[key]||[];
       for(const child of [...staging.children]){staging.remove(child);group.add(child)}
-      staging.userData.buildingTierChildren=[];staging.userData.regionalBuildingMeshes=[];staging.userData.regionalRoofMeshes=[];
+      staging.userData.buildingTierChildren=[];staging.userData.regionalBuildingMeshes=[];staging.userData.regionalRoofMeshes=[];staging.userData.facadeDetailMeshes=[];
       group.userData.buildingLod=targetLod;group.userData.buildingProxyBuildTarget=null;
     }
     function setRegionalBuildingLod(group,lod){
@@ -1164,6 +1167,7 @@ for(const bed of park.beds){
     const ferryAgent=person('#dec28f','#355866','#b57c61');ferryAgent.group.position.set(-120,0,-264);ferryAgent.group.rotation.y=Math.PI;scene.add(ferryAgent.group);npcs.push({p:ferryAgent,name:'Noah Bennett',lines:['The Bay Line loops past Port Azure and the island channel.','Last boat comes through after the streetlights switch on.'],origin:ferryAgent.group.position.clone(),phase:9.1,speed:.28,dir:1,stunnedUntil:0});
     window.__ferryPierProbe=()=>({agent:{name:'Noah Bennett',position:ferryAgent.group.position.toArray(),walkable:walkableLand(ferryAgent.group.position.x,ferryAgent.group.position.z)},deck:{walkable:walkableLand(-120,-278),approach:walkableLand(-120,-256),waterEdge:boatInWater(-120,-300)},discovery:scenicSpots.find(s=>s.name==='Port Azure Bay Line')?.found===true,distance:Math.hypot(avatar.group.position.x+120,avatar.group.position.z+278)});
 const backgroundPedestrians=Array.from({length:120},(_,i)=>({start:i*1020/60,dir:i%4<2?1:-1,z:i%4<2?-21:21,speed:.68+(i%5)*.08,phase:i*.67})),backgroundWalkerDummy=new THREE.Object3D(),backgroundWalkerBodyMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerSkinMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerPantMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.96}),backgroundWalkerBody=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.2,.58,2,6),backgroundWalkerBodyMaterial,backgroundPedestrians.length),backgroundWalkerHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.14,7,6),backgroundWalkerSkinMaterial,backgroundPedestrians.length),backgroundWalkerArms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.06,.42,2,5),backgroundWalkerBodyMaterial,backgroundPedestrians.length*2),backgroundWalkerLegs=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.075,.52,2,5),backgroundWalkerPantMaterial,backgroundPedestrians.length*2),walkerShirtPalette=['#768d7b','#a2765d','#73899a','#b9a273','#8d778e','#637f74','#b67d67','#7c8d9c'].map(color=>new THREE.Color(color)),walkerSkinPalette=['#c58a67','#9b624c','#deb18a','#744d3f'].map(color=>new THREE.Color(color));backgroundWalkerBody.castShadow=backgroundWalkerHeads.castShadow=backgroundWalkerArms.castShadow=backgroundWalkerLegs.castShadow=false;for(let i=0;i<backgroundPedestrians.length;i++){const shirt=walkerShirtPalette[i%walkerShirtPalette.length],skin=walkerSkinPalette[i%walkerSkinPalette.length];backgroundWalkerBody.setColorAt(i,shirt);backgroundWalkerHeads.setColorAt(i,skin);backgroundWalkerArms.setColorAt(i*2,shirt);backgroundWalkerArms.setColorAt(i*2+1,shirt);backgroundWalkerLegs.setColorAt(i*2,new THREE.Color('#343b3c'));backgroundWalkerLegs.setColorAt(i*2+1,new THREE.Color('#343b3c'))}scene.add(backgroundWalkerBody,backgroundWalkerHeads,backgroundWalkerArms,backgroundWalkerLegs);
+    let lastBackgroundPedestrianBoundsRefresh=0;
     const traffic=[]; const trafficColors=['#557b7a','#d5c98d','#788aa1','#ba6753','#e6e0d0'];
     function trafficBox(w,h,d,x,y,z){const geometry=new THREE.BoxGeometry(w,h,d).toNonIndexed();geometry.translate(x,y,z);return geometry}
     function combineTraffic(parts){const merged=mergeGeometries(parts);for(const part of parts)part.dispose();return merged}
@@ -1332,6 +1336,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     window.__airportLightState=()=>runwayFloodlights.map(l=>({intensity:+l.intensity.toFixed(2),position:l.position.toArray()}));window.__streetlampState=()=>({intensity:+palmHeightsApproachLight.intensity.toFixed(2),position:palmHeightsApproachLight.position.toArray()});
     window.__collisionProbe=(x,z)=>{const nearby=nearbyBuildingBounds(x,z);return {walkable:walkableLand(x,z),world:legacyToWorld(x,z),candidateCount:nearby.length,regionalCandidates:nearby.filter(b=>b.hub).length,buildings:nearby.filter(b=>Math.abs(x-b.x)<b.w/2+1.2&&Math.abs(z-b.z)<b.d/2+1.4),trees:nearbyTreeBounds(x,z).filter(b=>Math.abs(x-b.x)<b.w/2+1.2&&Math.abs(z-b.z)<b.d/2+1.4),traffic:traffic.filter(v=>Math.hypot(v.g.position.x-x,v.g.position.z-z)<3.5).map(v=>({x:v.g.position.x,z:v.g.position.z}))}};
     function update(dt,t){
+      if(t-lastBackgroundPedestrianBoundsRefresh>=.5){for(const mesh of [backgroundWalkerBody,backgroundWalkerHeads,backgroundWalkerArms,backgroundWalkerLegs]){mesh.computeBoundingSphere();if(mesh.boundingSphere)mesh.boundingSphere.radius+=1}lastBackgroundPedestrianBoundsRefresh=t}
       if(lookoutViewing){for(const code of ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','ControlLeft','ControlRight'])keys[code]=false;walkSpeed=0;}
       if(planeInputLock&&inPlane){keys.KeyW=false;keys.ArrowUp=false;}
       if(!currentSettings.reduceMotion)for(const bird of seabirds){const b=bird.userData,a=t*.045+b.phase;bird.position.set(b.centerX+Math.cos(a)*b.radius,b.baseY+Math.sin(t*.13+b.phase)*2.1,b.centerZ+Math.sin(a)*b.radius);bird.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));const flap=Math.sin(t*6.2+b.phase)*.38; b.leftWing.rotation.z=flap;b.rightWing.rotation.z=-flap;}
