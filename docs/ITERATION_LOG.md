@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 209 — 2026-12-05 — Stage courtyard chunk detail
+
+- **Start SHA:** `de0fb50` (Cycle208 docs checkpoint); code checkpoint `7d1e79b`.
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** A GPT-6 Luna read-only lifecycle/parity audit checked the courtyard generator, category readiness, transfer/disposal, and existing placement formulas. It found no blocker and confirmed shared geometry/material ownership is retained. Renderer-level cancellation/parity tests remain absent. The next major synchronous path is initial terrain/road/proxy construction.
+- **Changes:** Full-detail requests now stage courtyard output in a detached group and keep the coarse chunk visible until validated atomic commit. The generator yields during path subdivision, boundary/bed/park work, 16-item plant fills, instance merging and static-geometry passes. Generated courtyard geometries have explicit stage ownership; source geometries consumed by merges leave the ownership set, merged outputs enter it, and downgrade/eviction cancellation disposes only remaining owned geometries and staged instances. `fullDetailRequested` now distinguishes the full-tier request from completion of individual detail families. Streaming diagnostics report courtyard work and maximum step time.
+- **Validation:** `node --check src/main.js`, full `npm test`, production build and CRLF-aware diff check pass. Build transforms 106 modules and emits 1,175.45 kB JavaScript (341.10 kB gzip), with the existing Vite large-chunk advisory. No renderer-level courtyard test, Playwright render, runtime frame/FPS measurement, or repeated T04 eviction/return leak check ran.
+- **Performance and limits:** The 4 ms target is checked between iterator steps, not a hard ceiling. Path/bed normal computation, geometry merges, final bounds and atomic commit can still be indivisible long steps. Initial terrain/road/proxy activation, initial tree construction and some building/geometry finalization remain synchronous. No measured speedup is claimed; acceptance statuses remain open.
+
 ## Cycle 208 — 2026-12-05 — Stage port-yard chunk detail
 
 - **Start SHA:** `43daf0b` (Cycle207 docs checkpoint); code checkpoint `0adc59e`.
