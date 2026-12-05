@@ -196,6 +196,24 @@ test('Port Azure service tanks keep their rendered cylindrical corners passable'
     'a vehicle touching the tank along its body still collides');
 });
 
+test('lighthouse shaft collision follows its visible circular base instead of the old 3.2 m square', () => {
+  const lighthouse = {
+    x: 385, z: -620, w: 1.1, d: 1.1, y: 0, h: 13,
+    kit: 'landmark', kind: 'lighthouse', radius: .55,
+  };
+  const actor = { y: 0, height: 1.8 };
+  const [shaft] = buildingCollisionVolumes(lighthouse);
+
+  assert.equal(shaft.shape, 'circle');
+  assert.equal(shaft.radius, .55);
+  assert.equal(blocksWalking(lighthouse, 385, -620, .1, actor), true,
+    'the tower remains solid where the visible shaft stands');
+  assert.equal(blocksWalking(lighthouse, 385.5, -619.5, .1, actor), false,
+    'the square-corner area outside the rendered cylinder stays walkable');
+  assert.equal(blocksWalking(lighthouse, 385.8, -620, .1, actor), false,
+    'ground access beside the narrow tower remains open');
+});
+
 test('runtime collision uses attached visible footprints and leaves aggregate gaps clear', () => {
   const building = {
     id: 'legacy-house-with-visible-parts', x: 0, z: 0, w: 20, d: 20, y: 0, h: 8,

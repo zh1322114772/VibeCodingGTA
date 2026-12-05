@@ -6,12 +6,13 @@ import {
   drawRegionalAtlas,
   regionalAtlasRoadWidthPixels,
 } from '../src/world/atlas.mjs';
-import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
+import { BUILDING_PARCELS, roofSilhouetteAllowance } from '../src/world/buildings.mjs';
 import { buildingCollisionVolumes } from '../src/world/building-collision.mjs';
 import { legacyToWorld, ROAD_EDGES, WORLD_MANIFEST, worldToLegacy } from '../src/world/manifest.mjs';
 import { residentialHouseLayout } from '../src/world/residential-architecture.mjs';
-import { rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
-import { playerWorldMarkerMapRotation, worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
+import { playerWorldMarkerMapRotation, rotatedFootprintCorners, worldYawToLegacy } from '../src/world/map-geometry.mjs';
+import { worldToMinimapCanvas } from '../src/ui/map-geometry.mjs';
+import { regionalBuildingMapBound } from '../src/world/building-map-bounds.mjs';
 import { cameraRelativeFootMovement } from '../src/world/on-foot-controls.mjs';
 
 const MINIMAP_CENTER = [158, 158];
@@ -24,28 +25,14 @@ const ATLAS_PROJECTION = createRegionalAtlasProjection(
 const BUILDING_FILL = 'rgba(240,229,200,.78)';
 
 function rendererAndMapBound(parcel) {
-  const center = worldToLegacy(...parcel.center);
-  const rotation = worldYawToLegacy(parcel.rotation);
-  const layout = residentialHouseLayout(parcel);
-  const mapFootprints = layout
-    ? buildingCollisionVolumes({ ...parcel, x: center.x, z: center.z, rotation }).map(volume => ({
-      x: volume.x,
-      z: volume.z,
-      width: volume.w,
-      depth: volume.d,
-      rotation: volume.rotation,
-    }))
-    : undefined;
-
-  // This matches main.js regionalBuildingBounds construction: the legacy scene
-  // center and yaw feed the renderer, minimap and atlas from one bound object.
-  return {
-    ...parcel,
-    x: center.x,
-    z: center.z,
-    rotation,
-    ...(mapFootprints ? { mapFootprints } : {}),
-  };
+  // Exercise the same bound factory called by main.js; map projections below
+  // compare its output against the rendered collision-volume geometry.
+  return regionalBuildingMapBound(parcel, {
+    worldToLegacy,
+    worldYawToLegacy,
+    terrainHeight: () => 0,
+    roofSilhouetteAllowance,
+  });
 }
 
 function minimapPoint(x, z) {

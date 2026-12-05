@@ -1,3 +1,5 @@
+import { playerWorldMarkerMapRotation } from '../world/map-geometry.mjs';
+
 /** Return whether any segment in a local-coordinate polyline meets a rectangle. */
 export function polylineIntersectsBounds(points, bounds, margin = 0) {
   if (!Array.isArray(points) || points.length === 0 || !bounds
@@ -50,20 +52,6 @@ export function worldToMinimapCanvas(x, z, centerX, centerZ, {
   return [center + (x - centerX) * pixelsPerMeter, center + (z - centerZ) * pixelsPerMeter];
 }
 
-/** Resolve the player marker from local-scene yaw after reflecting legacy Z into world space. */
-export function playerWorldMarkerMapRotation({ mode, yaw, speed }) {
-  if (!['onFoot', 'car', 'plane', 'boat'].includes(mode)) {
-    throw new RangeError('Player marker mode must be onFoot, car, plane, or boat');
-  }
-  if (!Number.isFinite(yaw) || !Number.isFinite(speed)) {
-    throw new RangeError('Player marker yaw and speed must be finite');
-  }
-
-  const vehicle = mode !== 'onFoot';
-  const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
-  const direction = reverse ? -1 : 1;
-  const localForward = vehicle ? -1 : 1;
-  const worldX = localForward * direction * Math.sin(yaw);
-  const worldZ = -localForward * direction * Math.cos(yaw);
-  return Math.atan2(worldX, -worldZ);
-}
+/** Backward-compatible UI name backed by the runtime's shared world transform. */
+export { playerWorldMarkerMapRotation };
+export const playerMarkerMapRotation = playerWorldMarkerMapRotation;

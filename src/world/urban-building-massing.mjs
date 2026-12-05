@@ -39,18 +39,49 @@ const PROFILES = Object.freeze({
 
 const variantIndex = variant => Number.isInteger(variant) ? ((variant % 4) + 4) % 4 : 0;
 
-/** Choose one of four massing profiles from a stable parcel ID. */
-export function urbanBuildingVariantForParcel(parcel) {
-  if (parcel && typeof parcel === 'object' && !PROFILES[parcel.kit]) return 0;
+function frontageAddress(parcel) {
+  if (parcel && typeof parcel === 'object'
+      && typeof parcel.roadId === 'string' && parcel.roadId.length
+      && Number.isFinite(parcel.frontageStation)) {
+    const side = parcel.frontageSide === -1 || parcel.frontageSide === 1
+      ? parcel.frontageSide : 0;
+    return { roadId: parcel.roadId, station: Math.trunc(parcel.frontageStation), side };
+  }
+
+  // Urban parcel IDs retain their authored road, frontage slot, and side as
+  // `parcel-v2-${roadId}-${slot}-${side}`. Parse from the end because road IDs
+  // themselves may contain hyphens. Other parcel IDs use the hash fallback.
   const id = typeof parcel === 'string' ? parcel : parcel?.id;
-  if (typeof id !== 'string' || !id.length) return 0;
+  const match = typeof id === 'string'
+    ? /^parcel-v2-(.+)-(\d+)-(-?1)$/.exec(id)
+    : null;
+  if (!match) return null;
+  return { roadId: match[1], station: Number(match[2]), side: Number(match[3]) };
+}
+
+function stableParcelHash(id) {
   // FNV-1a over UTF-16 code units; IDs are stable ASCII world identifiers.
   let hash = 0x811c9dc5;
   for (let index = 0; index < id.length; index += 1) {
     hash ^= id.charCodeAt(index);
     hash = Math.imul(hash, 0x01000193);
   }
-  return (hash >>> 0) % 4;
+  return hash >>> 0;
+}
+
+/** Choose a repeatable profile, alternating along each urban road frontage. */
+export function urbanBuildingVariantForParcel(parcel) {
+  if (parcel && typeof parcel === 'object' && !PROFILES[parcel.kit]) return 0;
+  const id = typeof parcel === 'string' ? parcel : parcel?.id;
+  if (typeof id !== 'string' || !id.length) return 0;
+  const frontage = frontageAddress(parcel);
+  if (frontage) {
+    // A road-side-specific phase gives neighboring frontage slots different
+    // silhouettes while keeping the choice stable when parcels are reordered.
+    const phase = stableParcelHash(`${frontage.roadId}:${frontage.side}`) % 4;
+    return ((phase + frontage.station) % 4 + 4) % 4;
+  }
+  return stableParcelHash(id) % 4;
 }
 
 export function urbanBuildingProfile(kit, variant = 0) {

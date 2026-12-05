@@ -196,13 +196,50 @@ test('empty core faces without usable fixture space do not get mislabeled as com
       assert.ok(featureIds.has(face.id), `${face.id} should receive actual furnishings before its program changes`);
     }
   }
-  assert.deepEqual(selected.find(face => face.id === 'urban-block-91ea5533'),
-    original.find(face => face.id === 'urban-block-91ea5533'),
-    'the narrow City Hall / Theatre Row remnant has no safe fixture placement and keeps its original use');
-  assert.deepEqual(selected.find(face => face.id === 'urban-block-cbf89bc4'),
-    original.find(face => face.id === 'urban-block-cbf89bc4'),
-    'the narrow Old Market Lane remnant has no safe fixture placement and keeps its original use');
+  for (const [id, area] of [['urban-block-91ea5533', 1282], ['urban-block-cbf89bc4', 1037]]) {
+    const face = selected.find(candidate => candidate.id === id);
+    assert.equal(Math.round(face?.area ?? 0), area, `${id}: the production regression face should retain its measured area`);
+    assert.equal(face?.program, 'ground-hardscape',
+      `${id}: a large reachable face with no safe furnishing fit receives ground-only treatment`);
+    assert.equal(face?.use, 'ground-hardscape');
+    assert.equal(face?.plan.accessCount > 0, true, `${id}: retain the validated street access`);
+    assert.ok(!featureIds.has(id), `${id}: hardscape must not claim furnishings were placed`);
+  }
   assert.throws(() => selectFurnishedEmptyBlockFaces(null, [], []), TypeError);
+});
+
+test('large reachable empty faces with no safe fixtures retain a truthful ground-hardscape use', () => {
+  const original = extractUrbanBlockFaces(dividedSquare, { minArea: 0 });
+  const designed = extractUrbanBlockFaces(dividedSquare, { minArea: 0, designAccessibleEmptyFaces: true });
+  assert.ok(original.every(face => face.area >= 1_000 && face.plan.accessCount > 0));
+  assert.ok(designed.every(face => face.program === 'forecourt'));
+
+  const selected = selectFurnishedEmptyBlockFaces(original, designed, []);
+  assert.ok(selected.every(face => face.program === 'ground-hardscape'));
+  assert.ok(selected.every(face => face.use === 'ground-hardscape'));
+  for (const face of selected) {
+    const authored = designed.find(candidate => candidate.id === face.id);
+    assert.deepEqual(face.polygon, authored.polygon, 'hardscape must retain the authored block boundary');
+    assert.deepEqual(face.plan.accessPoints, authored.plan.accessPoints, 'hardscape must retain validated access points');
+    assert.equal(face.plan.accessRequiredMet, true);
+    assert.equal(face.plan.buildingAreaTargetM2, 0);
+    assert.equal(face.plan.openSpaceAreaTargetM2, face.area);
+  }
+});
+
+test('small faces without safe fixtures keep their original use', () => {
+  const narrow = [
+    edge('south-small', [[0, 0], [100, 0]]),
+    edge('east-small', [[100, 0], [100, 8]]),
+    edge('north-small', [[100, 8], [0, 8]]),
+    edge('west-small', [[0, 8], [0, 0]]),
+  ];
+  const original = extractUrbanBlockFaces(narrow, { minArea: 0 });
+  const designed = extractUrbanBlockFaces(narrow, { minArea: 0, designAccessibleEmptyFaces: true });
+  const selected = selectFurnishedEmptyBlockFaces(original, designed, []);
+  assert.equal(designed[0].program, 'forecourt');
+  assert.equal(selected[0].program, original[0].program);
+  assert.equal(selected[0].use, original[0].use);
 });
 
 test('face extraction rejects malformed parcel occupancy data', () => {

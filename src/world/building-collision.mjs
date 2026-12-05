@@ -43,6 +43,20 @@ export function buildingCollisionVolumes(building) {
     }]);
   }
 
+  // The lighthouse shaft is a narrow cylinder; preserve its circular ground
+  // footprint instead of reusing a broad square landmark envelope.
+  if (building.kit === 'landmark' && building.kind === 'lighthouse') {
+    const radius = Number.isFinite(building.radius) && building.radius > 0
+      ? building.radius : Math.min(building.w, building.d) / 2;
+    if (!Number.isFinite(radius) || radius <= 0) return [];
+    return usableCollisionVolumes([{
+      x: building.x, z: building.z, w: radius * 2, d: radius * 2,
+      y: Number.isFinite(building.y) ? building.y : 0,
+      h: Number.isFinite(building.h) ? building.h : 13,
+      rotation: 0, shape: 'circle', radius,
+    }]);
+  }
+
   // Port gantries and loading canopies are open structures. Colliding against
   // their full footprint would create invisible walls beneath roofs and spans;
   // keep the four visible support posts as separate, accurately sized volumes.

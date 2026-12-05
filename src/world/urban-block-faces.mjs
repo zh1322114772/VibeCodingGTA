@@ -1,6 +1,7 @@
 const DEFAULT_REGIONS = Object.freeze(['downtown', 'neon-mile', 'port-azure']);
 const POINT_SCALE = 100;
 const EPSILON = 1e-8;
+const GROUND_HARDSCAPE_MIN_AREA_M2 = 1_000;
 
 function pointKey(point) {
   return `${Math.round(point[0] * POINT_SCALE)},${Math.round(point[1] * POINT_SCALE)}`;
@@ -310,6 +311,7 @@ function parcelOccupancy(regionId, polygon, parcels) {
 function surfaceUse(program) {
   if (program === 'building') return 'building';
   if (program === 'forecourt') return 'forecourt';
+  if (program === 'ground-hardscape') return 'ground-hardscape';
   if (program === 'vacant-land') return 'vacant-land';
   if (program === 'park') return 'park';
   if (program === 'civic-plaza') return 'civic';
@@ -504,7 +506,24 @@ export function selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, fur
     const becameEmptyForecourt = original?.parcelCount === 0
       && ['building', 'vacant-land'].includes(original.program)
       && face.program === 'forecourt';
-    return becameEmptyForecourt && !furnishedIds.has(face.id) ? original : face;
+    if (!becameEmptyForecourt || furnishedIds.has(face.id)) return face;
+
+    // A large reachable face can be intentionally finished as ground-only
+    // hardscape when collision checks leave no safe furnishing placements.
+    // Keep the authored polygon, access targets, and clearance result intact;
+    // this label makes no claim that fixtures were placed.
+    if (['downtown', 'neon-mile'].includes(face.regionId)
+        && face.area >= GROUND_HARDSCAPE_MIN_AREA_M2
+        && face.plan?.accessCount > 0
+        && face.parcelCount === 0) {
+      return Object.freeze({
+        ...face,
+        program: 'ground-hardscape',
+        use: surfaceUse('ground-hardscape'),
+        plan: Object.freeze({ ...face.plan, program: 'ground-hardscape' }),
+      });
+    }
+    return original;
   }));
 }
 

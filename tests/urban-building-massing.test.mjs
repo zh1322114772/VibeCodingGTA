@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import assert from 'node:assert/strict';
 import {
   urbanBuildingDimensionsAt,
@@ -69,6 +70,56 @@ test('each core kit exposes four distinct stable silhouettes', () => {
   assert.ok([0, 1, 2, 3].includes(urbanBuildingVariantForParcel(id)));
   assert.equal(urbanBuildingVariantForParcel({}), 0);
   assert.equal(urbanBuildingVariantForParcel({ id, kit: 'industrial' }), 0);
+});
+
+test('urban frontage neighbors alternate silhouettes by road station', () => {
+  for (const roadId of ['downtown-main-avenue', 'neon-mile-loop-road']) {
+    for (const side of [-1, 1]) {
+      const first = { id: `parcel-v2-${roadId}-21-${side}`, kit: 'office-tower' };
+      const next = { id: `parcel-v2-${roadId}-22-${side}`, kit: 'office-tower' };
+      const firstVariant = urbanBuildingVariantForParcel(first);
+      const nextVariant = urbanBuildingVariantForParcel(next);
+      assert.notEqual(firstVariant, nextVariant,
+        `${roadId} side ${side} neighboring frontage slots should differ`);
+      assert.equal(urbanBuildingVariantForParcel(first), firstVariant);
+      assert.equal(urbanBuildingVariantForParcel(next), nextVariant);
+    }
+  }
+
+  const withStation = station => urbanBuildingVariantForParcel({
+    id: `parcel-v2-explicit-road-${station}-1`,
+    kit: 'art-deco',
+    roadId: 'explicit-road',
+    frontageStation: station,
+    frontageSide: 1,
+  });
+  assert.notEqual(withStation(8), withStation(9));
+  assert.equal(withStation(8), withStation(8));
+});
+
+test('generated Downtown and Neon Mile same-kit frontage neighbors do not repeat silhouettes', () => {
+  const frontages = new Map();
+  const idPattern = /^parcel-v2-(.+)-([0-9]+)-(-?1)$/;
+  for (const parcel of BUILDING_PARCELS) {
+    if (!['downtown', 'neon-mile'].includes(parcel.hub)) continue;
+    const match = idPattern.exec(parcel.id);
+    if (!match) continue;
+    const frontageKey = `${match[1]}:${match[3]}`;
+    const slots = frontages.get(frontageKey) ?? new Map();
+    slots.set(Number(match[2]), parcel);
+    frontages.set(frontageKey, slots);
+  }
+
+  let adjacentSameKitPairs = 0;
+  for (const slots of frontages.values()) for (const [station, parcel] of slots) {
+    const neighbor = slots.get(station + 1);
+    if (!neighbor || neighbor.kit !== parcel.kit) continue;
+    adjacentSameKitPairs += 1;
+    assert.notEqual(urbanBuildingVariantForParcel(parcel), urbanBuildingVariantForParcel(neighbor),
+      `${parcel.id} and ${neighbor.id} share a road frontage, side and kit`);
+  }
+  assert.ok(adjacentSameKitPairs >= 100,
+    `the generated Downtown/Neon frontage sample should cover enough adjacent buildings (got ${adjacentSameKitPairs})`);
 });
 
 test('core city kits include slab, tower, podium, and compact block silhouettes', () => {

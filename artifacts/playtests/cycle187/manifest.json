@@ -1,0 +1,59 @@
+{
+  "cycle": 187,
+  "date": "2026-12-04",
+  "startSha": "e7297f51bfdb033687cacb124869a4ddbabef65c",
+  "reviewType": "source-level collision, urban frontage, block-face, and map-runtime audit; no browser review",
+  "findings": [
+    "The lighthouse used a 3.2 m square collision bound around a visible 1.1 m cylindrical shaft.",
+    "Two reachable Downtown empty faces of about 1282 m² and 1037 m² reverted to vacant land when no safe furnishing placement fit.",
+    "Urban building silhouette assignment was stable per parcel but could repeat for adjacent same-kit frontage buildings.",
+    "Map-parity tests rebuilt regional render bounds instead of calling the factory used by the runtime. Source transforms themselves were internally consistent."
+  ],
+  "changes": [
+    "Matched lighthouse shaft collision to a 0.55 m radius and 13 m height.",
+    "Added a truthful ground-hardscape use with a repeating paver texture and only validated street access paths for the two large reachable faces.",
+    "Alternated deterministic urban massing variants by road frontage station and side, with stable ID hashing for parcels without frontage addresses.",
+    "Added a shared regional building map-bound factory used by main.js and parity tests; map marker tests now call the same world heading helper used by the runtime."
+  ],
+  "validation": {
+    "focusedMapParity": "pass; 13/13",
+    "focusedBuildingCollision": "pass; 21/21",
+    "focusedUrbanBlockFaces": "pass; 17/17",
+    "focusedUrbanMassing": "pass; 10/10",
+    "generatedFrontageAdjacency": "pass; 234 adjacent same-kit pairs, zero repeated variants",
+    "npmTest": "pass; all 55 test modules",
+    "syntax": "pass; node --check src/main.js and src/world/building-map-bounds.mjs",
+    "npmBuild": {
+      "result": "pass",
+      "modules": 95,
+      "javascriptKb": 1118.13,
+      "gzipKb": 322.20,
+      "warning": "Vite reports the existing JavaScript chunk above 500 kB."
+    },
+    "roadGrades": "pass; 217 centerlines, five bridge profiles; no off-land, surface, endpoint, or grade failures",
+    "gitDiffCheck": "pass; CRLF-aware check"
+  },
+  "playwright": {
+    "status": "not run",
+    "reason": "C: remains full and the existing automatic-review blocker prevents safe browser review.",
+    "tabsOpenedThisCycle": 0,
+    "screenshots": [],
+    "visualAcceptance": "not claimed; exact barrier routes, minimap pixels, building offsets, and city-quality review remain open"
+  },
+  "delegation": {
+    "model": "GPT-6 Luna",
+    "subtasks": [
+      "Implement deterministic road-station-aware urban massing cadence in owned source/test files.",
+      "Implement truthful ground-hardscape fallback for reachable empty urban faces in owned source/test files.",
+      "Audit residual render/collision mismatches without edits or browser use."
+    ],
+    "integration": "The primary agent reviewed and integrated all changes."
+  },
+  "acceptanceStatusChanges": 0,
+  "traceability": {
+    "percent": 47,
+    "counts": { "pass": 7, "partial": 45, "notRun": 10, "fail": 1 }
+  },
+  "benchmarkScore": "unscored",
+  "publishStatus": "local commit only; normal push to origin/master failed to connect to configured proxy 127.0.0.1:9; do not bypass existing automatic-review blocker"
+}
