@@ -1,5 +1,12 @@
 # Playtest Iteration Log
 
+## Cycle 217 — 2026-12-05 — Shorten ground visibility without lowering near detail
+
+- **Requirements:** T01, T02, T04, A13. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Finding/change:** Three.js already frustum-culls ordinary meshes and bounded instanced meshes; no `frustumCulled=false` override exists. The previous high-quality ground setup activated chunks to 2 km and used a 2.2–3 km fog horizon. Normal ground activation now starts at 1.5 km and expands in 250 m steps up to 2.25 km with speed. Fog reaches beyond the active content edge, and the camera ends 160 m beyond fog. Flight keeps an altitude-aware extended fog horizon. The 300 m full-detail ring, high preset, shadows, materials and near geometry are unchanged.
+- **Validation:** `npm test`, `npm run build`, `node --check src/main.js` and CRLF-aware `git diff --check` pass. At saved Palm Avenue coordinates (-147.4, 84.7), high quality/pixel ratio 1.25/shadows on measured a 1.5 km active radius, 1.78 km fog far and 1.94 km camera far. A screenshot after chunks settled is at `artifacts/playtests/cycle217/high-quality-near-city.png`; facade windows, street props, road markings and pavement remain detailed with no obvious fog cutoff in this view. The viewport was 1536×720, so this is not the 1920×1080 acceptance capture.
+- **Streaming and performance limits:** Normal Playwright activation remained at 21 pending chunks after roughly 40 seconds, consistent with the prior rAF-throttled session. The visual sample used the development-only `buildStreamingBatch(24)` setup helper to finish 13 chunks; it is not evidence of normal activation speed. Across four camera headings, renderer counts ranged from 967–1,472 calls and 2.86–4.91 million triangles, above the spec's 600-call/2-million-triangle tuning targets. The sample's 19.2 ms frame was on the browser test environment and is not a hardware pass. Flight cutoff, steady-state streaming latency, shadow behavior at chunk edges, T04 eviction/return soak and citywide visual review remain open.
+
 ## Cycle 216 — 2026-12-05 — Keep the full-detail ring aligned to chunk content
 
 - **Requirements:** T01, T02, T04, A13. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).

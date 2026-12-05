@@ -7,7 +7,7 @@ test('ground startup uses a materially smaller footprint than fast or high trave
   const fast = chooseStreamingRadii({ mode: 'ground', speed: 80, altitude: 0 });
   const high = chooseStreamingRadii({ mode: 'air', speed: 0, altitude: 1800 });
 
-  assert.deepEqual(ground, { activeRadius: 2000, retentionRadius: 2250 });
+  assert.deepEqual(ground, { activeRadius: 1500, retentionRadius: 1750 });
   assert.ok(fast.activeRadius > ground.activeRadius);
   assert.ok(fast.retentionRadius > ground.retentionRadius);
   assert.ok(high.activeRadius > ground.activeRadius);

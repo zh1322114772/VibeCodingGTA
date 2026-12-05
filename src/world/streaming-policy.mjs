@@ -44,11 +44,11 @@ export function chooseStreamingRadii({
   if (speedMps >= 75 || altitudeM >= 2500) tier = 3;
 
   const qualityScale = qualityScaleFor(quality);
-  const activeByTier = [2000, 2250, 2500, 2750];
-  const retentionByTier = [2250, 2500, 2750, 3000];
+  const activeByTier = [1500, 1750, 2000, 2250];
+  const retentionByTier = [1750, 2000, 2250, 2500];
 
-  // Quality reduces extra coverage instead of increasing it. Ground at normal
-  // quality remains two chunks active and four chunks retained in radius.
+  // Keep the local gameplay radius fixed and spend additional coverage on
+  // faster travel. The 250 m rings preserve collision and prefetch headroom.
   let activeRadius = roundToChunk(activeByTier[tier] * qualityScale);
   let retentionRadius = roundToChunk(retentionByTier[tier] * qualityScale);
   activeRadius = Math.max(GROUND_ACTIVE_METRES, activeRadius);
