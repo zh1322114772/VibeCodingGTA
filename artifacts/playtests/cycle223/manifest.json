@@ -37,14 +37,16 @@
       "settled": { "activeChunks": 73, "pendingChunks": 0 },
       "elapsedTime": "not reliably timed"
     },
+    "updateMs": 11.4,
+    "renderMs": 19.1,
     "frameWorkMs": 30.5,
     "drawCalls": 1389,
     "rendererTriangles": 6586742,
     "frustumEstimatedCulledTriangles": 4219202,
     "uncullableMeshes": 0,
     "invalidBounds": 0,
-    "maxTerrainActivationStepMs": 12.1,
-    "maxChunkBuildMs": 123.3,
+    "maxSingleTerrainActivationStepMs": 12.1,
+    "maxCumulativeTerrainBuildWorkMsPerChunk": 123.3,
     "consoleErrors": 0,
     "consoleWarnings": 0,
     "limitation": "Single unpaired sample; it does not prove a performance improvement or pass frame targets."
