@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
-import { ROAD_EDGES } from '../src/world/manifest.mjs';
+import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 
 const plannerSource = await readFile(new URL('../src/world/urban-block-furnishings.mjs', import.meta.url), 'utf8');
@@ -58,6 +59,25 @@ const concaveFace = {
   boundarySegments: [],
   plan: { accessPoints: [] },
 };
+
+test('AABB prefilters preserve the exact canonical ordered furnishing records', () => {
+  const faces = extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  });
+  const features = planUrbanBlockFurnishings(faces, {
+    parcels: BUILDING_PARCELS,
+    groundHeightAt: worldElevation,
+  });
+  const orderedRecords = features.map(({ id, kind, position, rotation }) => ({ id, kind, position, rotation }));
+
+  assert.equal(features.length, 68);
+  assert.equal(
+    createHash('sha256').update(JSON.stringify(orderedRecords)).digest('hex'),
+    '98e8bd6335fb2384a0163a833fd0ed18d057017b3cfa7953d1aababa92a9fcce',
+    'ordered IDs, kinds, positions, rotations and count must match the pre-optimization canonical plan',
+  );
+});
 
 test('actual extracted public faces receive deterministic bounded world-space features', () => {
   const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });

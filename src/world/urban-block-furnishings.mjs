@@ -132,9 +132,18 @@ function polygonBounds(polygon) {
   return { minX, minZ, maxX, maxZ };
 }
 
-function boundsOverlap(first, second) {
-  return first.minX <= second.maxX && first.maxX >= second.minX
-    && first.minZ <= second.maxZ && first.maxZ >= second.minZ;
+function segmentBounds(a, b) {
+  return {
+    minX: Math.min(a[0], b[0]),
+    minZ: Math.min(a[1], b[1]),
+    maxX: Math.max(a[0], b[0]),
+    maxZ: Math.max(a[1], b[1]),
+  };
+}
+
+function boundsOverlap(first, second, clearance = 0) {
+  return first.minX <= second.maxX + clearance && first.maxX >= second.minX - clearance
+    && first.minZ <= second.maxZ + clearance && first.maxZ >= second.minZ - clearance;
 }
 
 function publicAccessPaths(face) {
@@ -155,11 +164,11 @@ function publicAccessPaths(face) {
       }
       return true;
     };
-    if (fits(destination)) return [{ a: start, b: destination }];
+    if (fits(destination)) return [{ a: start, b: destination, bounds: segmentBounds(start, destination) }];
     for (let step = 95; step >= 5; step -= 5) {
       const t = step / 100, candidate = [start[0] + (destination[0] - start[0]) * t,
         start[1] + (destination[1] - start[1]) * t];
-      if (fits(candidate)) return [{ a: start, b: candidate }];
+      if (fits(candidate)) return [{ a: start, b: candidate, bounds: segmentBounds(start, candidate) }];
     }
     return [];
   });
@@ -184,6 +193,7 @@ function featureScheme(face) {
 function roadSegments(face) {
   return (face.boundarySegments ?? []).flatMap(segment => (segment.roads ?? []).map(road => ({
     a: segment.a, b: segment.b,
+    bounds: segmentBounds(segment.a, segment.b),
     minimumDistance: (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8) + ROAD_CLEARANCE,
   })));
 }
@@ -197,15 +207,28 @@ function clearanceRectangle(feature) {
 function candidateIsClear(face, feature, roads, parcels, paths, placed) {
   const footprint = clearanceRectangle(feature);
   if (!footprintInsidePolygon(footprint, face.polygon)) return false;
-  for (const road of roads) for (let edge = 0; edge < footprint.length; edge += 1) {
-    if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], road.a, road.b) < road.minimumDistance) return false;
+  const footprintBounds = polygonBounds(footprint);
+  for (const road of roads) {
+    if (!boundsOverlap(footprintBounds, road.bounds, road.minimumDistance)) continue;
+    for (let edge = 0; edge < footprint.length; edge += 1) {
+      if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], road.a, road.b) < road.minimumDistance) return false;
+    }
   }
-  for (const parcel of parcels) if (polygonsOverlap(footprint, parcel.polygon)) return false;
-  for (const path of paths) for (let edge = 0; edge < footprint.length; edge += 1) {
-    if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], path.a, path.b)
-        < ACCESS_HALF_WIDTH + ACCESS_CLEARANCE) return false;
+  for (const parcel of parcels) {
+    if (boundsOverlap(footprintBounds, parcel.bounds) && polygonsOverlap(footprint, parcel.polygon)) return false;
   }
-  for (const previous of placed) if (polygonsOverlap(footprint, clearanceRectangle(previous))) return false;
+  const pathClearance = ACCESS_HALF_WIDTH + ACCESS_CLEARANCE;
+  for (const path of paths) {
+    if (!boundsOverlap(footprintBounds, path.bounds, pathClearance)) continue;
+    for (let edge = 0; edge < footprint.length; edge += 1) {
+      if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], path.a, path.b)
+          < pathClearance) return false;
+    }
+  }
+  for (const previous of placed) {
+    const previousFootprint = clearanceRectangle(previous);
+    if (boundsOverlap(footprintBounds, polygonBounds(previousFootprint)) && polygonsOverlap(footprint, previousFootprint)) return false;
+  }
   return true;
 }
 
