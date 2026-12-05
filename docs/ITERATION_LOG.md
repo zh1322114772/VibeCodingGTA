@@ -8,7 +8,7 @@
 - **Automated checks:** Full `npm test` passes, including the render-distance boundary cases; `npm run build` passes (114 modules; existing Vite >500 kB JavaScript chunk advisory); `git -c core.whitespace=cr-at-eol diff --check` passes.
 - **Live run:** One Playwright page at `http://127.0.0.1:4177/`, 1920×1080 CSS viewport, seed `1313034049`, Palm Avenue player `(-147, 0, 85)`, on foot, yaw 0, pitch 0.19, High preset, noon and dry. The settled view had 73 active / 0 pending chunks. Before/after renderer values were identical at 1,221 calls and 5,994,110 triangles; the manual frustum audit estimated 4,805,292 culled triangles and reported 0 invalid bounds / 0 uncullable meshes. The one frame sample changed from 16.6 ms to 19.5 ms and DPR from 1.25 to 1.0, so there is no paired performance result and no speedup is claimed. Screenshots were visually reviewed; nearby geometry appears unchanged, but this view does not reach the far fog boundary. Console: 0 errors, 1 warning (`Multiple instances of Three.js being imported`). The project page and browser were closed.
 - **Evidence and limits:** `artifacts/playtests/cycle225/manifest.json`, `before-visibility.png`, and `after-visibility.png`. The spawn view still shows broad asphalt and simple building forms; A13 remains Partial. Far-horizon cutoff, fast ground and flight views remain unverified; T01/T02 do not advance. This trims the invisible far-plane buffer but does not demonstrate a runtime gain in the sampled view.
-- **Git:** Checkpoint pending.
+- **Git:** Checkpoint `bf130e197541b7553b514504267819a34c49ee16` was pushed to `origin/master`; `git ls-remote` verified the remote head.
 
 ## Cycle 224 — 2026-12-05 — Attach stepped balconies to their floor walls
 
