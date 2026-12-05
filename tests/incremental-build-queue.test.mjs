@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { IncrementalBuildQueue } from '../src/world/incremental-build-queue.mjs';
+
+const iterator = count => (function* () { for (let index = 0; index < count; index++) yield index; })();
+
+test('processes no more than the fixed step budget in one frame', () => {
+  const queue = new IncrementalBuildQueue();
+  queue.enqueue({ key: 'a', iterator: iterator(5) });
+  const first = queue.processFrame(1, 2);
+  assert.equal(first.steps.length, 2);
+  assert.equal(queue.size, 1);
+  assert.equal(queue.processFrame(1, 2).steps.length, 0);
+  assert.equal(queue.processFrame(2, 3).steps.length, 3);
+});
+
+test('stops starting new work when the elapsed-time budget is reached, allowing one step to overrun', () => {
+  const queue = new IncrementalBuildQueue();
+  let now = 0;
+  const work = (function* () { while (true) { now += 3; yield 'parcel'; } })();
+  queue.enqueue({ key: 'timed', iterator: work });
+  const result = queue.processFrame(1, 10, () => true, { budgetMs: 4, clock: () => now });
+  assert.equal(result.steps.length, 2);
+  assert.equal(now, 6);
+  assert.equal(queue.size, 1);
+});
+
+test('completion timing and elapsed budget include the atomic commit callback', () => {
+  const queue = new IncrementalBuildQueue();
+  let now = 0;
+  const immediate = () => ({ next() { return { done: true }; }, return() { return { done: true }; } });
+  queue.enqueue({ key: 'commit', iterator: immediate(), commit: () => { now += 5; } });
+  queue.enqueue({ key: 'next', iterator: (function* () { yield 'should-wait'; })() });
+  const result = queue.processFrame(1, 10, () => true, { budgetMs: 4, clock: () => now });
+  assert.equal(result.steps.length, 1);
+  assert.equal(result.steps[0].durationMs, 5);
+  assert.equal(result.steps[0].commitDurationMs, 5);
+  assert.equal(result.completed[0].key, 'commit');
+  assert.equal(queue.size, 1);
+});
+
+test('drops stale jobs and releases their staging once', () => {
+  const queue = new IncrementalBuildQueue();
+  let disposed = 0;
+  queue.enqueue({ key: 'stale', iterator: iterator(4), dispose: () => disposed++ });
+  const result = queue.processFrame(1, 3, () => false);
+  assert.deepEqual(result.steps, []);
+  assert.equal(queue.size, 0);
+  assert.equal(disposed, 1);
+  assert.equal(queue.cancel('stale'), false);
+});
+
+test('replacing and evicting jobs disposes prior staging once', () => {
+  const queue = new IncrementalBuildQueue();
+  let disposed = 0, returned = 0;
+  const first = iterator(3);
+  first.return = () => { returned++; return { done: true }; };
+  queue.enqueue({ key: 'chunk', iterator: first, dispose: () => disposed++ });
+  queue.enqueue({ key: 'chunk', iterator: iterator(1), dispose: () => disposed++ });
+  assert.equal(disposed, 1);
+  assert.equal(returned, 1);
+  assert.equal(queue.cancel('chunk'), true);
+  assert.equal(disposed, 2);
+});
+
+test('disposes a failed build before propagating the iterator error', () => {
+  const queue = new IncrementalBuildQueue();
+  let disposed = 0;
+  queue.enqueue({ key: 'broken', iterator: { next() { throw new Error('broken build'); }, return() { return { done: true }; } }, dispose: () => disposed++ });
+  assert.throws(() => queue.processFrame(1, 1), /broken build/);
+  assert.equal(queue.size, 0);
+  assert.equal(disposed, 1);
+});
+
+test('reports completion only after the iterator finishes', () => {
+  const queue = new IncrementalBuildQueue();
+  const tier = { live: 'simplified', staged: 0 };
+  queue.enqueue({ key: 'chunk', iterator: iterator(2), commit: () => { tier.live = 'full'; tier.staged = 0; } });
+  assert.equal(queue.processFrame(1, 2).completed.length, 0);
+  assert.deepEqual(tier, { live: 'simplified', staged: 0 });
+  assert.equal(queue.processFrame(2, 1).completed.length, 1);
+  assert.deepEqual(tier, { live: 'full', staged: 0 });
+  assert.equal(queue.size, 0);
+});
+
+test('a target replacement and eviction release partial staging without publishing it', () => {
+  const queue = new IncrementalBuildQueue();
+  const live = { tier: 'simplified' };
+  let resourceCount = 0, commits = 0;
+  const makeJob = () => ({
+    key: 'same-chunk',
+    iterator: (function* () { resourceCount++; yield 'partial'; resourceCount++; yield 'complete'; })(),
+    dispose: () => { resourceCount = 0; },
+    commit: () => { commits++; live.tier = 'full'; resourceCount = 0; },
+  });
+  queue.enqueue(makeJob());
+  queue.processFrame(1, 1);
+  assert.equal(live.tier, 'simplified');
+  assert.equal(resourceCount, 1);
+  queue.enqueue(makeJob());
+  assert.equal(resourceCount, 0);
+  queue.processFrame(2, 1);
+  queue.cancel('same-chunk');
+  assert.equal(live.tier, 'simplified');
+  assert.equal(resourceCount, 0);
+  assert.equal(commits, 0);
+});
+
+test('cancelling and re-enqueueing a key cannot replay stale queue tokens', () => {
+  const queue = new IncrementalBuildQueue();
+  let replacementSteps = 0;
+  const endless = () => (function* () { while (true) yield 'step'; })();
+  queue.enqueue({ key: 'first', iterator: endless() });
+  queue.enqueue({ key: 'replace', iterator: endless() });
+  queue.enqueue({ key: 'third', iterator: (function* () { while (true) yield 'third'; })() });
+  queue.cancel('replace');
+  queue.enqueue({ key: 'replace', iterator: (function* () { while (true) { replacementSteps++; yield 'only-once'; } })() });
+  const firstFrame = queue.processFrame(1, 3);
+  assert.deepEqual(firstFrame.steps.map(step => step.value), ['step', 'third', 'only-once']);
+  assert.equal(replacementSteps, 1);
+  assert.equal(queue.size, 3);
+
+  for (let index = 0; index < 500; index++) {
+    queue.cancel('replace');
+    queue.enqueue({ key: 'replace', iterator: endless() });
+  }
+  const before = replacementSteps;
+  const result = queue.processFrame(2, 2);
+  assert.equal(result.steps.length, 2);
+  assert.deepEqual(result.steps.map(step => step.job.key), ['first', 'third']);
+  assert.equal(replacementSteps, before);
+});
