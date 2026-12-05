@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 208 — 2026-12-05 — Stage port-yard chunk detail
+
+- **Start SHA:** `43daf0b` (Cycle207 docs checkpoint); code checkpoint `0adc59e`.
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** A GPT-6 Luna subagent implemented a standalone staged port-yard builder and focused tests while I integrated the queue lifecycle. An independent GPT-6 Luna audit found no blockers in identity/LOD validation, cancellation, shared-resource ownership, counts, ordering, or transform parity. A separate courtyard review found that full-detail courtyard geometry and merges remain the largest identified LOD-transition hotspot.
+- **Changes:** Port-yard records now group in bounded slices and fill container/fixture instance buffers in 16-record batches in a detached stage. Container-before-fixture order, map bucket order, source order, placement, yaw, scales, paint/wear color, geometry/material mapping and shadows are retained. A separate `chunk:port-yard` job is cancelled on downgrade/eviction; commit attaches all meshes atomically. Streaming diagnostics expose port-yard work time and maximum step time. Added focused builder regressions to `npm test`.
+- **Validation:** `node --check src/main.js`, the focused builder test, full `npm test`, production build and CRLF-aware diff check pass. Build transforms 106 modules and emits 1,173.04 kB JavaScript (340.51 kB gzip), with the existing Vite large-chunk advisory. No Playwright, rendered comparison, frame/FPS measurement, or repeated T04 eviction/return leak check ran.
+- **Performance and limits:** Port-yard instance population now yields between record batches, but mesh allocation, final bounds computation, and queue commit remain indivisible and can overrun the 4 ms start-next-work target. Full-detail courtyard assembly/merging, initial terrain/road/proxy creation and some geometry finalization remain synchronous. No measured speedup or hard frame bound is claimed; no acceptance status advances.
+
 ## Cycle 207 — 2026-12-05 — Stage shrub and flower chunk detail
 
 - **Start SHA:** `8b581ed` (Cycle206 docs checkpoint); code checkpoint `3729ba6`.
