@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 210 — 2026-12-05 — Queue initial tree LOD builds
+
+- **Start SHA:** `444a58f` (Cycle209 docs checkpoint); code checkpoint `fea1af9`.
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** Two GPT-6 Luna read-only reviews examined chunk activation and tree LOD replacement. They confirmed that removing the pre-active synchronous tree drain is safe once the queue validates against `visibilityLodLevel`. One review caught the initial simplified tier being replaced by full before it received work; a focused warmup predicate now defers promotion until simplified trees commit. Empty-tree chunks bypass the warmup and eviction cancels the job.
+- **Changes:** Initial tree LOD jobs now use the shared incremental queue; there is no synchronous generator drain before the chunk enters `activeTerrainChunks`. For chunks logically classified full, the simplified tree tier becomes the visible warmup and promotes after commit. Replacements preserve the currently rendered tier until atomic swap. Added pure warmup-policy tests to `npm test`.
+- **Validation:** Focused warmup tests, full `npm test`, `node --check src/main.js`, production build and CRLF-aware diff checks pass. Build transforms 107 modules and emits 1,175.90 kB JavaScript (341.28 kB gzip), with the existing Vite large-chunk advisory. Independent source audit found no lifecycle blocker. No Playwright render, runtime frame/FPS measurement, or repeated T04 eviction/return leak check ran.
+- **Performance and limits:** Tree population now yields through the shared eight-item/4 ms-target queue, but this is not a hard frame ceiling or measured speedup. Initial terrain clipping, road meshes, building proxies and landmarks still run synchronously per chunk, and their largest step is not yet measured. Acceptance statuses remain open.
+
 ## Cycle 209 — 2026-12-05 — Stage courtyard chunk detail
 
 - **Start SHA:** `de0fb50` (Cycle208 docs checkpoint); code checkpoint `7d1e79b`.
