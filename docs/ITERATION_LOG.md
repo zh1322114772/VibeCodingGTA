@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 205 — 2026-12-05 — Stage full-detail building tiers
+
+- **Start SHA:** `2c33de9` (Cycle204 docs checkpoint); code checkpoint `97bc2b5`.
+- **Requirements:** T01, T02, T04, E01. No acceptance status advances; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Delegation and findings:** GPT-6 Luna implementation and independent lifecycle audits confirmed that the game already uses one active building LOD tier per loaded chunk, but promoting a chunk previously prepared the whole detailed building tier synchronously. The resumed builder now stages it away from the visible proxy. The audit also found other synchronous activation work remains: initial terrain/road/tree/proxy construction, full-detail props/tree LOD setup, some whole-array geometry helpers, and disposal.
+- **Changes:** `IncrementalBuildQueue` schedules resumable per-chunk building-tier generators, revalidates active ownership and target LOD on each step, and cancels/disposes staged work on replacement or eviction. The existing simplified/coarse proxy stays attached until the staged full tier finishes, then the children and owned metadata transfer atomically. Parcel and per-instance finalization loops yield between bounded units. The queue allows at most eight steps per animation frame and stops starting new work after a 4 ms target; it permits the current indivisible step to overrun. Streaming diagnostics expose parcel batch, total finalization, largest finalization step, and commit durations. Nine queue regressions cover elapsed/count limits, fairness, stale requests, cancellation, errors, atomic completion, and commit timing.
+- **Validation:** Focused queue tests pass 9/9; full `npm test` exits 0; `npm run build` passes (104 modules; 1,162.61 kB JS / 337.44 kB gzip; existing Vite >500 kB advisory). Main/helper syntax checks and CRLF-aware `git diff --check` pass. Source review found the per-parcel geometry formulas retained, but no direct rendered-mesh parity test ran.
+- **Performance and limits:** No live frame timings were collected. The queue enforces a 4 ms scheduling target between iterator steps, not a strict frame-time maximum: setup allocations, some `computeBoundingSphere`/`computeVertexNormals` calls, sign/panel geometry builders, and commit/disposal remain indivisible. `buildFullDetailChunkMeshes`, tree LOD activation, and initial `buildWorldTerrainChunk` are still synchronous. Do not claim all chunk activation is bounded or an FPS gain.
+- **Playwright and Git:** Playwright still fails to initialize with `ENOSPC`; no tab was opened, and the existing browser session remains closed. Code checkpoint `97bc2b5` is local. With this docs checkpoint, `master` will be seventeen commits ahead of last verified remote `c077417`. Publishing remains blocked by the earlier automatic approval session-store failure caused by insufficient C: disk space; no bypass was attempted. No acceptance statuses advance.
+
 ## Cycle 204 — 2026-12-05 — Reduce seeded placement lookup work
 
 - **Start SHA:** `8f09f6b1a3e94823395b9a0dc5d61eacf358533b` (Cycle203 code checkpoint); code checkpoint `6a6b1cf`.
