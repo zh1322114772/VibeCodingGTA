@@ -1,0 +1,76 @@
+{
+  "cycle": 237,
+  "date": "2026-12-06",
+  "baseSha": "5a76fb3",
+  "branch": "master",
+  "requirements": ["A16", "T01", "T02", "E01", "E02"],
+  "acceptanceStatusesAdvanced": false,
+  "groundCoverWorker": {
+    "state": "complete",
+    "shrubsGenerated": 59985,
+    "shrubsFilteredByEntryPaths": 15,
+    "shrubGenerationMs": 405.6,
+    "flowerClustersGenerated": 179981,
+    "flowerClustersFilteredByEntryPaths": 19,
+    "flowerGenerationMs": 1349.1,
+    "fallback": "cooperative seeded generator retained; not forced in this browser session"
+  },
+  "forestInteriorSamples": [
+    {
+      "region": "Pinewood Forest",
+      "worldCenter": [2350, -3200],
+      "sampleAreaM2": 40000,
+      "trees": 441,
+      "areaPerTreeM2": 90.7
+    },
+    {
+      "region": "Northern Range",
+      "worldCenter": [250, -3800],
+      "sampleAreaM2": 40000,
+      "trees": 485,
+      "areaPerTreeM2": 82.5
+    }
+  ],
+  "livePinewood": {
+    "legacyScenePosition": [1350, 4500],
+    "activeChunks": 9,
+    "activeTrees": 5274,
+    "activeShrubs": 3278,
+    "activeFlowerClusters": 8165,
+    "quality": "high",
+    "latestStationaryFrameWorkMs": 5.0
+  },
+  "liveMarina": {
+    "playerPosition": [73.9534, 397.0752],
+    "health": 38,
+    "quality": "high",
+    "activeChunks": 9,
+    "rendererCalls": 1137,
+    "rendererTriangles": 3033587,
+    "latestStationaryFrameWorkMs": 12.4
+  },
+  "firstRenderedFrameMsAfterReload": 8083.5,
+  "browser": {
+    "tabsOpen": 1,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "url": "http://127.0.0.1:4177/"
+  },
+  "validation": {
+    "fullNpmTest": "passed",
+    "productionBuild": "passed",
+    "diffCheck": "passed",
+    "viteLargeBundleAdvisory": true
+  },
+  "artifacts": [
+    "ground-cover-worker-runtime.png",
+    "pinewood-understory-after-worker.png"
+  ],
+  "limits": [
+    "frame-work values are single stationary samples, not a matched comparison or driving benchmark",
+    "worker fallback was not forced in the live browser session",
+    "Pinewood canopy density improved but visible forest-floor fill remains sparse",
+    "first-frame startup remains slow",
+    "city and rural visual acceptance remains open"
+  ]
+}

@@ -9,6 +9,8 @@ import { BUILDING_PARCELS, generateBuildingParcels, getDevelopedAreaKm2, parcelF
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREE_ARCHETYPES, TREES, generateFlowerClusters, generateGroundCover, generateGroundCoverAsync, generateTrees } from '../src/world/vegetation.mjs';
+import { groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from '../src/world/ground-cover-payload.mjs';
+import { createGroundCoverWorkerPayload } from '../src/world/ground-cover-worker.mjs';
 import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
 import { clampInteriorPoint, interiorLocalPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from '../src/world/interiors.mjs';
@@ -506,15 +508,27 @@ test('debug developed-area metric is memoized and preserves its canonical sample
 });
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
-  assert.equal(TREES.length, 42_085);
+  assert.equal(TREES.length, 49_865);
   assert.equal(createHash('sha256').update(JSON.stringify(TREES)).digest('hex'),
-    '2e83a18e04c0866a7d5cfaff89b0dd684da8b430ed96add17a9b8f9f2073d21e',
+    'b43037c999a23ae2a6622afeff4d00810714d69bc5ffb7f1b2197f9db675991e',
     'the complete seeded tree population must retain its exact canonical records');
   assert.equal(TREE_ARCHETYPES.length, 12);
   assert.ok(TREES.filter(tree => tree.regionId === 'pinewood'
     && tree.center[0] >= 1300 && tree.center[0] <= 2800
     && tree.center[1] >= -3500 && tree.center[1] <= -2000).length >= 12_000,
   'Pinewood needs a continuous dense forest stand rather than uniformly scattered trees');
+  const forestPlotCount = (regionId, x, z, halfSize = 100) => TREES.filter(tree =>
+    tree.regionId === regionId
+      && Math.abs(tree.center[0] - x) <= halfSize
+      && Math.abs(tree.center[1] - z) <= halfSize).length;
+  for (const plot of [
+    { regionId: 'pinewood', x: 2350, z: -3200 },
+    { regionId: 'northern-range', x: 250, z: -3800 },
+  ]) {
+    const treesInPlot = forestPlotCount(plot.regionId, plot.x, plot.z);
+    assert.ok(treesInPlot >= 400 && treesInPlot <= 1000,
+      `${plot.regionId} forest interior should average one tree per 40–100 m² in its 200 m square plot; got ${treesInPlot}`);
+  }
   assert.deepEqual(generateTrees(WORLD_MANIFEST.seed, 100), TREES.slice(0, 100));
   assert.notDeepEqual(generateTrees(WORLD_MANIFEST.seed + 1, 100), TREES.slice(0, 100));
   for (const archetype of TREE_ARCHETYPES) {
@@ -548,8 +562,8 @@ test('seeded vegetation includes all tree archetypes and four variants with vali
     const cellX = Math.floor(x / 20);
     const cellZ = Math.floor(z / 20);
     const minimumTreeSpacing = tree.species === 'orchard' ? 8.5
-      : tree.regionId === 'pinewood' ? 7.5
-        : tree.regionId === 'northern-range' ? 8.5 : 12;
+      : tree.regionId === 'pinewood' ? 6.1
+        : tree.regionId === 'northern-range' ? 6.6 : 12;
     for (let dz = -1; dz <= 1; dz += 1) {
       for (let dx = -1; dx <= 1; dx += 1) {
         const neighbors = treeCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
@@ -612,6 +626,36 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
         assert.ok(nearby.every(parcel => Math.abs(x - parcel.center[0]) >= Math.max(parcel.width, parcel.depth) / 2 + 4 || Math.abs(z - parcel.center[1]) >= Math.max(parcel.width, parcel.depth) / 2 + 4), `${plant.id} overlaps a building`);
       }
     }
+  }
+});
+
+test('ground-cover worker payload preserves deterministic chunk placements in transferable buffers', () => {
+  const plants = [
+    { chunk: '3:4', center: [1.25, -2.5], variant: 4 },
+    { chunk: '3:4', center: [7, 8], variant: 2 },
+    { chunk: '4:4', center: [-9.5, 12.25], variant: 7 },
+  ];
+  const packed = packGroundCoverByChunk(plants, (x, z, margin) => x === 7 && z === 8 && margin === 0.5, 0.5);
+  assert.equal(packed.count, 2);
+  assert.equal(packed.filteredCount, 1);
+  assert.deepEqual([...packed.buckets.keys()], ['3:4', '4:4']);
+  assert.ok(packed.buckets.get('3:4') instanceof Float32Array);
+  assert.equal(groundCoverPlantCount(packed.buckets.get('3:4')), 1);
+  assert.deepEqual(groundCoverPlantAt(packed.buckets.get('3:4'), 0), { center: [1.25, -2.5], variant: 4 });
+  assert.throws(() => groundCoverPlantAt(packed.buckets.get('3:4'), 1), RangeError);
+
+  const first = createGroundCoverWorkerPayload({ seed: 0x1a2b3c4d, shrubCount: 48, flowerCount: 96 });
+  const second = createGroundCoverWorkerPayload({ seed: 0x1a2b3c4d, shrubCount: 48, flowerCount: 96 });
+  const stableMessages = messages => messages.map(({ generationMs, ...message }) => message);
+  assert.deepEqual(stableMessages(first.messages), stableMessages(second.messages));
+  assert.deepEqual(first.messages.map(message => message.type), ['shrubs-ready', 'flowers-ready']);
+  assert.ok(first.messages.every(message => Object.values(message.byChunk).every(bucket => bucket instanceof Float32Array)));
+  assert.equal(first.transfer.length, Object.values(first.messages[0].byChunk).length
+    + Object.values(first.messages[1].byChunk).length);
+  for (const message of first.messages) {
+    const count = Object.values(message.byChunk).reduce((sum, bucket) => sum + groundCoverPlantCount(bucket), 0);
+    assert.equal(count, message.count);
+    assert.ok(message.filteredCount >= 0);
   }
 });
 

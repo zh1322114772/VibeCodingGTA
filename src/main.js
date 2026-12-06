@@ -95,7 +95,9 @@ import { EXTRA_SCENIC_SPOTS } from './world/extra-scenic-spots.mjs';
 import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from './world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from './world/landmarks.mjs';
 import { clampInteriorPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteriorEntrance, PUBLIC_INTERIORS } from './world/interiors.mjs';
-import { FLOWER_ARCHETYPES, generateFlowerClustersAsync, generateGroundCoverAsync, SHRUB_ARCHETYPES, TREES, TREE_ARCHETYPES } from './world/vegetation.mjs';
+import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREES, TREE_ARCHETYPES } from './world/vegetation.mjs';
+import { generateFlowerClustersAsync, generateGroundCoverAsync } from './world/ground-cover-generation.mjs';
+import { groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from './world/ground-cover-payload.mjs';
 import { VehicleAudioSystem } from './systems/vehicle-audio.js?v=pause-audio-v1';
 import { resolveCameraObstruction } from './systems/camera-collision.mjs';
 import { getOnFootSpeed } from './gameplay/on-foot-movement.mjs';
@@ -464,9 +466,11 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
     }
     function* buildRegionalShrubMeshes(staging,shrubs){
       const byArchetype=Array.from({length:SHRUB_ARCHETYPES.length},()=>[]),dummy=new THREE.Object3D();
-      for(let index=0;index<shrubs.length;index++){
-        byArchetype[shrubs[index].variant].push(shrubs[index]);
-        if((index&31)===31)yield {phase:'grouping',completed:index+1,total:shrubs.length};
+      const shrubCount=groundCoverPlantCount(shrubs);
+      for(let index=0;index<shrubCount;index++){
+        const plant=groundCoverPlantAt(shrubs,index);
+        byArchetype[plant.variant].push(plant);
+        if((index&31)===31)yield {phase:'grouping',completed:index+1,total:shrubCount};
       }
       const shrubScales=[1.16,1,.76,.88,.84,.76,.68,.9];
       for(let variant=0;variant<byArchetype.length;variant++){
@@ -481,14 +485,19 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       }
     }
     function* buildRegionalFlowerMeshes(staging,flowers){
-      if(!flowers.length)return;
-      const dummy=new THREE.Object3D(),mesh=new THREE.InstancedMesh(flowerGeometry,flowerMaterial,flowers.length);
+      const flowerCount=groundCoverPlantCount(flowers);
+      if(!flowerCount)return;
+      const dummy=new THREE.Object3D(),mesh=new THREE.InstancedMesh(flowerGeometry,flowerMaterial,flowerCount);
       mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);staging.userData.flowerMeshes.push(mesh);
-      yield* populateInstanceBatches(mesh,flowers,(plant,index)=>{
+      for(let index=0;index<flowerCount;index++){
+        const plant=groundCoverPlantAt(flowers,index);
         const p=worldToLegacy(...plant.center),scale=.16+(plant.variant%4)*.035;
         dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,plant.variant*Math.PI/4,0);dummy.scale.set(scale,scale*.75,scale);
         dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,flowerColors[plant.variant]);
-      });
+        if((index&15)===15)yield {phase:'populate',completed:index+1,total:flowerCount};
+      }
+      mesh.instanceMatrix.needsUpdate=true;
+      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
     }
     function disposeStagedPlantMeshes(staging,meshField){for(const mesh of [...staging.children]){staging.remove(mesh);mesh.dispose?.()}staging.userData[meshField]=[]}
     function queueRegionalPlantBuild(group,detailKind){
@@ -496,8 +505,9 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       const meshField=detailKind+'Meshes',appliedField=detailKind+'DataApplied',targetField=detailKind+'BuildTarget',countField=detailKind+'Count';
       if(!ready||!group.userData.fullDetailRequested||group.userData.lodLevel!=='full'||group.userData[appliedField]||group.userData[targetField]==='full')return;
       const chunkKey=group.userData.chunkColumn+':'+group.userData.chunkRow,items=(detailKind==='shrub'?shrubsByChunk:flowersByChunk).get(chunkKey)||[];
-      group.userData[countField]=items.length;
-      if(!items.length){group.userData[appliedField]=true;return}
+      const itemCount=groundCoverPlantCount(items);
+      group.userData[countField]=itemCount;
+      if(!itemCount){group.userData[appliedField]=true;return}
       const staging=new THREE.Group();staging.userData[meshField]=[];
       const iterator=detailKind==='shrub'?buildRegionalShrubMeshes(staging,items):buildRegionalFlowerMeshes(staging,items),jobKey=chunkKey+':'+plural;
       regionalChunkBuildQueue.enqueue({key:jobKey,chunkKey,kind:'ground-cover',detailKind,group,staging,iterator,commit:commitRegionalPlantStage,dispose:()=>{disposeStagedPlantMeshes(staging,meshField);if(group.userData[targetField]==='full')group.userData[targetField]=null}});
@@ -964,7 +974,7 @@ for(const bed of park.beds){
       group.userData.urbanCourtyardCount=courtyardPlans.length;group.userData.courtyardGardenBedCount=courtyardPlans.reduce((count,park)=>count+park.beds.length,0);
       group.userData.gardenBedCount=(group.userData.buildingGardenBedCount||0)+group.userData.courtyardGardenBedCount;
       group.userData.portYardDetailCount=portYardDetails.length;group.userData.portYardStackCount=portYardDetails.filter(item=>item.kind==='containerStack').length;
-      group.userData.shrubCount=shrubs.length;group.userData.flowerCount=flowers.length;group.userData.streetFurnitureCount=streetFurniture.length;
+      group.userData.shrubCount=groundCoverPlantCount(shrubs);group.userData.flowerCount=groundCoverPlantCount(flowers);group.userData.streetFurnitureCount=streetFurniture.length;
       group.userData.courtyardGeometries=[];group.userData.courtyardDetailMeshes=[];group.userData.portYardDetailMeshes=[];group.userData.plantMeshes=[];group.userData.streetFurnitureMeshes=[];group.userData.fullDetailRequested=false;group.userData.initialTreeLodWarmupTarget=initialLod==='full'&&trees.length?'simplified':null;
       addRegionalTrees(group,column,row);
       const deferredDetailCount=courtyardPlans.length+portYardDetails.length+shrubs.length+flowers.length+streetFurniture.length+trees.length,roadBatch=regionalRoadBatchForChunk(column,row),retainedContentCount=worldChunkRetainedContentCount({renderedChildCount:group.children.length,deferredDetailCount,regionalParcelCount:group.userData.regionalParcelCount,hasRoadData:Boolean(roadBatch)});
@@ -1609,41 +1619,60 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
   return rows.sort((a,b)=>b.meshes-a.meshes).slice(0,40);
 };if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.geometryAudit=()=>{const issues=[];scene.traverse(object=>{if(!object.isMesh)return;const geometry=object.geometry;if(!geometry){issues.push({name:object.name||object.type,issue:'missing geometry'});return}for(const [name,attribute]of Object.entries(geometry.attributes||{})){const array=attribute?.isInterleavedBufferAttribute?attribute.data?.array:attribute?.array;if(!array||typeof array.byteLength!=='number')issues.push({name:object.name||object.type,attribute:name,issue:'missing typed array'})}if(geometry.index&&(!geometry.index.array||typeof geometry.index.array.byteLength!=='number'))issues.push({name:object.name||object.type,attribute:'index',issue:'missing typed array'});if(object.isInstancedMesh&&(!object.instanceMatrix?.array||typeof object.instanceMatrix.array.byteLength!=='number'))issues.push({name:object.name||object.type,attribute:'instanceMatrix',issue:'missing typed array'})});return {count:issues.length,issues:issues.slice(0,80)}};if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.roadMeshAudit=()=>{const rows=[];scene.traverse(object=>{if(!object.isMesh||!object.name.startsWith('regional-'))return;const position=object.geometry?.attributes?.position?.array,match=/^regional-[^-]+-(\d+):(\d+)$/.exec(object.name);if(!position||!match)return;let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;for(let i=0;i<position.length;i+=3){minX=Math.min(minX,position[i]);maxX=Math.max(maxX,position[i]);minZ=Math.min(minZ,position[i+2]);maxZ=Math.max(maxZ,position[i+2])}const column=Number(match[1]),row=Number(match[2]),worldMinX=WORLD_MANIFEST.legacyOrigin.worldX+minX-WORLD_MANIFEST.legacyOrigin.localX,worldMaxX=WORLD_MANIFEST.legacyOrigin.worldX+maxX-WORLD_MANIFEST.legacyOrigin.localX,worldMinZ=WORLD_MANIFEST.legacyOrigin.worldZ-(maxZ-WORLD_MANIFEST.legacyOrigin.localZ),worldMaxZ=WORLD_MANIFEST.legacyOrigin.worldZ-(minZ-WORLD_MANIFEST.legacyOrigin.localZ),tileMinX=WORLD_GRID.minX+column*WORLD_GRID.chunkSize,tileMaxX=tileMinX+WORLD_GRID.chunkSize,tileMinZ=WORLD_GRID.minZ+row*WORLD_GRID.chunkSize,tileMaxZ=tileMinZ+WORLD_GRID.chunkSize,excess=Math.max(tileMinX-worldMinX,worldMaxX-tileMaxX,tileMinZ-worldMinZ,worldMaxZ-tileMaxZ);rows.push({name:object.name,vertices:position.length/3,worldBounds:[+worldMinX.toFixed(1),+worldMinZ.toFixed(1),+worldMaxX.toFixed(1),+worldMaxZ.toFixed(1)],tileExcess:+excess.toFixed(1)})});return {meshCount:rows.length,oversized:rows.filter(item=>item.tileExcess>30).slice(0,40),largest:rows.sort((a,b)=>b.vertices-a.vertices).slice(0,12)}};let firstFrameRendered=false,firstFrameAtMs=0,lastUpdateMs=0,lastRenderMs=0,lastFrameMs=0,lastCityTrafficSignalCullAt=-Infinity;if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.frameTimings=()=>({updateMs:+lastUpdateMs.toFixed(2),renderMs:+lastRenderMs.toFixed(2),frameWorkMs:+lastFrameMs.toFixed(2)});const fixedStepClock=createFixedStepClock();let elapsed=0;if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.fixedStepStats=()=>({...fixedStepClock.state,stepSeconds:FIXED_SIMULATION_STEP_SECONDS});function animate(){animationFrameId+=1;requestAnimationFrame(animate);const frameStart=performance.now();const frameDelta=clock.getDelta();if(!paused){const framePlan=fixedStepClock.advance(frameDelta);elapsed=framePlan.simulationTimeSeconds;if(treeMaterial.userData.windShader)treeMaterial.userData.windShader.uniforms.uWindTime.value=currentSettings.reduceMotion?0:elapsed;const updateStart=performance.now();for(let stepIndex=0;stepIndex<framePlan.steps;stepIndex++){const stepTime=elapsed-(framePlan.steps-stepIndex-1)*FIXED_SIMULATION_STEP_SECONDS;update(FIXED_SIMULATION_STEP_SECONDS,stepTime,stepIndex===framePlan.steps-1)}lastUpdateMs=performance.now()-updateStart;updateTouchControls();vehicleAudio.update({inCar,inPlane,inBoat,carSpeed,planeSpeed,boatSpeed});if(elapsed-lastSaveAt>=12){saveProgress();lastSaveAt=elapsed}}else fixedStepClock.resetAccumulator();const signalCullNow=performance.now();if(signalCullNow-lastCityTrafficSignalCullAt>=150){refreshVisibleCityTrafficSignals();lastCityTrafficSignalCullAt=signalCullNow}const renderStart=performance.now();renderer.render(scene,camera);if(!firstFrameRendered){firstFrameRendered=true;firstFrameAtMs=performance.now()}lastRenderMs=performance.now()-renderStart;lastFrameMs=performance.now()-frameStart;lastMeasuredFrameWorkMs=lastFrameMs;}animate();
     if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.readiness=()=>({firstFrameRendered,firstFrameAtMs,flowerClustersReady:flowerPopulationReady,activeChunkCount:activeTerrainChunks.size});
-    requestAnimationFrame(()=>setTimeout(async()=>{
+    async function installGroundCoverStage(kind,byChunk,{count,filteredCount,generationMs}={}){
+      const isShrub=kind==='shrubs',target=isShrub?shrubsByChunk:flowersByChunk;
+      target.clear();
+      for(const [chunk,entries] of Object.entries(byChunk||{}))target.set(chunk,entries);
+      if(isShrub)shrubPopulationReady=true;else flowerPopulationReady=true;
+      if(window.__VIBE_DEBUG__){
+        window.__VIBE_DEBUG__[isShrub?'shrubGenerationMs':'flowerGenerationMs']=generationMs;
+        window.__VIBE_DEBUG__.groundCoverWorkerStatus={...(window.__VIBE_DEBUG__.groundCoverWorkerStatus||{}),[kind]:'ready',[kind+'Count']:count,[kind+'Filtered']:filteredCount};
+      }
+      let updated=0;
+      for(const group of activeTerrainChunks.values()){
+        queueRegionalPlantBuild(group,isShrub?'shrub':'flower');
+        if(++updated%2===0)await new Promise(resolve=>requestAnimationFrame(resolve));
+      }
+    }
+    async function generateGroundCoverFallback(){
       try{
-        const shrubGenerationStart=performance.now();
-        const generatedShrubs=await generateGroundCoverAsync(WORLD_MANIFEST.seed^0x51a7,60000,'shrub',10,5,{attemptsPerSlice:1024});
-        for(let index=0;index<generatedShrubs.length;index++){
-          const shrub=generatedShrubs[index];
-          if(!entryPathMask(shrub.center[0],shrub.center[1],.8)){
-            const list=shrubsByChunk.get(shrub.chunk)||[];list.push(shrub);shrubsByChunk.set(shrub.chunk,list);
-          }
-          if((index&4095)===4095)await new Promise(resolve=>setTimeout(resolve,0));
+        if(!shrubPopulationReady){
+          const startedAt=performance.now(),entries=await generateGroundCoverAsync(WORLD_MANIFEST.seed^0x51a7,60000,'shrub',10,5,{attemptsPerSlice:1024}),packed=packGroundCoverByChunk(entries,entryPathMask,.8);
+          await installGroundCoverStage('shrubs',Object.fromEntries(packed.buckets),{count:packed.count,filteredCount:packed.filteredCount,generationMs:+(performance.now()-startedAt).toFixed(1)});
         }
-        shrubPopulationReady=true;
-        let updatedShrubChunks=0;
-        for(const group of activeTerrainChunks.values()){
-          queueRegionalPlantBuild(group,'shrub');
-          if(++updatedShrubChunks%2===0)await new Promise(resolve=>requestAnimationFrame(resolve));
+        if(!flowerPopulationReady){
+          const startedAt=performance.now(),entries=await generateFlowerClustersAsync({attemptsPerSlice:1024}),packed=packGroundCoverByChunk(entries,entryPathMask,.5);
+          await installGroundCoverStage('flowers',Object.fromEntries(packed.buckets),{count:packed.count,filteredCount:packed.filteredCount,generationMs:+(performance.now()-startedAt).toFixed(1)});
         }
-        if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.shrubGenerationMs=+(performance.now()-shrubGenerationStart).toFixed(1);
-
-        const flowerGenerationStart=performance.now();
-        const generatedFlowers=await generateFlowerClustersAsync({attemptsPerSlice:1024});
-        for(let index=0;index<generatedFlowers.length;index++){
-          const flower=generatedFlowers[index];
-          if(!entryPathMask(flower.center[0],flower.center[1],.5)){
-            const list=flowersByChunk.get(flower.chunk)||[];list.push(flower);flowersByChunk.set(flower.chunk,list);
-          }
-          if((index&4095)===4095)await new Promise(resolve=>setTimeout(resolve,0));
-        }
-        flowerPopulationReady=true;
-        let updatedFlowerChunks=0;
-        for(const group of activeTerrainChunks.values()){
-          queueRegionalPlantBuild(group,'flower');
-          if(++updatedFlowerChunks%2===0)await new Promise(resolve=>requestAnimationFrame(resolve));
-        }
-        if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.flowerGenerationMs=+(performance.now()-flowerGenerationStart).toFixed(1);
+        if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.groundCoverWorkerStatus={...(window.__VIBE_DEBUG__.groundCoverWorkerStatus||{}),state:'main-thread-fallback'};
       }catch(error){console.error('Deferred ground-cover generation failed',error)}
-    },0));
+    }
+    function startGroundCoverWorker(){
+      if(typeof Worker==='undefined'){void generateGroundCoverFallback();return}
+      let worker,complete=false;
+      const fallback=error=>{
+        if(complete)return;
+        complete=true;worker?.terminate();
+        console.error('Ground-cover worker failed; using cooperative fallback',error);
+        if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.groundCoverWorkerStatus={state:'main-thread-fallback'};
+        void generateGroundCoverFallback();
+      };
+      try{
+        worker=new Worker(new URL('./world/ground-cover-worker.mjs',import.meta.url),{type:'module'});
+        if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.groundCoverWorkerStatus={state:'running'};
+        worker.onmessage=event=>{
+          const message=event.data||{};
+          if(message.type==='ground-cover-error'){fallback(new Error(message.message||'worker generation failed'));return}
+          if(message.type==='shrubs-ready')void installGroundCoverStage('shrubs',message.byChunk,message);
+          else if(message.type==='flowers-ready')void installGroundCoverStage('flowers',message.byChunk,message);
+          else if(message.type==='ground-cover-done'){
+            complete=true;worker.terminate();
+            if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.groundCoverWorkerStatus={...(window.__VIBE_DEBUG__.groundCoverWorkerStatus||{}),state:'complete'};
+          }
+        };
+        worker.onerror=event=>fallback(event.message||new Error('worker script failed'));
+        worker.postMessage({type:'generate-ground-cover',seed:WORLD_MANIFEST.seed});
+      }catch(error){fallback(error)}
+    }
+    requestAnimationFrame(()=>setTimeout(startGroundCoverWorker,0));
     addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
