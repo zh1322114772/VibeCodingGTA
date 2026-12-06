@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 244 — 2026-12-06 — Frustum-cull vegetation in bounded world cells
+
+- **Base SHA:** `2b31160dc74b788f44c3f750387cd3ca806ace6e` (`master`, `origin/master`).
+- **Goal:** Lower visible vegetation work without reducing its authored detail, placements, materials, wind, shadows, or current LOD; investigate the reported Marina car impact while continuing High-quality playtests.
+- **Requirements:** T01/T02 framework optimization and 02-world-and-art.md culling rules; A16 landscape visual review. No acceptance statuses advance.
+- **Changes:** Trees, shrubs, and flowers retain their existing instances and transforms but render in same-kind, world-aligned 125 m batches inside 250 m streamed chunks. Each InstancedMesh can now cull against its own smaller bounds. No building, road, car, terrain or vegetation asset, material, shadow, detail tier, or LOD threshold was changed. Specs now make this vegetation partition rule explicit.
+- **Checks:** Full `npm.cmd test` passes; the focused world-grid suite passes 57/57; `node --check src/main.js` and `npm.cmd run build` pass. Production build transforms 131 modules and emits 1,250.65 kB JS / 365.41 kB gzip; Vite's existing large-chunk advisory remains.
+- **Playtest:** High preset, shadows enabled, pixel ratio 1.25, one 1920×1080 Pinewood view at legacy `(1000, 4100)`, nine settled chunks (5,396 trees, 5,227 shrubs, 10,205 flowers). With camera yaw `-3.069`, the pre-cell view submitted 434 calls / 2,322,093 triangles; after it submitted 457 / 1,677,497 (−27.8% triangles, +5.3% calls). Facing the opposite direction, counts changed from 497 / 3,358,108 to 551 / 3,031,104 (−9.7% triangles, +10.9% calls). A settled 180-frame RAF sample after the change had 4.2 ms median, 8.4 ms P95 and 12.5 ms maximum gaps. This is a stationary two-heading sample, not a moving-drive or five-minute soak result. Chunk/activation work still logged maxima of 121.7 ms per chunk build, 43.3 ms per incremental batch and 42.5 ms per terrain activation; the driving hitch is not resolved.
+- **Collision diagnostic:** The repeated Marina test stopped at a visible 24 cm public-space frontage edge. The exact attempted position reports that rendered collider; this route does not reproduce the user's unknown-location air barrier or satisfy P01's four-side live test.
+- **Visual evidence/limits:** `artifacts/playtests/cycle244/pinewood-cover-before-tree-batches.png` and `pinewood-cover-after-cell-culling.png` show the same foliage composition with the same High-quality meshes. Pinewood still appears stylized and has broad bare surfaces, so A16/rural art is open. Local console errors/warnings are zero after the final page reload. No acceptance status advances. The five-minute drive/15-minute soak, user-reported barriers, slope crossfall, wheel appearance, bridge routes, traffic, map alignment and city/rural visual acceptance remain open.
+- **Git:** Implementation/spec/evidence checkpoint `2a198bb` is committed on `master`; this iteration log and progress update are the documentation follow-up. No branch is force-pushed.
+
 ## Cycle 243 — 2026-12-06 — Tighten the ground render horizon without reducing detail
 
 - **Base SHA:** `50fc7540479991dd451e85e7a8ec9141b3d3d5a2` (`master`, `origin/master`).
