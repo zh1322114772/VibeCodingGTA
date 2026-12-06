@@ -9,7 +9,7 @@
 - **Observation:** The road grade audit reports a local 14.96% uphill grade. The moving sedan advanced 9.10 m to `(-3088.29, 3844.15)` at `12.69 m/s`; measured body pitch was `+0.149 rad` and roll `+0.401 rad`. Vehicle condition stayed at 20%. Thus this sample does not reproduce a horizontal body; instead, the strong cross-slope roll is visually pronounced. The screenshot also shows a broad, bare mountain slope. Streaming-settle counts were not captured, so the image does not evaluate the settled rural art gate.
 - **Checks/evidence:** `npm.cmd run audit:road-grades` reports 228 roads and 8 bridges, no roads above authored grade targets, no off-land segments and no invalid bridge endpoints/profiles. Actual-drive screenshot: `artifacts/playtests/cycle240/mountain-slope-drive-live.jpg`. Cycle 239 full tests and build remain valid because no source code changed in Cycle 240.
 - **Next work:** Review mountain-road crossfall and wheel contact, sample more grades and directions, improve the sparse rural landscape, and continue the complete bridge/intersection and moving-drive checks.
-- **Git:** Evidence and this report are pending publication.
+- **Git:** Cycle 240 report and screenshot were pushed in `26cbc30403733a87151520375ba48c2ce1925fef`; `git ls-remote` confirmed that remote master. This verification note is included in a follow-up documentation commit.
 
 ## Cycle 239 — 2026-12-06 — Keep elevated roads clear of roadside blockers
 

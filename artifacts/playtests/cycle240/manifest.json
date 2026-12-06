@@ -2,6 +2,8 @@
   "cycle": 240,
   "date": "2026-12-06",
   "baseSha": "d54520970e59401605824de7a02b4a766b906325",
+  "publicationCommit": "26cbc30403733a87151520375ba48c2ce1925fef",
+  "remote": "origin/master (verified)",
   "sourceChanges": false,
   "scene": {
     "url": "http://127.0.0.1:4177/",
