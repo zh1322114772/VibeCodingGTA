@@ -7,7 +7,7 @@
 - **Live check:** At 1536×738, High, seed 1313034049, normal spawn `(871.115, 0.370, -755.529)`, the camera faces `-3.069` rad. The settled scene has 44 active chunks, 0 pending, and 45 completed builds (one known empty chunk). In the 777 registered spatial world batches, 34 intersect the camera frustum and 743 are culled; invalid/uncullable bounds and wide unregistered instance pools are all zero. The renderer reports 942 calls and 3,837,883 triangles.
 - **Frame sample:** 180 frames at this one settled on-foot view measured 12.1 ms median, 13.2 ms p95 and 22.6 ms maximum frame work. This is not a matched baseline, FPS claim, drive or soak. Only 5 chunks had activated at the first 12-second sample; full settle time was not instrumented, so streaming completion latency remains open.
 - **Validation/visual limits:** Full `npm test`, production build, and CRLF-aware diff checks pass. Console errors/warnings were 0/0. The saved screenshot confirms local road/frontage visibility and active High settings, but still shows simplified/repetitive city massing; it does not pass the requested GTA-like visual target or A13 six-view gap survey. A05/A13 remain Partial and A09 remains Not run. Evidence: `artifacts/playtests/cycle230/manifest.json` and `neon-mile-settled.png`.
-- **Git:** Cycle 227–230 work remains local and uncommitted; `master` remains one prior checkpoint ahead of `origin/master`.
+- **Git:** Checkpoint `632070dd9d3ef38af93cad8a99f3d8c9581902da` containing Cycle 227–230 code, tests, docs, and Cycle 230 visual evidence is pushed to `origin/master` and confirmed with `git ls-remote`.
 
 ## Cycle 229 — 2026-12-05 — Spatial frustum batches with unchanged scene quality
 
