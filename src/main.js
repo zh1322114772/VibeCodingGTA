@@ -490,7 +490,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       const shrubCount=groundCoverPlantCount(shrubs);
       for(let index=0;index<shrubCount;index++){
         const plant=groundCoverPlantAt(shrubs,index);
-        byArchetype[plant.variant].push(plant);
+        byArchetype[plant.archetypeIndex].push(plant);
         if((index&31)===31)yield {phase:'grouping',completed:index+1,total:shrubCount};
       }
       const shrubScales=[1.16,1,.76,.88,.84,.76,.68,.9];
@@ -499,7 +499,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         const mesh=new THREE.InstancedMesh(shrubArchetypeGeometries.get(SHRUB_ARCHETYPES[variant]),plantMaterial,items.length);
         mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);staging.userData.shrubMeshes.push(mesh);
         yield* populateInstanceBatches(mesh,items,(plant,index)=>{
-          const p=worldToLegacy(...plant.center),scale=shrubScales[variant]*(.88+(index%4)*.06)*forestUnderstoryScaleAt(...plant.center,'shrub');
+          const p=worldToLegacy(...plant.center),hedgerowScale=variant===0?2:1,scale=shrubScales[variant]*hedgerowScale*(.88+(index%4)*.06)*forestUnderstoryScaleAt(...plant.center,'shrub');
           dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,(plant.variant+index%3)*Math.PI/5,0);
           dummy.scale.set(scale,scale,scale);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,shrubColors[plant.variant]);
         });

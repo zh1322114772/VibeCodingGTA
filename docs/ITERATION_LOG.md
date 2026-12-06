@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 241 — 2026-12-06 — Preserve farm species and add field-edge hedges
+
+- **Base SHA:** `f466055707812f769ebca180ad1f65d95976c747` (`master`, `origin/master`).
+- **Goal:** Improve Golden Valley field composition while preserving the existing High visual preset and all building quality; recheck the reported on-foot A/D reversal.
+- **Requirements:** A02/A13 rural and visual review; P06 actual input. No acceptance statuses advance.
+- **Changes:** Ground-cover worker payloads now carry both selected archetype and appearance variant, fixing the renderer's use of palette variant as plant geometry. Golden Valley shrubs now include deterministic hedge placements aligned with warped crop-field edges. Hedgerow spacing is locally denser and hedge instances are enlarged; global shrub target remains 60,000. No building models, materials, shadows or LOD ranges changed.
+- **Checks:** `npm.cmd test` passes; `npm.cmd run build` passes (128 modules; 1,245.16 kB JS / 363.74 kB gzip; existing Vite large-chunk advisory). CRLF-aware `git diff --check` passes with line-ending notices only.
+- **Playtest:** One High-quality Playwright tab at `http://127.0.0.1:4177/`, seed `1313034049`, clear 14:00, Golden Valley at legacy `(-4580, 1610)`. Nine chunks settled with zero pending chunks; live sample reports 2,208 shrubs, 6,377 flower clusters and `maxChunkBuildMs=113.5`. Actual on-foot A/D checks at four cardinal camera headings moved in the expected screen directions; the user's A/D reversal did not reproduce in this sample. Current console check reports zero errors and warnings.
+- **Visual evidence/limits:** `artifacts/playtests/cycle241/golden-valley-field-edge.png` shows crop rows and field-edge hedge clumps but still has sparse angular ground cover, a large asphalt surface and simple far silhouettes. This is an incremental density change, not a pass of the rural landscape, city detail, map/building alignment or overall art gate. Minimap arrow, moving-drive frame pacing, front-wheel turning appearance, cross-slope roll, intersection design and bridge drop reports remain open.
+- **Next:** Continue the six-view urban/rural survey; fix the broad road/field-edge topology and improve natural ground cover without reducing quality; profile a moving drive; then test wheel pose, all bridge approaches and signalized junction routes.
+- **Git:** Checkpoint pending validation/review and publication.
+
 ## Cycle 240 — 2026-12-06 — Verify mountain grade following
 
 - **Base SHA:** `d54520970e59401605824de7a02b4a766b906325` (`master`, `origin/master`).

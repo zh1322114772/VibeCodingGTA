@@ -609,10 +609,19 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
   assert.deepEqual(new Set(FLOWER_CLUSTERS.map(plant => plant.archetype)), new Set(FLOWER_ARCHETYPES));
   const pinewoodShrubs = SHRUBS.filter(plant => plant.regionId === 'pinewood');
   const valleyShrubs = SHRUBS.filter(plant => plant.regionId === 'golden-valley');
+  const valleyHedgerows = valleyShrubs.filter(plant => plant.archetype === 'hedge');
   const pinewoodFlowers = FLOWER_CLUSTERS.filter(plant => plant.regionId === 'pinewood');
   const valleyFlowers = FLOWER_CLUSTERS.filter(plant => plant.regionId === 'golden-valley');
   assert.ok(pinewoodShrubs.length >= 18_000, 'Pinewood needs understory vegetation to fill forest floors');
   assert.ok(valleyShrubs.length >= 7_000, 'Golden Valley needs hedges and grasses around its fields');
+  assert.ok(valleyHedgerows.length >= 7_000, 'Golden Valley needs visible hedgerows along field boundaries');
+  const alignedHedgerows = valleyHedgerows.filter(({ center: [x, z] }) => {
+    const xLine = Math.abs((x + 3000) - Math.round((x + 3000) / 180) * 180);
+    const zLine = Math.abs((z + 400) - Math.round((z + 400) / 140) * 140);
+    return Math.min(xLine, zLine) < 18;
+  });
+  assert.ok(alignedHedgerows.length / valleyHedgerows.length > 0.8,
+    'most farm hedges should follow the warped field boundaries');
   assert.ok(pinewoodFlowers.length >= 45_000, 'Pinewood needs natural meadow and woodland flowers');
   assert.ok(valleyFlowers.length >= 32_000, 'Golden Valley needs field-edge flowers and meadow cover');
   assert.equal(forestUnderstoryScaleAt(2350, -3200, 'shrub'), 1.5, 'forest shrubs should be visible from player height');
@@ -654,9 +663,9 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
 
 test('ground-cover worker payload preserves deterministic chunk placements in transferable buffers', () => {
   const plants = [
-    { chunk: '3:4', center: [1.25, -2.5], variant: 4 },
-    { chunk: '3:4', center: [7, 8], variant: 2 },
-    { chunk: '4:4', center: [-9.5, 12.25], variant: 7 },
+    { chunk: '3:4', center: [1.25, -2.5], type: 'shrub', archetype: 'fern', variant: 4 },
+    { chunk: '3:4', center: [7, 8], type: 'shrub', archetype: 'vine', variant: 2 },
+    { chunk: '4:4', center: [-9.5, 12.25], type: 'flower', archetype: 'mixed-meadow', variant: 7 },
   ];
   const packed = packGroundCoverByChunk(plants, (x, z, margin) => x === 7 && z === 8 && margin === 0.5, 0.5);
   assert.equal(packed.count, 2);
@@ -664,7 +673,8 @@ test('ground-cover worker payload preserves deterministic chunk placements in tr
   assert.deepEqual([...packed.buckets.keys()], ['3:4', '4:4']);
   assert.ok(packed.buckets.get('3:4') instanceof Float32Array);
   assert.equal(groundCoverPlantCount(packed.buckets.get('3:4')), 1);
-  assert.deepEqual(groundCoverPlantAt(packed.buckets.get('3:4'), 0), { center: [1.25, -2.5], variant: 4 });
+  assert.deepEqual(groundCoverPlantAt(packed.buckets.get('3:4'), 0), { center: [1.25, -2.5], archetypeIndex: 4, variant: 4 });
+  assert.deepEqual(groundCoverPlantAt(packed.buckets.get('4:4'), 0), { center: [-9.5, 12.25], archetypeIndex: 7, variant: 7 });
   assert.throws(() => groundCoverPlantAt(packed.buckets.get('3:4'), 1), RangeError);
 
   const first = createGroundCoverWorkerPayload({ seed: 0x1a2b3c4d, shrubCount: 48, flowerCount: 96 });

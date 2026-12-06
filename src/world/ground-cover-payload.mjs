@@ -1,6 +1,7 @@
 import { forestStandAt } from './forest-biomes.mjs';
+import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES } from './ground-cover-generation.mjs';
 
-export const GROUND_COVER_ENTRY_STRIDE = 3;
+export const GROUND_COVER_ENTRY_STRIDE = 4;
 
 export function forestUnderstoryScaleAt(x, z, kind) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !['shrub', 'flower'].includes(kind)) {
@@ -25,12 +26,19 @@ export function packGroundCoverByChunk(entries, entryPathMask = () => false, cle
         || ![x, z, variant].every(Number.isFinite) || !Number.isInteger(variant)) {
       throw new TypeError('Ground cover entries must have a chunk, finite center, and integer variant');
     }
+    const archetypes = entry.type === 'flower' ? FLOWER_ARCHETYPES : SHRUB_ARCHETYPES;
+    const archetypeIndex = typeof entry.archetype === 'string'
+      ? archetypes.indexOf(entry.archetype)
+      : variant;
+    if (!Number.isInteger(archetypeIndex) || archetypeIndex < 0 || archetypeIndex >= archetypes.length) {
+      throw new TypeError('Ground cover entries must use a known plant archetype');
+    }
     if (entryPathMask(x, z, clearance)) {
       filteredCount += 1;
       continue;
     }
     const values = pending.get(entry.chunk) ?? [];
-    values.push(x, z, variant);
+    values.push(x, z, archetypeIndex, variant);
     pending.set(entry.chunk, values);
     count += 1;
   }
@@ -49,7 +57,15 @@ export function groundCoverPlantCount(data) {
 export function groundCoverPlantAt(data, index) {
   const count = groundCoverPlantCount(data);
   if (!Number.isInteger(index) || index < 0 || index >= count) throw new RangeError('Ground cover index is out of range');
-  if (Array.isArray(data)) return data[index];
+  if (Array.isArray(data)) {
+    const plant = data[index];
+    const archetypes = plant.type === 'flower' ? FLOWER_ARCHETYPES : SHRUB_ARCHETYPES;
+    return { ...plant, archetypeIndex: plant.archetype ? archetypes.indexOf(plant.archetype) : plant.variant };
+  }
   const offset = index * GROUND_COVER_ENTRY_STRIDE;
-  return { center: [data[offset], data[offset + 1]], variant: data[offset + 2] };
+  return {
+    center: [data[offset], data[offset + 1]],
+    archetypeIndex: data[offset + 2],
+    variant: data[offset + 3],
+  };
 }

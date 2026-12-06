@@ -5,6 +5,18 @@ import { REGIONS, WORLD_MANIFEST, isWorldLand, isWorldRoad, worldElevationOnLand
 export const SHRUB_ARCHETYPES = Object.freeze(['hedge', 'flowering-shrub', 'ornamental-grass', 'reeds', 'fern', 'cactus', 'succulent', 'vine']);
 export const FLOWER_ARCHETYPES = Object.freeze(['daisies', 'red-blooms', 'purple-clusters', 'yellow-wildflowers', 'pink-ornamentals', 'white-blossoms', 'desert-blooms', 'mixed-meadow']);
 
+function farmHedgerowPoint(random) {
+  const cellX = -5 + Math.floor(random() * 10);
+  const cellZ = -7 + Math.floor(random() * 12);
+  const edge = Math.floor(random() * 4);
+  const along = 0.04 + random() * 0.92;
+  const x = -3000 + (cellX + (edge < 2 ? along : edge === 2 ? 0 : 1)) * 180;
+  const z = -400 + (cellZ + (edge < 2 ? edge : along)) * 140;
+  const warpX = 15 * Math.sin(z * 0.0023 + Math.sin(z * 0.006) * 0.42);
+  const warpZ = 15 * Math.sin(x * 0.0021 + Math.sin(x * 0.006) * 0.38);
+  return [x - warpX, z - warpZ];
+}
+
 const SHRUBS_BY_REGION = Object.freeze({
   pinewood: Object.freeze(['flowering-shrub', 'ornamental-grass', 'fern', 'vine']),
   'northern-range': Object.freeze(['ornamental-grass', 'reeds', 'fern', 'vine']),
@@ -82,7 +94,7 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
         targetRegion = 'pinewood';
         x = 1350 + random() * 1400;
         z = -3450 + random() * 1450;
-      } else if (type === 'shrub' && landUseRoll < 0.42) {
+      } else if (type === 'shrub' && landUseRoll < 0.52) {
         targetRegion = 'golden-valley';
         x = -3900 + random() * 1800;
         z = -1250 + random() * 1600;
@@ -98,6 +110,8 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
         x = minX + random() * (maxX - minX);
         z = minZ + random() * (maxZ - minZ);
       }
+      const hedgerow = type === 'shrub' && targetRegion === 'golden-valley' && random() < 0.68;
+      if (hedgerow) [x, z] = farmHedgerowPoint(random);
       if (!isWorldLand(x, z) || legacyCore(x, z) || isWorldRoad(x, z, roadClearance)) continue;
       const region = nearestRegion(x, z);
       if (targetRegion && region.id !== targetRegion) continue;
@@ -111,13 +125,15 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
         }
       }
       if (insideLot) continue;
+      const placementSpacing = hedgerow ? Math.min(minSpacing, 2.2) : minSpacing;
       const spacingCellX = Math.floor(x / minSpacing);
       const spacingCellZ = Math.floor(z / minSpacing);
       let overlap = false;
       for (let dz = -1; dz <= 1 && !overlap; dz += 1) {
         for (let dx = -1; dx <= 1 && !overlap; dx += 1) {
           const nearby = occupied.get(spatialCellKey(spacingCellX + dx, spacingCellZ + dz)) ?? [];
-          overlap = nearby.some(point => Math.hypot(x - point.x, z - point.z) < minSpacing * 0.6);
+          overlap = nearby.some(point => Math.hypot(x - point.x, z - point.z)
+            < Math.min(placementSpacing, point.spacing) * 0.6);
         }
       }
       if (overlap) continue;
@@ -125,12 +141,12 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
       if (!address) continue;
       const cellKey = spatialCellKey(spacingCellX, spacingCellZ);
       const cell = occupied.get(cellKey) ?? [];
-      cell.push({ x, z });
+      cell.push({ x, z, spacing: placementSpacing });
       occupied.set(cellKey, cell);
       const variant = Math.floor(random() * 8);
       const regionalArchetypes = type === 'shrub' ? SHRUBS_BY_REGION[region.id] : FLOWERS_BY_REGION[region.id];
       const archetypes = regionalArchetypes ?? (type === 'shrub' ? SHRUB_ARCHETYPES : FLOWER_ARCHETYPES);
-      const archetype = archetypes[Math.floor(random() * archetypes.length)];
+      const archetype = hedgerow ? 'hedge' : archetypes[Math.floor(random() * archetypes.length)];
       cover.push(Object.freeze({
         id: `${type}-v1-${(seed >>> 0).toString(36)}-${cover.length.toString(36)}`,
         type,

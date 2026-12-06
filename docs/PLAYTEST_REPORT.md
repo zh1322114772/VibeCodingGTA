@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 241 — Golden Valley field-edge vegetation and on-foot direction
+
+- **Scene:** High-quality, clear 14:00, seed `1313034049`, one tab at `http://127.0.0.1:4177/`. Golden Valley legacy position `(-4580, 1610)`, camera yaw `π`, pitch `0.19`. Nine full-detail chunks settled; pending chunks `0`.
+- **Generation/rendering:** The live scene reports 2,208 nearby shrubs and 6,377 flower clusters. Deterministic generator sampling found 7,779 Golden Valley hedges, with more than 80% within 18 m of a warped field line. The global target remains 60,000 shrubs. Worker packing now preserves archetype indices independently from appearance palette variants.
+- **Controls/runtime:** A and D were held at four cardinal camera headings; left/right screen projections had the expected signs at all four. This does not reproduce the reported reversal. The current console check is 0 errors / 0 warnings. `maxChunkBuildMs` is 113.5 ms across the observed session; this worst build sample is not a driving hitch benchmark and moving-drive smoothness remains open.
+- **Visual review:** `golden-valley-field-edge.png` shows crop rows and aligned hedge clumps. It still reads as sparse, low-poly countryside, with a large exposed asphalt surface and simple distant shapes. High quality is retained; the image does not meet the rural-density or overall world-art gate.
+- **Validation:** `npm.cmd test` and `npm.cmd run build` pass. No acceptance statuses advance. Minimap arrow alignment, city/minimap building parity, collision barriers, intersections, front-wheel pose, steep crossfall, complete bridge routes and driving smoothness remain open.
+
 ## Cycle 240 — Mountain road grade response
 
 - **Scene:** High-quality single-tab local game. Test setup placed the starter sedan on `ring-silver-lake-range` near legacy `(-3096.43, 3848.21)`; the player exited and re-entered with E, then drove with W for 1.4 seconds.
