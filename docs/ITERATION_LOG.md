@@ -14,7 +14,7 @@
 - **Visual evidence:** `artifacts/playtests/cycle239/westbrook-overpass-clearance.png` and `front-wheel-left.jpg`, captured in the single local tab at `http://127.0.0.1:4177/` and visually reviewed. The side view shows round tire silhouettes without obvious clipping, but the follow camera does not expose enough of the front wheel planes to accept turn-in appearance. Neither image establishes the city-art gate.
 - **Next fixes/probes:** Review approach counts and control placement at the reported multi-road junction; sample a genuinely graded mountain road while driving; exercise all bridge/ramp routes in both directions; continue the rural/city density and moving-drive pacing work.
 - **Remaining:** The intermittent bridge drop was not reproduced on this short aligned drive. Other bridges, ramp transitions, high-speed routes and the exact crash location remain open, along with city/rural visual quality, first-frame startup, intersection design, uphill vehicle pitch and moving-drive frame pacing. No acceptance statuses advance.
-- **Git:** Code, report and representative screenshot are local pending final checkpoint publication.
+- **Git:** Implementation checkpoint `bff67fe78825f065de9cac8ccbef77cf1224cf14` and its code, report and representative screenshots were pushed to `origin/master`; `git ls-remote` verified that remote head. This publication note is included in a follow-up documentation commit.
 
 ## Cycle 238 — 2026-12-06 — Add visible forest-floor structure
 
