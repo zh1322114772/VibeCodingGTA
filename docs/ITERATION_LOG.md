@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 245 — 2026-12-06 — Yield during large building-parcel generation
+
+- **Base SHA:** `90614a718906414359ffddc84cef2fb930b6d14d` (Cycle 244 follow-up on `master`, `origin/master`).
+- **Goal:** Reduce frame spikes during regional streaming while preserving the High-quality scene and all authored building detail.
+- **Requirements:** 02-world-and-art.md streaming budgets and preserved visual tier; T01/T02 framework optimization. No acceptance statuses advance.
+- **Changes:** Full regional building generation now yields after each generic facade floor and stepped-house facade floor. Residential yard placement also yields every eight planned sites. Streaming diagnostics record the maximum terrain-activation phase, chunk and parcel detail so future spikes can be traced. Geometry, transforms, materials, shadows, building placements, detail tiers and LOD thresholds are unchanged.
+- **Checks:** Full `npm.cmd test` passes; `node --check src/main.js` and `git -c core.whitespace=cr-at-eol diff --check` pass. `npm.cmd run build` passes and transforms 131 modules. Vite reports its existing advisory that the minified JavaScript bundle exceeds 500 kB.
+- **Playtest:** A settled Pinewood transition completed with nine active chunks, zero pending terrain and unchanged output of 527 draw calls / 2,887,119 triangles. The maximum individual terrain-activation step fell from 25.6 ms before the change to 3.7 ms after it (85.5% lower). This tests chunk streaming after startup; initial load remains about 7.9–8.1 seconds. A five-minute moving drive and 15-minute soak are still needed to establish overall smoothness.
+- **Visual/gameplay limits:** High quality stayed selected, and no detail or LOD was reduced. The console reported zero errors and warnings in the live browser. This cycle does not resolve or accept the user's reports about sparse rural scenery, map parity, invisible barriers, wheel appearance, cross-slope, other bridge routes or traffic design. No acceptance statuses advance.
+- **Git:** Implementation and progress documentation are included in the same Cycle 245 checkpoint.
+
 ## Cycle 244 — 2026-12-06 — Frustum-cull vegetation in bounded world cells
 
 - **Base SHA:** `2b31160dc74b788f44c3f750387cd3ca806ace6e` (`master`, `origin/master`).
