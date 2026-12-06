@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 243 — 2026-12-06 — Tighten the ground render horizon without reducing detail
+
+- **Base SHA:** `50fc7540479991dd451e85e7a8ec9141b3d3d5a2` (`master`, `origin/master`).
+- **Goal:** Reduce avoidable far-scene rendering while preserving the High preset and nearby building detail; profile a real drive for the reported hitch.
+- **Requirements:** T02/T03 performance and framework-only optimization; W08/V01 road-driving context. No acceptance statuses advance.
+- **Changes:** Ground fog coverage and camera far now use the square chunk half-diagonal plus the existing 30 m content padding, instead of a full chunk width plus padding. At the 250 m low-speed active radius, fog now fades from 381.4 m to 476.8 m and the frustum ends at 496.8 m (previously 440/550/570 m). Flight coverage remains altitude-aware. Building meshes, materials, shadows, pixel ratio, quality tier and LOD thresholds are unchanged.
+- **Checks:** Full `npm.cmd test` and `npm.cmd run build` pass; the renderer-distance tests cover the manifest chunk size and custom sizes. Build output remains 130 modules, 1,249.60 kB JS / 365.04 kB gzip, with Vite's existing large-chunk advisory.
+- **Playtest:** High preset, shadows enabled, pixel ratio 1.25, NVIDIA GeForce RTX 3080 / Direct3D 11. A real four-second W drive from the saved Marina car route was sampled before and after the horizon change. Draw calls changed from 1,144 to 1,059 (−7.4%); visible triangles changed from 3,290,546 to 3,280,442 (−0.3%). The post-change sample's P95 RAF gap was 20.9 ms and P95 frame work 20.3 ms; one 116.6 ms RAF gap / 115.3 ms frame-work event included a 111 ms render while chunk-build, incremental-build and terrain-activation work were all zero. The shorter horizon reduced calls but did not improve this short route's frame-time percentiles. This five-second sample is not the required five-minute drive or soak test. The game remains available at `http://127.0.0.1:4177/`.
+- **Visual evidence/limits:** `artifacts/playtests/cycle243/marina-shorter-ground-horizon.png` shows the restored Marina street at High quality with nearby facade/window detail intact. The changed horizon itself needs a matched long-distance scenic comparison. The render target still exceeded the suggested 600 calls / 2M visible triangles, and the isolated render hitch needs profiling. On-foot A/D, bridge approaches, wheels, mountain cross-slope and broad city/rural acceptance remain open.
+- **Git:** Checkpoint publication will be recorded after this verified implementation is committed and pushed.
+
 ## Cycle 242 — 2026-12-06 — Fix local-map coverage and protect rural roads and bridge edges
 
 - **Base SHA:** `7d2274815c82293337b432ca85a60559d04416c4` (`master`).

@@ -1,12 +1,23 @@
+import { WORLD_GRID } from './grid.mjs';
+
 const MAX_CAMERA_FAR = 6000;
 const MAX_GROUND_CAMERA_FAR = 3000;
 const MAX_FLIGHT_CAMERA_FAR = 5500;
 const INVALID_FALLBACK = 0;
-const ACTIVE_CONTENT_EDGE_BUFFER = 280; // 250 m chunk extent plus 30 m geometry overhang.
+const DEFAULT_CHUNK_SIZE_METRES = WORLD_GRID.chunkSize;
+const DEFAULT_CONTENT_PADDING_METRES = 30;
 const VISIBILITY_GUARD = 20;
 
 const finiteNonNegative = value => Number.isFinite(value) ? Math.max(0, value) : INVALID_FALLBACK;
 const clamp01 = value => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+
+function chunkContentEdge(activeRadius, chunkSize, contentPadding) {
+  const size = finiteNonNegative(chunkSize);
+  const padding = finiteNonNegative(contentPadding);
+  // Chunks are square. The farthest content point from a chunk center is its
+  // half-diagonal; adding the existing content overhang covers facade detail.
+  return activeRadius + Math.SQRT2 * size * 0.5 + padding;
+}
 
 /**
  * Fade distant scenery before the active chunk edge so streaming boundaries
@@ -17,12 +28,14 @@ export function chooseFogDistances({
   daylight = 1,
   activeRadius = 1000,
   altitude = 0,
+  chunkSize = DEFAULT_CHUNK_SIZE_METRES,
+  contentPadding = DEFAULT_CONTENT_PADDING_METRES,
 } = {}) {
   const normalizedMode = String(mode).toLowerCase();
   const daylightAmount = clamp01(daylight);
   const chunkDistance = finiteNonNegative(activeRadius);
   const altitudeDistance = finiteNonNegative(altitude);
-  const contentEdge = chunkDistance + ACTIVE_CONTENT_EDGE_BUFFER;
+  const contentEdge = chunkContentEdge(chunkDistance, chunkSize, contentPadding);
 
   if (normalizedMode === 'flight') {
     const requestedHorizon = 2000 + daylightAmount * 150 + Math.min(altitudeDistance, 7000) * 0.2;
@@ -46,13 +59,15 @@ export function chooseRenderCameraFar({
   mode = 'ground',
   fogFar = 1280,
   activeRadius = 1000,
+  chunkSize = DEFAULT_CHUNK_SIZE_METRES,
+  contentPadding = DEFAULT_CONTENT_PADDING_METRES,
 } = {}) {
   const fogDistance = finiteNonNegative(fogFar);
   const chunkDistance = finiteNonNegative(activeRadius);
   // Keep a small safety margin past opaque fog, instead of submitting an
   // additional 160 m of geometry that is already fully hidden.
   const fogHorizon = fogDistance + VISIBILITY_GUARD;
-  const chunkHorizon = chunkDistance + ACTIVE_CONTENT_EDGE_BUFFER + VISIBILITY_GUARD * 2;
+  const chunkHorizon = chunkContentEdge(chunkDistance, chunkSize, contentPadding) + VISIBILITY_GUARD * 2;
 
   if (String(mode).toLowerCase() === 'flight') {
     return Math.min(MAX_CAMERA_FAR, MAX_FLIGHT_CAMERA_FAR, Math.max(1000, fogHorizon, chunkHorizon));

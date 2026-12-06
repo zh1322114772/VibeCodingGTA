@@ -1,33 +1,45 @@
 import assert from 'node:assert/strict';
 import { chooseFogDistances, chooseRenderCameraFar } from '../src/world/render-distance-policy.mjs';
 
-assert.deepEqual(chooseFogDistances({ activeRadius: 750, daylight: 1 }), { near: 504, far: 1050 },
-  'on-foot fog ends 20 m after the active content edge');
-assert.deepEqual(chooseFogDistances({ activeRadius: 1250, daylight: 1 }), { near: 744, far: 1550 },
+const standardChunkDiagonal = Math.SQRT2 * 125;
+const fogAt750 = chooseFogDistances({ activeRadius: 750, daylight: 1 });
+assert.ok(Math.abs(fogAt750.near - 500) < 1e-9 && Math.abs(fogAt750.far - (750 + standardChunkDiagonal + 50)) < 1e-9,
+  'ground fog ends just past the active ring and the square chunks\' half-diagonal');
+const fogAt1250 = chooseFogDistances({ activeRadius: 1250, daylight: 1 });
+assert.ok(Math.abs(fogAt1250.near - 708.8528137423857) < 1e-9 && Math.abs(fogAt1250.far - (1250 + standardChunkDiagonal + 50)) < 1e-9,
   'higher speed tiers scale the fog horizon to their larger active coverage');
-assert.deepEqual(chooseFogDistances({ activeRadius: 1000, daylight: 1 }), { near: 624, far: 1300 },
+const fogAt1000 = chooseFogDistances({ activeRadius: 1000, daylight: 1 });
+assert.ok(Math.abs(fogAt1000.near - 588.8528137423857) < 1e-9 && Math.abs(fogAt1000.far - (1000 + standardChunkDiagonal + 50)) < 1e-9,
   'ground haze fully hides content at the active chunk boundary');
 const titleFog = chooseFogDistances({ activeRadius: 800, daylight: 1 });
-assert.equal(titleFog.far, 1100, 'title-screen fog follows its smaller active content ring');
-assert.ok(Math.abs(titleFog.near - 528) < 1e-9);
+assert.ok(Math.abs(titleFog.far - (800 + standardChunkDiagonal + 50)) < 1e-9, 'title-screen fog follows its smaller active content ring');
+assert.equal(titleFog.near, 500);
 const fastGroundFog = chooseFogDistances({ activeRadius: 1750, daylight: 1 });
-assert.equal(fastGroundFog.far, 2050, 'fast travel fog covers its larger active ring');
-assert.ok(Math.abs(fastGroundFog.near - 984) < 1e-9);
+assert.ok(Math.abs(fastGroundFog.far - (1750 + standardChunkDiagonal + 50)) < 1e-9, 'fast travel fog covers its larger active ring');
+assert.ok(Math.abs(fastGroundFog.near - 948.8528137423857) < 1e-9);
 const lowFlightFog = chooseFogDistances({ mode: 'flight', activeRadius: 1500, altitude: 0, daylight: 1 });
 assert.equal(lowFlightFog.far, 2150, 'aircraft fog preserves an extended low-altitude horizon');
 assert.ok(Math.abs(lowFlightFog.near - 1204) < 1e-9);
 const highFlightFog = chooseFogDistances({ mode: 'flight', activeRadius: 1750, altitude: 7000, daylight: 0 });
-assert.equal(highFlightFog.far, 2530, 'flight visibility scales with altitude but stays within its active coverage buffer');
-assert.ok(Math.abs(highFlightFog.near - 1416.8) < 1e-9);
+assert.ok(Math.abs(highFlightFog.far - (1750 + standardChunkDiagonal + 530)) < 1e-9, 'flight visibility scales with altitude but stays within its active coverage buffer');
+assert.ok(Math.abs(highFlightFog.near - highFlightFog.far * 0.56) < 1e-9);
+const customChunkFog = chooseFogDistances({ activeRadius: 100, chunkSize: 400, contentPadding: 12 });
+assert.ok(Math.abs(customChunkFog.far - (100 + Math.SQRT2 * 200 + 12 + 20)) < 1e-9,
+  'fog coverage derives from the supplied chunk footprint and content padding');
+assert.ok(Math.abs(chooseRenderCameraFar({ activeRadius: 100, fogFar: 400, chunkSize: 400, contentPadding: 12 }) -
+  (100 + Math.SQRT2 * 200 + 12 + 40)) < 1e-9,
+  'camera keeps custom chunk geometry inside the view when fog coverage is shorter');
 const invalidGroundFog = chooseFogDistances({ activeRadius: Number.NaN, daylight: Infinity });
 assert.ok(Number.isFinite(invalidGroundFog.near) && Number.isFinite(invalidGroundFog.far));
 assert.ok(invalidGroundFog.near < invalidGroundFog.far, 'invalid ground range keeps a valid fog interval');
 
 assert.equal(chooseRenderCameraFar({ fogFar: 1050, activeRadius: 750 }), 1070,
   'on-foot camera covers active content with a minimal fog guard');
-assert.deepEqual(chooseFogDistances({ activeRadius: 250 }), { near: 440, far: 550 },
-  'low-speed ground fog hides the active content edge plus its 20 m guard');
-assert.equal(chooseRenderCameraFar({ fogFar: 550, activeRadius: 250 }), 570,
+const lowSpeedFog = chooseFogDistances({ activeRadius: 250 });
+assert.ok(Math.abs(lowSpeedFog.near - lowSpeedFog.far * 0.8) < 1e-9);
+assert.ok(Math.abs(lowSpeedFog.far - (250 + standardChunkDiagonal + 50)) < 1e-9,
+  'low-speed ground fog covers the square active chunks and their content padding');
+assert.ok(Math.abs(chooseRenderCameraFar({ fogFar: lowSpeedFog.far, activeRadius: 250 }) - (250 + standardChunkDiagonal + 70)) < 1e-9,
   'low-speed ground camera stops 20 m past fully opaque fog');
 assert.equal(chooseRenderCameraFar({ fogFar: 1300, activeRadius: 1000 }), 1320,
   'ground camera retains active chunk coverage but trims geometry beyond opaque fog');
@@ -37,7 +49,7 @@ assert.equal(chooseRenderCameraFar({ fogFar: 2050, activeRadius: 1750 }), 2070,
   'fast travel keeps its active chunk edge inside the frustum');
 assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: 2150, activeRadius: 1500, altitude: 0 }), 2170,
   'flight retains its extended horizon with a small fog guard');
-assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: 2530, activeRadius: 1750, altitude: 7000 }), 2550,
+assert.ok(Math.abs(chooseRenderCameraFar({ mode: 'flight', fogFar: highFlightFog.far, activeRadius: 1750, altitude: 7000 }) - (highFlightFog.far + 20)) < 1e-9,
   'high altitude extends the fogged horizon without submitting distant invisible geometry');
 assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: -1, activeRadius: Number.NaN, altitude: Infinity }), 1000,
   'invalid inputs remain finite and bounded');
