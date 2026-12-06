@@ -11,6 +11,12 @@ export function carTravelDirectionFromYaw(yaw) {
   return { x: -Math.sin(yaw), z: -Math.cos(yaw) };
 }
 
+/** Convert the legacy scene's forward vector to world coordinates (world Z is reflected). */
+export function carTravelDirectionInWorldFromYaw(yaw) {
+  const local = carTravelDirectionFromYaw(yaw);
+  return { x: local.x, z: -local.z };
+}
+
 /** Keep a follow camera below an overhead deck when its anchor is under the bridge. */
 export function resolveCameraBelowBridgeDecks(anchor, desired, bridges, toWorld, groundHeight, clearance = 0.45, deckHeightAtWorld = null) {
   if (![anchor?.x, anchor?.y, anchor?.z, desired?.x, desired?.y, desired?.z, clearance].every(Number.isFinite)
@@ -150,6 +156,74 @@ export function bridgeDeckHeightAtPoint(edge, x, z, endpointHeightAt, tolerance 
     : edge.roadClass === 'causeway' ? 0 : BRIDGE_DECK_OFFSET;
   return bridgeDeckHeightAtStation(station, totalLength, startHeight, endHeight, deckOffset,
     Number.isFinite(edge.rampLengthM) ? edge.rampLengthM : BRIDGE_RAMP_LENGTH);
+}
+
+/** Precompute bridge station data for fast, allocation-light vehicle height sampling. */
+export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, { directionAlignment = 0.5 } = {}) {
+  if (!Array.isArray(bridges) || typeof endpointHeightAt !== 'function') {
+    throw new TypeError('Bridge surface sampler needs roads and an endpoint elevation sampler');
+  }
+  if (!Number.isFinite(directionAlignment) || directionAlignment < 0 || directionAlignment > 1) {
+    throw new RangeError('Bridge direction alignment must be between zero and one');
+  }
+  const paths = [];
+  for (const edge of bridges) {
+    if (!edge?.bridge || !Array.isArray(edge.points) || edge.points.length < 2) continue;
+    const segments = [];
+    let totalLength = 0;
+    for (let index = 1; index < edge.points.length; index += 1) {
+      const [ax, az] = edge.points[index - 1], [bx, bz] = edge.points[index];
+      const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+      if (!length) continue;
+      segments.push({ ax, az, dx, dz, length, start: totalLength });
+      totalLength += length;
+    }
+    const [startX, startZ] = edge.points[0], [endX, endZ] = edge.points.at(-1);
+    const startHeight = endpointHeightAt(startX, startZ), endHeight = endpointHeightAt(endX, endZ);
+    if (totalLength && Number.isFinite(startHeight) && Number.isFinite(endHeight)) {
+      paths.push({ edge, segments, totalLength, startHeight, endHeight, halfWidth: roadHalfWidth(edge) });
+    }
+  }
+
+  return function sampleBridgeDeck(x, z, travelDirection = null, tolerance = 1.5, preferredEdgeId = null) {
+    if (![x, z, tolerance].every(Number.isFinite) || tolerance < 0
+        || (travelDirection && (![travelDirection.x, travelDirection.z].every(Number.isFinite)
+          || Math.hypot(travelDirection.x, travelDirection.z) < 1e-8))) return null;
+    let selected = null, preferred = null;
+    for (const path of paths) {
+      let nearestDistance = Infinity, nearestStation = 0, nearestSegment = null;
+      for (const segment of path.segments) {
+        const t = Math.max(0, Math.min(1,
+          ((x - segment.ax) * segment.dx + (z - segment.az) * segment.dz) / (segment.length * segment.length)));
+        const offsetX = x - segment.ax - segment.dx * t;
+        const offsetZ = z - segment.az - segment.dz * t;
+        const distance = Math.hypot(offsetX, offsetZ);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestStation = segment.start + segment.length * t;
+          nearestSegment = segment;
+        }
+      }
+      if (nearestDistance > path.halfWidth + tolerance) continue;
+      let alignment = 1;
+      if (travelDirection && nearestSegment) {
+        alignment = Math.abs((nearestSegment.dx * travelDirection.x + nearestSegment.dz * travelDirection.z)
+          / (nearestSegment.length * Math.hypot(travelDirection.x, travelDirection.z)));
+        if (alignment < directionAlignment && path.edge.id !== preferredEdgeId) continue;
+      }
+      const edge = path.edge;
+      const deckOffset = Number.isFinite(edge.deckOffsetM) ? edge.deckOffsetM
+        : edge.roadClass === 'causeway' ? 0 : BRIDGE_DECK_OFFSET;
+      const y = bridgeDeckHeightAtStation(nearestStation, path.totalLength, path.startHeight, path.endHeight,
+        deckOffset, Number.isFinite(edge.rampLengthM) ? edge.rampLengthM : BRIDGE_RAMP_LENGTH);
+      // At a same-coordinate crossing, keep the upper deck under a matching
+      // heading. This prevents the vehicle from snapping to the terrain below.
+      const candidate = { y, edgeId: edge.id, distance: nearestDistance, alignment };
+      if (edge.id === preferredEdgeId) preferred = candidate;
+      if (!selected || y > selected.y) selected = candidate;
+    }
+    return preferred ?? selected;
+  };
 }
 
 export function roadSurfaceOffsets(halfWidth, maxSpacing = 3) {

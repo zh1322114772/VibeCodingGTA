@@ -11,6 +11,7 @@ import { roadLengthMeters } from '../src/world/roads.mjs';
 import { isRoadCorridorClear, roadHalfWidth } from '../src/world/road-surface.mjs';
 import { sampleClippedTriangulatedGridHeight } from '../src/world/terrain-surface.mjs';
 import { blendLegacyEdgeElevation } from '../src/world/terrain-edge.mjs';
+import { createLocalTrafficGraph } from '../src/world/local-traffic.mjs';
 
 function pointAlong(points, fraction) {
   const lengths = points.slice(1).map((point, i) => Math.hypot(point[0] - points[i][0], point[1] - points[i][1]));
@@ -106,8 +107,8 @@ test('Golden Valley field lanes form a deterministic open branch network', () =>
   assert.equal(branches.length, 36);
   assert.ok(roads.every(edge => edge.points[0][0] !== edge.points.at(-1)[0]
     || edge.points[0][1] !== edge.points.at(-1)[1]), 'field roads remain open-ended instead of forming concentric loops');
-  assert.deepEqual(spines[0].points, [[-3000,-400],[-2780,-360],[-2550,-270],[-2320,-320],[-2080,-500],[-1840,-450]],
-    'the main farm access spine keeps its authored drainage route');
+  assert.deepEqual(spines[0].points, [[-2810,-590],[-2780,-360],[-2550,-270],[-2320,-320],[-2080,-500],[-1840,-450]],
+    'the main farm access spine joins the collector away from the highway junction');
   for (const branch of branches) {
     assert.ok(spines.some(spine => distanceToRoad(branch.points[0], spine.points) < 0.1),
       `${branch.id} begins at a named field spine junction`);
@@ -565,6 +566,17 @@ test('Neon Mile central hub has a compact main junction with offsets for local s
   assert.ok(artsAvenue.points.some(([x, z]) =>
     Math.hypot(crescent.points.at(-1)[0] - x, crescent.points.at(-1)[1] - z) < 0.01),
   'the arts avenue should join the crescent at its southern neighborhood node');
+});
+
+test('Neon Mile avoids uncontrolled multi-road knots at same-grade junctions', () => {
+  const roads = ROAD_EDGES.filter(edge => edge.id.includes('neon-mile')
+    || edge.from === 'neon-mile' || edge.to === 'neon-mile');
+  const graph = createLocalTrafficGraph(roads);
+  const knots = [...graph.nodes.values()].filter(node => node.edges.length > 4);
+  assert.deepEqual(knots.map(node => [node.x, node.z, node.edges.length]), []);
+  const theatreNode = [...graph.nodes.values()].find(node => Math.hypot(node.x - 1870, node.z - 1890) < 0.01);
+  assert.ok(theatreNode, 'the reviewed theatre junction remains connected');
+  assert.equal(theatreNode.edges.length, 4, 'the central junction has four approaches or fewer');
 });
 
 test('Neon Mile connects Downtown to its expanded irregular waterfront frontage', () => {

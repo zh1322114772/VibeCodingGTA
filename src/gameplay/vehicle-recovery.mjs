@@ -2,6 +2,14 @@ const isSeparatedFromBounds = (x, z, bounds, halfWidth, halfDepth) =>
   bounds.every((bound) => Math.abs(x - bound.x) >= bound.w / 2 + halfWidth
     || Math.abs(z - bound.z) >= bound.d / 2 + halfDepth);
 
+/** Restart a fully stalled road vehicle at limp-home condition after a tow. */
+export function roadsideRestartCondition(condition, minimumCondition = 20) {
+  if (!Number.isFinite(condition) || !Number.isFinite(minimumCondition)
+    || minimumCondition <= 0 || minimumCondition > 100) return null;
+  const health = Math.max(0, Math.min(100, condition));
+  return health > 0 ? health : minimumCondition;
+}
+
 /** Find a nearby drivable, unobstructed position for recovering a vehicle. */
 export function findSafeVehiclePosition(originX, originZ, {
   isWalkable,

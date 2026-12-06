@@ -42,6 +42,8 @@ function maximumTerrainGrade(edge) {
 
 test('four authored interchanges preserve grade separation and have exactly two clean ramp joins', () => {
   assert.equal(HIGHWAY_INTERCHANGE_PLANS.length, 7);
+  assert.ok(HIGHWAY_INTERCHANGE_PLANS.filter(plan => plan.accessRamps !== false).length >= 4,
+    'the network must retain at least four ramped highway interchanges');
   for (const plan of HIGHWAY_INTERCHANGE_PLANS) {
     const roads = interchangeEdges(plan);
     const overpass = roads.find(edge => edge.interchangeRole === 'overpass');

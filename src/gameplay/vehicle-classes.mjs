@@ -21,6 +21,11 @@ export function roadVehiclePerformance(condition = 100) {
   return { acceleration: .45 + .55 * health / 100, topSpeed: .6 + .4 * health / 100 };
 }
 
+export function roadSteeringAuthority(speed) {
+  if (!Number.isFinite(speed)) return 1;
+  return 1 / (1 + Math.max(0, Math.abs(speed) - 1) * .3);
+}
+
 export function engineVehiclePerformance(condition = 100, type = 'plane') {
   const health = Number.isFinite(condition) ? Math.max(0, Math.min(100, condition)) : 100;
   const wear = health / 100;
@@ -45,7 +50,10 @@ export function stepRoadVehicle(speed, inputs, dt, vehicle = getVehicleClass('se
   if (inputs.braking) nextSpeed *= Math.pow(vehicle.brakeMultiplier, dt);
   const topSpeed = vehicle.topSpeed * performance.topSpeed;
   nextSpeed = Math.max(-vehicle.reverseSpeed * performance.topSpeed, Math.min(topSpeed, nextSpeed));
-  const direction = nextSpeed < 0 ? -1 : 1;
-  const yawDelta = (inputs.steer || 0) * dt * vehicle.steeringGain * (2.6 / vehicle.wheelbase) * (1 + Math.min(Math.abs(nextSpeed), topSpeed) * .02) * direction;
-  return { speed: nextSpeed, yawDelta };
+  const speedForSteering = Math.min(1, Math.abs(nextSpeed) / 2.5);
+  const steeringAuthority = roadSteeringAuthority(nextSpeed);
+  const steeringAngle = Math.max(-1, Math.min(1, inputs.steer || 0))
+    * .48 * vehicle.steeringGain * steeringAuthority * speedForSteering;
+  const yawDelta = Math.tan(steeringAngle) * nextSpeed / vehicle.wheelbase * dt;
+  return { speed: nextSpeed, yawDelta, steeringAuthority };
 }

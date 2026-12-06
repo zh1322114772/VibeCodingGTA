@@ -40,6 +40,7 @@ export function createLocalTrafficGraph(roads) {
         roadClass: line.road.roadClass ?? 'local',
         speedLimitKph: Number.isFinite(line.road.speedLimitKph) ? line.road.speedLimitKph : 30,
         laneCount: Number.isInteger(line.road.laneCount) ? line.road.laneCount : 2,
+        bridge: Boolean(line.road.bridge),
       };
       segments.push(segment); a.edges.push(segment); b.edges.push(segment);
     }

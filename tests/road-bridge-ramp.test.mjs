@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
-import { BRIDGE_DECK_OFFSET, bridgeDeckHeightAtPoint, bridgeDeckOffsetAtPoint, bridgeDeckOffsetAtStation, carTravelDirectionFromYaw, resolveCameraBelowBridgeDecks } from '../src/world/road-surface.mjs';
+import { BRIDGE_DECK_OFFSET, bridgeDeckHeightAtPoint, bridgeDeckOffsetAtPoint, bridgeDeckOffsetAtStation, carTravelDirectionFromYaw, carTravelDirectionInWorldFromYaw, createBridgeDeckSurfaceSampler, resolveCameraBelowBridgeDecks } from '../src/world/road-surface.mjs';
+import { ackermannSteeringAngles, sampleVehicleSurfacePose } from '../src/gameplay/vehicle-surface-pose.mjs';
 
 test('bridge decks rise smoothly from terrain and return to terrain at both endpoints', () => {
   const offset = station => bridgeDeckOffsetAtStation(station, 300, 4.2, 100);
@@ -41,6 +42,44 @@ test('car yaw uses the same diagonal forward vector for movement and bridge heig
   assert.ok(Math.abs(direction.z + Math.SQRT1_2) < 1e-12);
   assert.equal(bridgeDeckOffsetAtPoint(diagonal, 150, 150, 1.5, direction), BRIDGE_DECK_OFFSET);
   assert.throws(() => carTravelDirectionFromYaw(Number.NaN), RangeError);
+});
+
+test('diagonal bridge sampling converts legacy car direction into reflected world Z', () => {
+  const diagonal = {
+    id: 'diagonal-bridge', bridge: true, pavedWidthM: 9.6,
+    deckOffsetM: BRIDGE_DECK_OFFSET, rampLengthM: 40,
+    points: [[0, 0], [150, 150], [300, 300]],
+  };
+  const yaw = -Math.PI / 4;
+  const legacyDirection = carTravelDirectionFromYaw(yaw);
+  const worldDirection = carTravelDirectionInWorldFromYaw(yaw);
+  assert.ok(Math.abs(worldDirection.x - Math.SQRT1_2) < 1e-12);
+  assert.ok(Math.abs(worldDirection.z - Math.SQRT1_2) < 1e-12);
+  const sampleDeck = createBridgeDeckSurfaceSampler([diagonal], () => 0);
+  assert.equal(sampleDeck(150, 150, worldDirection, .25)?.y, BRIDGE_DECK_OFFSET);
+  assert.equal(sampleDeck(150, 150, legacyDirection, .25), null);
+});
+
+test('vehicle surface pose aligns pitch and roll to its tire contact heights', () => {
+  const flat = sampleVehicleSurfacePose({ x: 0, z: 0, yaw: 0, sampleHeight: () => 4 });
+  assert.deepEqual({ y: flat.y, pitch: flat.pitch, roll: flat.roll }, { y: 4, pitch: 0, roll: 0 });
+
+  const uphill = sampleVehicleSurfacePose({ x: 0, z: 0, yaw: 0, sampleHeight: (_x, z) => -z * .08 });
+  assert.ok(uphill.pitch > 0, 'the nose rises when the front wheels are higher');
+  assert.ok(Math.abs(uphill.pitch - Math.atan(.08)) < 1e-12);
+
+  const crossSlope = sampleVehicleSurfacePose({ x: 0, z: 0, yaw: 0, sampleHeight: x => x * .1 });
+  assert.ok(crossSlope.roll > 0, 'the body leans toward the higher right-side wheels');
+  assert.ok(Math.abs(crossSlope.roll - Math.atan(.1)) < 1e-12);
+  assert.equal(sampleVehicleSurfacePose({ x: 0, z: 0, yaw: 0, sampleHeight: () => NaN }), null);
+});
+
+test('front wheels use tighter Ackermann angle on the inside of a turn', () => {
+  const leftTurn = ackermannSteeringAngles(1);
+  const rightTurn = ackermannSteeringAngles(-1);
+  assert.ok(leftTurn.left > leftTurn.right);
+  assert.ok(Math.abs(rightTurn.right) > Math.abs(rightTurn.left));
+  assert.deepEqual(ackermannSteeringAngles(0), { left: 0, right: 0 });
 });
 
 test('follow camera stays below an overhead bridge when its anchor is on the surface road', () => {

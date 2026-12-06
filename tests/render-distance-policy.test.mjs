@@ -25,6 +25,10 @@ assert.ok(invalidGroundFog.near < invalidGroundFog.far, 'invalid ground range ke
 
 assert.equal(chooseRenderCameraFar({ fogFar: 1050, activeRadius: 750 }), 1070,
   'on-foot camera covers active content with a minimal fog guard');
+assert.deepEqual(chooseFogDistances({ activeRadius: 250 }), { near: 440, far: 550 },
+  'low-speed ground fog hides the active content edge plus its 20 m guard');
+assert.equal(chooseRenderCameraFar({ fogFar: 550, activeRadius: 250 }), 570,
+  'low-speed ground camera stops 20 m past fully opaque fog');
 assert.equal(chooseRenderCameraFar({ fogFar: 1300, activeRadius: 1000 }), 1320,
   'ground camera retains active chunk coverage but trims geometry beyond opaque fog');
 assert.equal(chooseRenderCameraFar({ fogFar: 1100, activeRadius: 800 }), 1120,

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalTrafficGraph, createLocalTrafficState, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
+import { createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
+import { ROAD_EDGES } from '../src/world/manifest.mjs';
 
 test('local traffic follows connected polyline segments without position jumps', () => {
   const graph = createLocalTrafficGraph([{ id: 'a', points: [[0, 0], [10, 0], [10, 10]] }]);
@@ -46,6 +48,7 @@ test('same-grade crossings become four-way nodes without joining a bridge', () =
   ]);
   assert.equal(graph.nodes.get('0,0').edges.length, 4);
   assert.equal(graph.nodes.has('10,0'), false);
+  assert.ok(graph.segments.filter(segment => segment.roadId === 'bridge').every(segment => segment.bridge));
   const car = createLocalTrafficState(graph.segments.find(s => s.roadId === 'east'), 0, 0);
   advanceLocalTraffic(car, 20);
   assert.deepEqual([car.from.x, car.from.z], [0, 0]);
@@ -102,4 +105,61 @@ test('one equal-distance approach yields until the winning car clears the juncti
   assert.equal(shouldYieldAtJunction(second, [first, second]), true);
   advanceLocalTraffic(first, 10);
   assert.equal(shouldYieldAtJunction(second, [first, second]), false);
+});
+
+test('urban major-road junctions receive signals while roundabouts, bridges and rural junctions stay uncontrolled', () => {
+  const roads = [
+    { id: 'downtown-east-west', from: 'downtown', roadClass: 'main-street', laneCount: 4, points: [[-40, 0], [40, 0]] },
+    { id: 'downtown-north-south', from: 'downtown', roadClass: 'collector', laneCount: 2, points: [[0, -40], [0, 40]] },
+    { id: 'downtown-roundabout', from: 'downtown', roadClass: 'boulevard', points: [[40, 40], [80, 40], [80, 80]] },
+    { id: 'downtown-roundabout-link', from: 'downtown', roadClass: 'collector', points: [[40, 40], [40, 80]] },
+    { id: 'downtown-overpass', from: 'downtown', roadClass: 'arterial', bridge: true, points: [[120, -40], [120, 40]] },
+    { id: 'downtown-underpass', from: 'downtown', roadClass: 'collector', points: [[80, 0], [160, 0]] },
+    { id: 'downtown-bridge-approach', from: 'downtown', roadClass: 'main-street', bridge: true, points: [[220, -40], [220, 0]] },
+    { id: 'downtown-bridge-landing-east', from: 'downtown', roadClass: 'collector', points: [[220, 0], [260, 0]] },
+    { id: 'downtown-bridge-landing-north', from: 'downtown', roadClass: 'collector', points: [[220, 0], [220, 40]] },
+    { id: 'pinewood-road', from: 'pinewood', roadClass: 'boulevard', points: [[200, -40], [200, 40]] },
+    { id: 'pinewood-crossing', from: 'pinewood', roadClass: 'street', points: [[160, 0], [240, 0]] },
+  ];
+  const plan = createTrafficSignalPlan(roads);
+  assert.equal(plan.length, 1);
+  assert.equal(plan[0].key, trafficNodeKey({ x: 0, z: 0 }));
+  assert.equal(plan[0].approaches.length, 4);
+  assert.throws(() => createTrafficSignalPlan(null), TypeError);
+});
+
+test('signal phases coordinate opposing streets, add all-red clearance, and stop traffic before red lights', () => {
+  const roads = [
+    { id: 'main', from: 'neon-mile', roadClass: 'boulevard', laneCount: 4, points: [[-30, 0], [30, 0]] },
+    { id: 'cross', from: 'neon-mile', roadClass: 'street', laneCount: 2, points: [[0, -30], [0, 30]] },
+  ];
+  const control = createTrafficSignalPlan(roads)[0];
+  const graph = createLocalTrafficGraph(roads);
+  const eastbound = createLocalTrafficState(graph.segments.find(segment => segment.roadId === 'main'), .8, 0);
+  const northbound = createLocalTrafficState(graph.segments.find(segment => segment.roadId === 'cross' && segment.a.z < segment.b.z), .8, 1);
+  eastbound.from = graph.nodes.get('-30,0');
+  eastbound.to = graph.nodes.get('0,0');
+  northbound.from = graph.nodes.get('0,-30');
+  northbound.to = graph.nodes.get('0,0');
+  northbound.distance = northbound.segment.length - 12;
+  assert.equal(trafficSignalPhase(control, { x: 1, z: 0 }, 0), 'green');
+  assert.equal(trafficSignalPhase(control, { x: 0, z: 1 }, 0), 'red');
+  assert.equal(shouldStopForTrafficSignal(control, eastbound, 0), false);
+  assert.equal(trafficSignalPhase(control, { x: 1, z: 0 }, 7), 'yellow');
+  assert.equal(trafficSignalPhase(control, { x: 1, z: 0 }, 9), 'red');
+  assert.equal(shouldStopForTrafficSignal(control, eastbound, 9), true);
+  assert.equal(shouldStopForTrafficSignal(control, northbound, 0), true);
+  assert.equal(trafficSignalPhase(control, { x: 0, z: 1 }, 10), 'green');
+  assert.equal(shouldStopForTrafficSignal(control, northbound, 10), false);
+});
+
+test('the shared Neon Mile main-street junction receives a two-axis signal plan', () => {
+  const urbanRoads = ROAD_EDGES.filter(road => ['downtown', 'neon-mile', 'port-azure'].includes(road.from));
+  const plan = createTrafficSignalPlan(urbanRoads);
+  const control = plan.find(item => item.key === trafficNodeKey({ x: 2000, z: 2000 }));
+  assert.ok(control, 'the Downtown to Neon Mile junction should use the shared traffic control graph');
+  assert.equal(control.approaches.length, 3);
+  assert.deepEqual(control.approaches.map(approach => approach.axis).sort(), [0, 0, 1]);
+  assert.ok(control.sourceRoadIds.includes('downtown-neon-mile'));
+  assert.ok(control.sourceRoadIds.includes('local-neon-mile-arts-district-avenue'));
 });

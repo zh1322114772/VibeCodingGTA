@@ -58,5 +58,5 @@ export function chooseRenderCameraFar({
     return Math.min(MAX_CAMERA_FAR, MAX_FLIGHT_CAMERA_FAR, Math.max(1000, fogHorizon, chunkHorizon));
   }
 
-  return Math.min(MAX_GROUND_CAMERA_FAR, Math.max(1000, fogHorizon, chunkHorizon));
+  return Math.min(MAX_GROUND_CAMERA_FAR, Math.max(fogHorizon, chunkHorizon));
 }

@@ -97,6 +97,8 @@ test('vehicle class profiles produce distinct acceleration, braking, steering an
   assert.ok(sportsSpeed > compactSpeed && compactSpeed > vanSpeed);
   assert.equal(stepRoadVehicle(0, { reverse: true }, 10, van).speed, -van.reverseSpeed);
   assert.ok(stepRoadVehicle(12, { braking: true }, .5, sports).speed < stepRoadVehicle(12, { braking: true }, .5, van).speed);
+  assert.equal(stepRoadVehicle(0, { steer: 1 }, 1, sports).yawDelta, 0, 'a stationary car turns its front wheels without spinning in place');
+  assert.ok(stepRoadVehicle(5, { steer: 1 }, .1, sports).yawDelta > 0, 'left steering changes heading while rolling forward');
   assert.ok(stepRoadVehicle(20, { steer: 1 }, 1, sports).yawDelta > stepRoadVehicle(20, { steer: 1 }, 1, van).yawDelta);
   assert.ok(stepRoadVehicle(60, { accelerating: true }, 1, sports).speed <= sports.topSpeed);
   assert.deepEqual(roadVehiclePerformance(100), { acceleration: 1, topSpeed: 1 });
@@ -497,18 +499,22 @@ test('debug developed-area metric is memoized and preserves its canonical sample
   assert.deepEqual(area, {
     samplingStepMeters: 25,
     developedLandKm2: 20.13375,
-    routableRoadKm2: 1.1525,
-    nonRoadLandKm2: 18.98125,
+    routableRoadKm2: 1.13625,
+    nonRoadLandKm2: 18.9975,
   });
   assert.strictEqual(getDevelopedAreaKm2(), area);
 });
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
-  assert.equal(TREES.length, 35_000);
+  assert.equal(TREES.length, 42_085);
   assert.equal(createHash('sha256').update(JSON.stringify(TREES)).digest('hex'),
-    '700b7086cd7faa2bef126da8cd0c85923aca8a653f8b8e7be6bfe34d57f135b3',
+    '2e83a18e04c0866a7d5cfaff89b0dd684da8b430ed96add17a9b8f9f2073d21e',
     'the complete seeded tree population must retain its exact canonical records');
   assert.equal(TREE_ARCHETYPES.length, 12);
+  assert.ok(TREES.filter(tree => tree.regionId === 'pinewood'
+    && tree.center[0] >= 1300 && tree.center[0] <= 2800
+    && tree.center[1] >= -3500 && tree.center[1] <= -2000).length >= 12_000,
+  'Pinewood needs a continuous dense forest stand rather than uniformly scattered trees');
   assert.deepEqual(generateTrees(WORLD_MANIFEST.seed, 100), TREES.slice(0, 100));
   assert.notDeepEqual(generateTrees(WORLD_MANIFEST.seed + 1, 100), TREES.slice(0, 100));
   for (const archetype of TREE_ARCHETYPES) {
@@ -541,10 +547,13 @@ test('seeded vegetation includes all tree archetypes and four variants with vali
     }
     const cellX = Math.floor(x / 20);
     const cellZ = Math.floor(z / 20);
+    const minimumTreeSpacing = tree.species === 'orchard' ? 8.5
+      : tree.regionId === 'pinewood' ? 7.5
+        : tree.regionId === 'northern-range' ? 8.5 : 12;
     for (let dz = -1; dz <= 1; dz += 1) {
       for (let dx = -1; dx <= 1; dx += 1) {
         const neighbors = treeCells.get(`${cellX + dx},${cellZ + dz}`) ?? [];
-        assert.ok(neighbors.every(other => Math.hypot(x - other.x, z - other.z) >= 12), `${tree.id} overlaps another tree`);
+        assert.ok(neighbors.every(other => Math.hypot(x - other.x, z - other.z) >= minimumTreeSpacing), `${tree.id} overlaps another tree`);
       }
     }
     const key = `${cellX},${cellZ}`;
@@ -565,6 +574,22 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
   assert.equal(new Set(FLOWER_CLUSTERS.map(plant => plant.id)).size, FLOWER_CLUSTERS.length);
   assert.deepEqual(new Set(SHRUBS.map(plant => plant.archetype)), new Set(SHRUB_ARCHETYPES));
   assert.deepEqual(new Set(FLOWER_CLUSTERS.map(plant => plant.archetype)), new Set(FLOWER_ARCHETYPES));
+  const pinewoodShrubs = SHRUBS.filter(plant => plant.regionId === 'pinewood');
+  const valleyShrubs = SHRUBS.filter(plant => plant.regionId === 'golden-valley');
+  const pinewoodFlowers = FLOWER_CLUSTERS.filter(plant => plant.regionId === 'pinewood');
+  const valleyFlowers = FLOWER_CLUSTERS.filter(plant => plant.regionId === 'golden-valley');
+  assert.ok(pinewoodShrubs.length >= 15_000, 'Pinewood needs understory vegetation to fill forest floors');
+  assert.ok(valleyShrubs.length >= 6_000, 'Golden Valley needs hedges and grasses around its fields');
+  assert.ok(pinewoodFlowers.length >= 40_000, 'Pinewood needs natural meadow and woodland flowers');
+  assert.ok(valleyFlowers.length >= 30_000, 'Golden Valley needs field-edge flowers and meadow cover');
+  assert.ok(pinewoodShrubs.every(plant => ['flowering-shrub', 'ornamental-grass', 'fern', 'vine'].includes(plant.archetype)),
+    'Pinewood understory must use forest species instead of desert or tropical plants');
+  assert.ok(valleyShrubs.every(plant => ['hedge', 'ornamental-grass', 'flowering-shrub', 'vine'].includes(plant.archetype)),
+    'Golden Valley ground cover must use field and hedgerow species');
+  assert.ok(pinewoodFlowers.every(plant => ['daisies', 'purple-clusters', 'yellow-wildflowers', 'white-blossoms', 'mixed-meadow'].includes(plant.archetype)),
+    'Pinewood flowers must use woodland and meadow species');
+  assert.ok(valleyFlowers.every(plant => ['daisies', 'red-blooms', 'yellow-wildflowers', 'white-blossoms', 'mixed-meadow'].includes(plant.archetype)),
+    'Golden Valley flowers must use field and meadow species');
   const parcelCells = new Map();
   for (const parcel of BUILDING_PARCELS) {
     const [x, z] = parcel.center;

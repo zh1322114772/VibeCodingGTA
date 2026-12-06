@@ -4,13 +4,15 @@
  */
 
 const CHUNK_SIZE_METRES = 250;
-const ON_FOOT_ACTIVE_METRES = 750;
-const ON_FOOT_RETENTION_METRES = 1000;
-const VEHICLE_ACTIVE_METRES = 1000;
-const VEHICLE_RETENTION_METRES = 1250;
+const ON_FOOT_ACTIVE_METRES = 250;
+const ON_FOOT_RETENTION_METRES = 500;
+const VEHICLE_ACTIVE_METRES = 250;
+const VEHICLE_RETENTION_METRES = 500;
 const HYSTERESIS_METRES = 125;
 const HYSTERESIS_SPEED_MPS = 2.5;
-const STREAMING_WORK_FRAME_LIMIT_MS = 14.5;
+const STREAMING_FRAME_TARGET_MS = 1000 / 60;
+const STREAMING_FRAME_RESERVE_MS = 1;
+const MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME = 512;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const finiteNonNegative = (value, fallback = 0) =>
@@ -48,11 +50,11 @@ export function chooseStreamingRadii({
 
   const qualityScale = qualityScaleFor(quality);
   const vehicleMode = normalizedMode === 'vehicle';
-  const activeByTier = [vehicleMode ? VEHICLE_ACTIVE_METRES : ON_FOOT_ACTIVE_METRES, 1250, 1500, 1750];
-  const retentionByTier = [vehicleMode ? VEHICLE_RETENTION_METRES : ON_FOOT_RETENTION_METRES, 1500, 1750, 2000];
+  const activeByTier = [vehicleMode ? VEHICLE_ACTIVE_METRES : ON_FOOT_ACTIVE_METRES, 500, 750, 1000];
+  const retentionByTier = [vehicleMode ? VEHICLE_RETENTION_METRES : ON_FOOT_RETENTION_METRES, 750, 1000, 1250];
 
-  // Keep the local gameplay radius compact and spend additional coverage on
-  // faster travel. The 250 m rings preserve collision and prefetch headroom.
+  // Keep the local gameplay radius compact and spend additional coverage ahead
+  // of faster travel. The 250 m rings preserve collision and prefetch headroom.
   let activeRadius = roundToChunk(activeByTier[tier] * qualityScale);
   let retentionRadius = roundToChunk(retentionByTier[tier] * qualityScale);
   activeRadius = Math.max(vehicleMode ? VEHICLE_ACTIVE_METRES : ON_FOOT_ACTIVE_METRES, activeRadius);
@@ -98,12 +100,18 @@ export function limitTitleScreenChunkActivation(
   };
 }
 
-/** Use a small amount of measured frame headroom to advance chunk work faster. */
+/** Spend measured 60 Hz frame headroom on resumable chunk work, without stealing queued steps. */
 export function chooseIncrementalStreamingBudget(previousFrameWorkMs) {
-  if (Number.isFinite(previousFrameWorkMs) && previousFrameWorkMs < STREAMING_WORK_FRAME_LIMIT_MS) {
-    return { maxSteps: 16, budgetMs: 5 };
+  if (!Number.isFinite(previousFrameWorkMs)) {
+    return { maxSteps: MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME, budgetMs: 4 };
   }
-  return { maxSteps: 8, budgetMs: 4 };
+  const remainingFrameBudget = Math.max(0,
+    STREAMING_FRAME_TARGET_MS - STREAMING_FRAME_RESERVE_MS - Math.max(0, previousFrameWorkMs));
+  const budgetMs = Math.floor(Math.min(5, remainingFrameBudget) * 2) / 2;
+  return {
+    maxSteps: budgetMs > 0 ? MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME : 0,
+    budgetMs,
+  };
 }
 
 /** Keep the player chunk ahead of broad ring activation, then allow bounded parallel staging. */

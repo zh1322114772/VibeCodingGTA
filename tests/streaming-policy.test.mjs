@@ -18,7 +18,7 @@ test('shorter on-foot coverage reduces Palm Avenue chunk activation requests', (
   const after = planAt(onFoot.activeRadius).activateKeys.length;
 
   assert.equal(before, 69);
-  assert.equal(after, 45);
+  assert.equal(after, 9);
   assert.ok(after < before);
 });
 
@@ -28,8 +28,8 @@ test('ground startup uses a materially smaller footprint than fast or high trave
   const fast = chooseStreamingRadii({ mode: 'ground', speed: 80, altitude: 0 });
   const high = chooseStreamingRadii({ mode: 'air', speed: 0, altitude: 1800 });
 
-  assert.deepEqual(ground, { activeRadius: 750, retentionRadius: 1000 });
-  assert.deepEqual(stoppedVehicle, { activeRadius: 1000, retentionRadius: 1250 });
+  assert.deepEqual(ground, { activeRadius: 250, retentionRadius: 500 });
+  assert.deepEqual(stoppedVehicle, { activeRadius: 250, retentionRadius: 500 });
   assert.ok(fast.activeRadius > ground.activeRadius);
   assert.ok(fast.retentionRadius > ground.retentionRadius);
   assert.ok(high.activeRadius > ground.activeRadius);
@@ -60,7 +60,7 @@ test('prior high tier is retained across a small downward threshold crossing', (
 
 test('low quality and invalid inputs remain bounded and deterministic', () => {
   const low = chooseStreamingRadii({ quality: 'low' });
-  assert.deepEqual(low, { activeRadius: 750, retentionRadius: 1000 });
+  assert.deepEqual(low, { activeRadius: 250, retentionRadius: 500 });
   assert.deepEqual(chooseStreamingRadii({ quality: 'low', speed: Infinity, altitude: NaN }), low);
 });
 
@@ -69,7 +69,7 @@ test('title screen caps activation at 800 m and starting restores normal radii',
   const fast = chooseStreamingRadii({ mode: 'flight', speed: 80, altitude: 1200, quality: 'high' });
 
   assert.deepEqual(limitTitleScreenChunkActivation(ground), {
-    activeRadius: 750,
+    activeRadius: 250,
     retentionRadius: ground.retentionRadius,
   });
   assert.deepEqual(limitTitleScreenChunkActivation(fast), {
@@ -81,12 +81,12 @@ test('title screen caps activation at 800 m and starting restores normal radii',
 });
 
 test('spends a small measured frame-time margin on pending streaming work', () => {
-  assert.deepEqual(chooseIncrementalStreamingBudget(0), { maxSteps: 16, budgetMs: 5 });
-  assert.deepEqual(chooseIncrementalStreamingBudget(14.49), { maxSteps: 16, budgetMs: 5 });
-  assert.deepEqual(chooseIncrementalStreamingBudget(14.5), { maxSteps: 8, budgetMs: 4 });
-  assert.deepEqual(chooseIncrementalStreamingBudget(20), { maxSteps: 8, budgetMs: 4 });
-  assert.deepEqual(chooseIncrementalStreamingBudget(Infinity), { maxSteps: 8, budgetMs: 4 });
-  assert.deepEqual(chooseIncrementalStreamingBudget(NaN), { maxSteps: 8, budgetMs: 4 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(0), { maxSteps: 512, budgetMs: 5 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(14.49), { maxSteps: 512, budgetMs: 1 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(14.5), { maxSteps: 512, budgetMs: 1 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(20), { maxSteps: 0, budgetMs: 0 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(Infinity), { maxSteps: 512, budgetMs: 4 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(NaN), { maxSteps: 512, budgetMs: 4 });
 });
 
 test('finishes the player chunk before allowing a bounded set of background activations', () => {

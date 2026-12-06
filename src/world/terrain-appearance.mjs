@@ -31,16 +31,39 @@ function valueNoise(x, z, scale) {
 }
 
 const mix = (a, b, amount) => a.map((channel, index) => channel + (b[index] - channel) * amount);
-const toRgb = hex => [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255);
+const toLinearRgb = hex => [1, 3, 5].map(offset => {
+  const srgb = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+  return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+});
 
-const grassSage = toRgb('#78866d');
-const grassDry = toRgb('#8c8065');
-const rockSlate = toRgb('#77766f');
-const rockSunlit = toRgb('#a39882');
+const grassSage = toLinearRgb('#78866d');
+const grassDry = toLinearRgb('#8c8065');
+const rockSlate = toLinearRgb('#77766f');
+const rockSunlit = toLinearRgb('#a39882');
+
+/** Deterministic crop-field color variation around Golden Valley. */
+export function farmlandTerrainColor(x, z, baseHex = '#8a966d') {
+  if (![x, z].every(Number.isFinite)) return toLinearRgb(baseHex);
+  const warpX = (valueNoise(x + 173, z - 291, 420) - 0.5) * 58;
+  const warpZ = (valueNoise(x - 97, z + 431, 360) - 0.5) * 46;
+  const fieldX = Math.floor((x + 3000 + warpX) / 220);
+  const fieldZ = Math.floor((z + 400 + warpZ) / 180);
+  const field = hashGrid(fieldX, fieldZ);
+  const cropPalettes = [
+    toLinearRgb('#999168'), toLinearRgb('#a3976b'), toLinearRgb('#7f8a64'),
+    toLinearRgb('#8b7956'), toLinearRgb('#a9a06f'), toLinearRgb('#71815d'),
+  ];
+  const crop = cropPalettes[Math.floor(field * cropPalettes.length) % cropPalettes.length];
+  const fieldNoise = valueNoise(x + 221, z - 37, 96);
+  const variedCrop = crop.map(channel => clamp(channel + (fieldNoise - 0.5) * 0.055));
+  const radius = Math.hypot((x + 3000) / 1450, (z + 400) / 1120);
+  const farmland = 1 - smoothstep(0.72, 1.08, radius);
+  return mix(toLinearRgb(baseHex), variedCrop, farmland * 0.82);
+}
 
 /** Stable mountain ground colors from world coordinates, elevation, and rise per meter. */
 export function mountainTerrainColor(x, z, elevation, slope, baseHex = '#668267') {
-  if (![x, z, elevation, slope].every(Number.isFinite)) return toRgb(baseHex);
+  if (![x, z, elevation, slope].every(Number.isFinite)) return toLinearRgb(baseHex);
 
   const broad = valueNoise(x, z, 360);
   const patch = valueNoise(x + 173, z - 291, 145);
@@ -62,5 +85,5 @@ export function mountainTerrainColor(x, z, elevation, slope, baseHex = '#668267'
   ground = mix(ground, rockTone, exposed);
 
   // Let the mountain palette fade into the established lowland color at foothills.
-  return mix(toRgb(baseHex), ground, smoothstep(55, 175, elevation));
+  return mix(toLinearRgb(baseHex), ground, smoothstep(55, 175, elevation));
 }

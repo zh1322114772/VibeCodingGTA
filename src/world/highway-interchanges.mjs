@@ -20,6 +20,7 @@ export const HIGHWAY_INTERCHANGE_PLANS = Object.freeze([
     highwayId: 'ring-westbrook-golden-valley',
     crossingRoadId: 'local-golden-valley-orchard-loop-west',
     point: Object.freeze([-2914.938396, -144.815187]),
+    accessRamps: false,
   }),
   Object.freeze({
     id: 'redstone-main-street-interchange',

@@ -363,7 +363,7 @@ test('four representative sites keep rendered roads and building corners within 
       name: 'downtown intersection',
       roadId: 'downtown-neon-mile',
       roadPoint: [1500, 1430],
-      parcelId: 'parcel-v2-local-downtown-waterfront-parkway-45-1',
+      parcelId: 'parcel-v2-local-downtown-east-boulevard-51-1',
     },
     {
       name: 'angled neighborhood street',
@@ -375,7 +375,7 @@ test('four representative sites keep rendered roads and building corners within 
       name: 'legacy-to-regional boundary',
       roadId: 'downtown-neon-mile',
       roadPoint: [1810, 1700],
-      parcelId: 'parcel-v2-local-neon-mile-midtown-market-avenue-10--1',
+      parcelId: 'parcel-v2-local-neon-mile-midtown-market-avenue-9-1',
     },
     {
       name: 'rural road',

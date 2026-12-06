@@ -88,7 +88,7 @@ function downtownRoads() {
   return [
     road('civic-roundabout', region, DOWNTOWN_CIVIC_ROUNDABOUT_POINTS, 'collector'),
     curvedRoad('city-hall-crescent', region, [DOWNTOWN_CIVIC_EXITS.cityHall,[850,1400],[810,1080],[830,940],[950,830],[1110,790],[1270,850],[1380,980],[1360,1130],[1210,1250],[1100,1440],DOWNTOWN_CIVIC_EXITS.cityHall], 6, 'collector'),
-    curvedRoad('waterfront-parkway', region, [[470,1450],[650,1480],[820,1435],[930,1340],DOWNTOWN_CIVIC_EXITS.waterfront,[1160,1370],[1330,1460],[1500,1430]], 7, 'boulevard'),
+    curvedRoad('waterfront-parkway', region, [[470,1450],[650,1480],[820,1435],[930,1340],DOWNTOWN_CIVIC_EXITS.waterfront,[1160,1370],[1330,1460]], 7, 'boulevard'),
     curvedRoad('market-avenue', region, [DOWNTOWN_CIVIC_EXITS.marketAvenue,[850,1210],[720,1080],[650,920],[700,760],[850,640]], 7, 'boulevard'),
     curvedRoad('university-row', region, [[850,640],[1020,610],[1180,690],[1270,850]], 6, 'collector'),
     curvedRoad('museum-quarter-loop', region, [[950,830],[900,700],[930,570],[1080,500],[1240,550],[1320,680],[1270,850]], 6, 'collector'),
@@ -102,7 +102,7 @@ function downtownRoads() {
     curvedRoad('museum-steps', region, [[930,570],[1080,550],[1190,610],[1180,690]], 5, 'street'),
     curvedRoad('civic-center-drive', region, [DOWNTOWN_CIVIC_EXITS.civicCenter,[1080,1190],[1110,1080],[1100,930]], 6, 'collector'),
     curvedRoad('east-market-lane', region, [[1360,1130],[1510,1210],[1660,1200],[1760,1090],[1640,1010]], 6, 'street'),
-    curvedRoad('arts-quarter-link', region, [[1210,1250],[1370,1320],[1500,1430]], 6, 'collector'),
+    curvedRoad('arts-quarter-link', region, [[1210,1250],[1310,1265],[1380,1310]], 6, 'collector'),
     curvedRoad('southwest-esplanade', region, [[470,1450],[450,1320],[510,1270],[620,1380]], 5, 'street'),
     curvedRoad('bayview-market-link', region, [[510,1270],[640,1180],[780,1140],[890,1220]], 6, 'street'),
     // A direct mid-block connector subdivides the oversized Palm Avenue block
@@ -118,7 +118,7 @@ function downtownRoads() {
     curvedRoad('central-bridge-street', region, [[720,1080],[830,940],[950,1000],[1100,930],[1210,1090]], 6, 'collector'),
     curvedRoad('civic-park-approach', region, [[930,570],[850,640],[700,760]], 6, 'street'),
     curvedRoad('harbor-market-avenue', region, [[820,1435],[810,1350],[900,1260],DOWNTOWN_CIVIC_EXITS.harborMarket], 6, 'collector'),
-    curvedRoad('east-wharf-street', region, [[1450,1270],[1530,1370],[1500,1430]], 5, 'street'),
+    curvedRoad('east-wharf-street', region, [[1640,1240],[1550,1250],[1450,1270]], 5, 'street'),
     // Angled local cuts fill the lightly developed northeast blocks between
     // the museum/university streets and the eastern boulevard.
     curvedRoad('gallery-quarter-link', region, [[1320,680],[1385,650],[1450,690],[1510,770],[1590,850]], 6, 'collector'),
@@ -142,32 +142,31 @@ function neonMileRoads() {
   return [
     // Keep the theatre boulevard's signature sweep, but let it end at the
     // southern arts streets instead of closing a large ring around the core.
-    curvedRoad('theatre-boulevard', region, [[1940,1950],[1870,1890],[1740,1870],[1710,1970],[1690,2110],[1730,2250],[1810,2305],[1900,2320]], 7, 'boulevard'),
+    curvedRoad('theatre-boulevard', region, [[1940,1950],[1870,1890],[1810,1880],[1740,1870],[1710,1970],[1690,2110],[1730,2250],[1810,2305],[1900,2320]], 7, 'boulevard'),
     // Keep the marquee crescent, but branch it from the ocean route beyond
     // Lantern Garden instead of stacking another approach on the city hub.
     curvedRoad('neon-crescent-east', region, [[2300,2260],[2430,2030],[2480,2200],[2400,2350],[2220,2410],[2050,2280]], 7, 'collector'),
     curvedRoad('studio-row', region, [[1740,1870],[1810,1740],[1960,1695],[2110,1740],[2195,1825],[2300,1910]], 6, 'collector'),
-    curvedRoad('music-quarter-loop', region, [[1730,2250],[1660,2400],[1775,2515],[1960,2605],[2140,2575],[2290,2470],[2220,2410]], 7, 'collector'),
-    curvedRoad('night-market-link', region, [[1690,2110],[1730,2140],[1760,2205],[1715,2330],[1730,2250]], 6, 'street'),
-    curvedRoad('canal-side-drive', region, [[2110,2140],[2190,2120],[2270,2150],[2390,2195],[2480,2200]], 6, 'street'),
+    curvedRoad('music-quarter-loop', region, [[1660,2400],[1775,2515],[1960,2605],[2140,2575],[2290,2470],[2220,2410]], 7, 'collector'),
+    curvedRoad('canal-side-drive', region, [[2190,2120],[2270,2150],[2390,2195],[2480,2200]], 6, 'street'),
     curvedRoad('grand-arcade', region, [[1900,2320],[1940,2370],[1930,2445],[2030,2530],[2140,2575]], 6, 'street'),
     curvedRoad('arts-district-avenue', region, [[2000,2000],[1980,2080],[2040,2140],[2050,2280],[1940,2440],[1850,2560],[1760,2540]], 7, 'boulevard'),
     curvedRoad('harbor-approach-east', region, [[2430,2030],[2580,1970],[2720,2030],[2810,2170],[2790,2320],[2680,2440],[2480,2400],[2400,2350]], 7, 'collector'),
     curvedRoad('cinema-street', region, [[1950,1680],[1955,1760],[1945,1840],[1970,1920],[1940,1950]], 6, 'street'),
     // Break the long cinema/theatre block with a crooked diagonal between
     // the existing theater corner and the western theater boulevard bend.
-    curvedRoad('lantern-cross-street', region, [[1870,1890],[1830,1905],[1780,1925],[1735,1945],[1690,1970]], 6, 'street'),
+    curvedRoad('lantern-cross-street', region, [[1810,1880],[1790,1900],[1760,1925],[1735,1945],[1690,1970]], 6, 'street'),
     curvedRoad('night-market-boulevard', region, [[1730,2250],[1900,2190],[2110,2140],[2270,2150]], 6, 'collector'),
     curvedRoad('eastside-ramp', region, [[2300,1910],[2260,2070],[2270,2150]], 6, 'street'),
-    curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2430,2030]], 6, 'street'),
+    curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2300,1910]], 6, 'street'),
     curvedRoad('arts-quarter-crossing', region, [[1660,2400],[1810,2360],[1950,2320],[2050,2280]], 6, 'collector'),
-    curvedRoad('midtown-connector', region, [[1810,1700],[1760,1770],[1710,1855],[1690,1970],[1690,2110]], 6, 'collector'),
+    curvedRoad('midtown-connector', region, [[1710,1855],[1690,1970],[1690,2110]], 6, 'collector'),
     // Carry the walkable city west across the Downtown/Neon Mile arterial gap.
     // These diagonals create irregular frontage blocks rather than an empty
     // connector corridor or a second copy of either district's street pattern.
-    curvedRoad('midtown-market-avenue', region, [[1660,1540],[1700,1575],[1750,1630],[1810,1700],[1850,1790],[1870,1890]], 6, 'collector'),
-    curvedRoad('arts-market-esplanade', region, [[1810,1700],[1830,1760],[1895,1790],[1905,1850],[1870,1890]], 6, 'boulevard'),
-    curvedRoad('west-market-street', region, [[1660,1540],[1690,1590],[1705,1645],[1685,1700],[1710,1740],[1810,1700]], 6, 'street'),
+    curvedRoad('midtown-market-avenue', region, [[1660,1540],[1700,1575],[1750,1630],[1850,1790]], 6, 'collector'),
+    curvedRoad('arts-market-esplanade', region, [[1850,1790],[1895,1790],[1905,1850],[1870,1890]], 6, 'boulevard'),
+    curvedRoad('west-market-street', region, [[1660,1540],[1690,1590],[1705,1645],[1685,1700],[1750,1630]], 6, 'street'),
     curvedRoad('arts-market-lane', region, [[1685,1700],[1735,1715],[1760,1760],[1735,1800],[1710,1855]], 6, 'street'),
     // Extend the entertainment district into connected, irregular waterfront
     // blocks and join the existing Ocean Drive shore route at its true node.
@@ -185,7 +184,7 @@ function neonMileRoads() {
     curvedRoad('arcade-cut-through', region, [[1900,2320],[1960,2340],[2005,2385],[1970,2425],[1940,2440]], 6, 'street'),
     curvedRoad('arts-quarter-lane', region, [[1730,2250],[1790,2255],[1830,2290],[1810,2345],[1810,2360]], 6, 'street'),
     curvedRoad('music-quarter-link', region, [[1940,2440],[1980,2495],[2050,2520],[2120,2480],[2175,2435],[2220,2410]], 6, 'street'),
-    curvedRoad('canal-crescent-diagonal', region, [[2110,2140],[2180,2080],[2275,2090],[2365,2030],[2430,2030]], 6, 'street'),
+    curvedRoad('canal-crescent-diagonal', region, [[2190,2120],[2210,2080],[2275,2090],[2365,2030],[2430,2030]], 6, 'street'),
     curvedRoad('harbor-backstreet', region, [[2480,2200],[2530,2250],[2595,2290],[2635,2370],[2680,2440]], 6, 'street'),
   ];
 }
@@ -284,14 +283,13 @@ function palmHeightsRoads() {
 
 function goldenValleyRoads() {
   const region = 'golden-valley';
-  const center = [-3000, -400];
-  // Field access follows two broad drainage swales. Short farm lanes branch
-  // off those spines toward orchard and farmstead plots instead of circling
-  // the district in nested loops.
+  // Keep the regional highway connection at a simple rural T-junction. The
+  // collector follows the drainage swale, and individual farm lanes branch
+  // from it at separated points instead of converging into a six-way knot.
   const spines = [
-    { id: 'farmstead-loop', points: [center, [-2780, -360], [-2550, -270], [-2320, -320], [-2080, -500], [-1840, -450]] },
-    { id: 'orchard-loop-west', points: [center, [-3070.823, -234.815], [-3018.908, -204.815], [-2914.938396, -144.815187], [-2810.969, -84.815], [-2759.992, -54.815], [-2700, 100], [-2900, 300], [-3200, 230], [-3560, 110], [-3830, 40]] },
-    { id: 'irrigation-loop-north', points: [center, [-3150, -600], [-3300, -820], [-3560, -910], [-3850, -850]] },
+    { id: 'farmstead-loop', points: [[-2810, -590], [-2780, -360], [-2550, -270], [-2320, -320], [-2080, -500], [-1840, -450]] },
+    { id: 'orchard-loop-west', points: [[-2550, -270], [-2740, -215], [-2914.938396, -144.815187], [-3070.823, -234.815], [-3018.908, -204.815], [-2810.969, -84.815], [-2759.992, -54.815], [-2700, 100], [-2900, 300], [-3200, 230], [-3560, 110], [-3830, 40]] },
+    { id: 'irrigation-loop-north', points: [[-2550, -850], [-2720, -800], [-2920, -700], [-3150, -600], [-3300, -820], [-3560, -910], [-3850, -850]] },
     { id: 'harvest-loop-south', points: [[-2550, -270], [-2450, -30], [-2260, 160], [-2050, 230], [-1820, 150]] },
     { id: 'outer-field-lane', points: [[-3180, -230], [-3000, 10], [-2820, 210], [-2560, 300], [-2443.203176, 422.897089], [-2400, 580], [-2250, 650]] },
   ];
