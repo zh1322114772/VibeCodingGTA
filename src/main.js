@@ -102,6 +102,7 @@ import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREES, TREE_ARCHETYPES } from './w
 import { generateForestFloorLogs } from './world/forest-floor.mjs';
 import { generateFlowerClustersAsync, generateGroundCoverAsync } from './world/ground-cover-generation.mjs';
 import { forestUnderstoryScaleAt, groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from './world/ground-cover-payload.mjs';
+import { worldRenderCellKey } from './world/render-cells.mjs';
 import { VehicleAudioSystem } from './systems/vehicle-audio.js?v=pause-audio-v1';
 import { resolveCameraObstruction } from './systems/camera-collision.mjs';
 import { getOnFootSpeed } from './gameplay/on-foot-movement.mjs';
@@ -454,32 +455,33 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
     function disposeStagedTreeLod(staging){for(const mesh of [...staging.children]){staging.remove(mesh);mesh.dispose?.()}for(const name of ['treeMeshes','treeLowMeshes','treeFarMeshes','treeWellMeshes'])staging.userData[name]=[]}
     function* buildRegionalTreeLod(group,lod,staging){
       if(lod==='skyline')return;
-      const trees=group.userData.treeData||[],bySpecies=new Map(),byShape=new Map(),streetTrees=[],dummy=new THREE.Object3D();
+      const trees=group.userData.treeData||[],bySpeciesCell=new Map(),byShapeCell=new Map(),streetTreesByCell=new Map(),dummy=new THREE.Object3D();let streetIndex=0;
       for(let index=0;index<trees.length;index++){
-        const tree=trees[index];
+        const tree=trees[index],cellKey=worldRenderCellKey(...tree.center);
         if(lod==='full'){
-          const species=bySpecies.get(tree.species)||[];species.push(tree);bySpecies.set(tree.species,species);
-          if(tree.streetTree)streetTrees.push(tree);
+          const speciesKey=`${cellKey}:${tree.species}`,speciesBatch=bySpeciesCell.get(speciesKey)||{cellKey,species:tree.species,items:[]};speciesBatch.items.push(tree);bySpeciesCell.set(speciesKey,speciesBatch);
+          if(tree.streetTree){const wellBatch=streetTreesByCell.get(cellKey)||[];wellBatch.push({tree,sourceIndex:streetIndex++});streetTreesByCell.set(cellKey,wellBatch)}
         }else if(lod==='simplified'||lod==='coarse'){
-          const shape=byShape.get(tree.shape)||[];shape.push(tree);byShape.set(tree.shape,shape);
+          const shapeKey=`${cellKey}:${tree.shape}`,shapeBatch=byShapeCell.get(shapeKey)||{cellKey,shape:tree.shape,items:[]};shapeBatch.items.push(tree);byShapeCell.set(shapeKey,shapeBatch);
         }
         if((index&31)===31)yield {phase:'grouping',completed:index+1,total:trees.length};
       }
       const fill=(mesh,entries,writeInstance)=>populateInstanceBatches(mesh,entries,(tree,index)=>writeInstance(tree,index,mesh),{batchSize:16});
-      if(lod==='full'&&streetTrees.length){
-        for(const [wellIndex,geometry,material,scale,yOffset] of [[0,treeWellGeometry,treeWellMaterial,.58,.02],[1,treeWellRimGeometry,treeWellRimMaterial,.66,.026]]){
-          const wells=new THREE.InstancedMesh(geometry,material,streetTrees.length);wells.castShadow=false;wells.receiveShadow=true;staging.add(wells);staging.userData.treeWellMeshes.push(wells);
-          yield* fill(wells,streetTrees,(tree,index)=>{const p=worldToLegacy(...tree.center),tint=wellIndex===0?(index%3===0?'#594634':index%3===1?'#68513c':'#4f4334'):(index%3===0?'#96907f':index%3===1?'#a19a87':'#8d897c');dummy.position.set(p.x,terrainHeight(p.x,p.z)+yOffset,p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();wells.setMatrixAt(index,dummy.matrix);wells.setColorAt(index,new THREE.Color(tint))});
+      if(lod==='full'&&streetTreesByCell.size){
+        for(const [cellKey,entries] of streetTreesByCell)for(const [wellIndex,geometry,material,scale,yOffset] of [[0,treeWellGeometry,treeWellMaterial,.58,.02],[1,treeWellRimGeometry,treeWellRimMaterial,.66,.026]]){
+          const wells=new THREE.InstancedMesh(geometry,material,entries.length);wells.name=`tree-well-${cellKey}-${wellIndex}`;wells.castShadow=false;wells.receiveShadow=true;staging.add(wells);staging.userData.treeWellMeshes.push(wells);
+          yield* fill(wells,entries,(entry,index)=>{const {tree,sourceIndex}=entry,p=worldToLegacy(...tree.center),tint=wellIndex===0?(sourceIndex%3===0?'#594634':sourceIndex%3===1?'#68513c':'#4f4334'):(sourceIndex%3===0?'#96907f':sourceIndex%3===1?'#a19a87':'#8d897c');dummy.position.set(p.x,terrainHeight(p.x,p.z)+yOffset,p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();wells.setMatrixAt(index,dummy.matrix);wells.setColorAt(index,new THREE.Color(tint))});
         }
       }
       if(lod==='full'){
-        for(const [species,list] of bySpecies){
-          const high=new THREE.InstancedMesh(treeGeometries.get(species),treeMaterial,list.length);high.castShadow=true;high.receiveShadow=false;staging.add(high);staging.userData.treeMeshes.push(high);
+        for(const {cellKey,species,items:list} of bySpeciesCell.values()){
+          const high=new THREE.InstancedMesh(treeGeometries.get(species),treeMaterial,list.length);high.name=`tree-high-${cellKey}-${species}`;high.castShadow=true;high.receiveShadow=false;staging.add(high);staging.userData.treeMeshes.push(high);
           yield* fill(high,list,(tree,index)=>{const p=worldToLegacy(...tree.center);dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(tree.radius,tree.height,tree.radius);dummy.updateMatrix();high.setMatrixAt(index,dummy.matrix)});
         }
       }else if(lod==='simplified'||lod==='coarse'){
-        for(const [shape,list] of byShape){
+        for(const {cellKey,shape,items:list} of byShapeCell.values()){
           const geometry=lod==='simplified'?treeLowGeometries.get(shape):treeFarGeometries.get(shape),mesh=new THREE.InstancedMesh(geometry,treeMaterial,list.length);mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);
+          mesh.name=`tree-${lod}-${cellKey}-${shape}`;
           if(lod==='simplified')staging.userData.treeLowMeshes.push(mesh);else staging.userData.treeFarMeshes.push(mesh);
           yield* fill(mesh,list,(tree,index)=>{const p=worldToLegacy(...tree.center);dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,tree.rotation,0);dummy.scale.set(tree.radius,tree.height,tree.radius);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,new THREE.Color(tree.color))});
         }
@@ -498,21 +500,21 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       adoptRegionalTreeLodStage(group,staging,targetLod);
     }
     function* buildRegionalShrubMeshes(staging,shrubs){
-      const byArchetype=Array.from({length:SHRUB_ARCHETYPES.length},()=>[]),dummy=new THREE.Object3D();
+      const byCell=new Map(),archetypeOrdinals=Array(SHRUB_ARCHETYPES.length).fill(0),dummy=new THREE.Object3D();
       const shrubCount=groundCoverPlantCount(shrubs);
       for(let index=0;index<shrubCount;index++){
-        const plant=groundCoverPlantAt(shrubs,index);
-        byArchetype[plant.archetypeIndex].push(plant);
+        const plant=groundCoverPlantAt(shrubs,index),cellKey=worldRenderCellKey(...plant.center),key=`${cellKey}:${plant.archetypeIndex}`;
+        let batch=byCell.get(key);if(!batch){batch={cellKey,archetypeIndex:plant.archetypeIndex,items:[]};byCell.set(key,batch)}
+        batch.items.push({...plant,sourceIndex:archetypeOrdinals[plant.archetypeIndex]++});
         if((index&31)===31)yield {phase:'grouping',completed:index+1,total:shrubCount};
       }
       const shrubScales=[1.16,1,.76,.88,.84,.76,.68,.9];
-      for(let variant=0;variant<byArchetype.length;variant++){
-        const items=byArchetype[variant];if(!items.length)continue;
+      for(const {cellKey,archetypeIndex:variant,items} of byCell.values()){
         const mesh=new THREE.InstancedMesh(shrubArchetypeGeometries.get(SHRUB_ARCHETYPES[variant]),plantMaterial,items.length);
-        mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);staging.userData.shrubMeshes.push(mesh);
+        mesh.name=`shrub-cell-${cellKey}-${variant}`;mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);staging.userData.shrubMeshes.push(mesh);
         yield* populateInstanceBatches(mesh,items,(plant,index)=>{
-          const p=worldToLegacy(...plant.center),hedgerowScale=variant===0?2:1,scale=shrubScales[variant]*hedgerowScale*(.88+(index%4)*.06)*forestUnderstoryScaleAt(...plant.center,'shrub');
-          dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,(plant.variant+index%3)*Math.PI/5,0);
+          const p=worldToLegacy(...plant.center),sourceIndex=plant.sourceIndex,hedgerowScale=variant===0?2:1,scale=shrubScales[variant]*hedgerowScale*(.88+(sourceIndex%4)*.06)*forestUnderstoryScaleAt(...plant.center,'shrub');
+          dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,(plant.variant+sourceIndex%3)*Math.PI/5,0);
           dummy.scale.set(scale,scale,scale);dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,shrubColors[plant.variant]);
         });
       }
@@ -520,17 +522,24 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
     function* buildRegionalFlowerMeshes(staging,flowers){
       const flowerCount=groundCoverPlantCount(flowers);
       if(!flowerCount)return;
-      const dummy=new THREE.Object3D(),mesh=new THREE.InstancedMesh(flowerGeometry,flowerMaterial,flowerCount);
-      mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);staging.userData.flowerMeshes.push(mesh);
+      const byCell=new Map(),dummy=new THREE.Object3D();
       for(let index=0;index<flowerCount;index++){
-        const plant=groundCoverPlantAt(flowers,index);
-        const p=worldToLegacy(...plant.center),scale=(.16+(plant.variant%4)*.035)*forestUnderstoryScaleAt(...plant.center,'flower');
-        dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,plant.variant*Math.PI/4,0);dummy.scale.set(scale,scale*.75,scale);
-        dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,flowerColors[plant.variant]);
+        const plant=groundCoverPlantAt(flowers,index),cellKey=worldRenderCellKey(...plant.center),items=byCell.get(cellKey)||[];
+        items.push({...plant,sourceIndex:index});byCell.set(cellKey,items);
         if((index&15)===15)yield {phase:'populate',completed:index+1,total:flowerCount};
       }
-      mesh.instanceMatrix.needsUpdate=true;
-      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+      for(const [cellKey,items] of byCell){
+        const mesh=new THREE.InstancedMesh(flowerGeometry,flowerMaterial,items.length);
+        mesh.name=`flower-cell-${cellKey}`;mesh.castShadow=mesh.receiveShadow=false;staging.add(mesh);staging.userData.flowerMeshes.push(mesh);
+        for(let index=0;index<items.length;index++){
+          const plant=items[index],p=worldToLegacy(...plant.center),scale=(.16+(plant.variant%4)*.035)*forestUnderstoryScaleAt(...plant.center,'flower');
+          dummy.position.set(p.x,terrainHeight(p.x,p.z),p.z);dummy.rotation.set(0,plant.variant*Math.PI/4,0);dummy.scale.set(scale,scale*.75,scale);
+          dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);mesh.setColorAt(index,flowerColors[plant.variant]);
+          if((plant.sourceIndex&15)===15)yield {phase:'populate',completed:plant.sourceIndex+1,total:flowerCount};
+        }
+        mesh.instanceMatrix.needsUpdate=true;
+        if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+      }
     }
     function disposeStagedPlantMeshes(staging,meshField){for(const mesh of [...staging.children]){staging.remove(mesh);mesh.dispose?.()}staging.userData[meshField]=[]}
     function queueRegionalPlantBuild(group,detailKind){

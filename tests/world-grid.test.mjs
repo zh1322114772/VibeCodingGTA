@@ -12,6 +12,7 @@ import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREE_ARCHETYPES, TREES, generateFl
 import { generateForestFloorLogs } from '../src/world/forest-floor.mjs';
 import { FOREST_CLEARINGS, forestStandAt } from '../src/world/forest-biomes.mjs';
 import { forestUnderstoryScaleAt, groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from '../src/world/ground-cover-payload.mjs';
+import { WORLD_RENDER_CELL_SIZE_METERS, worldRenderCellKey } from '../src/world/render-cells.mjs';
 import { createGroundCoverWorkerPayload } from '../src/world/ground-cover-worker.mjs';
 import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
@@ -694,6 +695,16 @@ test('ground-cover worker payload preserves deterministic chunk placements in tr
     assert.equal(count, message.count);
     assert.ok(message.filteredCount >= 0);
   }
+});
+
+test('vegetation render batches use stable half-chunk cells for tighter frustum culling', () => {
+  assert.equal(WORLD_RENDER_CELL_SIZE_METERS, WORLD_GRID.chunkSize / 2);
+  assert.equal(worldRenderCellKey(0, 0), '0:0');
+  assert.equal(worldRenderCellKey(124.99, 249.99), '0:1');
+  assert.equal(worldRenderCellKey(125, 250), '1:2');
+  assert.equal(worldRenderCellKey(-0.01, -125), '-1:-1');
+  assert.equal(worldRenderCellKey(240, 240, 80), '3:3');
+  assert.throws(() => worldRenderCellKey(0, 0, 0), RangeError);
 });
 
 test('cooperatively generated ground cover preserves exact seeded output across yields', async () => {

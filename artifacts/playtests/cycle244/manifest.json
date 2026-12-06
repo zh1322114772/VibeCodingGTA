@@ -1,0 +1,58 @@
+{
+  "cycle": 244,
+  "date": "2026-12-06",
+  "baseCommit": "2b31160dc74b788f44c3f750387cd3ca806ace6e",
+  "location": {
+    "region": "Pinewood Forest",
+    "legacyX": 1000,
+    "legacyZ": 4100,
+    "activeChunks": 9,
+    "trees": 5396,
+    "shrubs": 5227,
+    "flowers": 10205
+  },
+  "settings": {
+    "quality": "high",
+    "shadows": true,
+    "pixelRatio": 1.25,
+    "vegetationInstancesAndTransformsPreserved": true,
+    "assetsMaterialsWindAndLodChanged": false
+  },
+  "renderComparison": [
+    {
+      "cameraYaw": -3.069,
+      "before": { "calls": 434, "triangles": 2322093 },
+      "after": { "calls": 457, "triangles": 1677497 },
+      "triangleChangePercent": -27.8,
+      "callChangePercent": 5.3
+    },
+    {
+      "cameraYaw": 0.073,
+      "before": { "calls": 497, "triangles": 3358108 },
+      "after": { "calls": 551, "triangles": 3031104 },
+      "triangleChangePercent": -9.7,
+      "callChangePercent": 10.9
+    }
+  ],
+  "settledRafGapMs": { "frames": 180, "median": 4.2, "p95": 8.4, "max": 12.5 },
+  "streamingMaxMs": {
+    "chunkBuild": 121.7,
+    "incrementalBuildBatch": 43.3,
+    "terrainActivationStep": 42.5
+  },
+  "validation": {
+    "focusedWorldGrid": "57 passed",
+    "fullNpmTest": "passed",
+    "productionBuild": "passed",
+    "mainSyntax": "passed",
+    "finalPageConsoleErrors": 0,
+    "finalPageConsoleWarnings": 0,
+    "movingDrive": "not run",
+    "fiveMinuteDriveAndSoak": "not run"
+  },
+  "screenshots": [
+    "pinewood-cover-before-tree-batches.png",
+    "pinewood-cover-after-cell-culling.png"
+  ],
+  "acceptance": "No requirement status advances; performance and rural visual gates remain open."
+}
