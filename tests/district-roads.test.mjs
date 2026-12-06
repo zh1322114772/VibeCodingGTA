@@ -12,6 +12,7 @@ import { isRoadCorridorClear, roadHalfWidth } from '../src/world/road-surface.mj
 import { sampleClippedTriangulatedGridHeight } from '../src/world/terrain-surface.mjs';
 import { blendLegacyEdgeElevation } from '../src/world/terrain-edge.mjs';
 import { createLocalTrafficGraph } from '../src/world/local-traffic.mjs';
+import { createRuralStopPlan } from '../src/world/intersection-controls.mjs';
 
 function pointAlong(points, fraction) {
   const lengths = points.slice(1).map((point, i) => Math.hypot(point[0] - points[i][0], point[1] - points[i][1]));
@@ -929,8 +930,8 @@ test('regional mountain, forest, desert and lake roads follow accessible contour
   assert.ok(pinewoodCollectorLink, 'the eastern forest spine should connect to the shared Pinewood collector');
   assert.deepEqual(pinewoodCollectorLink.points[2], [2320, -2370],
     'the existing forest road should retain the collector junction at its expected point');
-  assert.deepEqual(pinewoodCollectorLink.points[0], pinewoodHub,
-    'the collector link should meet the forest spine at the published hub');
+  assert.deepEqual(pinewoodCollectorLink.points[0], pinewoodSpines[1].points[6],
+    'the collector link should join the south forest spine at a shallow-grade T beyond the main hub');
   assert.deepEqual(pinewoodSpines[1].points[0], pinewoodHub,
     'the south contour leg should remain on the published Pinewood hub');
   assert.deepEqual(pinewoodSpines[0].points[0], pinewoodHub,
@@ -973,6 +974,23 @@ test('regional mountain, forest, desert and lake roads follow accessible contour
   }
   assert.ok(minimumNorthSpineSeparationAfterJunction > 15,
     `the forest spine should stay separate from the airfield after the junction (${minimumNorthSpineSeparationAfterJunction.toFixed(2)} m)`);
+
+  const { nodes } = createLocalTrafficGraph(ROAD_EDGES);
+  for (const [name, hub] of [['Golden Valley', [-2550, -270]], ['Pinewood', pinewoodHub]]) {
+    const junction = [...nodes.values()].find(node => Math.hypot(node.x - hub[0], node.z - hub[1]) < 0.01);
+    assert.ok(junction, `${name} hub should remain in the shared road graph`);
+    const atGradeApproaches = junction.edges.filter(edge => !edge.bridge && edge.roadClass !== 'ramp');
+    assert.ok(atGradeApproaches.length <= 4,
+      `${name} hub must not remain an uncontrolled five-road knot`);
+  }
+  const goldenStops = createRuralStopPlan(ROAD_EDGES.filter(edge =>
+    edge.from === 'golden-valley' || edge.to === 'golden-valley'));
+  assert.equal(goldenStops.find(control => Math.hypot(control.x + 2550, control.z + 270) < 0.01)?.approaches.length, 4,
+    'the Golden Valley four-way hub should have a stop-controlled approach on every arm');
+  const pinewoodStops = createRuralStopPlan(ROAD_EDGES.filter(edge =>
+    edge.from === 'pinewood' || edge.to === 'pinewood'));
+  assert.equal(pinewoodStops.find(control => Math.hypot(control.x - pinewoodHub[0], control.z - pinewoodHub[1]) < 0.01)?.approaches.length, 4,
+    'Pinewood should mark the compact forest four-way as an all-way stop');
 
   let pinewoodLength = 0;
   for (const edge of pinewoodRoads) {

@@ -510,10 +510,10 @@ test('debug developed-area metric is memoized and preserves its canonical sample
 });
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
-  assert.equal(TREES.length, 49_865);
+  assert.equal(TREES.length, 50_031);
   assert.equal(createHash('sha256').update(JSON.stringify(TREES)).digest('hex'),
-    'b43037c999a23ae2a6622afeff4d00810714d69bc5ffb7f1b2197f9db675991e',
-    'the complete seeded tree population must retain its exact canonical records');
+    'c93fc45904b0c7e7abcc3a8fb360fa71e81a8f507cd31243ebb852cd0dab9e93',
+    'the complete seeded tree population must retain its exact canonical records after the forest clearing was refined');
   assert.equal(TREE_ARCHETYPES.length, 12);
   assert.ok(TREES.filter(tree => tree.regionId === 'pinewood'
     && tree.center[0] >= 1300 && tree.center[0] <= 2800
@@ -581,6 +581,10 @@ test('seeded vegetation includes all tree archetypes and four variants with vali
 
 test('seeded forest floor logs stay in stands, off roads, and out of clearings', () => {
   const logs = generateForestFloorLogs();
+  assert.equal(forestStandAt(2000, -2800), null,
+    'the forest road hub should retain a small, intentional meadow clearing');
+  assert.equal(forestStandAt(2060, -2800)?.id, 'pinewood-core',
+    'Pinewood canopy should resume near the edge instead of leaving a large vacant clearing');
   assert.ok(logs.length >= 1_200, `authored stands should carry visible fallen timber; got ${logs.length}`);
   assert.deepEqual(generateForestFloorLogs(), logs, 'forest logs must stay deterministic across chunk rebuilds');
   assert.equal(new Set(logs.map(log => log.id)).size, logs.length);

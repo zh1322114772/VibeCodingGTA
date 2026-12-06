@@ -295,7 +295,7 @@ function goldenValleyRoads() {
   ];
   const roads = spines.map(({ id, points }) => road(id, region, points));
   const branches = [
-    [[-2780,-360],[-2730,-520],[-2590,-660]], [[-2550,-270],[-2390,-440],[-2220,-540]],
+    [[-2780,-360],[-2730,-520],[-2590,-660]], [[-2780,-360],[-2390,-440],[-2220,-540]],
     [[-2320,-320],[-2200,-180],[-2040,-120]], [[-2080,-500],[-1940,-670],[-1760,-700]],
     [[-3180,-230],[-3370,-350],[-3580,-310]], [[-3320,20],[-3450,250],[-3650,340]],
     [[-3560,110],[-3760,220],[-3980,200]], [[-3830,40],[-4030,-80],[-4160,-250]],
@@ -413,7 +413,7 @@ function pinewoodRoads() {
   return [
     northForestSpine,
     southForestSpine,
-    road('forest-road-south', region, [center, [2220,-3060], [2320,-2370]]),
+    road('forest-road-south', region, [southForestSpine.points[6], [2220,-3060], [2320,-2370]]),
     road('pinewood-campground-access', region, [
       northForestSpine.points[4], [1768,-2440], [1758.1241994999227,-2417.3593095505757],
     ]),

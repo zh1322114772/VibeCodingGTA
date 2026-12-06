@@ -5,7 +5,7 @@ export const FOREST_STANDS = Object.freeze([
 ]);
 
 export const FOREST_CLEARINGS = Object.freeze([
-  Object.freeze({ x: 2000, z: -2800, rx: 80, rz: 60 }),
+  Object.freeze({ x: 2000, z: -2800, rx: 55, rz: 45 }),
   Object.freeze({ x: 100, z: -3400, rx: 115, rz: 90 }),
   Object.freeze({ x: 2200, z: -2450, rx: 65, rz: 70 }),
 ]);
