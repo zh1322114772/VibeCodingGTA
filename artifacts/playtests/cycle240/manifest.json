@@ -1,0 +1,36 @@
+{
+  "cycle": 240,
+  "date": "2026-12-06",
+  "baseSha": "d54520970e59401605824de7a02b4a766b906325",
+  "sourceChanges": false,
+  "scene": {
+    "url": "http://127.0.0.1:4177/",
+    "quality": "high",
+    "tabs": 1
+  },
+  "setup": "Debug-position the starter sedan at the sample, exit and re-enter with actual E input, then drive with actual W input.",
+  "roadGradeAudit": {
+    "command": "npm.cmd run audit:road-grades",
+    "roadCount": 228,
+    "bridgeCount": 8,
+    "mountainMaximumGradePercent": 14.96,
+    "aboveTarget": 0,
+    "offLand": 0,
+    "invalidBridgeEndpoints": 0,
+    "invalidSurfaceProfiles": 0
+  },
+  "driveSample": {
+    "roadId": "ring-silver-lake-range",
+    "worldXZ": [-2096.428, -2548.214],
+    "legacyXZStart": [-3096.428, 3848.214],
+    "legacyXZEnd": [-3088.2915, 3844.1457],
+    "input": "W down for 1.4 seconds",
+    "speedAtCaptureMps": 12.6933,
+    "bodyPitchRadians": 0.1485,
+    "bodyRollRadians": 0.4009,
+    "vehicleConditionPercent": 20,
+    "horizontalBodyReproduced": false
+  },
+  "screenshot": "mountain-slope-drive-live.jpg",
+  "limits": "One steep segment only. Crossfall appears to cause a pronounced body lean. Streaming-settle counts were not captured; the screenshot does not pass the rural visual gate. Other slopes, bridge routes, ramps and shoreline traversal remain open. No acceptance status advances."
+}

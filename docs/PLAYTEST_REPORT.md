@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 240 — Mountain road grade response
+
+- **Scene:** High-quality single-tab local game. Test setup placed the starter sedan on `ring-silver-lake-range` near legacy `(-3096.43, 3848.21)`; the player exited and re-entered with E, then drove with W for 1.4 seconds.
+- **Road grade:** Static rendered-surface audit measures up to 14.96% grade at the sampled segment. The actual drive advanced 9.10 m and reached 12.69 m/s. Body pitch was `+0.149 rad` uphill; roll was `+0.401 rad`; vehicle condition stayed at 20%. The horizontal-body report did not reproduce at this location, but the pronounced cross-slope roll needs review.
+- **Visual review:** `artifacts/playtests/cycle240/mountain-slope-drive-live.jpg` shows the car moving on the mountain road and a broad bare hillside. The streaming settle state was not recorded, so this image does not pass the rural-art review gate.
+- **Checks/limits:** `npm.cmd run audit:road-grades` reports 228 roads/8 bridges and no grade-target, off-land or bridge-profile errors. No source changed in Cycle 240; Cycle 239's full tests/build remain current. Other slope directions, crossfall, all bridge routes, intersection design, city/rural visual quality and moving-drive frame pacing remain open. No acceptance status advances.
+
 ## Cycle 239 — Elevated-road clearance and live controls
 
 - **Scene:** High preset, single Playwright tab at `http://127.0.0.1:4177/`. The bridge sample used the Westbrook south suburban interchange overpass from `(-2857.1, 458.2)` at yaw `2.12`. A separate on-foot controls sample ran at Marina; a stationary starter sedan sample checked steering.

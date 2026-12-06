@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 240 — 2026-12-06 — Verify mountain grade following
+
+- **Base SHA:** `d54520970e59401605824de7a02b4a766b906325` (`master`, `origin/master`).
+- **Goal:** Recheck the reported horizontal vehicle body on a steep mountain road with actual driving input; preserve the saved test state.
+- **Requirements:** W08 slope sample, V01 tire/surface pose, P02 camera on slope. This is one test location; no acceptance statuses advance.
+- **Browser route:** High preset, one Playwright tab at `http://127.0.0.1:4177/`. The road-grade audit identified `ring-silver-lake-range` near world `(-2096.43, -2548.21)`, legacy `(-3096.43, 3848.21)`. After test setup, the car was exited and re-entered with actual E input, then driven with actual W input for 1.4 seconds.
+- **Observation:** The road grade audit reports a local 14.96% uphill grade. The moving sedan advanced 9.10 m to `(-3088.29, 3844.15)` at `12.69 m/s`; measured body pitch was `+0.149 rad` and roll `+0.401 rad`. Vehicle condition stayed at 20%. Thus this sample does not reproduce a horizontal body; instead, the strong cross-slope roll is visually pronounced. The screenshot also shows a broad, bare mountain slope. Streaming-settle counts were not captured, so the image does not evaluate the settled rural art gate.
+- **Checks/evidence:** `npm.cmd run audit:road-grades` reports 228 roads and 8 bridges, no roads above authored grade targets, no off-land segments and no invalid bridge endpoints/profiles. Actual-drive screenshot: `artifacts/playtests/cycle240/mountain-slope-drive-live.jpg`. Cycle 239 full tests and build remain valid because no source code changed in Cycle 240.
+- **Next work:** Review mountain-road crossfall and wheel contact, sample more grades and directions, improve the sparse rural landscape, and continue the complete bridge/intersection and moving-drive checks.
+- **Git:** Evidence and this report are pending publication.
+
 ## Cycle 239 — 2026-12-06 — Keep elevated roads clear of roadside blockers
 
 - **Base SHA:** `9a35f6a645ecd5b5da9da0fa54f89fc289401e4e` (`master`, `origin/master`).
