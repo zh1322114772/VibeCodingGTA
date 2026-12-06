@@ -2,6 +2,8 @@
   "cycle": 241,
   "date": "2026-12-06",
   "baseSha": "f466055707812f769ebca180ad1f65d95976c747",
+  "publicationCommit": "6095730d92dae0c632a930e679f00be1573d644f",
+  "remote": "origin/master (verified via GitHub commit API)",
   "scene": {
     "url": "http://127.0.0.1:4177/",
     "browserTabs": 1,

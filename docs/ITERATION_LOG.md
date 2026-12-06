@@ -10,7 +10,7 @@
 - **Playtest:** One High-quality Playwright tab at `http://127.0.0.1:4177/`, seed `1313034049`, clear 14:00, Golden Valley at legacy `(-4580, 1610)`. Nine chunks settled with zero pending chunks; live sample reports 2,208 shrubs, 6,377 flower clusters and `maxChunkBuildMs=113.5`. Actual on-foot A/D checks at four cardinal camera headings moved in the expected screen directions; the user's A/D reversal did not reproduce in this sample. Current console check reports zero errors and warnings.
 - **Visual evidence/limits:** `artifacts/playtests/cycle241/golden-valley-field-edge.png` shows crop rows and field-edge hedge clumps but still has sparse angular ground cover, a large asphalt surface and simple far silhouettes. This is an incremental density change, not a pass of the rural landscape, city detail, map/building alignment or overall art gate. Minimap arrow, moving-drive frame pacing, front-wheel turning appearance, cross-slope roll, intersection design and bridge drop reports remain open.
 - **Next:** Continue the six-view urban/rural survey; fix the broad road/field-edge topology and improve natural ground cover without reducing quality; profile a moving drive; then test wheel pose, all bridge approaches and signalized junction routes.
-- **Git:** Checkpoint pending validation/review and publication.
+- **Git:** Checkpoint `6095730d92dae0c632a930e679f00be1573d644f` is pushed to `origin/master` and confirmed with the GitHub commit API.
 
 ## Cycle 240 — 2026-12-06 — Verify mountain grade following
 
