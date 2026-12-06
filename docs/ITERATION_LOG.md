@@ -9,7 +9,7 @@
 - **Playtest:** At Pinewood Forest world sample `(2350,-3200)` (legacy scene position `(1350,4500)`), nine settled chunks contained 5,274 active trees, 3,278 shrubs and 8,165 flower clusters; the latest stationary frame-work sample was 5.0 ms. At Marina, a single stationary sample was 12.4 ms with 1,137 renderer calls and 3,033,587 triangles. First rendered frame in this reload was observed at 8.1 seconds. These are single samples, not matched comparisons, driving percentiles, or a smoothness acceptance result. The Pinewood screenshot confirms dense canopy, but the pale ground and sparse visible understory still look unfinished.
 - **Artifacts:** `artifacts/playtests/cycle237/manifest.json`, `ground-cover-worker-runtime.png`, and `pinewood-understory-after-worker.png`.
 - **Limits:** The new worker removes bulk ground-cover generation from the main thread after the first frame; it does not explain or resolve the 8.1-second first-frame observation or establish smooth moving travel. Forest-floor composition, full rural/urban visual quality, traffic and intersections, the user's exact road/collision reports, wheel appearance, four-heading marker alignment and bridge/slope acceptance remain open. A16 and the overall visual gates stay partial. No quality tier, building form or LOD boundary was lowered.
-- **Git:** Verified code, spec and evidence are ready for the automatic non-force checkpoint push.
+- **Git:** Checkpoint `b4b4b3c` is pushed to `origin/master` and verified through GitHub's API.
 
 ## Cycle 236 — 2026-12-06 — Correct terrain color space and regional ground cover
 
