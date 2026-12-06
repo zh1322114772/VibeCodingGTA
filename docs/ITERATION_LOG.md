@@ -9,7 +9,7 @@
 - **Playtest:** The correct Pinewood scene sample is `(1350,4500)`, corresponding to world `(2350,-3200)`. The new view shows shaded loam, larger shrub silhouettes and light-brown fallen logs. Open ground and the stylized tree/plant models remain visible, so this is a partial forest-floor improvement, not a visual acceptance pass. No moving-drive performance sample was taken.
 - **Artifacts:** `artifacts/playtests/cycle238/manifest.json` and `pinewood-forest-floor-logs.png`.
 - **Limits:** The forest remains visually sparse in some sightlines; city/rural visual quality, first-frame startup, moving-drive frame pacing, live traffic, intersections, the reported vehicle/wheel behavior, bridge traversal and slope acceptance remain open. A16 and the overall visual gates stay partial. No quality tier, building form or LOD boundary was lowered.
-- **Git:** Local checkpoint pending publication.
+- **Git:** Checkpoint `3f995da` is pushed to `origin/master` and verified through GitHub's API.
 
 ## Cycle 237 — 2026-12-06 — Generate regional ground cover off the main thread
 
