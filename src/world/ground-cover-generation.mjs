@@ -78,19 +78,19 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
       attempts += 1;
       const landUseRoll = random();
       let x, z, targetRegion = null;
-      if (type === 'shrub' && landUseRoll < 0.18) {
+      if (type === 'shrub' && landUseRoll < 0.3) {
         targetRegion = 'pinewood';
         x = 1350 + random() * 1400;
         z = -3450 + random() * 1450;
-      } else if (type === 'shrub' && landUseRoll < 0.26) {
+      } else if (type === 'shrub' && landUseRoll < 0.42) {
         targetRegion = 'golden-valley';
         x = -3900 + random() * 1800;
         z = -1250 + random() * 1600;
-      } else if (type === 'flower' && landUseRoll < 0.14) {
+      } else if (type === 'flower' && landUseRoll < 0.18) {
         targetRegion = 'pinewood';
         x = 1350 + random() * 1400;
         z = -3450 + random() * 1450;
-      } else if (type === 'flower' && landUseRoll < 0.28) {
+      } else if (type === 'flower' && landUseRoll < 0.34) {
         targetRegion = 'golden-valley';
         x = -3900 + random() * 1800;
         z = -1250 + random() * 1600;

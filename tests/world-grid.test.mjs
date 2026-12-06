@@ -9,7 +9,9 @@ import { BUILDING_PARCELS, generateBuildingParcels, getDevelopedAreaKm2, parcelF
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
 import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREE_ARCHETYPES, TREES, generateFlowerClusters, generateGroundCover, generateGroundCoverAsync, generateTrees } from '../src/world/vegetation.mjs';
-import { groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from '../src/world/ground-cover-payload.mjs';
+import { generateForestFloorLogs } from '../src/world/forest-floor.mjs';
+import { FOREST_CLEARINGS, forestStandAt } from '../src/world/forest-biomes.mjs';
+import { forestUnderstoryScaleAt, groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from '../src/world/ground-cover-payload.mjs';
 import { createGroundCoverWorkerPayload } from '../src/world/ground-cover-worker.mjs';
 import { getNextRouteInstruction, planDirectRoute, planRegionalRoute } from '../src/world/routing.mjs';
 import { LANDMARKS, LANDMARK_STYLES } from '../src/world/landmarks.mjs';
@@ -577,6 +579,23 @@ test('seeded vegetation includes all tree archetypes and four variants with vali
   }
 });
 
+test('seeded forest floor logs stay in stands, off roads, and out of clearings', () => {
+  const logs = generateForestFloorLogs();
+  assert.ok(logs.length >= 1_200, `authored stands should carry visible fallen timber; got ${logs.length}`);
+  assert.deepEqual(generateForestFloorLogs(), logs, 'forest logs must stay deterministic across chunk rebuilds');
+  assert.equal(new Set(logs.map(log => log.id)).size, logs.length);
+  assert.equal(new Set(logs.map(log => `${log.center[0].toFixed(6)},${log.center[1].toFixed(6)}`)).size, logs.length,
+    'overlapping authored stands must not double-place logs');
+  for (const log of logs) {
+    assert.ok(forestStandAt(...log.center), `${log.id} must stay within a forest stand and outside a clearing`);
+    assert.ok(isWorldLand(...log.center), `${log.id} must stay on land`);
+    assert.ok(!isWorldRoad(...log.center, 7), `${log.id} must stay out of road corridors`);
+    assert.ok(log.length >= 2.1 && log.length <= 4.3);
+    assert.ok(log.radius >= 0.13 && log.radius <= 0.22);
+    assert.ok(!FOREST_CLEARINGS.some(clear => ((log.center[0] - clear.x) / clear.rx) ** 2 + ((log.center[1] - clear.z) / clear.rz) ** 2 < 1));
+  }
+});
+
 test('ground cover meets shrub and flower-cluster targets with eight archetypes and exclusion masks', () => {
   const SHRUBS = generateGroundCover(WORLD_MANIFEST.seed ^ 0x51a7, 60_000, 'shrub', 10, 5);
   const FLOWER_CLUSTERS = generateFlowerClusters();
@@ -592,10 +611,14 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
   const valleyShrubs = SHRUBS.filter(plant => plant.regionId === 'golden-valley');
   const pinewoodFlowers = FLOWER_CLUSTERS.filter(plant => plant.regionId === 'pinewood');
   const valleyFlowers = FLOWER_CLUSTERS.filter(plant => plant.regionId === 'golden-valley');
-  assert.ok(pinewoodShrubs.length >= 15_000, 'Pinewood needs understory vegetation to fill forest floors');
-  assert.ok(valleyShrubs.length >= 6_000, 'Golden Valley needs hedges and grasses around its fields');
-  assert.ok(pinewoodFlowers.length >= 40_000, 'Pinewood needs natural meadow and woodland flowers');
-  assert.ok(valleyFlowers.length >= 30_000, 'Golden Valley needs field-edge flowers and meadow cover');
+  assert.ok(pinewoodShrubs.length >= 18_000, 'Pinewood needs understory vegetation to fill forest floors');
+  assert.ok(valleyShrubs.length >= 7_000, 'Golden Valley needs hedges and grasses around its fields');
+  assert.ok(pinewoodFlowers.length >= 45_000, 'Pinewood needs natural meadow and woodland flowers');
+  assert.ok(valleyFlowers.length >= 32_000, 'Golden Valley needs field-edge flowers and meadow cover');
+  assert.equal(forestUnderstoryScaleAt(2350, -3200, 'shrub'), 1.5, 'forest shrubs should be visible from player height');
+  assert.equal(forestUnderstoryScaleAt(2350, -3200, 'flower'), 2.2, 'forest flower clumps should read at street level');
+  assert.equal(forestUnderstoryScaleAt(2000, -2800, 'shrub'), 1, 'the authored clearing keeps meadow-scale plants');
+  assert.equal(forestUnderstoryScaleAt(1200, -3200, 'flower'), 1, 'non-forest flower scale stays unchanged');
   assert.ok(pinewoodShrubs.every(plant => ['flowering-shrub', 'ornamental-grass', 'fern', 'vine'].includes(plant.archetype)),
     'Pinewood understory must use forest species instead of desert or tropical plants');
   assert.ok(valleyShrubs.every(plant => ['hedge', 'ornamental-grass', 'flowering-shrub', 'vine'].includes(plant.archetype)),

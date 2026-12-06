@@ -1,0 +1,59 @@
+{
+  "cycle": 238,
+  "date": "2026-12-06",
+  "baseSha": "2bc1a0f600b3faa383498e4b0f2abddb78d9b8b1",
+  "branch": "master",
+  "requirements": ["A16", "T01", "T02", "E01", "E02"],
+  "acceptanceStatusesAdvanced": false,
+  "forestFloor": {
+    "seed": 1313034049,
+    "fallenLogsGenerated": 2179,
+    "logCellSizeMeters": 24,
+    "logDensityRoll": 0.52,
+    "placements": "deterministic, chunk-local, on land, outside roads and authored clearings",
+    "terrainPalette": "linear-light loam, pine needles and moss with elevation/slope taper",
+    "forestShrubScale": 1.5,
+    "forestFlowerScale": 2.2,
+    "globalGroundCoverTargets": {
+      "shrubs": 60000,
+      "flowerClusters": 180000
+    }
+  },
+  "livePinewood": {
+    "worldSample": [2350, -3200],
+    "legacyScenePosition": [1350, 4500],
+    "activeChunks": 9,
+    "activeTrees": 5274,
+    "activeShrubs": 4954,
+    "activeFlowerClusters": 10024,
+    "worker": {
+      "state": "complete",
+      "shrubsGenerated": 59987,
+      "shrubsFilteredByEntryPaths": 13,
+      "flowerClustersGenerated": 179973,
+      "flowerClustersFilteredByEntryPaths": 27
+    },
+    "quality": "high"
+  },
+  "browser": {
+    "tabsOpen": 1,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "url": "http://127.0.0.1:4177/"
+  },
+  "validation": {
+    "fullNpmTest": "passed",
+    "finalWorldGridTests": "passed: 56/56",
+    "terrainAppearanceTests": "passed",
+    "productionBuild": "passed: 127 modules; main JS 1243.29 kB / 363.06 kB gzip; worker 68.57 kB",
+    "diffCheck": "passed",
+    "viteLargeBundleAdvisory": true
+  },
+  "artifacts": ["pinewood-forest-floor-logs.png"],
+  "limits": [
+    "frame pacing was not measured while driving",
+    "visible forest understory remains sparse in some sightlines and tree/plant models remain stylized",
+    "first-frame startup remains unmeasured in this cycle",
+    "city and rural visual acceptance remains open"
+  ]
+}

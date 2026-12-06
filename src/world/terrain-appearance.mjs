@@ -1,3 +1,5 @@
+import { forestStandAt } from './forest-biomes.mjs';
+
 const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 const smoothstep = (low, high, value) => {
   const t = clamp((value - low) / (high - low));
@@ -40,6 +42,9 @@ const grassSage = toLinearRgb('#78866d');
 const grassDry = toLinearRgb('#8c8065');
 const rockSlate = toLinearRgb('#77766f');
 const rockSunlit = toLinearRgb('#a39882');
+const forestLoam = toLinearRgb('#40372a');
+const forestNeedles = toLinearRgb('#30382a');
+const forestMoss = toLinearRgb('#4f5e3d');
 
 /** Deterministic crop-field color variation around Golden Valley. */
 export function farmlandTerrainColor(x, z, baseHex = '#8a966d') {
@@ -86,4 +91,29 @@ export function mountainTerrainColor(x, z, elevation, slope, baseHex = '#668267'
 
   // Let the mountain palette fade into the established lowland color at foothills.
   return mix(toLinearRgb(baseHex), ground, smoothstep(55, 175, elevation));
+}
+
+/** Dark, mottled loam and needles under authored forest stands, fading to alpine rock at height. */
+export function forestFloorTerrainColor(x, z, elevation, slope, mountainColor) {
+  if (![x, z, elevation, slope].every(Number.isFinite)
+      || !Array.isArray(mountainColor) || mountainColor.length !== 3
+      || !mountainColor.every(channel => Number.isFinite(channel) && channel >= 0 && channel <= 1)) {
+    throw new RangeError('Forest floor color needs finite world coordinates, surface shape, and linear RGB');
+  }
+  const stand = forestStandAt(x, z);
+  if (!stand) return [...mountainColor];
+
+  const broad = valueNoise(x + 83, z - 227, 156);
+  const patch = valueNoise(x - 191, z + 113, 48);
+  const grain = valueNoise(x + 307, z + 71, 12);
+  const needles = mix(forestLoam, forestNeedles, smoothstep(0.28, 0.82, broad));
+  const moss = smoothstep(0.44, 0.82, patch) * (stand.regionId === 'pinewood' ? 0.38 : 0.24);
+  let floor = mix(needles, forestMoss, moss);
+  const colorGrain = (grain - 0.5) * 0.035 + (patch - 0.5) * 0.025;
+  floor = floor.map(channel => clamp(channel + colorGrain));
+
+  const slopeExposure = smoothstep(0.22, 0.72, slope) * 0.7;
+  const elevationExposure = smoothstep(360, 760, elevation) * (stand.regionId === 'northern-range' ? 0.82 : 0.3);
+  const forestBlend = clamp(0.82 - slopeExposure - elevationExposure * 0.65, 0.12, 0.88);
+  return mix(mountainColor, floor, forestBlend);
 }

@@ -1,4 +1,14 @@
+import { forestStandAt } from './forest-biomes.mjs';
+
 export const GROUND_COVER_ENTRY_STRIDE = 3;
+
+export function forestUnderstoryScaleAt(x, z, kind) {
+  if (!Number.isFinite(x) || !Number.isFinite(z) || !['shrub', 'flower'].includes(kind)) {
+    throw new RangeError('Forest understory scale needs finite coordinates and a shrub or flower kind');
+  }
+  if (!forestStandAt(x, z)) return 1;
+  return kind === 'shrub' ? 1.5 : 2.2;
+}
 
 /** Compact seeded plants by their existing chunk IDs for transfer to the renderer. */
 export function packGroundCoverByChunk(entries, entryPathMask = () => false, clearance = 0) {

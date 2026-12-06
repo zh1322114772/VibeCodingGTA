@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 238 — 2026-12-06 — Add visible forest-floor structure
+
+- **Base SHA:** `2bc1a0f` (`master`, `origin/master`).
+- **Requirements:** A16, T01/T02, E01/E02. No acceptance statuses advance.
+- **Changes:** Share authored stand/clearing masks across forest vegetation and terrain color, darken and vary the forest loam/needle palette, and add deterministic chunk-local fallen logs that remain on land and clear of roads and designed clearings. Pinewood and Golden Valley receive a larger share of the unchanged 60,000 shrub / 180,000 flower targets; forest shrubs and flower clusters retain tested player-height scales. Logs render as instanced props and follow sampled terrain height at each end. Building assets, road assets, shadows, quality tiers, far culling, and LOD thresholds are unchanged.
+- **Validation:** Full `npm.cmd test` passes across the repository. After the final log-material and plant-scale adjustment, `node tests/world-grid.test.mjs` passes 56/56 and `node tests/terrain-appearance.test.mjs` passes; `npm.cmd run build` passes (127 modules; main JS 1,243.29 kB / 363.06 kB gzip, plus 68.57 kB worker; Vite's >500 kB advisory remains). `git -c core.whitespace=cr-at-eol diff --check` passes. Live High-quality Pinewood view has 9 chunks, 5,274 trees, 4,954 shrubs and 10,024 flower clusters; the worker completed with 59,987 shrubs and 179,973 clusters after entry-path exclusions. The refreshed browser reports 0 console errors and 0 warnings, with one tab open at port 4177.
+- **Playtest:** The correct Pinewood scene sample is `(1350,4500)`, corresponding to world `(2350,-3200)`. The new view shows shaded loam, larger shrub silhouettes and light-brown fallen logs. Open ground and the stylized tree/plant models remain visible, so this is a partial forest-floor improvement, not a visual acceptance pass. No moving-drive performance sample was taken.
+- **Artifacts:** `artifacts/playtests/cycle238/manifest.json` and `pinewood-forest-floor-logs.png`.
+- **Limits:** The forest remains visually sparse in some sightlines; city/rural visual quality, first-frame startup, moving-drive frame pacing, live traffic, intersections, the reported vehicle/wheel behavior, bridge traversal and slope acceptance remain open. A16 and the overall visual gates stay partial. No quality tier, building form or LOD boundary was lowered.
+- **Git:** Local checkpoint pending publication.
+
 ## Cycle 237 — 2026-12-06 — Generate regional ground cover off the main thread
 
 - **Base SHA:** `5a76fb3` (`master`, `origin/master`).

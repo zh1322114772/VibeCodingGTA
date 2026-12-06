@@ -1,5 +1,6 @@
 import { BUILDING_PARCELS } from './buildings.mjs';
 import { chunkAddress, WORLD_GRID } from './grid.mjs';
+import { FOREST_CLEARINGS, FOREST_STANDS, isInsideForestStand } from './forest-biomes.mjs';
 import { REGIONS, WORLD_MANIFEST, isWorldLand, isWorldRoad, worldElevationOnLand, worldToLegacy } from './manifest.mjs';
 
 export const TREE_ARCHETYPES = Object.freeze([
@@ -239,26 +240,6 @@ export function generateGoldenValleyOrchardTrees(seed = WORLD_MANIFEST.seed, exi
 }
 
 /** Densify the authored Pinewood and Northern Range stands without filling roads or clearings. */
-export const FOREST_STANDS = Object.freeze([
-  Object.freeze({ id: 'pinewood-core', regionId: 'pinewood', minX: 1325, maxX: 2785, minZ: -3475, maxZ: -2030, spacing: 8.9, limit: 14_500, edgePhase: 0.42 }),
-  Object.freeze({ id: 'northern-west', regionId: 'northern-range', minX: -420, maxX: 620, minZ: -4050, maxZ: -3120, spacing: 9.2, limit: 6_000, edgePhase: 2.16 }),
-  Object.freeze({ id: 'northern-east', regionId: 'northern-range', minX: 560, maxX: 1070, minZ: -3870, maxZ: -3430, spacing: 10.2, limit: 1_500, edgePhase: 1.31 }),
-]);
-
-function insideNaturalForestEdge(x, z, stand) {
-  const centerX = (stand.minX + stand.maxX) * 0.5;
-  const centerZ = (stand.minZ + stand.maxZ) * 0.5;
-  const radiusX = (stand.maxX - stand.minX) * 0.5;
-  const radiusZ = (stand.maxZ - stand.minZ) * 0.5;
-  const dx = (x - centerX) / radiusX;
-  const dz = (z - centerZ) / radiusZ;
-  const angle = Math.atan2(dz, dx);
-  const edge = 1
-    + 0.05 * Math.sin(angle * 3 + stand.edgePhase)
-    + 0.026 * Math.sin(angle * 7 - stand.edgePhase * 0.8)
-    + 0.012 * Math.sin(angle * 13 + stand.edgePhase * 1.7);
-  return dx * dx + dz * dz <= edge * edge;
-}
 
 export function generateRegionalForestTrees(seed = WORLD_MANIFEST.seed, existingTrees = []) {
   if (!Number.isInteger(seed) || !Array.isArray(existingTrees)) {
@@ -276,11 +257,6 @@ export function generateRegionalForestTrees(seed = WORLD_MANIFEST.seed, existing
   };
   for (const tree of existingTrees) addOccupied(tree.center[0], tree.center[1]);
 
-  const clearings = [
-    { x: 2000, z: -2800, rx: 80, rz: 60 },
-    { x: 100, z: -3400, rx: 115, rz: 90 },
-    { x: 2200, z: -2450, rx: 65, rz: 70 },
-  ];
   const archetypes = new Map(TREE_ARCHETYPES.map(archetype => [archetype.id, archetype]));
   const trees = [];
   for (const stand of FOREST_STANDS) {
@@ -292,9 +268,9 @@ export function generateRegionalForestTrees(seed = WORLD_MANIFEST.seed, existing
       for (let column = 0; column < columns && standCount < stand.limit; column += 1) {
         const x = stand.minX + (column + (row % 2) * 0.5) * stand.spacing + (random() - 0.5) * 3.2;
         const z = stand.minZ + row * rowSpacing + (random() - 0.5) * 3.2;
-        if (x > stand.maxX || z > stand.maxZ || !insideNaturalForestEdge(x, z, stand) || !isWorldLand(x, z)
+        if (x > stand.maxX || z > stand.maxZ || !isInsideForestStand(x, z, stand) || !isWorldLand(x, z)
             || nearestRegion(x, z).id !== stand.regionId || isWorldRoad(x, z, 18)
-            || clearings.some(clear => ((x - clear.x) / clear.rx) ** 2 + ((z - clear.z) / clear.rz) ** 2 < 1)) continue;
+            || FOREST_CLEARINGS.some(clear => ((x - clear.x) / clear.rx) ** 2 + ((z - clear.z) / clear.rz) ** 2 < 1)) continue;
 
         const parcelCellX = Math.floor(x / 50), parcelCellZ = Math.floor(z / 50);
         let insideLot = false;
@@ -347,6 +323,8 @@ export const REGIONAL_FOREST_TREES = generateRegionalForestTrees(
   [...baseTrees, ...GOLDEN_VALLEY_ORCHARD_TREES],
 );
 export const TREES = Object.freeze([...baseTrees, ...GOLDEN_VALLEY_ORCHARD_TREES, ...REGIONAL_FOREST_TREES]);
+
+export { FOREST_STANDS };
 
 export {
   FLOWER_ARCHETYPES,
