@@ -9,7 +9,7 @@
 - **Vehicle diagnostics:** On the Pinewood scenic grade, a debug-positioned car followed the sampled surface at pitch `-0.1483 rad` and roll `+0.3405 rad` while moving for 1.2 s. On `golden-valley-orchard-interchange-overpass`, a debug-positioned car drove about 212 m across the elevated span; 32 samples retained that deck ID and the car remained at 20% condition. These are targeted probes, not full route or collision acceptance runs.
 - **Visual limits:** The new Pinewood screenshot still shows a broad open hillside and a large asphalt meeting area. Terrain color is less washed out, but rural landscape fill and junction shape still need work; city quality and moving-drive frame pacing also remain open. The screenshot is evidence of the observation, not an art-gate pass.
 - **Artifacts:** `artifacts/playtests/cycle236/manifest.json`, `pinewood-understory-observation.png`, and `pinewood-forest-interior.png`.
-- **Git:** Local until the checkpoint commit/push is recorded. The app is restored to the Marina District on foot at 38% health in High quality for user testing.
+- **Git:** Verified checkpoint `fc6db14` is pushed to `origin/master`. The app is restored to the Marina District on foot at 38% health in High quality for user testing.
 
 ## Cycle 235 — 2026-12-06 — Spread terrain chunk finalization across frames
 
