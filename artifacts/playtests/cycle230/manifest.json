@@ -1,0 +1,85 @@
+{
+  "cycle": 230,
+  "title": "Neon Mile spawn-first streaming and frustum audit",
+  "date": "2026-12-05",
+  "screenshot": "artifacts/playtests/cycle230/neon-mile-settled.png",
+  "viewportCssPixels": {
+    "width": 1536,
+    "height": 738
+  },
+  "worldSeed": 1313034049,
+  "quality": {
+    "preset": "high",
+    "pixelRatio": 1.25,
+    "shadows": true
+  },
+  "player": {
+    "mode": "onFoot",
+    "position": [
+      871.115,
+      0.3701101973,
+      -755.529
+    ],
+    "cameraYawRadians": -3.069,
+    "cameraPitchRadians": 0.19,
+    "weather": "clear night"
+  },
+  "streaming": {
+    "activeRadiusMeters": 750,
+    "retentionRadiusMeters": 1000,
+    "cameraFarMeters": 1070,
+    "fogFarMeters": 1050,
+    "fogNearMeters": 504,
+    "settledActiveChunks": 44,
+    "settledPendingChunks": 0,
+    "pendingActivations": 0,
+    "completedChunkBuilds": 45,
+    "knownEmptyChunks": 1,
+    "earlyObservation": {
+      "elapsedSeconds": 12,
+      "activeChunks": 5,
+      "note": "The full settled time was not instrumented."
+    }
+  },
+  "frustum": {
+    "registeredWorldBatches": 777,
+    "visibleWorldBatches": 34,
+    "culledWorldBatches": 743,
+    "uncullableMeshes": 0,
+    "invalidBounds": 0,
+    "wideUnregisteredInstancedMeshes": 0
+  },
+  "frameSample": {
+    "frameCount": 180,
+    "frameWorkMs": {
+      "median": 12.1,
+      "p95": 13.2,
+      "max": 22.6
+    },
+    "rendererCalls": 942,
+    "rendererTriangles": 3837883,
+    "rendererGeometries": 347,
+    "rendererTextures": 32,
+    "notes": [
+      "Single settled, idle on-foot view; no matched before/after baseline.",
+      "The frame sample does not establish a speedup or meet the broad performance gate."
+    ]
+  },
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "visualAssessment": {
+    "confirmed": [
+      "The default camera faces a nearby Neon Mile street frontage.",
+      "The settled screenshot has nearby roads, sidewalks and building frontage visible.",
+      "The requested lower distant horizon uses fog and camera limits without changing nearby mesh detail."
+    ],
+    "remaining": [
+      "Building massing still looks simplified and repetitive against the requested GTA-like city target.",
+      "This is one clear-night Neon Mile view, not the six-view A13 gap survey or a matched comparison to the user's rainy screenshot.",
+      "No geometry, material, shadow or LOD quality acceptance is claimed from this one screenshot."
+    ],
+    "acceptanceStatus": "A05/A13 Partial; A09 Not run; no acceptance statuses advance."
+  }
+}

@@ -35,6 +35,7 @@ function insideParcelFootprint(x, z, parcel, margin = 0) {
 
 test('new games start on a walkable urban frontage beside a reachable road vehicle', () => {
   const { player, vehicle } = DEFAULT_NEW_GAME_START;
+  assert.ok(Number.isFinite(DEFAULT_NEW_GAME_START.cameraYaw), 'the first city view has a defined camera heading');
   const playerWorld = legacyToWorld(player.x, player.z);
   assert.equal(isWorldLand(playerWorld.x, playerWorld.z), true);
 
@@ -48,6 +49,14 @@ test('new games start on a walkable urban frontage beside a reachable road vehic
   assert.ok(nearestParcel.distance < 30, 'the starting view must have a developed city frontage nearby');
   assert.equal(insideParcelFootprint(player.x, player.z, nearestParcel.parcel, .7), false,
     'the player spawn must clear the building shell');
+
+  const viewDirection = { x: Math.sin(DEFAULT_NEW_GAME_START.cameraYaw), z: Math.cos(DEFAULT_NEW_GAME_START.cameraYaw) };
+  const framedFrontage = cityParcels.map(parcel => {
+    const center = worldToLegacy(...parcel.center);
+    const dx = center.x - player.x, dz = center.z - player.z, distance = Math.hypot(dx, dz);
+    return { distance, forwardDot: (dx * viewDirection.x + dz * viewDirection.z) / Math.max(distance, 1e-9) };
+  }).some(parcel => parcel.distance >= 15 && parcel.distance <= 60 && parcel.forwardDot >= .85);
+  assert.equal(framedFrontage, true, 'the starting camera must face a nearby developed frontage');
 
   const playerRoad = nearestRoad(player.x, player.z);
   const vehicleRoad = nearestRoad(vehicle.x, vehicle.z);

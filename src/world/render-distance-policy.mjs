@@ -2,6 +2,8 @@ const MAX_CAMERA_FAR = 6000;
 const MAX_GROUND_CAMERA_FAR = 3000;
 const MAX_FLIGHT_CAMERA_FAR = 5500;
 const INVALID_FALLBACK = 0;
+const ACTIVE_CONTENT_EDGE_BUFFER = 280; // 250 m chunk extent plus 30 m geometry overhang.
+const VISIBILITY_GUARD = 20;
 
 const finiteNonNegative = value => Number.isFinite(value) ? Math.max(0, value) : INVALID_FALLBACK;
 const clamp01 = value => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
@@ -20,7 +22,7 @@ export function chooseFogDistances({
   const daylightAmount = clamp01(daylight);
   const chunkDistance = finiteNonNegative(activeRadius);
   const altitudeDistance = finiteNonNegative(altitude);
-  const contentEdge = chunkDistance + 280;
+  const contentEdge = chunkDistance + ACTIVE_CONTENT_EDGE_BUFFER;
 
   if (normalizedMode === 'flight') {
     const requestedHorizon = 2000 + daylightAmount * 150 + Math.min(altitudeDistance, 7000) * 0.2;
@@ -28,9 +30,12 @@ export function chooseFogDistances({
     return { near: Math.max(1100, far * 0.56), far };
   }
 
-  const groundHorizon = 1050 + daylightAmount * 100;
-  const far = Math.max(contentEdge, Math.min(groundHorizon, contentEdge + 250));
-  return { near: Math.max(500, far * 0.48), far };
+  // Ground view only needs enough reach to fully fade active content, plus a
+  // small guard. A fixed distant horizon would keep submitting hidden scenery
+  // after a tighter streaming tier had already reduced active coverage.
+  const far = contentEdge + VISIBILITY_GUARD;
+  const near = Math.min(Math.max(500, far * 0.48), far * 0.8);
+  return { near, far };
 }
 
 /**
@@ -46,8 +51,8 @@ export function chooseRenderCameraFar({
   const chunkDistance = finiteNonNegative(activeRadius);
   // Keep a small safety margin past opaque fog, instead of submitting an
   // additional 160 m of geometry that is already fully hidden.
-  const fogHorizon = fogDistance + 20;
-  const chunkHorizon = chunkDistance + 350;
+  const fogHorizon = fogDistance + VISIBILITY_GUARD;
+  const chunkHorizon = chunkDistance + ACTIVE_CONTENT_EDGE_BUFFER + VISIBILITY_GUARD * 2;
 
   if (String(mode).toLowerCase() === 'flight') {
     return Math.min(MAX_CAMERA_FAR, MAX_FLIGHT_CAMERA_FAR, Math.max(1000, fogHorizon, chunkHorizon));

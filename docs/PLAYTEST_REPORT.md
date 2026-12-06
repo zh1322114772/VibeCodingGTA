@@ -1,5 +1,32 @@
 # Playtest report
 
+## Cycle 230 — Spawn-first streaming and frustum view
+
+- **Scene:** Neon Mile normal spawn `(871.115, 0.370, -755.529)`, yaw `-3.069`, High preset, clear night, 1536×738 CSS pixels. The screenshot shows the nearby road and frontage after streaming settled; its building massing still reads simplified and repetitive.
+- **Streaming/culling:** 44 active chunks, 0 pending, 45 completed builds including one known empty chunk. Of 777 registered spatial world batches, 34 are visible to the camera and 743 are culled. No invalid or uncullable bounds and no wide unregistered instanced pools. Fog far is 1,050 m and camera far is 1,070 m.
+- **Renderer sample:** 942 draw calls and 3,837,883 triangles. A 180-frame sample reports 12.1 ms median, 13.2 ms p95 and 22.6 ms maximum frame work. This is a single settled idle view without a matched baseline; it does not establish a speedup or meet the project’s broader performance gate. The initial 12-second sample showed only 5 active chunks; complete settle time was not measured.
+- **Checks/evidence:** Full `npm test`, production build and CRLF-aware diff check pass; browser console errors/warnings are 0/0. Evidence is in `artifacts/playtests/cycle230/manifest.json` and `neon-mile-settled.png`. This single view does not pass A05/A13; the six-view survey remains open. No acceptance status advances.
+
+## Cycle 229 — Spatial frustum batching without quality reduction
+
+- **Change:** Split bridge supports, road-corner curbs, streetlights and palms into spatially bounded instanced meshes. Corrected the palm pool capacity from 34 to all 143 authored trees; their sway and existing shadow flags remain enabled. Split the 120 moving avenue pedestrians into ten bounded route-segment pools while retaining their motion, colors, geometry and no-shadow setup. Added diagnostic batch counts and an audit list for wide unregistered instance pools. Fog, camera range, LOD thresholds and visual detail are unchanged from Cycle 228.
+- **Checks:** Full `npm test` passes, including spatial-bin boundary and Three.js frustum-bound tests. Production build passes (116 modules; 1,206.53 kB JS / 350.63 kB gzip), `node --check src/main.js` passes, and CRLF-aware `git diff --check` passes.
+- **Visual evidence/limits:** Playwright initialization still fails with `ENOSPC` before a tab can be listed or opened. No matched before/after image or live renderer count was captured; no FPS or visual-acceptance claim is made. A05/A13 remain Partial and A09 remains Not run.
+
+## Cycle 228 — Low-speed on-foot visibility range
+
+- **Change:** Reduced the low-speed on-foot active chunk radius to 750 m and retention to 1,000 m. Ground fog now fades 20 m beyond the conservative active-content edge, and the camera far plane stops 20 m after full fog. This moves the normal walking daytime fog/camera limits from 1,150/1,170 m to 1,050/1,070 m. Low-speed vehicles retain their 1,000/1,250 m baseline, and building geometry/material quality, shadows and LOD bands are preserved.
+- **Planner comparison:** Palm Avenue chunk `23:24` plans 45 activation keys at 750 m versus 69 at 1,000 m (34.8% fewer). This does not establish actual active chunk count, FPS or frame-time improvement.
+- **Checks:** The `streaming-policy` suite passes 7/7, including the 69-to-45 chunk-planner regression and stopped-vehicle radius guard; `render-distance-policy` covers the shorter fog/camera limits and malformed inputs. Full `npm test`, production build (115 modules; 1,200.95 kB JS / 348.87 kB gzip), syntax and CRLF-aware diff checks pass.
+- **Visual evidence/limits:** Playwright initialization failed with `ENOSPC` before opening a tab. Fog cutoff, pop-in, shadows and asset parity were not visually checked; no acceptance statuses advance.
+
+## Cycle 227 — Regional facade night glazing
+
+- **Change:** Added an instanced blue-gray glazing pane over each full-tier regional facade window. The pane follows the existing window transform; emission is driven by the day/night blend. Existing building shells, frames, LOD rules, shadows, and view range are unchanged.
+- **Static validation:** `node tests/facade-window-glazing.test.mjs` passes 3/3, full `npm test` passes, production build passes (115 modules; 1,200.91 kB JS / 348.81 kB gzip), `node --check src/main.js` passes, and CRLF-aware diff check passes.
+- **Visual evidence/limits:** The user screenshot at Palm Avenue, in night rain, remains the before reference and shows blocky buildings with weak facade readability. Playwright could not initialize (`ENOSPC`) before opening a tab; there is no after screenshot. A05/A13 remain Partial and A09 remains Not run.
+- **Parallel work:** A bounded GPT-6 Luna audit request could not start because thread storage returned disk error 112. No review tabs were opened.
+
 ## Cycle 226 — Palm Avenue block and terrain-fit checkpoint
 
 - **World change:** The shared road graph now includes Palm Market Connector between Bayview Market Link and City Hall Crescent. Geometry checks split the 59,784.57 m² face into 30,559.89 m² and 29,224.53 m² blocks, add nine frontage parcels, clear all generated building footprints from road corridors, preserve route reachability, and keep the connector within the street-grade target. Combined footprint coverage improves from 14.9% to 19.5%.

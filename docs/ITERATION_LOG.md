@@ -1,5 +1,41 @@
 # Playtest Iteration Log
 
+## Cycle 230 — 2026-12-05 — Prioritize player spawn and verify settled frustum culling
+
+- **Requirements:** T01, T02, A05, A13. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Change:** The default Neon Mile camera now faces down Lantern Row toward nearby frontage. Terrain activation keeps the player chunk first, then permits up to four pending terrain activations, so far-ring work cannot leave the spawn street blank. Added policy and spawn-facing regressions. The 750 m on-foot active / 1,000 m retention radii and 1,050/1,070 m fog/camera distances remain as requested. Building and road geometry, materials, shadows and LOD thresholds were not reduced.
+- **Live check:** At 1536×738, High, seed 1313034049, normal spawn `(871.115, 0.370, -755.529)`, the camera faces `-3.069` rad. The settled scene has 44 active chunks, 0 pending, and 45 completed builds (one known empty chunk). In the 777 registered spatial world batches, 34 intersect the camera frustum and 743 are culled; invalid/uncullable bounds and wide unregistered instance pools are all zero. The renderer reports 942 calls and 3,837,883 triangles.
+- **Frame sample:** 180 frames at this one settled on-foot view measured 12.1 ms median, 13.2 ms p95 and 22.6 ms maximum frame work. This is not a matched baseline, FPS claim, drive or soak. Only 5 chunks had activated at the first 12-second sample; full settle time was not instrumented, so streaming completion latency remains open.
+- **Validation/visual limits:** Full `npm test`, production build, and CRLF-aware diff checks pass. Console errors/warnings were 0/0. The saved screenshot confirms local road/frontage visibility and active High settings, but still shows simplified/repetitive city massing; it does not pass the requested GTA-like visual target or A13 six-view gap survey. A05/A13 remain Partial and A09 remains Not run. Evidence: `artifacts/playtests/cycle230/manifest.json` and `neon-mile-settled.png`.
+- **Git:** Cycle 227–230 work remains local and uncommitted; `master` remains one prior checkpoint ahead of `origin/master`.
+
+## Cycle 229 — 2026-12-05 — Spatial frustum batches with unchanged scene quality
+
+- **Requirements:** T01, T02, A09. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Change:** Partitioned bridge supports, road corner curbs, streetlights and all 143 animated palms into bounded spatial instanced meshes. The palm pools previously had capacity for 34 entries despite 143 authored calls; each cell now allocates exact capacity and preserves sway, cast/receive shadows, geometry and materials. Split 120 animated avenue pedestrians into ten 102 m route bins with conservative 60 m spheres; transforms and colors still update each frame and their existing no-shadow setting is preserved. Extended `renderFrustumAudit` to report registered, visible, culled and skipped world batches plus wide unregistered instance pools. No geometry quality, material, shadow, fog, camera or LOD setting was reduced.
+- **Validation:** Added spatial-bin boundary tests and a Three.js frustum test showing separate cell bounds can cull an out-of-view batch. Full `npm test`, production build (116 modules; 1,206.53 kB JS / 350.63 kB gzip), `node --check src/main.js`, and CRLF-aware `git diff --check` pass. Read-only Luna review found no pool capacity, pose, color, shadow or bounds defect.
+- **Visual/performance limits:** Playwright initialization fails with `ENOSPC` before listing/opening a tab. There is no live before/after screenshot or measured FPS/render submission comparison; culling estimates remain separate from `renderer.info`. A05/A13 remain Partial and A09 remains Not run.
+- **Git:** Work remains local and uncommitted; no push attempted before the visual gate.
+
+## Cycle 228 — 2026-12-05 — Reduce low-speed on-foot render coverage without lowering asset quality
+
+- **Requirements:** T01, T02, A09. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Change:** Low-speed on-foot active/retention radii move from 1,000/1,250 m to 750/1,000 m. Low-speed vehicles retain their 1,000/1,250 m baseline; existing 1,250/1,500/1,750 m faster-travel active tiers are unchanged. Ground fog now fades 20 m past the conservative active-content edge, and camera far stops 20 m after full fog. At 750 m walking coverage, the daytime fog/camera limits move from 1,150/1,170 m to 1,050/1,070 m. Existing Three.js mesh-level frustum culling remains active. Building/road/terrain/vegetation geometry, materials, shadows and LOD boundaries are unchanged. Reconciled the ground visibility budget in `docs/spec/02-world-and-art.md` with the verification policy in `docs/spec/04-verification-and-roadmap.md`.
+- **Planner comparison:** At Palm Avenue chunk `23:24`, `planWorldChunkActivation` returns 45 activation keys at 750 m versus 69 at 1,000 m, a 34.8% smaller requested activation set. This is a deterministic planner comparison, not a live scene count, frame-time or FPS result.
+- **Validation:** The 7 streaming-policy checks include the 69-to-45 Palm Avenue planner regression and the stopped-vehicle radius guard; render-distance policy checks cover the tighter fog/camera limits and malformed inputs. Full `npm test`, `npm run build` (115 modules; 1,200.95 kB JS / 348.87 kB gzip), syntax checks and CRLF-aware `git diff --check` pass.
+- **Visual/performance limits:** Playwright still fails during initialization with `ENOSPC: no space left on device, write` before creating a tab; no page was opened and no screenshot, fog-edge, shadow-caster, first-person or vehicle comparison was captured. No speedup or visual acceptance is claimed. A05/A13 remain Partial and A09 remains Not run.
+- **Git:** Changes remain local and uncommitted. The branch is still `master` ahead of `origin/master` by one prior checkpoint; no push attempted.
+- **Next:** When browser storage works, compare the same 1920×1080 High scene at matched player position, heading, time/weather and visible geometry. Check near LOD, fog edge, shadows, city skyline, vehicle and flight before treating the range change as accepted.
+
+## Cycle 227 — 2026-12-05 — Add night-responsive glass to full-detail regional facades
+
+- **Requirements:** A05 and A09. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Change:** Full-detail streamed building chunks now receive a second instanced pane layer over the existing facade frames. The panes use restrained blue-gray glass by day and warm emissive light following the existing night blend. The shell meshes, facade frames, materials, shadows, LOD boundaries, camera and chunk policy remain unchanged; no lower-detail tier is added or extended.
+- **Validation:** The new `facade-window-glazing` suite passes 3/3 and is included in `npm test`; the full suite passes. `npm run build` passes (115 modules; 1,200.91 kB JS / 348.81 kB gzip), `node --check src/main.js` passes, and CRLF-aware diff checks pass.
+- **Visual limits:** The user-provided Palm Avenue night/rain screenshot still shows blocky building massing and poor facade readability. Playwright initialization returned `ENOSPC` before opening a page, so the new glazing has no after-image and no live visual pass. A05 and A13 remain Partial; A09 remains Not run. The GPT-6 Luna subagent launch also failed before startup with disk error 112, so the cycle proceeded without parallel review.
+- **Git:** Changes remain local and uncommitted pending the required visual review. Existing branch state is `master` ahead of `origin/master` by one prior local checkpoint.
+- **Next:** Restore browser service availability, inspect the same Palm Avenue viewpoint at night and daylight, and continue the larger Downtown/Neon Mile building-quality and six-view infill work.
+
 ## Cycle 226 — 2026-12-05 — Preserve building detail while improving Palm Avenue layout and terrain fit
 
 - **Requirements:** A13 and W10. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).

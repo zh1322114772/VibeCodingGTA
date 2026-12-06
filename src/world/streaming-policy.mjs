@@ -4,8 +4,10 @@
  */
 
 const CHUNK_SIZE_METRES = 250;
-const GROUND_ACTIVE_METRES = 1000;
-const GROUND_RETENTION_METRES = 1250;
+const ON_FOOT_ACTIVE_METRES = 750;
+const ON_FOOT_RETENTION_METRES = 1000;
+const VEHICLE_ACTIVE_METRES = 1000;
+const VEHICLE_RETENTION_METRES = 1250;
 const HYSTERESIS_METRES = 125;
 const HYSTERESIS_SPEED_MPS = 2.5;
 const STREAMING_WORK_FRAME_LIMIT_MS = 14.5;
@@ -45,15 +47,16 @@ export function chooseStreamingRadii({
   if (speedMps >= 75 || altitudeM >= 2500) tier = 3;
 
   const qualityScale = qualityScaleFor(quality);
-  const activeByTier = [1000, 1250, 1500, 1750];
-  const retentionByTier = [1250, 1500, 1750, 2000];
+  const vehicleMode = normalizedMode === 'vehicle';
+  const activeByTier = [vehicleMode ? VEHICLE_ACTIVE_METRES : ON_FOOT_ACTIVE_METRES, 1250, 1500, 1750];
+  const retentionByTier = [vehicleMode ? VEHICLE_RETENTION_METRES : ON_FOOT_RETENTION_METRES, 1500, 1750, 2000];
 
-  // Keep the local gameplay radius fixed and spend additional coverage on
+  // Keep the local gameplay radius compact and spend additional coverage on
   // faster travel. The 250 m rings preserve collision and prefetch headroom.
   let activeRadius = roundToChunk(activeByTier[tier] * qualityScale);
   let retentionRadius = roundToChunk(retentionByTier[tier] * qualityScale);
-  activeRadius = Math.max(GROUND_ACTIVE_METRES, activeRadius);
-  retentionRadius = Math.max(GROUND_RETENTION_METRES, retentionRadius);
+  activeRadius = Math.max(vehicleMode ? VEHICLE_ACTIVE_METRES : ON_FOOT_ACTIVE_METRES, activeRadius);
+  retentionRadius = Math.max(vehicleMode ? VEHICLE_RETENTION_METRES : ON_FOOT_RETENTION_METRES, retentionRadius);
 
   // When conditions fall, retain the prior tier until they fall at least one
   // chunk below its entry boundary. This avoids radius oscillation around a
@@ -101,6 +104,15 @@ export function chooseIncrementalStreamingBudget(previousFrameWorkMs) {
     return { maxSteps: 16, budgetMs: 5 };
   }
   return { maxSteps: 8, budgetMs: 4 };
+}
+
+/** Keep the player chunk ahead of broad ring activation, then allow bounded parallel staging. */
+export function chooseTerrainActivationConcurrency({ playerChunkReady = false, maxConcurrent = 4 } = {}) {
+  if (typeof playerChunkReady !== 'boolean') throw new TypeError('Player chunk readiness must be boolean');
+  if (!Number.isSafeInteger(maxConcurrent) || maxConcurrent < 1) {
+    throw new RangeError('Maximum concurrent terrain activations must be a positive safe integer');
+  }
+  return playerChunkReady ? maxConcurrent : 1;
 }
 
 function qualityScaleFor(quality) {
