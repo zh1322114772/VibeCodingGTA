@@ -1,0 +1,49 @@
+{
+  "cycle": 239,
+  "date": "2026-12-06",
+  "baseSha": "9a35f6a645ecd5b5da9da0fa54f89fc289401e4e",
+  "scene": {
+    "url": "http://127.0.0.1:4177/",
+    "quality": "high",
+    "tabs": 1,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "change": "Exclude bridge-adjacent tree and streetlight footprints from the elevated roadway vehicle swept envelope without changing building, vehicle, shadow, quality tier, or LOD visuals.",
+  "checks": {
+    "command": "npm.cmd test",
+    "result": "passed",
+    "newRegressionCases": 4,
+    "build": "passed: 128 modules; 1244.42 kB JS / 363.36 kB gzip",
+    "syntax": "node --check src/main.js passed",
+    "diffCheck": "git -c core.whitespace=cr-at-eol diff --check passed"
+  },
+  "browserObservations": {
+    "footControls": {
+      "method": "Playwright keyboard.down/up",
+      "A_screenRightProjectionM": -2.04,
+      "D_screenRightProjectionM": 1.84,
+      "heading": "Marina saved camera heading"
+    },
+    "stationarySedanSteeringRadians": {
+      "A": { "left": 0.577, "right": 0.409 },
+      "D": { "left": -0.409, "right": -0.577 }
+    },
+    "bridgeDrive": {
+      "edgeId": "westbrook-south-suburban-interchange-overpass",
+      "startLegacyXZ": [-2857.1, 458.2],
+      "endLegacyXZ": [-2884.37, 474.89],
+      "distanceM": 32,
+      "vehicleConditionPercent": 20,
+      "pitchRadians": -0.01,
+      "deckRetained": true,
+      "reportedDropReproduced": false
+    }
+  },
+  "screenshots": [
+    "westbrook-overpass-clearance.png",
+    "front-wheel-left.jpg"
+  ],
+  "visualReview": "Side view shows circular tire silhouettes without obvious clipping. Follow camera hides enough of the front wheel plane that turning appearance at speed remains unverified.",
+  "acceptance": "No gates advanced. Full city/rural visual quality, complete bridge/ramp coverage, slope handling, intersection design, startup and moving-drive performance remain open."
+}

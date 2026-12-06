@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 239 — Elevated-road clearance and live controls
+
+- **Scene:** High preset, single Playwright tab at `http://127.0.0.1:4177/`. The bridge sample used the Westbrook south suburban interchange overpass from `(-2857.1, 458.2)` at yaw `2.12`. A separate on-foot controls sample ran at Marina; a stationary starter sedan sample checked steering.
+- **Bridge drive:** Actual W hold advanced the car about 32 m to `(-2884.37, 474.89)`. The bridge edge ID remained selected, surface pose stayed on the deck, pitch was about `-0.01 rad`, and vehicle condition remained `20%`. Two centerline collision probes returned clear. The reported intermittent fall was not reproduced; this single run does not verify all ramps, bridges or high-speed transitions.
+- **Controls:** Actual Playwright key holds produced A screen-right projection `-2.04 m` and D projection `+1.84 m`. With the vehicle stopped, A set left/right wheel angles to `+0.577/+0.409 rad`; D set them to `-0.409/-0.577 rad`. Direction and Ackermann ordering are correct in this sample. Visual wheel appearance and multi-heading/high-speed behavior remain open.
+- **Change/checks:** Bridge-side tree/light footprints now clear each bridge carriageway by the vehicle half-length, padding and object radius. Four regression tests cover the corridor and known Westbrook sites. `npm.cmd test`, `npm.cmd run build`, `node --check src/main.js`, and CRLF-aware `git diff --check` pass. The build includes 128 modules and emits 1,244.42 kB JS (363.36 kB gzip) with Vite’s existing large-chunk advisory.
+- **Evidence/limits:** Screenshots `artifacts/playtests/cycle239/westbrook-overpass-clearance.png` and `front-wheel-left.jpg`. The side view shows round tire silhouettes with no obvious clipping, but the follow camera obscures the front wheel planes enough that steering appearance at speed remains unverified. Console errors/warnings `0/0`; one tab. City/rural visual quality, intersection design, full bridge routes, slope response, first-frame startup, and moving-drive frame pacing remain open. No acceptance status advances.
+
 ## Cycle 230 — Spawn-first streaming and frustum view
 
 - **Scene:** Neon Mile normal spawn `(871.115, 0.370, -755.529)`, yaw `-3.069`, High preset, clear night, 1536×738 CSS pixels. The screenshot shows the nearby road and frontage after streaming settled; its building massing still reads simplified and repetitive.

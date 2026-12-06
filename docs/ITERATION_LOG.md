@@ -1,5 +1,21 @@
 # Playtest Iteration Log
 
+## Cycle 239 — 2026-12-06 — Keep elevated roads clear of roadside blockers
+
+- **Base SHA:** `9a35f6a645ecd5b5da9da0fa54f89fc289401e4e` (`master`, `origin/master`).
+- **Goal:** Clear elevated roadway vehicle space and establish current on-foot direction and front-wheel behavior without changing visual quality.
+- **Requirements:** V02 and W08 bridge sampling; P06 on-foot A/D and V01 wheel steering were sampled. No acceptance statuses advance.
+- **Files:** `src/main.js`, `src/world/bridge-site-clearance.mjs`, `tests/bridge-site-clearance.test.mjs`, `package.json`, `docs/PROGRESS.md`, `docs/REQUIREMENTS.md`, `docs/PLAYTEST_REPORT.md`, `artifacts/playtests/cycle239/manifest.json`, representative screenshots, and this log.
+- **Finding:** The elevated Westbrook Suburbs interchange shared its swept roadway edge with street-tree and streetlight collision footprints. Such sites could obstruct a vehicle that strayed only slightly beyond the paved deck edge; foliage could also overlap the deck visually.
+- **Changes:** Add a reusable bridge-site clearance test that expands each bridge carriageway by the vehicle half-length, padding and object's footprint. Apply it to existing/regional trees and streetlights. Only 14 of the 49,865 existing `TREES` placements are removed by the bridge corridor check; the remaining 49,851 are retained. No building assets, vehicle geometry, shadows, quality tiers or LOD thresholds changed. Add four regression checks to `npm test`.
+- **Browser controls:** Actual Playwright `keyboard.down/up` checks at Marina showed A moving 2.04 m toward screen-left and D 1.84 m toward screen-right. At zero vehicle speed, A steered the left/right tires to +0.577/+0.409 rad; D steered them to -0.409/-0.577 rad. These confirm runtime directions/angle ordering at one camera heading and for the stationary sedan; visual handling across speeds and headings remains open.
+- **Browser route:** Marina saved on-foot position for A/D movement; enter the saved starter sedan at Marina for stopped A/D steering and screenshot; Westbrook south suburban interchange overpass for the aligned W drive. One tab only.
+- **Validation:** Full `npm.cmd test` exits 0, including the new bridge-site regression tests. `npm.cmd run build` passes (128 modules; main JS 1,244.42 kB / 363.36 kB gzip; existing Vite >500 kB advisory remains). `node --check src/main.js` and `git -c core.whitespace=cr-at-eol diff --check` pass. In High quality, a real W hold from `(-2857.1, 458.2)` drove about 32 m along `westbrook-south-suburban-interchange-overpass` to `(-2884.37, 474.89)`; the deck edge ID remained selected, vehicle condition stayed at 20%, and body pitch was about -0.01 rad. Two forward collision probes on the centerline returned clear. This is one bridge sample, not a full route or all-bridge acceptance run.
+- **Visual evidence:** `artifacts/playtests/cycle239/westbrook-overpass-clearance.png` and `front-wheel-left.jpg`, captured in the single local tab at `http://127.0.0.1:4177/` and visually reviewed. The side view shows round tire silhouettes without obvious clipping, but the follow camera does not expose enough of the front wheel planes to accept turn-in appearance. Neither image establishes the city-art gate.
+- **Next fixes/probes:** Review approach counts and control placement at the reported multi-road junction; sample a genuinely graded mountain road while driving; exercise all bridge/ramp routes in both directions; continue the rural/city density and moving-drive pacing work.
+- **Remaining:** The intermittent bridge drop was not reproduced on this short aligned drive. Other bridges, ramp transitions, high-speed routes and the exact crash location remain open, along with city/rural visual quality, first-frame startup, intersection design, uphill vehicle pitch and moving-drive frame pacing. No acceptance statuses advance.
+- **Git:** Code, report and representative screenshot are local pending final checkpoint publication.
+
 ## Cycle 238 — 2026-12-06 — Add visible forest-floor structure
 
 - **Base SHA:** `2bc1a0f` (`master`, `origin/master`).
