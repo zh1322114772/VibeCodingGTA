@@ -488,6 +488,11 @@ test('authored regional landmarks are unique, all-region, road-clear and parcel-
     assert.ok(BUILDING_PARCELS.every(parcel => Math.abs(x - parcel.center[0]) >= (landmark.width + parcel.width) / 2 + 4 || Math.abs(z - parcel.center[1]) >= (landmark.depth + parcel.depth) / 2 + 4), `${landmark.name} must clear building parcels`);
     assert.ok(LANDMARKS.slice(i + 1).every(other => Math.abs(x - other.center[0]) >= (landmark.width + other.width) / 2 + 8 || Math.abs(z - other.center[1]) >= (landmark.depth + other.depth) / 2 + 8), `${landmark.name} must not overlap another landmark`);
   }
+  const farmstand = LANDMARKS.find(landmark => landmark.name === 'Golden Valley Farmstand');
+  const orchardHouse = LANDMARKS.find(landmark => landmark.name === 'Orchard House');
+  assert.deepEqual([farmstand.width, farmstand.depth, farmstand.height], [18, 13, 7]);
+  assert.equal(orchardHouse.style, 'barn');
+  assert.deepEqual([orchardHouse.width, orchardHouse.depth, orchardHouse.height], [25, 19, 10]);
 });
 
 test('developed hub land clears the 12 square kilometre target after a road-area allowance', () => {
@@ -504,17 +509,17 @@ test('debug developed-area metric is memoized and preserves its canonical sample
   assert.deepEqual(area, {
     samplingStepMeters: 25,
     developedLandKm2: 20.13375,
-    routableRoadKm2: 1.125625,
-    nonRoadLandKm2: 19.008125,
+    routableRoadKm2: 1.12375,
+    nonRoadLandKm2: 19.009999999999998,
   });
   assert.strictEqual(getDevelopedAreaKm2(), area);
 });
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
-  assert.equal(TREES.length, 50_060);
+  assert.equal(TREES.length, 49_903);
   assert.equal(createHash('sha256').update(JSON.stringify(TREES)).digest('hex'),
-    'da3ab5cbb76bbd9bdc8e2fcf5acd3b6e512fca7a8aa153bdf9fad24ffd745a98',
-    'the seeded tree population reflects the revised urban road coverage and remains deterministic');
+    'c999a394f5433413bd9202ad6699313cca6688558b85db07329bcf95f137152b',
+    'the seeded tree population reflects the revised Golden Valley road layout and remains deterministic');
   assert.equal(TREE_ARCHETYPES.length, 12);
   assert.ok(TREES.filter(tree => tree.regionId === 'pinewood'
     && tree.center[0] >= 1300 && tree.center[0] <= 2800

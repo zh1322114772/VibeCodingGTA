@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 257 — 2026-12-07 — Separate Golden Valley junctions and scale farm landmarks
+
+- **Base SHA:** `2db9c43` (Cycle 256 documentation checkpoint on `master`).
+- **Goal:** Correct the crowded farm access junction and make Golden Valley landmarks match their use while retaining the approved High-quality rendering.
+- **Requirements:** `docs/spec/02-world-and-art.md` requires a safe rural road hierarchy, working farm buildings, and land-use transitions. `docs/spec/05-acceptance-and-scoring.md` retains W03, A16, S02, and P06 as evidence gates.
+- **Changes:** Split the Golden Valley farm-lane branches into two spaced three-approach T-junctions rather than one confusing knot. Rural stop signs now sit 12 m before each controlled approach on the driver's right shoulder, clear of the paved width. The Golden Valley Farmstand landmark now uses an 18×13×7 m footprint instead of a civic-scale 42×38×34 m footprint; Orchard House uses a 25×19×10 m barn form. No building visual quality, High preset, shadows, pixel ratio, or LOD setting was reduced.
+- **Checks:** `npm.cmd test` passes; `npm.cmd run build` passes (1,276.31 kB JavaScript / 373.83 kB gzip; existing Vite large-chunk advisory); `node tests/world-grid.test.mjs` passes 57/57; `node tests/golden-valley-junctions.test.mjs` passes 2/2; syntax and CRLF-aware diff checks pass.
+- **Playwright:** One local High-quality tab at `http://127.0.0.1:4177/`, 1920×1080 CSS pixels, pixel ratio 1.0, shadows enabled. Settled streaming view: 9 full-detail chunks, 0 pending. At the farm-road view, actual 700 ms A and D holds moved +2.576 m and −2.822 m along world X. The camera was looking along +Z, where +X is screen-left, so this sample follows the screen-relative control spec. Browser console: 0 errors / 0 warnings. The junction before/after captures are in `artifacts/playtests/cycle257/`.
+- **Limits:** The farm-road screenshot still shows repeated roadside houses and large open green areas; the landmark sizing correction does not resolve the broader map-density complaint. The screenshot does not frame the farmstand directly, so its appearance change is covered by the deterministic dimension and clearance checks, not by a close-up visual pass. This was not a moving-drive frame-pacing test. Hill cross-slope, all-bridge routes, traffic behavior, minimap/barrier parity, the five-minute drive, and 15-minute soak remain open. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+
 ## Cycle 256 — 2026-12-07 — Fix wheel steering overwrite and urban road returns
 
 - **Base SHA:** `0b11828cde7b933216150ff1b996105c18380aa8` (Cycle 255 documentation checkpoint on `master`).

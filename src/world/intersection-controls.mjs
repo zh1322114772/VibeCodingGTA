@@ -1,4 +1,5 @@
 import { createLocalTrafficGraph } from './local-traffic.mjs';
+import { roadHalfWidth } from './road-surface.mjs';
 
 const SIGNAL_ROAD_CLASSES = new Set(['arterial', 'boulevard', 'main-street']);
 const COLLECTOR_CLASSES = new Set(['collector']);
@@ -199,6 +200,7 @@ export function createRuralStopPlan(roads, {
           : { x: 0, z: 0 },
         roadClass: edge.roadClass,
         laneCount: edge.laneCount,
+        halfWidthM: roadHalfWidth(edge),
       };
     }).filter(approach => Math.hypot(approach.outward.x, approach.outward.z) > 0);
     if (!approaches.length) continue;
@@ -206,6 +208,34 @@ export function createRuralStopPlan(roads, {
   }
 
   return plan.sort((a, b) => a.x - b.x || a.z - b.z);
+}
+
+/** Place a rural stop sign on the driver's right shoulder before the junction. */
+export function ruralStopSignPlacement(node, approach, {
+  setbackMeters = 12,
+  shoulderClearanceMeters = 0.85,
+} = {}) {
+  if (![node?.x, node?.z, approach?.outward?.x, approach?.outward?.z,
+    approach?.halfWidthM, setbackMeters, shoulderClearanceMeters].every(Number.isFinite)
+      || approach.halfWidthM <= 0 || setbackMeters <= 0 || shoulderClearanceMeters < 0) {
+    throw new RangeError('Rural stop-sign placement needs a junction, road approach and finite dimensions');
+  }
+
+  const length = Math.hypot(approach.outward.x, approach.outward.z);
+  if (length < 1e-6) throw new RangeError('Rural stop-sign approach must have a direction');
+  const outwardX = approach.outward.x / length;
+  const outwardZ = approach.outward.z / length;
+  const rightX = outwardZ;
+  const rightZ = -outwardX;
+  const lateralOffset = approach.halfWidthM + shoulderClearanceMeters;
+  return Object.freeze({
+    x: node.x + outwardX * setbackMeters + rightX * lateralOffset,
+    z: node.z + outwardZ * setbackMeters + rightZ * lateralOffset,
+    yaw: Math.atan2(-outwardX, -outwardZ),
+    setbackMeters,
+    lateralOffset,
+    halfWidthM: approach.halfWidthM,
+  });
 }
 
 /** Make an AI vehicle pause at a rural stop sign, then release it after a short full stop. */

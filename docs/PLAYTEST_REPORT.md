@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 257 — Golden Valley junction and landmark review
+
+- **Scene:** One isolated Playwright page on `http://127.0.0.1:4177/`, High quality at 1920×1080 CSS pixels, pixel ratio 1.0, shadows enabled. At the settled farm view, all 9 active chunks were full detail and 0 chunks were pending.
+- **A/D input:** Actual 700 ms A and D holds moved +2.576 m and −2.822 m in world X. Camera yaw was 0 and its forward view was +Z; in this Three.js camera orientation, +X is screen-left. The observed A-left/D-right direction therefore matched the camera-relative spec for this view. This does not replace the user's own reproduction if their camera or key bindings differ.
+- **Farm junction:** The former crowded four-road farm knot is now a degree-2 bend with two separate three-approach T-junctions. The two road branches are about 180 m apart, and rural stop signs use a 12 m approach setback outside the road surface. Before/after captures are `artifacts/playtests/cycle257/rural-junction-before.png` and `rural-junction-after.png`.
+- **Farm landmarks:** Deterministic data checks confirm Golden Valley Farmstand is 18×13×7 m and Orchard House is a 25×19×10 m barn, with existing land/road/parcel-clearance checks passing. The 700 ms movement sample and one settled render view produced no console errors or warnings.
+- **Validation:** Full `npm.cmd test` and production `npm.cmd run build` pass. The world-grid suite passes 57/57; the new farm-junction suite passes 2/2. Build output is 1,276.31 kB JavaScript / 373.83 kB gzip; Vite's existing large-bundle advisory remains.
+- **Limits:** The reviewed farm view still has repetitive roadside houses and broad green areas, so farm/city visual acceptance remains partial. The farmstand itself was not framed in a close-up after resizing. No moving-drive performance benchmark was run; this does not establish that streaming stutter is fixed. Mountain cross-slope, all bridges, wider traffic observation, minimap/barrier alignment, five-minute drive and 15-minute soak remain open. No statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). See `artifacts/playtests/cycle257/manifest.json`.
+
 ## Cycle 256 — Front-wheel steering and urban frontage
 
 - **Scene:** One isolated Playwright page at `http://127.0.0.1:4177/`, High quality, 1920×1080 viewport, pixel ratio 1.25, shadows enabled. The city view settled at 9 full-detail chunks and 0 pending. Renderer reported 743 calls and 1,333,268 triangles. This is a settled view, not a moving-drive benchmark.

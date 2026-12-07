@@ -1,0 +1,85 @@
+{
+  "cycle": 257,
+  "date": "2026-12-07",
+  "baseSha": "2db9c43",
+  "server": "http://127.0.0.1:4177/",
+  "browserReviewTabsAtHandoff": 0,
+  "visualSettings": {
+    "viewportCssPixels": [1920, 1080],
+    "quality": "high",
+    "pixelRatio": 1.0,
+    "shadows": true,
+    "buildingVisualQualityReduced": false
+  },
+  "checks": {
+    "fullTestCommand": "npm.cmd test",
+    "fullTestExitCode": 0,
+    "focusedWorldGrid": "57/57 passed",
+    "focusedFarmJunction": "2/2 passed",
+    "buildCommand": "npm.cmd run build",
+    "buildExitCode": 0,
+    "buildBundle": "1,276.31 kB JavaScript / 373.83 kB gzip",
+    "buildNote": "Vite's existing large-bundle advisory remains.",
+    "syntaxChecks": [
+      "node --check src/main.js",
+      "node --check src/world/landmarks.mjs"
+    ],
+    "diffCheck": "git -c core.whitespace=cr-at-eol diff --check passed."
+  },
+  "liveChecks": {
+    "farmJunction": {
+      "change": "Golden Valley field lanes use two separated three-approach T junctions instead of a crowded shared knot.",
+      "stopSignSetbackMeters": 12,
+      "stopSignSide": "approaching driver's right shoulder, outside paved width",
+      "focusedTest": "tests/golden-valley-junctions.test.mjs"
+    },
+    "farmLandmarks": {
+      "goldenValleyFarmstandMeters": [18, 13, 7],
+      "orchardHouseStyle": "barn",
+      "orchardHouseMeters": [25, 19, 10],
+      "roadLandParcelClearance": "passed in existing world-grid checks",
+      "closeupVisualReview": false
+    },
+    "onFootControls": {
+      "actualInput": "A and D held separately for 700 ms at camera yaw 0",
+      "worldXDisplacementMeters": {
+        "A": 2.576,
+        "D": -2.822
+      },
+      "cameraForward": "+Z",
+      "observedScreenDirection": "A left, D right; +X projects screen-left for this Three.js camera orientation."
+    },
+    "streamingView": {
+      "activeChunks": 9,
+      "fullDetailChunks": 9,
+      "pendingChunks": 0,
+      "note": "Settled view only; no moving-drive frame-pacing benchmark was run."
+    },
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0,
+      "evidence": [
+        "console-errors.json",
+        "console-warnings.json"
+      ]
+    }
+  },
+  "visualReview": {
+    "farmRoad": "Crop-row patterns and hedges are present, but the view still has repeated roadside houses and broad open green areas. The requested map-density and countryside realism gate remains open.",
+    "farmLandmarks": "The Farmstand footprint and Orchard House type are corrected in deterministic data; no close-up screenshot is claimed.",
+    "preservedQuality": "High quality, shadows, pixel ratio, building assets and LOD were not reduced."
+  },
+  "openGates": [
+    "Add working farm compounds and improve rural/forest visual density; review the farmstand at eye level.",
+    "Build road-local mountain cut/fill and matched shoulders, then verify vehicle pitch and cross-slope.",
+    "Run a moving-drive frame-pacing benchmark and the 15-minute mixed soak.",
+    "Review all bridge crossings, live traffic, minimap/building parity and reproduced barriers.",
+    "Complete broad city and regional visual reviews; five-minute drive remains open."
+  ],
+  "screenshots": [
+    "rural-junction-before.png",
+    "rural-junction-after.png",
+    "farm-road-open-ground-review.png"
+  ],
+  "acceptanceStatus": "No requirement statuses advanced; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail)."
+}

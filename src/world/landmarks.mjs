@@ -44,13 +44,29 @@ function stableOffset(id) {
   return (hash >>> 0) / 0x1_0000_0000 * Math.PI * 2;
 }
 
+function landmarkStyle(destination, index) {
+  if (destination.regionId === 'golden-valley') return 'barn';
+  return LANDMARK_STYLES[index % LANDMARK_STYLES.length];
+}
+
+function landmarkDimensions(destination, index) {
+  if (destination.regionId === 'golden-valley') {
+    return destination.name === 'Golden Valley Farmstand'
+      ? { width: 18, depth: 13, height: 7 }
+      : { width: 25, depth: 19, height: 10 };
+  }
+  return {
+    width: [42, 34, 58, 48, 30, 52, 26, 64][index % 8],
+    depth: [38, 32, 46, 52, 28, 44, 30, 58][index % 8],
+    height: [34, 22, 18, 16, 28, 20, 31, 24][index % 8],
+  };
+}
+
 export function generateLandmarks() {
   const placed = [];
   for (const [index, destination] of landmarkDestinations().entries()) {
-    const style = LANDMARK_STYLES[index % LANDMARK_STYLES.length];
-    const width = [42, 34, 58, 48, 30, 52, 26, 64][index % 8];
-    const depth = [38, 32, 46, 52, 28, 44, 30, 58][index % 8];
-    const height = [34, 22, 18, 16, 28, 20, 31, 24][index % 8];
+    const style = landmarkStyle(destination, index);
+    const { width, depth, height } = landmarkDimensions(destination, index);
     const [cx, cz] = destination.center;
     const baseAngle = stableOffset(destination.id);
     let position = null;
