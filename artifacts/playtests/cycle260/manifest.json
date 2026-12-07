@@ -1,0 +1,54 @@
+{
+  "cycle": 260,
+  "baseRevision": "70773dc5702ebf4896144845c9cc9781f74210fd",
+  "scene": "Neon Mile diagnostic view near local (867, -755), on foot beside the starter sedan",
+  "quality": "High preset, pixel ratio 1.25, shadows enabled; visual quality and model detail unchanged",
+  "changes": {
+    "trafficInstances": "105 routed vehicles retain detailed body, cabin, trim, lamps, wheels, and hubs using per-region instanced meshes.",
+    "frustumCulling": "Each vehicle is checked against the active camera frustum before its model matrices are submitted.",
+    "appearance": "Per-car paint, brake state, wheel transforms, and existing shadow flags are retained; no building or vehicle detail was removed."
+  },
+  "runtimeSample": {
+    "routeVehicles": 105,
+    "visibleVehicles": 6,
+    "frustumCulledVehicles": 99,
+    "occupiedRegions": 1,
+    "activeTrafficMeshes": 8,
+    "denseStaticRenderer": { "calls": 952, "triangles": 2742650 },
+    "movingRoadRenderer": { "calls": 777, "triangles": 1821895 },
+    "movingRoadSample": {
+      "durationSeconds": 4.5,
+      "distanceMetersApprox": 23.4,
+      "rafMedianMs": 8.4,
+      "rafP95Ms": 20.9,
+      "rafP99Ms": 29.2,
+      "rafMaxGapMs": 1062.6,
+      "vehicleTookDamage": true
+    },
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "validation": {
+    "focusedTrafficInstanceTests": "pass",
+    "fullTestSuite": "pass",
+    "productionBuild": "pass; 1,281.81 kB JavaScript / 375.82 kB gzip; existing Vite large-chunk advisory remains",
+    "syntaxChecks": "pass for src/main.js and src/world/traffic-instance-batches.mjs",
+    "diffCheck": "pass with CRLF-aware whitespace handling"
+  },
+  "controlsAndBridges": {
+    "screenRelativeAD": "Actual A/D key holds at four cardinal camera headings moved left/right as specified.",
+    "bridgeSpotChecks": "Short direct W holds on all eight authored bridges retained the selected deck under the vehicle; full crossings and the perpendicular elevated Westbrook approach remain open."
+  },
+  "screenshots": {
+    "traffic-facing-high.png": "Diagnostic High-quality Neon Mile screenshot. It shows the existing detailed facades, street furniture, lighting and vehicle geometry; it is not city-density acceptance evidence."
+  },
+  "limits": [
+    "The two renderer measurements use different camera positions and are not a controlled before/after comparison.",
+    "Both sampled views exceed the suggested 600-call High-city target; the dense static view also exceeds the 2M-triangle tuning target.",
+    "The short moving sample includes one 1,062.6 ms frame gap and collision damage, so it does not pass smooth-driving acceptance.",
+    "Traffic signal compliance, queueing and conflict safety were not verified.",
+    "The minimap/barrier mismatch, building-map offsets, road intrusions, city infill, mountain attitude, full bridge routes, five-minute drive and fifteen-minute soak remain open.",
+    "No acceptance statuses advance; requirement traceability remains 48%."
+  ],
+  "screenshot": "traffic-facing-high.png"
+}

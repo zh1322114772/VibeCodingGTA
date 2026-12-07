@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 260 batches route-car geometry into per-region instanced meshes and rejects cars outside the camera frustum while retaining the current vehicle geometry, materials, wheel motion, High preset and building detail. One view showed 99 of 105 cars culled and 8 active traffic meshes. Full tests and build pass. Renderer calls still exceed the target, and the short drive had a 1,062.6 ms maximum frame gap, so performance acceptance remains open. A/D and direct bridge-deck spot checks passed, but city, collision, hill, full-bridge, long-drive and soak acceptance remain open. No statuses advance; traceability remains 48%. Evidence: `artifacts/playtests/cycle260/manifest.json`.
+
 Cycle 259 raises routed traffic to the spec's 80+ High city target (81 across Downtown, Neon Mile, and Port Azure; 105 including Westbrook) and integrates those cars into runtime collision, recovery, and takeover checks. Tests and build pass; the short local RAF sample is diagnostic only. Traffic safety, the user's map/collision and vehicle reports, A13 city infill, hills/bridges, and long drive/soak acceptance remain open. No acceptance status advances; traceability remains 48%. Evidence: `artifacts/playtests/cycle259/manifest.json`.
 
 Last updated: 2026-12-07

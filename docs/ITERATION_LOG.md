@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 260 — 2026-12-07 — Instance and frustum-cull route traffic
+
+- **Base SHA:** `70773dc` (Cycle 259 feature checkpoint on `master`).
+- **Goal:** Reduce route-vehicle draw submissions without lowering the approved High-quality asset or rendering settings.
+- **Requirements:** `docs/spec/02-world-and-art.md` calls for view-frustum culling and streaming while preserving nearby detail; `docs/spec/05-acceptance-and-scoring.md` keeps the 600-call High-city tuning target and moving-drive performance gates.
+- **Changes:** The 105 routed vehicles now share instanced body, cabin, trim, lamp, wheel, and hub meshes per region. Each frame, vehicle bounds are checked against the camera frustum before instance matrices are written. Per-car paint, brake state, wheel transforms, shadows, and the existing detailed geometry are retained. No building or vehicle detail, High preset, shadows, pixel ratio, or LOD quality was reduced.
+- **Checks:** Focused batching tests pass; the full `npm.cmd test` suite exits successfully; `npm.cmd run build` passes (1,281.81 kB JavaScript / 375.82 kB gzip; the existing Vite large-chunk advisory remains). `node --check` passes for the changed runtime/helper, and CRLF-aware `git diff --check` passes.
+- **Playwright:** A fresh isolated High-quality runtime starts with zero console errors. The scene reports 105 route cars; at one Neon Mile view, 6 were inside the camera frustum and 99 were culled, with 8 active traffic instance meshes. A/D was rechecked with real key holds at all four cardinal camera headings and matched screen-left/right. Eight authored bridges were sampled with short W holds; the selected deck remained under the car in those direct samples. The diagnostic image retains the High preset, pixel ratio 1.25, shadows, detailed facades and traffic-car geometry.
+- **Limits:** One 4.5 s road sample measured 8.4 ms median, 20.9 ms p95 and 29.2 ms p99 RAF gaps, but included a 1,062.6 ms maximum gap and collision damage; it is not a smooth-driving pass. At a dense static Neon Mile view, the renderer reported 952 calls and 2,742,650 triangles; a different road view during movement reported 777 calls and about 1,821,895 triangles. Both exceed the suggested 600-call target; the static view also exceeds the 2M-triangle tuning target. The samples use different camera positions and are not a controlled before/after benchmark. Bridge direct samples do not cover full crossings or the elevated Westbrook perpendicular approach. Traffic signal safety/queueing, the map and collision reports, city density acceptance, hills, full bridge routes, the five-minute drive and the 15-minute soak remain open. No acceptance statuses advance; traceability remains 48%. Evidence: `artifacts/playtests/cycle260/manifest.json`.
+
 ## Cycle 259 — 2026-12-07 — Bring routed city traffic into the runtime budget
 
 - **Base SHA:** `b0a2d76` (Cycle 258 documentation checkpoint on `master`).
