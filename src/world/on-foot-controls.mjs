@@ -4,10 +4,10 @@ export function cameraRelativeFootMovement(cameraYaw, input = {}) {
   const sin = Math.sin(cameraYaw);
   const cos = Math.cos(cameraYaw);
   return {
-    // Three.js's orbit camera uses the opposite horizontal side basis from
-    // the world-yaw vector: screen-right is (-cos(yaw), sin(yaw)).
-    x: sin * forward - cos * right,
-    z: cos * forward + sin * right,
+    // Keep strafing aligned with the camera frame documented in the world
+    // spec: right=(cos(yaw), -sin(yaw)); left is its inverse.
+    x: sin * forward + cos * right,
+    z: cos * forward - sin * right,
   };
 }
 

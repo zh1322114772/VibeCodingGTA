@@ -1,5 +1,7 @@
 import { playerWorldMarkerMapRotation, rotatedFootprintCorners } from './map-geometry.mjs';
 import { roadHalfWidth } from './road-surface.mjs';
+import { forestFloorTerrainColor, farmlandTerrainColor, mountainTerrainColor } from './terrain-appearance.mjs';
+import { forestStandAt } from './forest-biomes.mjs';
 
 const colorForRegion = biome => ({
   urban: '#879079', 'art-deco': '#b49a79', coast: '#bea984', harbor: '#908d7a',
@@ -21,6 +23,16 @@ const ROAD_CLASS_STYLES = Object.freeze({
   mountain: Object.freeze({ color: '#878b83' }),
   scenic: Object.freeze({ color: '#b09a72' }),
   causeway: Object.freeze({ color: '#c8b084' }),
+});
+
+const ROAD_CLASS_MINIMUM_PIXELS = Object.freeze({
+  highway: 3.2, ramp: 1.7, arterial: 2.35, 'main-street': 2, boulevard: 2,
+  industrial: 1.8, collector: 1.55, street: 1.15, local: 1.05, rural: 1.2,
+  mountain: 1.2, scenic: 1.25, causeway: 1.8,
+});
+const ATLAS_URBAN_RADII = Object.freeze({
+  urban: Object.freeze([850, 680]), 'art-deco': Object.freeze([680, 600]), harbor: Object.freeze([720, 500]),
+  suburban: Object.freeze([700, 570]), airfield: Object.freeze([480, 360]),
 });
 
 export function createRegionalAtlasProjection(width, height, envelope, padding = { x: 48, y: 36 }) {
@@ -64,12 +76,13 @@ export function createRegionalAtlasProjection(width, height, envelope, padding =
   });
 }
 
-export function regionalAtlasRoadWidthPixels(edge, pixelsPerMeter, minimum = 0.75) {
+export function regionalAtlasRoadWidthPixels(edge, pixelsPerMeter, minimum) {
+  const minimumPixels = minimum ?? ROAD_CLASS_MINIMUM_PIXELS[edge?.roadClass] ?? 0.75;
   if (!Number.isFinite(pixelsPerMeter) || pixelsPerMeter <= 0
-      || !Number.isFinite(minimum) || minimum <= 0) {
+      || !Number.isFinite(minimumPixels) || minimumPixels <= 0) {
     throw new RangeError('Atlas road scale and minimum stroke must be positive and finite');
   }
-  return Math.max(minimum, roadHalfWidth(edge) * 2 * pixelsPerMeter);
+  return Math.max(minimumPixels, roadHalfWidth(edge) * 2 * pixelsPerMeter);
 }
 
 export function drawRegionalAtlas(ctx, {
@@ -238,21 +251,109 @@ export function drawRegionalAtlas(ctx, {
   ctx.fillStyle = '#f5f0dc'; ctx.font = 'bold 11px monospace'; ctx.fillText('N', width - 34, 23);
 }
 
-export function createAtlasTerrainCanvas(documentRef, envelope, isLand) {
+const ATLAS_TERRAIN_RESOLUTION = 400;
+const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
+const smoothstep = (low, high, value) => {
+  const t = clamp((value - low) / (high - low));
+  return t * t * (3 - 2 * t);
+};
+const mix = (a, b, amount) => a.map((channel, index) => channel + (b[index] - channel) * amount);
+const hexToLinearRgb = hex => [1, 3, 5].map(offset => {
+  const srgb = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+  return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+});
+const linearToSrgbByte = value => Math.round(255 * (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055));
+
+function urbanAtlasBlend(x, z, regions) {
+  let blend = 0;
+  for (const region of regions) {
+    const [centerX, centerZ] = region.center ?? [];
+    if (!Number.isFinite(centerX) || !Number.isFinite(centerZ)) continue;
+    const radii = ATLAS_URBAN_RADII[region.biome];
+    if (!radii?.[0]) continue;
+    const radius = Math.hypot((x - centerX) / radii[0], (z - centerZ) / radii[1]);
+    blend = Math.max(blend, (1 - smoothstep(0.68, 1.08, radius)) * 0.2);
+  }
+  return blend;
+}
+
+export function createAtlasTerrainCanvas(documentRef, envelope, isLand, {
+  elevationAt = () => 0,
+  regions = [],
+  resolution = ATLAS_TERRAIN_RESOLUTION,
+} = {}) {
+  if (!documentRef || typeof documentRef.createElement !== 'function'
+      || typeof isLand !== 'function' || typeof elevationAt !== 'function'
+      || !Number.isSafeInteger(resolution) || resolution < 100) {
+    throw new TypeError('Atlas terrain needs a document, land and elevation samplers, and a useful resolution');
+  }
   const canvas = documentRef.createElement('canvas');
-  canvas.width = 100;
-  canvas.height = 100;
+  canvas.width = resolution;
+  canvas.height = resolution;
   const context = canvas.getContext('2d');
   const image = context.createImageData(canvas.width, canvas.height);
   const stepX = (envelope.maxX - envelope.minX) / canvas.width;
   const stepZ = (envelope.maxZ - envelope.minZ) / canvas.height;
   const water = [57, 123, 131];
-  const ground = [117, 135, 105];
+  const shallows = [76, 138, 147];
+  const landMask = new Uint8Array(canvas.width * canvas.height);
+  const elevationSamples = new Float32Array(canvas.width * canvas.height);
   for (let row = 0; row < canvas.height; row += 1) {
     const z = envelope.minZ + (row + 0.5) * stepZ;
     for (let column = 0; column < canvas.width; column += 1) {
       const x = envelope.minX + (column + 0.5) * stepX;
-      const color = isLand(x, z) ? ground : water;
+      const pixelIndex = row * canvas.width + column;
+      landMask[pixelIndex] = Number(Boolean(isLand(x, z)));
+      const height = elevationAt(x, z);
+      elevationSamples[pixelIndex] = Number.isFinite(height) ? height : 0;
+    }
+  }
+
+  const baseHex = '#758769';
+  const desertColor = hexToLinearRgb('#a98c62');
+  const urbanColor = hexToLinearRgb('#817d6b');
+  const coastalColor = hexToLinearRgb('#9a9b80');
+  for (let row = 0; row < canvas.height; row += 1) {
+    const z = envelope.minZ + (row + 0.5) * stepZ;
+    for (let column = 0; column < canvas.width; column += 1) {
+      const x = envelope.minX + (column + 0.5) * stepX;
+      const pixelIndex = row * canvas.width + column;
+      let color;
+      if (!landMask[pixelIndex]) {
+        const nearLand = (column > 0 && landMask[pixelIndex - 1])
+          || (column + 1 < canvas.width && landMask[pixelIndex + 1])
+          || (row > 0 && landMask[pixelIndex - canvas.width])
+          || (row + 1 < canvas.height && landMask[pixelIndex + canvas.width]);
+        const lake = ((x + 1400) / 370) ** 2 + ((z + 2000) / 235) ** 2 < 1;
+        color = lake ? [39, 102, 114] : nearLand ? shallows : water;
+      } else {
+        const elevation = elevationSamples[pixelIndex];
+        const leftHeight = elevationSamples[row * canvas.width + Math.max(0, column - 1)];
+        const rightHeight = elevationSamples[row * canvas.width + Math.min(canvas.width - 1, column + 1)];
+        const northHeight = elevationSamples[Math.max(0, row - 1) * canvas.width + column];
+        const southHeight = elevationSamples[Math.min(canvas.height - 1, row + 1) * canvas.width + column];
+        const slopeX = (rightHeight - leftHeight) / (stepX * (column === 0 || column === canvas.width - 1 ? 1 : 2));
+        const slopeZ = (southHeight - northHeight) / (stepZ * (row === 0 || row === canvas.height - 1 ? 1 : 2));
+        const slope = Math.hypot(slopeX, slopeZ);
+        let linear = mountainTerrainColor(x, z, elevation, slope, baseHex);
+        const farmland = farmlandTerrainColor(x, z, baseHex);
+        const farmlandRadius = Math.hypot((x + 3000) / 1450, (z + 400) / 1120);
+        const fieldBlend = (1 - smoothstep(0.72, 1.08, farmlandRadius)) * 0.9;
+        linear = mix(linear, farmland, fieldBlend);
+        linear = forestFloorTerrainColor(x, z, elevation, slope, linear);
+
+        const desertRadius = Math.hypot((x + 3400) / 1500, (z + 2600) / 1120);
+        linear = mix(linear, desertColor, (1 - smoothstep(0.58, 1.04, desertRadius)) * 0.76);
+        linear = mix(linear, urbanColor, urbanAtlasBlend(x, z, regions));
+        const coastRadius = Math.hypot(x / 3600, (z - 2400) / 1900);
+        linear = mix(linear, coastalColor, (1 - smoothstep(0.72, 1.08, coastRadius)) * 0.24);
+
+        const shade = clamp(0.94 - slopeX * 0.13 - slopeZ * 0.1, 0.68, 1.12);
+        linear = linear.map(channel => clamp(channel * shade));
+        const contourDistance = Math.abs(elevation - Math.round(elevation / 80) * 80);
+        if (elevation > 90 && contourDistance < 4.5) linear = mix(linear, hexToLinearRgb('#343b35'), 0.16);
+        color = linear.map(linearToSrgbByte);
+      }
       const offset = (row * canvas.width + column) * 4;
       image.data[offset] = color[0];
       image.data[offset + 1] = color[1];

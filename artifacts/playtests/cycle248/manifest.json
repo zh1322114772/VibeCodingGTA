@@ -1,0 +1,43 @@
+{
+  "cycle": 248,
+  "date": "2026-12-06",
+  "baseRevision": "cc8f9d938a2a2f6aae90b7236a2fc0fbcadb0151",
+  "browser": {
+    "url": "http://127.0.0.1:4177/",
+    "tabs": 1,
+    "viewport": "1536x738 CSS pixels",
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "changes": [
+    "Corrected camera-relative on-foot A/D strafe signs to match docs/spec/02-world-and-art.md.",
+    "Replaced the 100x100 flat atlas land mask with a 400x400 shaded terrain and biome raster.",
+    "Raised whole-map minimum strokes by road class for highway and arterial readability.",
+    "Generated the detailed atlas raster in a module worker and transferred it as an ImageBitmap."
+  ],
+  "liveInput": {
+    "cameraYaw": 0,
+    "aDeltaMeters": { "x": -1.611, "z": -0.191 },
+    "dDeltaMeters": { "x": 1.7, "z": -0.045 },
+    "saveRestored": true
+  },
+  "checks": {
+    "fullNpmTest": "passed",
+    "focusedOnFootControls": "6/6 passed",
+    "focusedMapRenderParity": "15/15 passed",
+    "mainAtlasAndWorkerSyntax": "passed",
+    "productionBuild": "passed; 131 modules; atlas worker emitted",
+    "crlfAwareDiffCheck": "passed"
+  },
+  "screenshots": {
+    "before": "atlas-before.png",
+    "after": "atlas-after.png",
+    "matchedState": "regional atlas at the same saved player position and viewport"
+  },
+  "limits": [
+    "The atlas presentation changed; the physical road network and world rural scene density did not.",
+    "The atlas worker does not move streamed chunk generation off the main thread.",
+    "No moving-drive frame-time, hill, bridge, wheel-art or live-traffic acceptance sample ran this cycle.",
+    "No acceptance statuses advanced; traceability remains 48%."
+  ]
+}

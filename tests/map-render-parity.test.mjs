@@ -147,7 +147,54 @@ test('atlas terrain texture samples north at the top and south at the bottom', (
   createAtlasTerrainCanvas(documentRef, { minX: -50, maxX: 50, minZ: -50, maxZ: 50 }, (_x, z) => z > 0);
   const pixel = row => Array.from(imageData.data.slice(row * imageData.width * 4, row * imageData.width * 4 + 3));
   assert.deepEqual(pixel(0), [57, 123, 131], 'the atlas top samples northern negative Z water');
-  assert.deepEqual(pixel(imageData.height - 1), [117, 135, 105], 'the atlas bottom samples southern positive Z land');
+  assert.deepEqual(pixel(imageData.height - 1), [114, 131, 102], 'the atlas bottom samples shaded southern positive Z land');
+});
+
+test('regional atlas terrain distinguishes farm fields, forest stands and mountain relief', () => {
+  let imageData;
+  const documentRef = {
+    createElement() {
+      return {
+        width: 0,
+        height: 0,
+        getContext() {
+          return {
+            createImageData(width, height) {
+              imageData = { data: new Uint8ClampedArray(width * height * 4), width, height };
+              return imageData;
+            },
+            putImageData(image) { imageData = image; },
+          };
+        },
+      };
+    },
+  };
+  const resolution = 400;
+  const envelope = { minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 };
+  createAtlasTerrainCanvas(documentRef, envelope, () => true, {
+    resolution,
+    elevationAt: (_x, z) => z < -2600 ? 460 - Math.abs(z + 3400) * 0.12 : 0,
+    regions: [],
+  });
+
+  const pixelAt = (x, z) => {
+    const column = Math.floor((x - envelope.minX) / (envelope.maxX - envelope.minX) * resolution);
+    const row = Math.floor((z - envelope.minZ) / (envelope.maxZ - envelope.minZ) * resolution);
+    const offset = (row * imageData.width + column) * 4;
+    return Array.from(imageData.data.slice(offset, offset + 3));
+  };
+  const lowland = pixelAt(0, 0);
+  assert.notDeepEqual(pixelAt(-3000, -400), lowland, 'Golden Valley reads as patterned crop and pasture');
+  assert.notDeepEqual(pixelAt(2000, -2800), lowland, 'Pinewood reads as a connected forest stand');
+  assert.notDeepEqual(pixelAt(100, -3400), lowland, 'the Northern Range shows elevation and contour shading');
+});
+
+test('regional atlas keeps major road classes readable at the whole-map zoom', () => {
+  const scale = 0.001;
+  const width = roadClass => regionalAtlasRoadWidthPixels({ roadClass, pavedWidthM: 7.6 }, scale);
+  assert.ok(width('highway') > width('arterial'));
+  assert.ok(width('arterial') > width('collector'));
+  assert.ok(width('collector') > width('local'));
 });
 
 test('regional atlas unprojects world corners and canvas clicks through its centered inset', () => {

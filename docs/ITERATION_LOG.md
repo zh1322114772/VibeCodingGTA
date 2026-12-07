@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 248 — 2026-12-06 — Correct foot strafe and add a regional terrain atlas
+
+- **Base SHA:** `cc8f9d938a2a2f6aae90b7236a2fc0fbcadb0151` (Cycle 247 on `master`).
+- **Goal:** Fix the reported A/D reversal and make the whole-world map communicate its terrain and road hierarchy without reducing game-scene quality.
+- **Requirements:** `docs/spec/02-world-and-art.md` land-use/map criteria; P06; U02; performance guidance for moving heavy generation off the main thread. No acceptance statuses advance.
+- **Changes:** On-foot A/D now follows the spec's screen-left/right vectors; the previous unit test had encoded the reversed basis. The atlas background was a 100×100 flat land/water mask. It now shows 400×400 elevation shading, terrain contours, Golden Valley crop/pasture variation, Pinewood forest, Redstone desert, coastal shallows and Silver Lake. Whole-map road strokes now distinguish highways and arterials from local streets. The detailed raster is built in a module worker and transferred as an `ImageBitmap`; a low-resolution placeholder is available immediately. Building meshes, materials, shadows and scene LOD remain untouched.
+- **Checks:** Full `npm.cmd test` passes. Focused on-foot controls pass 6/6; map render/parity passes 15/15. `node --check` passes for the main module, atlas module and worker. `npm.cmd run build` passes with 131 modules and emits `atlas-terrain-worker`; Vite retains its existing large-main-bundle advisory. CRLF-aware `git diff --check` passes.
+- **Playwright:** Kept one tab at `http://127.0.0.1:4177/`. Live A/D input at camera yaw 0 moved A about 1.61 m left and D about 1.70 m right; the original save and player coordinates were restored afterward. Before/after regional atlas captures use the same 1,536×738 viewport and saved location. The after view visibly distinguishes farm, forest, desert and mountain regions and gives the highway network stronger hierarchy. Browser console reports zero errors and warnings. Evidence: `artifacts/playtests/cycle248/`.
+- **Limits:** This changes map presentation, not the physical road network or rural scene density; citywide road coverage and world art remain open. The worker moves atlas raster work off the main thread but is not a change to streamed chunk generation. No moving-drive frame-time sample, hill/bridge traversal or wheel-art acceptance test was performed in this cycle. P06/U02 and T02/T03 remain partial; overall traceability stays 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+
 ## Cycle 247 — 2026-12-06 — Downtown intersection topology and signal safety
 
 - **Base SHA:** `d281bf381a2513005f1ffa02d90eaaffb832d93b` (Cycle 246 on `master`, `origin/master`).
