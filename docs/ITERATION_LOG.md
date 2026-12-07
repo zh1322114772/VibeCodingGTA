@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 268 — 2026-12-07 — Index rotated and bridge collision bounds on the shared grid
+
+- **Base SHA:** `f30e769caa14d8f58b4ca1916253a6c5ad3b642d` (Cycle 267 documentation checkpoint on `master`).
+- **Goal and requirements:** Close the confirmed bridge-prop omission in the <=64 m broadphase and cover rotated static AABBs at cell and chunk boundaries under spec 02's collision requirement.
+- **Changes:** Added a testable cell-key helper that computes the rotated footprint AABB and inserts it into every touched collision cell. Bridge support and guardrail bounds now enter this same index. Existing narrow-phase collision checks and the chunk-based bridge candidate path remain in place.
+- **Checks:** Full `npm.cmd test` exits 0. New collision-bounds-index coverage passes 5/5; bridge supports 3/3; guardrails 3/3; collision probes 9/9; building collision 21/21. `npm.cmd run build` passes with 139 modules (1,267.06 kB JavaScript / 371.20 kB gzip; existing Vite large-chunk advisory). CRLF-aware `git diff --check` passes.
+- **Runtime probe:** One local debug page settled at 9 active full-detail chunks, 0 pending, and 0 LOD transitions. The live collision probe found the generated Westbrook south interchange pier at its footprint; console errors/warnings were 0/0. The page tab was closed afterward.
+- **Limits:** One pier spot probe does not establish full bridge driving or the user's barrier report. Guardrail hits, chunk-seam driving and the exact reported blocker locations remain open. No acceptance statuses advance; traceability remains 48%.
+- **Git:** Feature/test checkpoint `b4628c8` is pushed to `origin/master`; this cycle's documentation follows in the next checkpoint.
+
 ## Cycle 267 — 2026-12-07 — Add farm/forest detail and fix regional traffic and reverse-map behavior
 
 - **Base SHA:** `4d7814f0320ee34202acac4e26a502db44ba6ce2` on `master`.

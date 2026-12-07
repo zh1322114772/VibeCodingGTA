@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 268 — Shared collision-grid coverage for rotated bounds and bridge props
+
+- **Scene:** Local debug page at `http://127.0.0.1:4177/?debug=1`, observed after 20 seconds. Streaming settled at 9 active full-detail chunks, 0 pending chunks and 0 pending LOD transitions. Browser console: 0 errors and 0 warnings. The tab was closed after the probe.
+- **Collision changes:** Static collision indexing now computes the conservative AABB from raw rotated dimensions and preserves any wider authored bounds. Bridge supports and guardrails are inserted into the shared 64 m cell grid as well as retaining the existing chunk candidate path. Exact collision checks are unchanged.
+- **Live probe:** Recomputed 108 support placements; probing the support on `westbrook-south-suburban-interchange-overpass` at world `(-1825.779, 871.098)` (legacy `(-2825.779, 428.902)`) returned a `bridge-support` blocker at the support footprint. This checks one generated pier and is not a drive across the bridge.
+- **Validation:** Full `npm.cmd test` exits 0. The collision-bounds-index suite passes 5/5; bridge-supports 3/3; bridge-guardrails 3/3; collision-probe 9/9; building-collision 21/21. `npm.cmd run build` passes (139 modules; 1,267.06 kB JavaScript / 371.20 kB gzip); Vite retains the existing warning for the bundle over 500 kB. CRLF-aware `git diff --check` passes.
+- **Limits:** The focused grid tests cover rotated footprints, exact 64 m boundaries, a 250 m chunk boundary, bridge-support bounds, guardrail bounds and out-of-envelope bounds. The live probe confirms one actual pier collider. The separately reported barrier locations, bridge guardrail crossings, full bridge routes in both directions and long-drive acceptance remain open. No acceptance statuses advance; traceability remains 48%.
+
 ## Cycle 267 — Farm/forest detail and regional traffic-control review
 
 - **Scene and settings:** One isolated Playwright tab at `http://127.0.0.1:4177/?debug=1`, High quality, shadows enabled, daylight at 11:00 AM, 1536×682 CSS viewport. The browser console reported 0 errors and 0 warnings. The tab was closed after capture.
