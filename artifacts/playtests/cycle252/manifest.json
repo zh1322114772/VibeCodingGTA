@@ -52,5 +52,10 @@
     "Vehicle cross-slope, moving-drive hitch correlation, live traffic obedience, broader map/building alignment, collision barriers and full city/rural visual acceptance remain open.",
     "No specification acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail)."
   ],
-  "automaticPublish": "Commit and push this verified checkpoint to origin/master without force; verify the remote head."
+  "git": {
+    "implementationCommit": "30ed7fc",
+    "branch": "master",
+    "remote": "origin",
+    "push": "normal fast-forward succeeded; post-push remote-head verification follows this documentation checkpoint"
+  }
 }
