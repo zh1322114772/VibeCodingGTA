@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 246 — 2026-12-06 — Refine close-range forest tree geometry
+
+- **Base SHA:** `29596ea529ce23de2b28847e6f2d38ca550131c2` (Cycle 245 on `master`, `origin/master`).
+- **Goal:** Improve the low-detail appearance observed in the Pinewood forest while preserving all authored vegetation and the current LOD system.
+- **Requirements:** 02-world-and-art.md forest and close-LOD criteria; A04/A16; T02/T03. No acceptance statuses advance.
+- **Changes:** Full-detail tree leaf clusters now use icosahedron detail 2; trunk and small branch cylinders use 8–9 radial segments; cypress and conifer crowns use 10 radial segments. Distant-tree meshes, tree/shrub/flower placements and counts, materials, wind, shadows and LOD distances are unchanged.
+- **Checks:** Full `npm.cmd test` passes; `node --check src/main.js` and `git -c core.whitespace=cr-at-eol diff --check` pass. `npm.cmd run build` passes and transforms 131 modules. Vite retains its existing warning about the minified JavaScript bundle exceeding 500 kB. The browser reports zero console errors and warnings.
+- **Visual comparison:** Matched 1536×738 High-quality Pinewood views at `(1200, 4100)`, noon, same camera yaw and pitch. Draw calls remain at 456; triangles rise from 1,678,494 to 2,617,210 (+55.9%). The after image shows smoother canopy silhouettes. Screenshots and measurements: `artifacts/playtests/cycle246/`.
+- **Performance sample:** A 10-second settled stationary sample measured 6.7 ms P95 / 8.5 ms maximum frame work. A 20-second drive aligned to the Pinewood–San Amaro road moved 433.9 m; car condition remained 20%. P95 frame work was 17.1 ms, P99 28.1 ms, maximum 61.1 ms; render P95/max were 6.9/49.2 ms. It finished with 28 active chunks and zero pending. This short drive does not pass T03; five-minute driving and 15-minute mixed soak remain open.
+- **Limits:** A04 remains Partial because this is one forest view and the other tree archetypes, biomes and LOD transitions are not visually audited. A16, rural/city appearance, road layout, collision, vehicle, traffic and map-alignment issues remain open. No acceptance statuses advance.
+- **Git:** Code, test evidence and progress notes form one Cycle 246 checkpoint.
+
 ## Cycle 245 — 2026-12-06 — Yield during large building-parcel generation
 
 - **Base SHA:** `90614a718906414359ffddc84cef2fb930b6d14d` (Cycle 244 follow-up on `master`, `origin/master`).

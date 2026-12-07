@@ -1,0 +1,54 @@
+{
+  "cycle": 246,
+  "date": "2026-12-06",
+  "purpose": "Improve the close-range tree silhouette while keeping authored placements and quality tiers intact.",
+  "scene": {
+    "region": "Pinewood Forest",
+    "legacyPosition": [1200, 4100],
+    "cameraYawRadians": -3.069,
+    "cameraPitchRadians": 0.19,
+    "hour": 12,
+    "quality": "high",
+    "viewport": [1536, 738],
+    "activeChunks": 9,
+    "pendingChunks": 0
+  },
+  "change": {
+    "closeLodGeometry": "Leaf clusters use icosahedron detail 2; trunk and small branch cylinders use 8-9 radial segments; cypress and conifer crowns use 10 radial segments.",
+    "distantLodGeometry": "Unchanged.",
+    "placementsMaterialsShadowsWind": "Unchanged.",
+    "lodDistances": "Unchanged."
+  },
+  "matchedView": {
+    "before": { "drawCalls": 456, "triangles": 1678494 },
+    "after": { "drawCalls": 456, "triangles": 2617210 },
+    "triangleIncreasePercent": 55.9,
+    "afterStationaryTenSeconds": {
+      "frameWorkP95Ms": 6.7,
+      "renderP95Ms": 4.8,
+      "frameWorkMaxMs": 8.5
+    },
+    "screenshots": {
+      "before": "artifacts/playtests/cycle246/pinewood-before.png",
+      "after": "artifacts/playtests/cycle246/pinewood-after.png"
+    }
+  },
+  "movingDrive": {
+    "durationSeconds": 20,
+    "route": "Pinewood toward San Amaro Airfield on the authored regional road, aligned to its centerline.",
+    "distanceMeters": 433.9,
+    "vehicleConditionStartEnd": [20, 20],
+    "activeChunksEnd": 28,
+    "pendingChunksEnd": 0,
+    "frameWorkP95Ms": 17.1,
+    "frameWorkP99Ms": 28.1,
+    "frameWorkMaxMs": 61.1,
+    "rafGapP95Ms": 16.8,
+    "rafGapMaxMs": 62.5,
+    "renderP95Ms": 6.9,
+    "renderMaxMs": 49.2,
+    "terrainActivationStepMaxMs": 7.2,
+    "limit": "Short drive sample only; T03's five-minute drive and 15-minute mixed soak remain open."
+  },
+  "acceptance": "A04 remains Partial; this one-region view does not close the cross-biome visual review. No acceptance status advances."
+}
