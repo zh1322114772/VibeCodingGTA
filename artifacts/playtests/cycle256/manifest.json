@@ -17,7 +17,7 @@
     "reportedTestCases": 484,
     "reportedPasses": 484,
     "reportedFailures": 0,
-    "testSuites": 71,
+    "reportedTapTestBlocks": 71,
     "fullTestLog": "full-test.log",
     "buildCommand": "npm.cmd run build",
     "buildExitCode": 0,

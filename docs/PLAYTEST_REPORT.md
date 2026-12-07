@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 256 — Front-wheel steering and urban frontage
+
+- **Scene:** One isolated Playwright page at `http://127.0.0.1:4177/`, High quality, 1920×1080 viewport, pixel ratio 1.25, shadows enabled. The city view settled at 9 full-detail chunks and 0 pending. Renderer reported 743 calls and 1,333,268 triangles. This is a settled view, not a moving-drive benchmark.
+- **Wheel behavior:** A and D were held at rest in a sedan at local `(928, -581)`, yaw 0. A gives left/right `+0.577/+0.409` rad; D gives `-0.409/-0.577`. Tire spin remained zero while stationary. A 350 ms real W+A hold reached 5.87 m/s; all four wheel-spin values changed, front steering remained `+0.211/+0.182` rad under speed authority, and vehicle condition stayed at 100%. The car was positioned with the local debug pose helper; input was real Playwright keyboard input. Screenshot `artifacts/playtests/cycle256/vehicle-steering-side-live.png` shows the vehicle at 1920×1080. This does not complete V01's six-class fit or high-speed appearance review.
+- **Road frontage:** Crosswalk striping now reaches the curb symmetrically with spacing no greater than 0.92 m. Same-road bend corners now receive a sidewalk return. Focused junction, apron and crosswalk checks pass 15/15. The current Neon Mile scene retains broad open green parcels and simple building masses; A13 does not pass.
+- **Slope diagnostic:** At local `(-2850, 4415)` on `ring-silver-lake-range`, yaw `π`, the settled body reaches about `+0.110 rad` pitch and `-0.393 rad` roll. The longitudinal pitch follows the changing road grade; the rendered road cross-slope is about 22.5° and remains a defect. The coarse global terrain-grid experiment failed and was reverted; no grade/crossfall acceptance is claimed. `artifacts/playtests/cycle256/hill-road-on-grade-review.png` is diagnostic evidence, not a pass.
+- **Validation:** Full tests report 484/484 cases across 71 TAP-reported test blocks. Production build passes at 1,275.52 kB JS / 373.61 kB gzip; Vite's existing large-chunk warning remains. `node --check src/main.js`, focused tests and CRLF-aware diff check pass. Browser console reports 0 errors / 0 warnings.
+- **Limits:** Minimap alignment and user-reported barriers were not reproduced at exact user-specified locations. This view does not demonstrate a smooth moving drive, broad city/rural visual acceptance, all bridge routes, live traffic, a five-minute drive or the 15-minute soak. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). Manifest: `artifacts/playtests/cycle256/manifest.json`.
+
 ## Cycle 255 — Junction clearance, farm infill, vehicle controls, and bridge crossing
 
 - **Scene:** One Playwright tab on `http://127.0.0.1:4177/`, High quality, pixel ratio 1.0, shadows enabled. The tab was closed after review; the Vite server remains active.
