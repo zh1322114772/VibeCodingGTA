@@ -2,6 +2,8 @@
   "cycle": 257,
   "date": "2026-12-07",
   "baseSha": "2db9c43",
+  "featureEvidenceCommit": "d6d2af1072c3d83bebe17f0888fdd1aa2f5452f0",
+  "featureEvidenceRemoteVerified": true,
   "server": "http://127.0.0.1:4177/",
   "browserReviewTabsAtHandoff": 0,
   "visualSettings": {
