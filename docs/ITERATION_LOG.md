@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 270 — 2026-12-07 — Landscape the confirmed Downtown residual block
+
+- **Base SHA:** `c439c87` (Cycle 269 collision-index documentation checkpoint on `master`).
+- **Goal and requirements:** Improve the live-confirmed bare Downtown block under A13 while preserving the existing High-quality building shells and streamed renderer.
+- **Observation:** Six 1920×1080 High first-person views of a 100 m Theatre Row segment show continuous commercial frontages. A separate first-person visit to `urban-block-f50c6b65` exposed a 69,040.75 m² residual block with 17 road-front buildings and a large bare green interior.
+- **Changes:** Add a deterministic, named Market Commons plan with sidewalk entries, two loop walks, central fountain plaza, flower beds, mature trees, benches and lamps. The existing courtyard pipeline renders and streams it; the collision bounds include its fixed features. The layout worker recognizes the authored garden center to prevent generic duplicate furnishings. Add an A13 clarification requiring paths, layered planting and public amenities on large residuals inside occupied blocks. Building shell, facade, quality and LOD code are unchanged.
+- **Validation:** Market Commons geometry test passes 3/3, including path containment and clearance from all 17 existing parcel footprints. Existing courtyard, block-face, furnishing and public-surface suites pass 7/7, 17/17, 9/9 and 5/5. Production build passes (140 modules; 1,271.34 kB JS / 372.44 kB gzip; Vite's existing large-chunk advisory). Playwright High runtime reports all 48/48 authored park trees accepted, 9 active chunks, 796 calls, 1,863,915 triangles, no console errors or warnings.
+- **Evidence:** `artifacts/playtests/cycle270/manifest.json`, the Downtown baseline, six Theatre Row views, and Market Commons center/east views.
+- **Limits/status:** A13 remains Partial; one block and one Downtown street segment do not close the full Downtown/Neon review. One Theatre Row view also reveals a hydrant in the sidewalk clearway. No acceptance statuses advance; weighted traceability remains 48%. Other confirmed navigation, building/map, collision, bridge, traffic and long-drive gaps remain.
+- **Git:** Feature, focused geometry test and spec change are ready for a combined checkpoint with cycle evidence.
+
 ## Cycle 269 — 2026-12-07 — Query collision candidates from the shared 64 m index
 
 - **Base SHA:** `208a4ff433594d02d4ba49b2309378756cf7f37d` (Cycle 268 documentation checkpoint on `master`).

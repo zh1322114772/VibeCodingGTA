@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 270 — Downtown Market Commons and A13 residual-space review
+
+- **Baseline:** The prior first-person capture at Downtown `urban-block-f50c6b65`, centroid `(639.126, 682.054)` in road/world coordinates, showed an unprogrammed green field inside a 69,040.75 m² occupied block. It had 17 road-front parcels but only 6,838 m² of measured parcel footprint. Screenshot: `artifacts/playtests/cycle270/downtown-block-f50c6b65-center.png`.
+- **Change:** Authored Market Commons in the residual block interior without changing building shells, facade details, High preset, shadow profile or LOD. It has two actual sidewalk entrances, two loop paths, a central fountain plaza, eight planted beds, 48 trees, 12 benches and 16 lamps. Static colliders cover the fountain, beds, benches and lamps. The worker excludes the authored center from generic furnishing placement so it does not double-place props in the garden.
+- **Street sample:** Six first-person 1920×1080 High views were captured every 20 m along a 100 m Downtown Theatre Row segment. The façades remain lined along the sidewalk; one view shows a hydrant placed in the pedestrian clearway, which remains a street-furniture defect to fix. Screenshots: `downtown-theatre-01.png` through `downtown-theatre-06.png`.
+- **Live garden view:** `http://127.0.0.1:4177/?debug=1`, dry 11:00, on foot, High preset and shadows enabled, first-person eye height 1.58 m. At legacy `(-382.874, 603.946)` looking east, Market Commons is centered at `(-372.874, 603.946)` and the enclosing chunk is active. Runtime audit reports 48/48 park trees accepted, 5 paths, 8 beds and 37 static feature colliders. Streaming reports 9 active chunks; renderer reports 796 calls and 1,863,915 triangles at capture. Screenshots: `market-commons-center.png`, `market-commons-east.png`.
+- **Validation:** The focused Market Commons suite passes 3/3. Urban courtyard 7/7, urban block faces 17/17, urban block furnishings 9/9 and public surfaces 5/5 pass. The production build passes (140 modules, 1,271.34 kB JS / 372.44 kB gzip). Browser console errors/warnings: 0/0.
+- **Limits/status:** The block now reads as a planted civic garden, but A13 requires the full six-view review in both Downtown and Neon Mile and does not advance from Partial. The Theatre Row sample does not close visual gates across either district. The hydrant clearway, broader city infill, building-to-atlas parity, collision reports, bridge routes, and performance drive/soak remain open. Weighted traceability stays 48%.
+
 ## Cycle 269 — Runtime collision-index query coverage
 
 - **Collision changes:** Runtime now queries the 64 m index for buildings, regional props and trees. The index deduplicates bounds across cells, keeps overflow bounds available, and returns all inserted candidates for an out-of-envelope query. Regional trees no longer scan a 3×3 group of 250 m chunks. Existing exact collision checks are unchanged.

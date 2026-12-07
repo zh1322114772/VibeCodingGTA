@@ -1,0 +1,65 @@
+{
+  "cycle": 270,
+  "date": "2026-12-07",
+  "site": {
+    "faceId": "urban-block-f50c6b65",
+    "region": "downtown",
+    "faceAreaM2": 69040.7495,
+    "faceCentroidWorld": [639.1261623835549, 682.0544373099686],
+    "existingParcelCount": 17,
+    "existingParcelFootprintAreaM2": 6838
+  },
+  "plan": {
+    "id": "downtown-market-commons",
+    "centerLegacy": [-372.87383761644514, 603.9455626900314],
+    "sidewalkEntries": 2,
+    "paths": 5,
+    "parkTrees": 48,
+    "plantedBeds": 8,
+    "benches": 12,
+    "lamps": 16,
+    "staticFeatureColliders": 37
+  },
+  "playwright": {
+    "url": "http://127.0.0.1:4177/?debug=1",
+    "viewport": [1920, 1080],
+    "quality": "high",
+    "shadows": true,
+    "pixelRatio": 1.0,
+    "weather": "dry",
+    "hour": 11,
+    "mode": "onFoot",
+    "camera": "firstPerson",
+    "cameraYaw": 1.57,
+    "cameraPitch": 0.19,
+    "activeChunks": 9,
+    "acceptedCommonsTrees": 48,
+    "drawCalls": 796,
+    "triangles": 1863915,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "tests": {
+    "downtown-market-commons": "3/3 pass",
+    "urban-courtyard-park": "7/7 pass",
+    "urban-block-faces": "17/17 pass",
+    "urban-block-furnishings": "9/9 pass",
+    "urban-public-surface": "5/5 pass",
+    "productionBuild": "pass, 140 modules"
+  },
+  "screenshots": [
+    "downtown-block-f50c6b65-center.png",
+    "downtown-theatre-01.png",
+    "downtown-theatre-02.png",
+    "downtown-theatre-03.png",
+    "downtown-theatre-04.png",
+    "downtown-theatre-05.png",
+    "downtown-theatre-06.png",
+    "market-commons-center.png",
+    "market-commons-east.png"
+  ],
+  "acceptance": {
+    "A13": "Partial; Downtown street sample improved but the complete six-view sample in both Downtown and Neon Mile is not closed.",
+    "overallWeightedTraceability": "48%"
+  }
+}
