@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 269 — Runtime collision-index query coverage
+
+- **Collision changes:** Runtime now queries the 64 m index for buildings, regional props and trees. The index deduplicates bounds across cells, keeps overflow bounds available, and returns all inserted candidates for an out-of-envelope query. Regional trees no longer scan a 3×3 group of 250 m chunks. Existing exact collision checks are unchanged.
+- **Validation:** The full `npm.cmd test` suite passes; the collision-index suite passes 10/10 with differential AABB candidate coverage for rotated bounds, cell/chunk seams, bridge supports and guardrails, regional trees/planters, overflow and out-of-envelope queries. `node --check src/main.js` and CRLF-aware `git diff --check` pass. `npm.cmd run build` passes (139 modules; 1,267.38 kB JavaScript / 371.42 kB gzip); Vite retains its large-chunk advisory.
+- **Runtime:** Local `http://127.0.0.1:4177/`, saved Neon Mile position at legacy `(1469.799, -1095.182)`, High quality, 1.25 pixel ratio and shadows enabled. Startup reports 12 active chunks, 574 draw calls and 1,283,106 triangles. The on-foot probe at that position is walkable with no blockers; a probe outside the world is rejected by the land mask. Console errors/warnings: 0/0. The Playwright browser was closed after the check.
+- **Limits:** This validates candidate coverage and a runtime startup, not the user's reported barriers by four-side live movement or a complete bridge drive. A13 visual review remains open. No acceptance statuses advance; traceability remains 48%.
+
 ## Cycle 268 — Shared collision-grid coverage for rotated bounds and bridge props
 
 - **Scene:** Local debug page at `http://127.0.0.1:4177/?debug=1`, observed after 20 seconds. Streaming settled at 9 active full-detail chunks, 0 pending chunks and 0 pending LOD transitions. Browser console: 0 errors and 0 warnings. The tab was closed after the probe.

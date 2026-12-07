@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 269 — 2026-12-07 — Query collision candidates from the shared 64 m index
+
+- **Base SHA:** `208a4ff433594d02d4ba49b2309378756cf7f37d` (Cycle 268 documentation checkpoint on `master`).
+- **Goal and requirements:** Finish the runtime broadphase coverage required by spec 02 §117: every static/regional bound enters a grid of cells no larger than 64 m, queries deduplicate candidates, and the existing exact narrowphase remains authoritative.
+- **Changes:** Added a reusable collision-bounds index with full rotated AABB coverage, overflow handling, exact cell-neighborhood queries and caller-owned output buffers. Runtime building/prop lookups and regional tree lookups now use it; bridge supports and guardrails share the grid instead of a separate 250 m chunk scan. The saved player settings and building geometry are untouched.
+- **Checks:** Full `npm.cmd test` and `npm.cmd run build` pass. Collision-index tests pass 10/10, including differential AABB candidates across grid/chunk seams, bridge bounds, regional tree/planter bounds and out-of-envelope fallback. `node --check src/main.js` and CRLF-aware `git diff --check` pass. Build: 139 modules, 1,267.38 kB JavaScript / 371.42 kB gzip; existing Vite large-chunk advisory.
+- **Runtime probe:** Local saved game starts on High at legacy `(1469.799, -1095.182)`, with 1.25 pixel ratio and shadows enabled. It reports 12 active chunks, 574 draw calls and 1,283,106 triangles. The point is walkable with no blockers; an out-of-world point is stopped by the land mask. Browser console errors/warnings: 0/0; Playwright closed after the check.
+- **Limits/status:** This does not exercise four-side user barrier repros, a full bridge drive, or A13 visual acceptance. No statuses advance; traceability remains 48%.
+- **Git:** Feature/test checkpoint `4399b69` is on `master`; cycle documentation follows.
+
 ## Cycle 268 — 2026-12-07 — Index rotated and bridge collision bounds on the shared grid
 
 - **Base SHA:** `f30e769caa14d8f58b4ca1916253a6c5ad3b642d` (Cycle 267 documentation checkpoint on `master`).
