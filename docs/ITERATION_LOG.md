@@ -9,7 +9,7 @@
 - **Validation:** Market Commons geometry test passes 3/3, including path containment and clearance from all 17 existing parcel footprints. Existing courtyard, block-face, furnishing and public-surface suites pass 7/7, 17/17, 9/9 and 5/5. Production build passes (140 modules; 1,271.34 kB JS / 372.44 kB gzip; Vite's existing large-chunk advisory). Playwright High runtime reports all 48/48 authored park trees accepted, 9 active chunks, 796 calls, 1,863,915 triangles, no console errors or warnings.
 - **Evidence:** `artifacts/playtests/cycle270/manifest.json`, the Downtown baseline, six Theatre Row views, and Market Commons center/east views.
 - **Limits/status:** A13 remains Partial; one block and one Downtown street segment do not close the full Downtown/Neon review. One Theatre Row view also reveals a hydrant in the sidewalk clearway. No acceptance statuses advance; weighted traceability remains 48%. Other confirmed navigation, building/map, collision, bridge, traffic and long-drive gaps remain.
-- **Git:** Feature, focused geometry test and spec change are ready for a combined checkpoint with cycle evidence.
+- **Git:** Feature/test/docs/evidence checkpoint `64be2a2ccb2599de0e83cc433e089da7bd3429b4` is pushed to `origin/master` and verified with `git ls-remote`.
 
 ## Cycle 269 — 2026-12-07 — Query collision candidates from the shared 64 m index
 
