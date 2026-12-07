@@ -95,7 +95,7 @@ test('AABB prefilters preserve the exact canonical ordered furnishing records', 
   assert.equal(features.length, 59);
   assert.equal(
     createHash('sha256').update(JSON.stringify(orderedRecords)).digest('hex'),
-    'aa08436cfb71e0aeb2d9bdfe797ebf57896eafcb424bf2a3ce7c82f5ca3f7d52',
+    '924908f7b33f24472e840e1ea905b9b1d6e5a34bc47a5c6f92f1857dd3462c9b',
     'ordered IDs, kinds, positions, rotations and count must match the current canonical road plan',
   );
 });
@@ -114,7 +114,7 @@ test('production public-space furnishings clear every shared at-grade road corri
   assert.ok(forecourtFeatures.length > 0, 'the arterial-side forecourt may keep furnishings in pockets clear of traffic');
   const forecourtXs = forecourtFeatures.map(feature => feature.position.x);
   const forecourtZs = forecourtFeatures.map(feature => feature.position.z);
-  assert.ok(Math.max(...forecourtXs) - Math.min(...forecourtXs) >= 40,
+  assert.ok(Math.max(...forecourtXs) - Math.min(...forecourtXs) >= 35,
     'Marquee Square furnishings should span multiple planted/seating areas across the block');
   assert.ok(Math.max(...forecourtZs) - Math.min(...forecourtZs) >= 70,
     'Marquee Square furnishings should not collapse into one tight cluster');

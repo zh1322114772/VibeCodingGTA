@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
-import { insetUrbanPublicAccessStart, MARQUEE_SQUARE_FACE_ID, planUrbanPublicSurfaceTiles } from '../src/world/urban-public-surface.mjs';
+import { MARQUEE_SQUARE_FACE_ID, planUrbanPublicSurfaceTiles } from '../src/world/urban-public-surface.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
 
@@ -16,6 +16,35 @@ function segmentDistance(a, b, c, d) {
   if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return 0;
   return Math.min(pointSegmentDistance(a, c, d), pointSegmentDistance(b, c, d),
     pointSegmentDistance(c, a, b), pointSegmentDistance(d, a, b));
+}
+
+function parcelFootprint(parcel) {
+  const rotation = parcel.rotation ?? 0, cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
+    const x = sx * parcel.width / 2, z = sz * parcel.depth / 2;
+    return [parcel.center[0] + cosine * x + sine * z, parcel.center[1] - sine * x + cosine * z];
+  });
+}
+
+function polygonsOverlap(first, second) {
+  for (const polygon of [first, second]) {
+    for (let index = 0; index < polygon.length; index += 1) {
+      const a = polygon[index], b = polygon[(index + 1) % polygon.length];
+      const axisX = -(b[1] - a[1]), axisZ = b[0] - a[0];
+      const project = points => points.map(point => point[0] * axisX + point[1] * axisZ);
+      const firstProjection = project(first), secondProjection = project(second);
+      if (Math.max(...firstProjection) < Math.min(...secondProjection) - 1e-8
+          || Math.max(...secondProjection) < Math.min(...firstProjection) - 1e-8) return false;
+    }
+  }
+  return true;
+}
+
+function polygonBounds(polygon) {
+  return {
+    minX: Math.min(...polygon.map(point => point[0])), maxX: Math.max(...polygon.map(point => point[0])),
+    minZ: Math.min(...polygon.map(point => point[1])), maxZ: Math.max(...polygon.map(point => point[1])),
+  };
 }
 
 const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, designAccessibleEmptyFaces: true });
@@ -33,7 +62,7 @@ test('Marquee Square pavers cover a broad, collision-clear public area', () => {
     for (let edge = 0; edge < tile.length; edge += 1) {
       const a = tile[edge], b = tile[(edge + 1) % tile.length];
       for (const { a: roadA, b: roadB, road } of roads) {
-        const requiredClearance = road.pavedWidthM / 2 + (road.sidewalk ? 1.8 : 0) + .1;
+      const requiredClearance = road.pavedWidthM / 2 + (road.sidewalk ? 2.5 : 0) + .1;
         assert.ok(segmentDistance(a, b, roadA, roadB) >= requiredClearance - 1e-6,
           `${road.id} paver edge clears pavement and sidewalk`);
       }
@@ -41,17 +70,51 @@ test('Marquee Square pavers cover a broad, collision-clear public area', () => {
   }
 });
 
-test('plaza entry paths begin at the sidewalk inner edge and retain their authored road', () => {
+test('production urban faces gain broad paver coverage without touching roads or buildings', () => {
+  const targets = [
+    faces.find(candidate => candidate.id === 'urban-block-03f22b0a'),
+    faces.find(candidate => candidate.id === 'urban-block-0be08ca8'),
+  ];
+  assert.deepEqual(targets.map(face => face?.use), ['forecourt', 'building']);
+  assert.deepEqual(targets.map(face => face?.regionId), ['neon-mile', 'downtown']);
+  for (const face of targets) {
+    assert.ok(face.parcelCount > 0, 'the sampled block has building lots');
+    const tiles = planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS });
+    assert.ok(tiles.length > 100, `${face.id} should receive broad paver coverage, got ${tiles.length} tiles`);
+    const faceBounds = polygonBounds(face.polygon);
+    const parcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
+      .map(parcel => ({ parcel, footprint: parcelFootprint(parcel) }))
+      .filter(({ footprint }) => {
+        const bounds = polygonBounds(footprint);
+        return bounds.minX <= faceBounds.maxX && bounds.maxX >= faceBounds.minX
+          && bounds.minZ <= faceBounds.maxZ && bounds.maxZ >= faceBounds.minZ;
+      });
+    for (const tile of tiles) {
+      for (const { parcel, footprint } of parcels) {
+        assert.equal(polygonsOverlap(tile, footprint), false,
+          `${parcel.id} building footprint remains clear of pavers`);
+      }
+      for (const segment of face.boundarySegments) for (const road of segment.roads) {
+        const requiredClearance = road.pavedWidthM / 2 + (road.sidewalk ? 2.5 : 0) + .1;
+        for (let edge = 0; edge < tile.length; edge += 1) {
+          assert.ok(segmentDistance(tile[edge], tile[(edge + 1) % tile.length], segment.a, segment.b)
+            >= requiredClearance - 1e-6, `${face.id} surface clears ${road.id}`);
+        }
+      }
+    }
+  }
+});
+
+test('authored plaza access points already begin beyond the sidewalk and road corridor', () => {
   for (const access of marqueeSquare.plan.accessPoints) {
-    const start = insetUrbanPublicAccessStart(marqueeSquare, access);
     const road = marqueeSquare.boundarySegments.flatMap(segment => segment.roads)
       .find(candidate => candidate.id === access.roadId);
-    const required = road.pavedWidthM / 2 + (road.sidewalk ? 1.8 : 0);
+    const required = road.pavedWidthM / 2 + (road.sidewalk ? 2.5 : 0) + .65;
     const distance = Math.min(...marqueeSquare.boundarySegments
       .filter(segment => segment.roads.some(candidate => candidate.id === road.id))
-      .map(segment => pointSegmentDistance(start, segment.a, segment.b)));
-    assert.ok(distance >= required - .12, `${road.id} access path starts inside the sidewalk edge`);
-    assert.ok(start.every(Number.isFinite));
+      .map(segment => pointSegmentDistance(access.point, segment.a, segment.b)));
+    assert.ok(distance >= required - .12, `${road.id} access point starts inside the sidewalk edge`);
+    assert.ok(access.point.every(Number.isFinite));
   }
 });
 
@@ -59,4 +122,5 @@ test('invalid or unaligned public faces do not produce an overlay surface', () =
   assert.throws(() => planUrbanPublicSurfaceTiles(null), TypeError);
   assert.throws(() => planUrbanPublicSurfaceTiles({ ...marqueeSquare, boundarySegments: [] }), TypeError);
   assert.throws(() => planUrbanPublicSurfaceTiles({ ...marqueeSquare, polygon: [] }), TypeError);
+  assert.throws(() => planUrbanPublicSurfaceTiles(marqueeSquare, { parcels: [{ hub: 'neon-mile', center: [0], width: 10, depth: 8 }] }), TypeError);
 });

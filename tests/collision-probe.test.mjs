@@ -81,6 +81,28 @@ test('reports rotated on-foot component hits with the same orientation as runtim
     'the perpendicular side beyond the rotated short edge remains clear');
 });
 
+test('keeps empty corners of a rotated building AABB clear while blocking visible-side contact', () => {
+  const building = {
+    id: 'angled-storefront', x: 0, z: 0, width: 12, depth: 4,
+    w: 16 / Math.sqrt(2), d: 16 / Math.sqrt(2), y: 0, h: 8,
+    rotation: Math.PI / 4,
+  };
+  const actor = { y: 0, height: 1.8 };
+  const emptyCorner = probeCollision({
+    x: 5, z: -5, mode: 'onFoot', walkable: true,
+    buildings: [building], actor, walkingRadius: 0.48,
+  });
+  const visibleSide = probeCollision({
+    x: 4, z: -4, mode: 'onFoot', walkable: true,
+    buildings: [building], actor, walkingRadius: 0.48,
+  });
+
+  assert.equal(emptyCorner.blocked, false,
+    'a point inside the rotated AABB but outside the visible footprint stays passable');
+  assert.equal(visibleSide.blocked, true,
+    'contact along the rotated visible side remains blocked');
+});
+
 test('reports an on-foot tree blocker using the rounded trunk and actor-height filter', () => {
   const trees = [{ id: 'oak-7', species: 'oak', x: 3, z: 0, w: 1, d: 2, h: 8 }];
   const result = probeCollision({

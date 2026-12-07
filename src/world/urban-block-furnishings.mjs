@@ -1,4 +1,4 @@
-import { insetUrbanPublicAccessStart, MARQUEE_SQUARE_FACE_ID } from './urban-public-surface.mjs';
+import { MARQUEE_SQUARE_FACE_ID } from './urban-public-surface.mjs';
 
 const DEFAULT_LIMIT = 10;
 const ROAD_CLEARANCE = .25;
@@ -151,7 +151,8 @@ function boundsOverlap(first, second, clearance = 0) {
 function publicAccessPaths(face) {
   const accessPoints = face.plan?.accessPoints ?? [];
   return accessPoints.flatMap(access => {
-    const start = insetUrbanPublicAccessStart(face, access);
+    // Access points already include the road, sidewalk, and walk-up setback.
+    const start = access.point;
     if (!start || start.length !== 2 || !start.every(Number.isFinite)) return [];
     const destination = face.centroid;
     const fits = end => {

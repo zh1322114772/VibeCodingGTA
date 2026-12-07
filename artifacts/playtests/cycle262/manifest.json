@@ -1,0 +1,48 @@
+{
+  "cycle": 262,
+  "baseRevision": "92a5cb707630163adad178ee2a1930caec97f537",
+  "focus": [
+    "Terrain-aligned urban public surfaces with building, roadway, sidewalk, and courtyard clearance.",
+    "Swept vehicle collision to prevent crossing narrow obstacles at speed."
+  ],
+  "quality": "High preset and shadows enabled; building geometry and detail unchanged.",
+  "runtime": {
+    "localServer": "http://127.0.0.1:4177/",
+    "httpStatus": 200,
+    "captureSurvey": "Six views each in Downtown and Neon Mile; headless pixel ratio 1.0.",
+    "activeChunksDuringCaptures": "0–2",
+    "pendingChunksDuringCaptures": "7–9",
+    "maximumChunkBuildMs": 57.1,
+    "maximumTerrainActivationStepMs": 3.2,
+    "sampledFrameWorkMs": 16,
+    "consoleErrors": 0,
+    "consoleWarnings": 9,
+    "warningTextCaptured": false
+  },
+  "validation": {
+    "focusedVehicleSweepTest": "pass",
+    "fullTestSuite": "pass",
+    "productionBuild": "pass; 139 modules; 1,287.82 kB JavaScript / 377.60 kB gzip; existing large-chunk advisory",
+    "diffCheck": "pass"
+  },
+  "visualAcceptance": {
+    "settledViews": false,
+    "A13": "not advanced; captures were taken during streaming and are diagnostic only",
+    "screenshots": [
+      "downtown-01.png",
+      "downtown-02.png",
+      "downtown-03.png",
+      "downtown-04.png",
+      "downtown-05.png",
+      "downtown-06.png",
+      "neon-01.png",
+      "neon-02.png",
+      "neon-03.png",
+      "neon-04.png",
+      "neon-05.png",
+      "neon-06.png"
+    ],
+    "screenshotsTracked": false
+  },
+  "overallTraceabilityPercent": 48
+}

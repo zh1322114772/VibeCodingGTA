@@ -229,7 +229,7 @@ test('large reachable empty faces with no safe fixtures retain a truthful ground
   }
 });
 
-test('small faces without safe fixtures keep their original use', () => {
+test('accessible core faces without safe fixtures still receive a planned ground surface', () => {
   const narrow = [
     edge('south-small', [[0, 0], [100, 0]]),
     edge('east-small', [[100, 0], [100, 8]]),
@@ -240,8 +240,9 @@ test('small faces without safe fixtures keep their original use', () => {
   const designed = extractUrbanBlockFaces(narrow, { minArea: 0, designAccessibleEmptyFaces: true });
   const selected = selectFurnishedEmptyBlockFaces(original, designed, []);
   assert.equal(designed[0].program, 'forecourt');
-  assert.equal(selected[0].program, original[0].program);
-  assert.equal(selected[0].use, original[0].use);
+  assert.equal(Math.round(selected[0].area), 800);
+  assert.equal(selected[0].program, 'ground-hardscape');
+  assert.equal(selected[0].use, 'ground-hardscape');
 });
 
 test('face extraction rejects malformed parcel occupancy data', () => {

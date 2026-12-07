@@ -1,7 +1,7 @@
 const DEFAULT_REGIONS = Object.freeze(['downtown', 'neon-mile', 'port-azure']);
 const POINT_SCALE = 100;
 const EPSILON = 1e-8;
-const GROUND_HARDSCAPE_MIN_AREA_M2 = 1_000;
+const GROUND_HARDSCAPE_MIN_AREA_M2 = 400;
 
 function pointKey(point) {
   return `${Math.round(point[0] * POINT_SCALE)},${Math.round(point[1] * POINT_SCALE)}`;

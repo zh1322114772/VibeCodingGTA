@@ -1,4 +1,4 @@
-const DEFAULT_SIDEWALK_DEPTH = 1.8;
+const DEFAULT_SIDEWALK_DEPTH = 2.5;
 const EPSILON = 1e-8;
 export const MARQUEE_SQUARE_FACE_ID = 'urban-block-1cbeeaab';
 
@@ -30,20 +30,6 @@ function segmentsCross(a, b, c, d) {
   return first * second < -EPSILON && third * fourth < -EPSILON;
 }
 
-/** Move a street-side plaza entrance to the clear inner edge of its sidewalk. */
-export function insetUrbanPublicAccessStart(face, access, { sidewalkDepth = DEFAULT_SIDEWALK_DEPTH } = {}) {
-  if (!face?.plan?.accessPoints?.includes(access) || !Array.isArray(access.point)
-      || !Array.isArray(face.centroid) || !Number.isFinite(sidewalkDepth) || sidewalkDepth < 0) return null;
-  const road = (face.boundarySegments ?? []).flatMap(segment => segment.roads ?? [])
-    .find(candidate => candidate.id === access.roadId);
-  const inset = road ? (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8)
-    + (road.sidewalk ? sidewalkDepth : 0) : 0;
-  const dx = face.centroid[0] - access.point[0], dz = face.centroid[1] - access.point[1];
-  const length = Math.hypot(dx, dz);
-  if (length < EPSILON) return null;
-  return Object.freeze([access.point[0] + dx / length * inset, access.point[1] + dz / length * inset]);
-}
-
 function segmentDistance(a, b, c, d) {
   if (segmentsCross(a, b, c, d)) return 0;
   const pointDistance = (point, start, end) => {
@@ -57,17 +43,71 @@ function segmentDistance(a, b, c, d) {
     pointDistance(c, a, b), pointDistance(d, a, b));
 }
 
+function footprintBounds(polygon) {
+  return {
+    minX: Math.min(...polygon.map(point => point[0])),
+    maxX: Math.max(...polygon.map(point => point[0])),
+    minZ: Math.min(...polygon.map(point => point[1])),
+    maxZ: Math.max(...polygon.map(point => point[1])),
+  };
+}
+
+function boundsOverlap(first, second) {
+  return first.minX <= second.maxX && first.maxX >= second.minX
+    && first.minZ <= second.maxZ && first.maxZ >= second.minZ;
+}
+
+function projectPolygon(polygon, axisX, axisZ) {
+  let min = Infinity, max = -Infinity;
+  for (const point of polygon) {
+    const projection = point[0] * axisX + point[1] * axisZ;
+    min = Math.min(min, projection);
+    max = Math.max(max, projection);
+  }
+  return { min, max };
+}
+
+function footprintsOverlap(first, second) {
+  for (const polygon of [first, second]) {
+    for (let index = 0; index < polygon.length; index += 1) {
+      const a = polygon[index], b = polygon[(index + 1) % polygon.length];
+      const axisX = -(b[1] - a[1]), axisZ = b[0] - a[0];
+      const firstProjection = projectPolygon(first, axisX, axisZ);
+      const secondProjection = projectPolygon(second, axisX, axisZ);
+      if (firstProjection.max < secondProjection.min - EPSILON
+          || secondProjection.max < firstProjection.min - EPSILON) return false;
+    }
+  }
+  return true;
+}
+
+function parcelFootprint(parcel) {
+  const rotation = Number.isFinite(parcel.rotation) ? parcel.rotation : 0;
+  const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  const polygon = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
+    const localX = sx * parcel.width / 2, localZ = sz * parcel.depth / 2;
+    return [parcel.center[0] + cosine * localX + sine * localZ,
+      parcel.center[1] - sine * localX + cosine * localZ];
+  });
+  return { polygon, bounds: footprintBounds(polygon) };
+}
+
 /** Plan deterministic paver tiles fully inside a public block and outside every road/sidewalk corridor. */
 export function planUrbanPublicSurfaceTiles(face, {
   tileSize = 5,
   rotation = Math.PI / 4,
   sidewalkDepth = DEFAULT_SIDEWALK_DEPTH,
   clearance = 0.1,
+  parcels = [],
 } = {}) {
   if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3
-      || !Array.isArray(face.boundarySegments) || face.boundarySegments.length !== face.polygon.length
+      || !Array.isArray(face.boundarySegments) || face.boundarySegments.length < face.polygon.length
       || !Number.isFinite(tileSize) || tileSize < 1 || !Number.isFinite(rotation)
-      || !Number.isFinite(sidewalkDepth) || sidewalkDepth < 0 || !Number.isFinite(clearance) || clearance < 0) {
+      || !Number.isFinite(sidewalkDepth) || sidewalkDepth < 0 || !Number.isFinite(clearance) || clearance < 0
+      || !Array.isArray(parcels) || parcels.some(parcel => !parcel || typeof parcel.hub !== 'string'
+        || !Array.isArray(parcel.center) || parcel.center.length !== 2 || !parcel.center.every(Number.isFinite)
+        || !Number.isFinite(parcel.width) || parcel.width <= 0
+        || !Number.isFinite(parcel.depth) || parcel.depth <= 0)) {
     throw new TypeError('Public surface tiles need an aligned face and bounded layout options');
   }
   const cosine = Math.cos(rotation), sine = Math.sin(rotation), [originX, originZ] = face.centroid;
@@ -82,6 +122,9 @@ export function planUrbanPublicSurfaceTiles(face, {
     minimumDistance: (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8)
       + (road.sidewalk ? sidewalkDepth : 0) + clearance,
   })));
+  const faceBounds = footprintBounds(face.polygon);
+  const faceParcels = parcels.filter(parcel => parcel.hub === face.regionId).map(parcelFootprint)
+    .filter(parcel => boundsOverlap(faceBounds, parcel.bounds));
   const half = tileSize / 2, tiles = [];
   for (let u = Math.floor(minU / tileSize) * tileSize + half; u <= maxU - half; u += tileSize) {
     for (let v = Math.floor(minV / tileSize) * tileSize + half; v <= maxV - half; v += tileSize) {
@@ -91,6 +134,9 @@ export function planUrbanPublicSurfaceTiles(face, {
         center[1] + sine * du + cosine * dv,
       ]);
       if (!footprint.every(point => pointInPolygon(point, face.polygon))) continue;
+      const tileBounds = footprintBounds(footprint);
+      if (faceParcels.some(parcel => boundsOverlap(tileBounds, parcel.bounds)
+          && footprintsOverlap(footprint, parcel.polygon))) continue;
       let clear = true;
       for (const road of roads) {
         for (let edge = 0; edge < footprint.length; edge += 1) {
@@ -104,5 +150,3 @@ export function planUrbanPublicSurfaceTiles(face, {
   }
   return Object.freeze(tiles);
 }
-
-export const DEFAULT_URBAN_SIDEWALK_DEPTH = DEFAULT_SIDEWALK_DEPTH;

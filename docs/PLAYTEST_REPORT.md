@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 262 — Urban block surfaces and swept vehicle collision
+
+- **Scene and settings:** Local Vite server at `http://127.0.0.1:4177/` returned HTTP 200. A temporary isolated capture visited six points each in Downtown and Neon Mile at 1920×1080, High preset, shadows enabled. Headless pixel ratio was 1.0.
+- **Changes:** Eligible `building`, `forecourt`, `ground-hardscape`, `civic`, and `service` block faces now receive terrain-aligned pavers in chunk/use batches. Pavers avoid all rotated building parcels and keep the road width, 2.5 m sidewalk, and clearance free. Authored courtyards are skipped. The plaza access point no longer gets inset a second time. Vehicle movement checks the path at 0.45 m intervals against the same major obstacle types used at the endpoint.
+- **Capture status:** The survey moved between locations before their streamed chunks settled. Captured views reported 0–2 active chunks with 7–9 pending; the images show partial/loading scenes and do not satisfy the six-view A13 review. The last stats reported 16 ms frame work, 3.2 ms maximum terrain-activation step and 57.1 ms maximum chunk build. These samples do not establish smooth driving. The page reported 0 errors and 9 warnings, but the capture did not preserve warning text.
+- **Validation:** `node tests/vehicle-surface-pose.test.mjs` passes with the fast-pole crossing and clear-path cases. Full `npm.cmd test` passes. `npm.cmd run build` passes (139 modules; 1,287.82 kB JavaScript / 377.60 kB gzip; existing Vite large-chunk advisory). `git -c core.whitespace=cr-at-eol diff --check` passes after removing an extra trailing blank line.
+- **Visual quality and limits:** No building geometry, model detail, High preset, or shadows were reduced. The settled appearance of broader paver coverage has not been approved; the local screenshots are diagnostic only. A13 and all reported minimap/collision offsets, intersection design, rural continuity, hill/bridge driving, five-minute route, and fifteen-minute soak remain open. No acceptance statuses advance; traceability remains 48%.
+
 ## Cycle 261 — Marquee Square surface fit and frame-budget yielding
 
 - **Scene and settings:** One local Playwright tab at `http://127.0.0.1:4177/`, High quality, pixel ratio 1.25, shadows enabled, seed `1313034049`. Reviewed Neon Mile Marquee Square at local `(932, -577)`, camera yaw `2.82`, pitch `0.19`, noon. Screenshot: `artifacts/playtests/cycle261/neon-mile-marquee-square.png`.

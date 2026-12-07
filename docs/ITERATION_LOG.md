@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 262 — 2026-12-07 — Extend block surfaces and prevent vehicle tunneling
+
+- **Base SHA:** `92a5cb707630163adad178ee2a1930caec97f537` (Cycle 261 checkpoint on `master`).
+- **Goal:** Respond to the remaining open urban blocks and the reported fast-car collision bug without reducing approved building or rendering quality.
+- **Changes:** Public paver planning now accepts production block boundaries with extra road subdivisions, excludes rotated building footprints, uses 2.5 m sidewalk clearance, and batches eligible city surfaces by 250 m chunk. Authored courtyard faces are skipped. Plaza walk routes now start at their authored access point rather than applying a second road/sidewalk inset. Car movement samples every 0.45 m along the proposed frame displacement and checks buildings, trees, moving traffic, parked vehicles, and land before accepting the move. The existing High preset and building geometry are unchanged.
+- **Checks:** `node tests/vehicle-surface-pose.test.mjs` passes, including a functional narrow-pole tunneling regression. Full `npm.cmd test` exits 0. `npm.cmd run build` passes with 139 modules (1,287.82 kB JavaScript / 377.60 kB gzip; Vite's existing large-chunk warning remains). CRLF-aware `git diff --check` passes after removing an extra end-of-file blank line.
+- **Playtest/capture:** Local Vite at `http://127.0.0.1:4177/` returned HTTP 200. The isolated twelve-view Downtown/Neon capture was taken while chunk streaming was still active: 0–2 chunks active and 7–9 pending in sampled frames. The images therefore do not qualify as settled street-level art evidence; A13 remains Partial. The capture recorded 0 page errors and 9 warnings, but the warning messages were not saved and need a fresh browser session to diagnose. At the last sampled frame, frame work was 16 ms, maximum terrain-activation step 3.2 ms, and maximum chunk build 57.1 ms; this is not a drive benchmark.
+- **Limits:** No acceptance statuses advance; traceability remains 48%. The capture did not establish that the expanded paved faces look natural after streaming settles. The user's minimap/barrier offsets, intersection and city/rural design, full bridge traversal, vehicle grade pose and multi-minute drive remain open. A Playwright MCP browser lock prevented reopening a review tab; no user browser tabs were opened.
+- **Evidence:** `artifacts/playtests/cycle262/manifest.json`; raw captures are local-only and are not acceptance evidence because the chunks had not settled.
+
 ## Cycle 261 — 2026-12-07 — Grounded Marquee Square and zero-headroom yielding
 
 - **Base SHA:** `728aaf8fd991d1c8410c0c307bb931902ea98710` (Cycle 260 checkpoint on `master`).

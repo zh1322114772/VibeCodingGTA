@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ackermannSteeringAngles, sampleVehicleSurfacePose } from '../src/gameplay/vehicle-surface-pose.mjs';
 import { getVehicleClass, roadSteeringAuthority, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
+import { sweptVehiclePathBlocked } from '../src/gameplay/vehicle-sweep.mjs';
 
 const ramp = sampleVehicleSurfacePose({
   x: 0,
@@ -34,7 +35,21 @@ assert.ok(fastVan.wheelSteeringScale < getVehicleClass('delivery-van').steeringG
 assert.equal(fastVan.wheelSteeringScale,
   roadSteeringAuthority(fastVan.speed) * getVehicleClass('delivery-van').steeringGain,
   'front wheel angle retains the vehicle class steering gain at speed');
+const pole = { x: 1.2, z: 0, radius: .1 };
+assert.equal(sweptVehiclePathBlocked({ x: 0, z: 0 }, { x: 3, z: 0 },
+  (x, z) => Math.hypot(x - pole.x, z - pole.z) <= pole.radius, .25), true,
+  'a fast car cannot tunnel through a narrow pole when its endpoint is clear');
+assert.equal(sweptVehiclePathBlocked({ x: 0, z: 1 }, { x: 3, z: 1 },
+  (x, z) => Math.hypot(x - pole.x, z - pole.z) <= pole.radius, .25), false,
+  'a parallel clear movement path remains unblocked');
+assert.throws(() => sweptVehiclePathBlocked({ x: 0, z: 0 }, { x: 1, z: 0 }, null), TypeError);
 const mainSource = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 assert.equal((mainSource.match(/setFrontWheelSteering\(/g) ?? []).length, 3,
   'front wheel steering has one writer in the driving path plus the helper and recenter call');
+assert.match(mainSource,
+  /sweptVehiclePathBlocked\(\{x:car\.position\.x,z:car\.position\.z\},\{x:nx,z:nz\},\(px,pz\)=>/,
+  'car movement runs its whole frame displacement through the swept collision helper');
+assert.match(mainSource,
+  /sweptCollision\|\|blocked\(nx,nz\)\|\|trafficImpact/,
+  'car position advances only when the swept path and endpoint are clear');
 console.log('vehicle surface pose tests passed');
