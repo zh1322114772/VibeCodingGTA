@@ -65,11 +65,33 @@
       "warnings": 0
     },
     "screenshot": "artifacts/playtests/cycle253/high-quality-drive.webp",
-    "limitations": "Five seconds is a spot check, not the five-minute city-drive or 15-minute soak gate. The result does not establish a before/after FPS improvement. A separate CPU-profiled stream-entry sample is diagnostic only because profiling and first-time shader work distorted frame times; chunk-build max remained 121.6 ms. Screenshot shows the car stopped by a paved curb; road-lane contact was not validated."
+    "limitations": "Five seconds is a spot check, not the five-minute city-drive or 15-minute soak gate. The result does not establish a before/after FPS improvement. A separate CPU-profiled stream-entry sample is diagnostic only because profiling and first-time shader work distorted frame times; chunk-build max remained 121.6 ms. Screenshot shows the car stopped by a paved curb; road-lane contact was not validated.",
+    "roadContact": {
+      "legacyPosition": {
+        "x": -125.246,
+        "z": 536.836
+      },
+      "worldPosition": {
+        "x": 874.754,
+        "z": 763.164
+      },
+      "nearestEdge": "local-palm-heights-south-estates-lane",
+      "pavedWidthMeters": 7.6,
+      "centerlineDistanceMeters": 3.399,
+      "centerToEdgeMeters": 0.401,
+      "estimatedSedanOverhangMeters": 0.62,
+      "headingOffsetDegrees": 15,
+      "interpretation": "The body can plausibly overhang the paved edge; this does not prove a road-mesh or collision offset."
+    }
   },
   "acceptance": {
     "statusesAdvanced": [],
     "traceabilityPercent": 48,
     "next": "Continue isolating chunk activation and renderer costs, then run the specified warmed five-minute drive and 15-minute return-loop soak."
+  },
+  "git": {
+    "featureCommit": "d3d2829",
+    "remote": "origin/master",
+    "push": "normal fast-forward"
   }
 }
