@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 250 — 2026-12-06 — Check authored bridge deck continuity in both directions
+
+- **Base SHA:** `a89ccfc` (Cycle 249 on `master` and `origin/master`).
+- **Goal:** Recheck the user's intermittent bridge drop report and add durable bridge-sampler coverage without changing vehicle or scene quality.
+- **Requirements:** `docs/spec/05-acceptance-and-scoring.md` V02, bridge deck retention and vehicle contact. No acceptance statuses advance.
+- **Changes:** Add a regression that samples every authored bridge at five points in each direction and verifies the sampler retains the requested edge and rendered deck height. No vehicle, building, road, rendering or quality settings changed.
+- **Checks:** Focused `node tests/road-bridge-ramp.test.mjs` passes 10/10. Full `npm.cmd test` exits 0. `npm.cmd run build` passes with 133 modules; Vite retains the existing large-bundle advisory (1,267.97 kB JS / 371.05 kB gzip).
+- **Playwright:** One High-quality tab at `http://127.0.0.1:4177/`. Real W holds sampled all eight bridge edges around their midpoints in both directions (16 runs, about 46.6–66.2 m each); each frame retained the intended bridge edge, no sample left the bridge corridor, deck-height mismatch stayed below 1 mm, and vehicle condition remained 20%. Additional 4-second samples began 15 m from either end of Westbrook, Redstone and Starfish; the car remained on the selected deck. A straight-W Redstone run crossed the road's bend, lost 14 condition points but did not leave the deck; because the wheel was not steered through the bend, this is not evidence of a bridge drop. A replay with a 450 ms A input near the bend covered 82.7 m, retained the deck with 2.03 cm maximum height mismatch, and kept condition at 20%. Stationary D input also moved the front wheels to the expected Ackermann angles without rotating the body. Console errors/warnings: 0/0. The original player and vehicle position, health and condition were restored; one local tab remains open.
+- **Limits:** These are short, diagnostically placed drive windows, not full bridge-length drives or a five-minute drive/15-minute soak. The intermittent bridge fall was not reproduced; Redstone's damage cause is unconfirmed. The front-wheel check records steering angles, not a close visual acceptance. Keep V02 partial; minimap/barrier/building-road issues, city and rural visual quality, live traffic, hill cross-slope, smooth-drive pacing, full routes and soak testing remain open. Traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). Evidence: `artifacts/playtests/cycle250/manifest.json`.
+
 ## Cycle 249 — 2026-12-06 — Fix screen-relative strafe and enrich Golden Valley fields
 
 - **Base SHA:** `6afbbcb` (Cycle 248 on `master`).

@@ -60,6 +60,41 @@ test('diagonal bridge sampling converts legacy car direction into reflected worl
   assert.equal(sampleDeck(150, 150, legacyDirection, .25), null);
 });
 
+test('every authored bridge keeps the selected deck in both travel directions', () => {
+  const bridges = ROAD_EDGES.filter(edge => edge.bridge);
+  assert.ok(bridges.length > 0, 'the shared road graph needs authored bridges');
+  const sampleDeck = createBridgeDeckSurfaceSampler(bridges, worldElevation, { directionAlignment: .25 });
+  const sampleStation = (edge, station) => {
+    let remaining = station;
+    for (let index = 1; index < edge.points.length; index += 1) {
+      const [ax, az] = edge.points[index - 1], [bx, bz] = edge.points[index];
+      const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+      if (remaining <= length || index === edge.points.length - 1) {
+        const t = Math.max(0, Math.min(1, remaining / length));
+        return { x: ax + dx * t, z: az + dz * t, dx: dx / length, dz: dz / length };
+      }
+      remaining -= length;
+    }
+    assert.fail(`bridge ${edge.id} has no sampleable segment`);
+  };
+
+  for (const edge of bridges) {
+    const length = edge.points.slice(1).reduce((sum, point, index) =>
+      sum + Math.hypot(point[0] - edge.points[index][0], point[1] - edge.points[index][1]), 0);
+    for (const fraction of [.05, .25, .5, .75, .95]) {
+      const point = sampleStation(edge, length * fraction);
+      const expected = bridgeDeckHeightAtPoint(edge, point.x, point.z, worldElevation, .1);
+      for (const sign of [1, -1]) {
+        const direction = { x: point.dx * sign, z: point.dz * sign };
+        const sampled = sampleDeck(point.x, point.z, direction, .8, edge.id);
+        assert.equal(sampled?.edgeId, edge.id, `${edge.id} at ${fraction} in direction ${sign}`);
+        assert.ok(Math.abs(sampled.y - expected) < 1e-9,
+          `${edge.id} deck height differs at ${fraction} in direction ${sign}`);
+      }
+    }
+  }
+});
+
 test('vehicle surface pose aligns pitch and roll to its tire contact heights', () => {
   const flat = sampleVehicleSurfacePose({ x: 0, z: 0, yaw: 0, sampleHeight: () => 4 });
   assert.deepEqual({ y: flat.y, pitch: flat.pitch, roll: flat.roll }, { y: 4, pitch: 0, roll: 0 });

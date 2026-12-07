@@ -1,0 +1,61 @@
+{
+  "cycle": 250,
+  "date": "2026-12-06",
+  "target": "V02 bridge deck retention and vehicle contact",
+  "baseSha": "a89ccfc",
+  "codeChanges": [
+    "tests/road-bridge-ramp.test.mjs"
+  ],
+  "automatedChecks": {
+    "focused": "node tests/road-bridge-ramp.test.mjs: 10/10 passed",
+    "fullSuite": "npm.cmd test: passed",
+    "productionBuild": "npm.cmd run build: passed; 133 modules; 1,267.97 kB JavaScript / 371.05 kB gzip",
+    "buildNote": "Vite reports the existing large-chunk advisory."
+  },
+  "browser": {
+    "url": "http://127.0.0.1:4177/",
+    "tabs": 1,
+    "quality": "High",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "saveRestored": true
+  },
+  "liveBridgeChecks": {
+    "midSpanRoutes": 16,
+    "authoredBridgeEdges": [
+      "westbrook-south-suburban-interchange-overpass",
+      "golden-valley-field-interchange-overpass",
+      "golden-valley-orchard-interchange-overpass",
+      "redstone-main-street-interchange-overpass",
+      "golden-valley-field-expressway-overpass",
+      "west-cape-westbrook-expressway-overpass",
+      "port-azure-terminal-expressway-overpass",
+      "ocean-drive-starfish-causeway"
+    ],
+    "directions": "Both directions on every listed edge",
+    "distanceMetersPerRoute": {
+      "minimum": 46.6,
+      "maximum": 66.2
+    },
+    "expectedEdgeRetainedEveryFrame": true,
+    "outsideBridgeCorridorFrames": 0,
+    "maximumDeckHeightMismatchMeters": 0.0009,
+    "conditionAtStartAndEnd": 20,
+    "nearEndChecks": [
+      "Westbrook overpass from both ends",
+      "Redstone overpass from both ends",
+      "Starfish causeway from both ends"
+    ],
+    "redstoneBend": {
+      "straightForwardInput": "Lost 14 vehicle-condition points without leaving the bridge deck; cause unconfirmed.",
+      "steeredReplay": "A 450 ms left input near the bend; 82.7 m traveled, deck edge retained, 0.0203 m maximum height mismatch, condition unchanged at 20%."
+    }
+  },
+  "limitations": [
+    "No complete bridge-length drive was performed.",
+    "The reported intermittent fall-through was not reproduced in the sampled routes.",
+    "Redstone's unsteered-bend damage cause is not confirmed.",
+    "Stationary wheel-angle telemetry does not close the visual front-wheel acceptance check.",
+    "This cycle does not cover the five-minute drive and 15-minute soak requirement."
+  ]
+}
