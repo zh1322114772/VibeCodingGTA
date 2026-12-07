@@ -62,6 +62,38 @@ export function createLocalTrafficState(segment, fraction, id) {
     distance: Math.max(0, Math.min(1, fraction)) * segment.length, id, turns: 0 };
 }
 
+/** Distribute a fixed vehicle pool over distinct, deterministic local road spans. */
+export function createRegionalTrafficAssignments(segmentsByRegion, vehiclesPerRegion, firstId = 0) {
+  if (!(segmentsByRegion instanceof Map) || !Number.isInteger(vehiclesPerRegion) || vehiclesPerRegion <= 0
+      || !Number.isInteger(firstId) || firstId < 0) {
+    throw new TypeError('Regional traffic needs a segment map, a positive population and a non-negative first ID');
+  }
+
+  const assignments = [];
+  let regionIndex = 0;
+  for (const [regionId, segments] of segmentsByRegion) {
+    if (typeof regionId !== 'string' || !regionId || !Array.isArray(segments)
+        || segments.some(segment => !segment || !Number.isFinite(segment.length) || segment.length <= 30)) {
+      throw new TypeError('Regional traffic segments must be named road spans longer than 30 m');
+    }
+    if (segments.length < vehiclesPerRegion) {
+      throw new RangeError(`${regionId} needs at least one distinct road span per traffic vehicle`);
+    }
+
+    for (let index = 0; index < vehiclesPerRegion; index += 1) {
+      const segmentIndex = Math.floor(index * segments.length / vehiclesPerRegion);
+      assignments.push(Object.freeze({
+        regionId,
+        segment: segments[segmentIndex],
+        fraction: 0.14 + ((index * 37 + regionIndex * 19) % 73) / 100,
+        id: firstId + assignments.length,
+      }));
+    }
+    regionIndex += 1;
+  }
+  return Object.freeze(assignments);
+}
+
 export function advanceLocalTraffic(state, distance) {
   let remaining = Math.max(0, distance);
   while (remaining > 0) {

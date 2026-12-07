@@ -1,0 +1,41 @@
+{
+  "cycle": 259,
+  "baseRevision": "b0a2d76fe30f749f7d3f4bf81be0407817f92200",
+  "scene": "Neon Mile debug visit at world local (871, -756); second view faces a developed commercial street",
+  "quality": "High preset, pixel ratio 1.25, shadows enabled; visual quality and model detail unchanged",
+  "changes": {
+    "cityTraffic": "Raised Downtown, Neon Mile and Port Azure route populations to 27 each (81 city vehicles); retained 24 Westbrook route vehicles for 105 total.",
+    "trafficIntegration": "Routed cars are now included in traffic state and collision probes, recovery clearance, and stopped-vehicle takeover selection. An E takeover retained the road-traffic-70 vehicle identity and reduced the route count by one.",
+    "assignmentPolicy": "Each regional vehicle starts on a distinct deterministic road span; assignment IDs and fractions are covered by regression tests."
+  },
+  "runtimeSample": {
+    "routeVehicles": 105,
+    "coreCityVehicles": 81,
+    "coreCityDistribution": { "downtown": 27, "neon-mile": 27, "port-azure": 27 },
+    "westbrookVehicles": 24,
+    "rafSample": { "frames": 507, "medianFrameGapMs": 8.4, "p95FrameGapMs": 12.6, "p99FrameGapMs": 20.8, "maxFrameGapMs": 29.1 },
+    "renderer": { "calls": 884, "triangles": 1993931, "settledChunks": 12 },
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "validation": {
+    "focusedTrafficTests": "17/17 pass",
+    "fullTestSuite": "pass",
+    "productionBuild": "pass; 1,277.18 kB JavaScript / 374.13 kB gzip; existing Vite large-chunk advisory remains",
+    "diffCheck": "pass with CRLF-aware whitespace handling"
+  },
+  "screenshots": {
+    "neon-mile-street-high.png": "Diagnostic High-quality view only. Browser was debug-teleported to the planter strip, not positioned for gameplay acceptance; this single view does not satisfy A13.",
+    "neon-mile-traffic-high.png": "Diagnostic heading check; no traffic vehicle is visible in frame, so it is not traffic visual evidence."
+  },
+  "limits": [
+    "The five-second W sample began from a pre-damaged vehicle and ended when condition reached zero; its distance is invalid for a handling or smooth-driving pass.",
+    "The 507-frame RAF sample is short and hardware-specific; it does not pass the five-minute drive or fifteen-minute soak.",
+    "The sample rendered 884 draw calls, above the spec's suggested 600-call High-city tuning target; this browser sample is not an RTX 3080 hardware benchmark.",
+    "A/D reversal was not reproduced at the tested heading; four-cardinal-heading live checks remain required.",
+    "Signal compliance, queueing and conflict safety with the expanded fleet were not verified; S02 remains open.",
+    "The minimap/barrier mismatch, building-map offsets, road intrusions, sparse landscape, wheel appearance, hill attitude and bridge retention remain open.",
+    "The A13 six-view review and all visual acceptance statuses remain open; no acceptance statuses advance. Traceability remains 48%."
+  ],
+  "screenshot": "neon-mile-street-high.png"
+}

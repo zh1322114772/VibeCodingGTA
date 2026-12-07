@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 259 — 2026-12-07 — Bring routed city traffic into the runtime budget
+
+- **Base SHA:** `b0a2d76` (Cycle 258 documentation checkpoint on `master`).
+- **Goal:** Meet the High city-traffic population target and ensure route-driven cars participate in live ownership, collision, and recovery checks.
+- **Requirements:** `docs/spec/03-gameplay-and-systems.md` targets at least 80 active vehicles in a dense city at High; `docs/spec/05-acceptance-and-scoring.md` keeps safe signals, queueing, and conflict behavior under S02.
+- **Changes:** Downtown, Neon Mile, and Port Azure now receive 27 deterministic route vehicles apiece (81 total), alongside 24 Westbrook vehicles. Assignments use distinct road spans. Routed cars now appear in runtime traffic/collision probes, are considered when selecting stopped vehicles, and are removed from the route fleet on takeover. Rendering quality, shadows, pixel ratio, models, and LOD were not reduced.
+- **Checks:** The focused local-traffic suite passes 17/17, the full `npm.cmd test` suite passes, and `npm.cmd run build` passes (1,277.18 kB JavaScript / 374.13 kB gzip; existing Vite large-chunk advisory). CRLF-aware `git diff --check` passes.
+- **Playwright:** On the local High-quality build, runtime probes report 105 route vehicles (27 in each of the three core districts and 24 in Westbrook). E successfully transferred `road-traffic-70` into player ownership and reduced the route count from 105 to 104 while preserving its ID. A short 507-frame sample measured 8.4 ms median, 12.6 ms p95, and 29.1 ms maximum RAF gaps, with 884 calls, 1,993,931 triangles, and 12 settled chunks. The 884 calls exceed the spec's suggested 600-call High-city budget; this is not an RTX 3080 hardware benchmark. Console errors/warnings: 0/0. The screenshot is a debug-teleported planter-strip view, so it is only diagnostic evidence.
+- **Limits:** Traffic-signal compliance, queueing, conflict safety, and visual vehicle presence were not verified. The five-second W sample began with a pre-damaged car and ended at zero condition, so it is invalid for driving smoothness or handling. The sample does not pass the five-minute drive or 15-minute soak. A/D reversal was not reproduced in the sampled heading, but four-heading live input remains open. Sparse-city infill, the six-view A13 gate, minimap/barrier/building alignment, unsafe intersection topology, front-wheel appearance, hill attitude, and bridge retention remain unresolved. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). Evidence: `artifacts/playtests/cycle259/manifest.json` and its diagnostic captures.
+
 ## Cycle 258 — 2026-12-07 — Keep ordinary driving inside the compact streaming ring
 
 - **Base SHA:** `d57b6ec` (Cycle 257 documentation checkpoint on `master`).

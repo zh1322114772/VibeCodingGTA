@@ -1,5 +1,9 @@
 # Playtest report
 
+## Cycle 259 — Routed city traffic population and ownership
+
+High-quality local runtime reports 105 route vehicles: 27 each in Downtown, Neon Mile, and Port Azure, plus 24 in Westbrook. A real E takeover transferred `road-traffic-70` to player ownership, retained its identity, and decremented the routed fleet. Focused traffic tests pass 17/17; the full test suite and production build pass. A short RAF sample measured 8.4 ms median, 12.6 ms p95, and 29.1 ms maximum, with 884 draw calls and zero console errors or warnings. The draw-call count exceeds the spec's suggested 600-call High-city tuning target; this is not an RTX 3080 hardware benchmark. The debug screenshot is from a teleported planter-strip view, and the five-second drive sample started with a damaged vehicle; neither is an acceptance pass. Signal compliance and safe traffic flow, A13, dense landscape design, A/D across four headings, bridges, hills, map/collision alignment, and the five-minute drive/15-minute soak remain open. See `artifacts/playtests/cycle259/manifest.json`.
+
 ## Cycle 258 — Ordinary-speed streaming check
 
 - **Scene:** One local Playwright tab at `http://127.0.0.1:4177/`; a sedan drove a straight Westbrook Suburbs road for 4.5 seconds at about 21 m/s. The same saved pose and key hold were used before and after the policy change.

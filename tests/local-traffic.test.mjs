@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLocalTrafficGraph, createLocalTrafficState, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
+import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
 import { createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
 
@@ -75,6 +75,24 @@ test('traffic graph carries authored road class, lane count and speed limit', ()
   assert.equal(graph.segments[0].roadClass, 'highway');
   assert.equal(graph.segments[0].laneCount, 4);
   assert.equal(graph.segments[0].speedLimitKph, 100);
+});
+
+test('regional traffic starts on distinct, deterministic road spans at the requested density', () => {
+  const segmentsByRegion = new Map(['downtown', 'neon-mile', 'port-azure'].map((regionId, regionIndex) => [regionId,
+    Array.from({ length: 32 + regionIndex }, (_, index) => ({ id: `${regionId}-${index}`, length: 40 + index }))]));
+  const first = createRegionalTrafficAssignments(segmentsByRegion, 27, 24);
+  assert.deepEqual(first, createRegionalTrafficAssignments(segmentsByRegion, 27, 24));
+  assert.equal(first.length, 81);
+  assert.deepEqual(first.map(item => item.id), Array.from({ length: 81 }, (_, index) => index + 24));
+  for (const [regionId, segments] of segmentsByRegion) {
+    const assignments = first.filter(item => item.regionId === regionId);
+    assert.equal(assignments.length, 27);
+    assert.equal(new Set(assignments.map(item => item.segment.id)).size, 27,
+      `${regionId} vehicles should begin on separate road spans`);
+    assert.ok(assignments.every(item => item.fraction >= .14 && item.fraction <= .86));
+  }
+  assert.throws(() => createRegionalTrafficAssignments(new Map([['empty', []]]), 1), RangeError);
+  assert.throws(() => createRegionalTrafficAssignments(new Map(), 0), TypeError);
 });
 
 test('source-road selection preserves every split section under its original route ID', () => {

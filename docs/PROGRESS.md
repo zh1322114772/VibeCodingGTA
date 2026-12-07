@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 259 raises routed traffic to the spec's 80+ High city target (81 across Downtown, Neon Mile, and Port Azure; 105 including Westbrook) and integrates those cars into runtime collision, recovery, and takeover checks. Tests and build pass; the short local RAF sample is diagnostic only. Traffic safety, the user's map/collision and vehicle reports, A13 city infill, hills/bridges, and long drive/soak acceptance remain open. No acceptance status advances; traceability remains 48%. Evidence: `artifacts/playtests/cycle259/manifest.json`.
+
 Last updated: 2026-12-07
 
 Cycle 258 reduces chunk activation and far rendering during ordinary car travel. At the same 21 m/s Westbrook drive pose, active chunks fell from 21 to 9, camera far from 746.8 m to 496.8 m, p95 RAF gaps from 10.8 ms to 8.3 ms, and the peak from 55.7 ms to 23.2 ms. The High quality profile, models, materials, shadows, pixel ratio, and LOD policy were unchanged. Live A/D movement again matched screen-left/right at the tested heading, and stationary car steering remained mirrored. The captured Westbrook frontage is still broad and sparse; art density, intersection flow, bridge retention, hill cross-slope, minimap/barrier parity, the five-minute drive and 15-minute soak remain open. No acceptance status advances; traceability stays at 48%. Evidence: `artifacts/playtests/cycle258/manifest.json`. Feature/test/evidence SHA `1bc96cea9412ef11cb4b0c3ed6fcc0477e9a516a` is pushed and verified on `origin/master`.
