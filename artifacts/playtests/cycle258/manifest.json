@@ -1,0 +1,48 @@
+{
+  "cycle": 258,
+  "baseRevision": "d57b6ecdf2a67982c53519a2a19a22ac700e7f76",
+  "scene": "Westbrook Suburbs, sedan driving straight at approximately 21 m/s",
+  "sampleDurationMs": 4500,
+  "quality": "High; the change only adjusts streaming distance thresholds",
+  "measurements": {
+    "before": {
+      "frames": 602,
+      "medianFrameGapMs": 6.9,
+      "p95FrameGapMs": 10.8,
+      "p99FrameGapMs": 22.9,
+      "maxFrameGapMs": 55.7,
+      "activeChunks": 21,
+      "activeRadiusM": 500,
+      "retentionRadiusM": 750,
+      "cameraFarM": 746.8,
+      "fogNearM": 500,
+      "fogFarM": 726.8
+    },
+    "after": {
+      "frames": 687,
+      "medianFrameGapMs": 6,
+      "p95FrameGapMs": 8.3,
+      "p99FrameGapMs": 20.9,
+      "maxFrameGapMs": 23.2,
+      "activeChunks": 9,
+      "activeRadiusM": 250,
+      "retentionRadiusM": 500,
+      "cameraFarM": 496.8,
+      "fogNearM": 381.4,
+      "fogFarM": 476.8
+    }
+  },
+  "controls": {
+    "cameraYawRad": -3.069,
+    "onFootAWorldDeltaM": [-2.623, 0.358],
+    "onFootDWorldDeltaM": [2.582, -0.034],
+    "interpretation": "A moved screen-left and D moved screen-right at the tested heading; the reversal was not reproduced.",
+    "stationaryCarSteering": "A/D produced mirrored Ackermann angles and no position or yaw change; visible tire mesh has 48 radial segments."
+  },
+  "limits": [
+    "This is one short drive sample, not the five-minute drive or fifteen-minute soak acceptance run.",
+    "The Westbrook scene still has large open green frontage and sparse visible buildings; world-density and broad art acceptance remain open.",
+    "Bridge route retention, mountain cross-slope, and multi-location visual review were not verified in this cycle."
+  ],
+  "screenshot": "car-drive-high-quality.png"
+}

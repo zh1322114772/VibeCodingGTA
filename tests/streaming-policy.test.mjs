@@ -25,11 +25,15 @@ test('shorter on-foot coverage reduces Palm Avenue chunk activation requests', (
 test('ground startup uses a materially smaller footprint than fast or high travel', () => {
   const ground = chooseStreamingRadii({ mode: 'ground', speed: 0, altitude: 0 });
   const stoppedVehicle = chooseStreamingRadii({ mode: 'vehicle', speed: 0, altitude: 0 });
+  const urbanDrive = chooseStreamingRadii({ mode: 'vehicle', speed: 21, altitude: 0 });
+  const highwayDrive = chooseStreamingRadii({ mode: 'vehicle', speed: 32, altitude: 0 });
   const fast = chooseStreamingRadii({ mode: 'ground', speed: 80, altitude: 0 });
   const high = chooseStreamingRadii({ mode: 'air', speed: 0, altitude: 1800 });
 
   assert.deepEqual(ground, { activeRadius: 250, retentionRadius: 500 });
   assert.deepEqual(stoppedVehicle, { activeRadius: 250, retentionRadius: 500 });
+  assert.deepEqual(urbanDrive, { activeRadius: 250, retentionRadius: 500 });
+  assert.deepEqual(highwayDrive, { activeRadius: 500, retentionRadius: 750 });
   assert.ok(fast.activeRadius > ground.activeRadius);
   assert.ok(fast.retentionRadius > ground.retentionRadius);
   assert.ok(high.activeRadius > ground.activeRadius);
@@ -50,9 +54,9 @@ test('radii align to the 250 m chunk grid and retention encloses active chunks',
 });
 
 test('prior high tier is retained across a small downward threshold crossing', () => {
-  const previous = chooseStreamingRadii({ speed: 42 });
-  const held = chooseStreamingRadii({ speed: 39, previous });
-  const dropped = chooseStreamingRadii({ speed: 30, previous });
+  const previous = chooseStreamingRadii({ speed: 32 });
+  const held = chooseStreamingRadii({ speed: 29, previous });
+  const dropped = chooseStreamingRadii({ speed: 20, previous });
 
   assert.equal(held.activeRadius, previous.activeRadius);
   assert.ok(dropped.activeRadius < previous.activeRadius);

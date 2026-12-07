@@ -44,9 +44,12 @@ export function chooseStreamingRadii({
   let tier = 0;
   if (normalizedMode === 'air' || normalizedMode === 'flight' || normalizedMode === 'plane' || altitudeM >= 300) tier = 2;
   if (altitudeM >= 1000) tier = 3;
-  if (speedMps >= 18 || altitudeM >= 300) tier = Math.max(tier, 1);
-  if (speedMps >= 40 || altitudeM >= 1000) tier = Math.max(tier, 2);
-  if (speedMps >= 75 || altitudeM >= 2500) tier = 3;
+  // Normal urban driving should keep the compact 250 m footprint. A 500 m
+  // radius activates 21 chunks at once; reserve those wider rings for highway
+  // speeds where they provide useful lead time for the next road segment.
+  if (speedMps >= 30 || altitudeM >= 300) tier = Math.max(tier, 1);
+  if (speedMps >= 55 || altitudeM >= 1000) tier = Math.max(tier, 2);
+  if (speedMps >= 85 || altitudeM >= 2500) tier = 3;
 
   const qualityScale = qualityScaleFor(quality);
   const vehicleMode = normalizedMode === 'vehicle';
@@ -145,7 +148,7 @@ function roundToChunk(distance) {
 }
 
 function isWithinTierExitHysteresis(priorTier, speed, altitude, mode) {
-  const speedEntry = [0, 18, 40, 75][priorTier];
+  const speedEntry = [0, 30, 55, 85][priorTier];
   const altitudeEntry = [0, 300, 1000, 1000][priorTier];
   const speedHoldsTier = speed >= Math.max(0, speedEntry - HYSTERESIS_SPEED_MPS);
   const altitudeHoldsTier = (mode === 'air' || mode === 'flight' || mode === 'plane')
