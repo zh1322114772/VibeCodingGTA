@@ -23,7 +23,7 @@ export function trafficNodeKey(point) {
   return `${x},${z}`;
 }
 
-/** Plan signals on urban, same-grade junctions where a major street meets another road. */
+/** Plan signals on urban, same-grade junctions where a major street meets another road, or where four approaches meet. */
 export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-mile', 'port-azure'] } = {}) {
   if (!Array.isArray(roads)) throw new TypeError('Traffic signal planning needs a road array');
   const allowedRegions = new Set(regionIds);
@@ -42,8 +42,9 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
     if (!regions.some(region => allowedRegions.has(region))) continue;
 
     const majorEdges = node.edges.filter(edge => SIGNAL_ROAD_CLASSES.has(edge.roadClass));
-    if (!majorEdges.length) continue;
-    const primaryEdge = majorEdges[0];
+    if (!majorEdges.length && node.edges.length < 4) continue;
+    const primaryEdge = majorEdges[0] ?? node.edges.reduce((best, edge) =>
+      (ROAD_PRIORITY[edge.roadClass] ?? 1) > (ROAD_PRIORITY[best.roadClass] ?? 1) ? edge : best);
     const primaryNeighbor = primaryEdge.a === node ? primaryEdge.b : primaryEdge.a;
     const primaryLength = Math.hypot(primaryNeighbor.x - node.x, primaryNeighbor.z - node.z);
     if (primaryLength < 1e-6) continue;

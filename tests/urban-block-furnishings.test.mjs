@@ -71,10 +71,10 @@ test('AABB prefilters preserve the exact canonical ordered furnishing records', 
   });
   const orderedRecords = features.map(({ id, kind, position, rotation }) => ({ id, kind, position, rotation }));
 
-  assert.equal(features.length, 54);
+  assert.equal(features.length, 59);
   assert.equal(
     createHash('sha256').update(JSON.stringify(orderedRecords)).digest('hex'),
-    '513f2ba28d1019354b8973a96dfa1892f588af8748efb1ced7d34b2b41504304',
+    'bffc702b2d921b7bd3667ba4018d926e4878acc85d3b8b1b1db157a8a7cc097a',
     'ordered IDs, kinds, positions, rotations and count must match the current canonical road plan',
   );
 });
@@ -90,7 +90,7 @@ test('actual extracted public faces receive deterministic bounded world-space fe
     const face = faces.find(candidate => candidate.id === feature.id.split(':furnishing:')[0]);
     assert.ok(face && face.parcelCount === 0);
     assert.ok(['park', 'civic-plaza', 'forecourt'].includes(face.program)
-      || (face.program === 'vacant-land' && face.id === 'urban-block-91ea5533'));
+      || (face.program === 'vacant-land' && face.id === 'urban-block-16019e32'));
     assert.ok(Number.isInteger(feature.seed) && feature.seed >= 0);
     assert.ok(Math.abs(feature.position.x - feature.footprint.reduce((sum, point) => sum + point[0], 0) / 4) < 1e-8);
     assert.ok(Math.abs(feature.position.y - (feature.position.x + feature.position.z) / 10_000) < 1e-8);
@@ -113,11 +113,11 @@ test('actual extracted public faces receive deterministic bounded world-space fe
 
 test('vacant hardscape only receives detail where a full lamp footprint clears roads and access', () => {
   const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
-  const targets = ['urban-block-91ea5533', 'urban-block-48b8667f'].map(id => faces.find(face => face.id === id));
+  const targets = ['urban-block-16019e32', 'urban-block-fa413011'].map(id => faces.find(face => face.id === id));
   assert.ok(targets.every(Boolean));
   assert.deepEqual(targets.map(face => face.program), ['vacant-land', 'vacant-land'],
     'furnishing details must not relabel vacant land as a civic program');
-  assert.deepEqual(targets.map(face => face.area), [1281.7823499998776, 1129.608150000102]);
+  assert.deepEqual(targets.map(face => face.area), [841.974899999972, 665.3218500000658]);
 
   const features = planUrbanBlockFurnishings(targets, { parcels: BUILDING_PARCELS });
   assert.equal(features.length, 1, 'only the face with a collision-free full-size lamp is detailed');

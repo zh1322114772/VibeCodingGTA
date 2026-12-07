@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 247 — 2026-12-06 — Downtown intersection topology and signal safety
+
+- **Base SHA:** `d281bf381a2513005f1ffa02d90eaaffb832d93b` (Cycle 246 on `master`, `origin/master`).
+- **Goal:** Respond to the reported uncontrolled, over-connected Downtown intersection while retaining the detailed scene and dense metropolitan frontage.
+- **Requirements:** `docs/spec/02-world-and-art.md` road hierarchy and junction-control criteria; S02; A13. No acceptance statuses advance.
+- **Changes:** Reworked the seven-approach Downtown knot into a signalized four-approach junction. Nearby duplicate/crossing streets now meet at separate nodes or follow connected collector links; the shared Downtown road graph has no same-grade node with more than four approaches. Urban four-approach junctions also receive signals when no major-class street is present. The museum-to-east-boulevard connector restores connected frontage. Collision-checked forecourt detailing now plans 49 production furnishings and 59 canonical-test furnishings after the block reshaping. No building meshes, materials, shadows, visual tiers or LOD distances changed.
+- **Checks:** `npm.cmd test` passes; `npm.cmd run build` passes and transforms 131 modules. Vite still reports the existing minified-JavaScript bundle warning. Focused Downtown topology tests verify the 1,270/850 node has four approaches and the 950/830 and 1,320/680 four-approach junctions are signalized. The revised metropolis has 1,301 Downtown/Neon Mile/Port Azure parcels.
+- **Playwright:** One High-quality tab remains at `http://127.0.0.1:4177/`. Matched 1,536×768 captures use legacy position `(270, 450)`, noon, yaw `-0.7`, pitch `0.19`; the target node is world `(1270, 850)`. Nine full-detail chunks were active with zero pending work. The HUD labels this spot `MARINA DISTRICT` although the edited road edges are tagged `downtown`, so the capture is anchored by coordinates. The live scene reports 121 controlled urban junctions and 464 approaches, with zero console errors or warnings; 49 production furnishing details are planned. The after view measured 775 draw calls / 2,605,966 triangles, still above the 600-call / 2-million-triangle tuning targets. Before/after screenshots and metrics are in `artifacts/playtests/cycle247/`.
+- **Limits:** The after capture removes the overlapping corner panels at the targeted knot, while broad pavement and pale sidewalk areas remain. Signal operation is not visually confirmed; traffic flow, queues, approach braking and deadlock were not tested, so S02 remains partial. This is not a six-view city-art review. The five-minute drive, 15-minute soak, rural density, slope behavior, other bridge approaches, minimap alignment and previously reported barriers remain open. No acceptance statuses advance; traceability stays 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+
 ## Cycle 246 — 2026-12-06 — Refine close-range forest tree geometry
 
 - **Base SHA:** `29596ea529ce23de2b28847e6f2d38ca550131c2` (Cycle 245 on `master`, `origin/master`).

@@ -4,7 +4,7 @@ const ACCESS_HALF_WIDTH = .8;
 const ACCESS_CLEARANCE = .35;
 const FOOTPRINT_MARGIN = .2;
 const FEATURE_GAP = .45;
-const HARDSCAPE_DETAIL_FACES = new Set(['urban-block-91ea5533']);
+const HARDSCAPE_DETAIL_FACES = new Set(['urban-block-16019e32']);
 
 const FEATURE_SHAPES = Object.freeze({
   fountain: Object.freeze({ width: 3.2, depth: 3.2, height: .72 }),
@@ -277,8 +277,8 @@ export function planUrbanBlockFurnishings(faces, {
     const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
       && polygonsOverlap(parcel.polygon, face.polygon));
     const roads = roadSegments(face), paths = publicAccessPaths(face), candidates = featureCandidates(face);
-    const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 4 : 3;
-    const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 550 : 900;
+    const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 5 : 3;
+    const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 350 : 900;
     const desiredCount = Math.min(maxFeaturesPerFace, hardscapeDetail
       ? 1 : Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
     const scheme = hardscapeDetail ? ['lamp'] : featureScheme(face), placed = [];

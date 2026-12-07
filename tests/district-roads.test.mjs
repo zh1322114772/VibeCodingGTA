@@ -232,11 +232,12 @@ test('Port Azure distributes yard access across connected service streets', () =
 });
 
 test('Downtown northeast infill connects to the shared street graph and adds clear frontage', () => {
-  const ids = ['gallery-quarter-link', 'east-campus-lane'];
+  const ids = ['gallery-quarter-link', 'east-campus-lane', 'museum-arterial-link'];
   const additions = ids.map(name => ROAD_EDGES.find(edge => edge.id === `local-downtown-${name}`));
   assert.ok(additions.every(Boolean), 'both angled Downtown links should be in ROAD_EDGES');
   assert.equal(additions[0].roadClass, 'collector', 'Gallery Quarter should collect campus traffic onto the east boulevard');
   assert.equal(additions[1].roadClass, 'street');
+  assert.equal(additions[2].roadClass, 'collector', 'the museum connection should feed the east arterial through its own junction');
   assert.ok(additions.every(edge => edge.sidewalk));
 
   for (const edge of additions) {
@@ -246,7 +247,8 @@ test('Downtown northeast infill connects to the shared street graph and adds cle
       `${edge.id} should connect at both ends to an existing shared centerline`);
     }
     const frontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith(`parcel-v2-${edge.id}-`));
-    assert.ok(frontage.length >= 8, `${edge.id} should add usable frontage parcels`);
+    const minimumFrontage = edge.id.endsWith('museum-arterial-link') ? 2 : 8;
+    assert.ok(frontage.length >= minimumFrontage, `${edge.id} should add usable frontage parcels`);
     assert.ok(frontage.every(parcel => !parcelIntersectsRoads(parcel)), `${edge.id} frontage should clear all road corridors`);
   }
 
@@ -410,11 +412,11 @@ test('Palm Avenue mid-block connector halves the oversized Downtown face without
 
   const reviewedFaces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, minArea: 0 })
     .filter(face => face.regionId === 'downtown' && face.boundaryRoadIds.includes(connector.id));
-  assert.equal(reviewedFaces.length, 2, 'the old 59,785 m² Palm Avenue megablock should become two faces');
-  assert.ok(reviewedFaces.every(face => face.area < 31_000 && face.area > 28_000),
-    'the new frontage faces should each be about half the original block');
-  assert.ok(Math.abs(reviewedFaces.reduce((sum, face) => sum + face.area, 0) - 59_784.57) < 1,
-    'the connector must partition the audited face without losing block area');
+  assert.equal(reviewedFaces.length, 2, 'the oversized Palm Avenue face should become two faces');
+  assert.ok(reviewedFaces.every(face => face.area < 33_000 && face.area > 28_000),
+    'both new frontage faces should remain compact after the street-network redesign');
+  assert.ok(Math.abs(reviewedFaces.reduce((sum, face) => sum + face.area, 0) - 61_585.87) < 1,
+    'the connector must partition the revised block face without losing area');
 
   const newFrontage = BUILDING_PARCELS.filter(parcel => parcel.id.startsWith(`parcel-v2-${connector.id}-`));
   assert.ok(newFrontage.length >= 8, 'the new street should produce a substantive deterministic frontage row');

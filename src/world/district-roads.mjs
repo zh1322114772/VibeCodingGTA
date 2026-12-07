@@ -90,20 +90,21 @@ function downtownRoads() {
     curvedRoad('city-hall-crescent', region, [DOWNTOWN_CIVIC_EXITS.cityHall,[850,1400],[810,1080],[830,940],[950,830],[1110,790],[1270,850],[1380,980],[1360,1130],[1210,1250],[1100,1440],DOWNTOWN_CIVIC_EXITS.cityHall], 6, 'collector'),
     curvedRoad('waterfront-parkway', region, [[470,1450],[650,1480],[820,1435],[930,1340],DOWNTOWN_CIVIC_EXITS.waterfront,[1160,1370],[1330,1460]], 7, 'boulevard'),
     curvedRoad('market-avenue', region, [DOWNTOWN_CIVIC_EXITS.marketAvenue,[850,1210],[720,1080],[650,920],[700,760],[850,640]], 7, 'boulevard'),
-    curvedRoad('university-row', region, [[850,640],[1020,610],[1180,690],[1270,850]], 6, 'collector'),
-    curvedRoad('museum-quarter-loop', region, [[950,830],[900,700],[930,570],[1080,500],[1240,550],[1320,680],[1270,850]], 6, 'collector'),
-    curvedRoad('garden-quarter-road', region, [[720,1080],[590,1040],[500,1120],[510,1270],[620,1380],[820,1435]], 6, 'collector'),
+    curvedRoad('university-row', region, [[850,640],[1020,610],[1180,690]], 6, 'collector'),
+    curvedRoad('museum-quarter-loop', region, [[950,830],[900,700],[930,570],[1080,500],[1240,550],[1320,680]], 6, 'collector'),
+    curvedRoad('garden-quarter-road', region, [[650,920],[590,1040],[500,1120],[510,1270],[620,1380],[820,1435]], 6, 'collector'),
     curvedRoad('civic-square-link', region, [[830,940],[700,900],[560,820],[480,700],[540,590],[690,540],[850,640]], 6, 'collector'),
-    curvedRoad('theatre-row', region, [[950,830],[1100,930],[1210,1090],[1210,1250],[1160,1370]], 6, 'street'),
+    curvedRoad('theatre-row', region, [[950,830],[1100,930],[1210,1090],[1240,1160],[1240,1260],[1160,1370]], 6, 'street'),
     // This east-side spine carries the downtown-to-Neon Mile approach; its
     // Gallery Quarter branch steps down to a two-lane collector below.
     curvedRoad('east-boulevard', region, [[1270,850],[1450,790],[1590,850],[1640,1010],[1580,1170],[1450,1270],[1330,1460],[1500,1430]], 7, 'arterial'),
     curvedRoad('old-market-lane', region, [[500,1120],[620,1130],[720,1080],[810,1080],[890,1220]], 6, 'street'),
+    curvedRoad('grand-theatre-avenue', region, [[1110,790],[1180,750],[1240,720],[1320,680]], 6, 'collector'),
     curvedRoad('museum-steps', region, [[930,570],[1080,550],[1190,610],[1180,690]], 5, 'street'),
     curvedRoad('civic-center-drive', region, [DOWNTOWN_CIVIC_EXITS.civicCenter,[1080,1190],[1110,1080],[1100,930]], 6, 'collector'),
     curvedRoad('east-market-lane', region, [[1360,1130],[1510,1210],[1660,1200],[1760,1090],[1640,1010]], 6, 'street'),
     curvedRoad('arts-quarter-link', region, [[1210,1250],[1310,1265],[1380,1310]], 6, 'collector'),
-    curvedRoad('southwest-esplanade', region, [[470,1450],[450,1320],[510,1270],[620,1380]], 5, 'street'),
+    curvedRoad('southwest-esplanade', region, [[470,1450],[450,1320],[510,1270]], 5, 'street'),
     curvedRoad('bayview-market-link', region, [[510,1270],[640,1180],[780,1140],[890,1220]], 6, 'street'),
     // A direct mid-block connector subdivides the oversized Palm Avenue block
     // between Bayview Market Link and City Hall Crescent. Its junctions use
@@ -113,15 +114,13 @@ function downtownRoads() {
       [517.0145188224108,1264.8143491213862],
       [827.5644062740901,1293.2802729892153],
     ], 'street'),
-    curvedRoad('grand-theatre-avenue', region, [[950,830],[1040,760],[1180,690],[1270,850]], 6, 'collector'),
     curvedRoad('academy-street', region, [[700,760],[850,720],[1020,610]], 6, 'street'),
-    curvedRoad('central-bridge-street', region, [[720,1080],[830,940],[950,1000],[1100,930],[1210,1090]], 6, 'collector'),
-    curvedRoad('civic-park-approach', region, [[930,570],[850,640],[700,760]], 6, 'street'),
     curvedRoad('harbor-market-avenue', region, [[820,1435],[810,1350],[900,1260],DOWNTOWN_CIVIC_EXITS.harborMarket], 6, 'collector'),
     curvedRoad('east-wharf-street', region, [[1640,1240],[1550,1250],[1450,1270]], 5, 'street'),
     // Angled local cuts fill the lightly developed northeast blocks between
     // the museum/university streets and the eastern boulevard.
     curvedRoad('gallery-quarter-link', region, [[1320,680],[1385,650],[1450,690],[1510,770],[1590,850]], 6, 'collector'),
+    curvedRoad('museum-arterial-link', region, [[1320,680],[1370,730],[1410,765],[1450,790]], 6, 'collector'),
     curvedRoad('east-campus-lane', region, [[1270,850],[1340,900],[1420,920],[1510,900],[1590,930],[1640,1010]], 6, 'street'),
     // Subdivide the oversized City Hall / Theatre / Campus block with a
     // crooked two-lane interior spine. Both ends meet City Hall Crescent in

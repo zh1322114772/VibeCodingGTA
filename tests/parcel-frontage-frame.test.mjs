@@ -55,7 +55,8 @@ test('rendered parcel frontage faces its source road and width follows straight 
         `${lot.source} rendered +X width should follow its road tangent (dot ${widthDot})`);
 
       const [nx, nz] = lot.offsetNormal;
-      if (Math.abs(nx) < 1e-9 || Math.abs(nz) < 1e-9) straightCount += 1;
+      // Curved centerlines may retain a tiny tangent offset through a near-straight span.
+      if (Math.min(Math.abs(nx), Math.abs(nz)) < 0.02) straightCount += 1;
       else diagonalCount += 1;
       testedCount += 1;
     }

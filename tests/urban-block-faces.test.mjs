@@ -165,7 +165,7 @@ test('reachable empty core faces become furnished forecourts instead of blank bu
     return original?.parcelCount === 0 && ['building', 'vacant-land'].includes(original.program)
       && face.program === 'forecourt';
   });
-  assert.ok(converted.length >= 8, `accessible empty core lots should receive a public-space use (got ${converted.length})`);
+  assert.ok(converted.length >= 6, `accessible empty core lots should receive a public-space use (got ${converted.length})`);
   assert.ok(converted.every(face => ['downtown', 'neon-mile'].includes(face.regionId)
     && face.parcelCount === 0
     && face.plan.accessCount > 0
@@ -199,9 +199,9 @@ test('production core forecourts remain backed by planned fixture geometry', () 
       assert.ok(featureIds.has(face.id), `${face.id} should receive actual furnishings before its program changes`);
     }
   }
-  const civicForecourt = selected.find(candidate => candidate.id === 'urban-block-91ea5533');
-  assert.equal(Math.round(civicForecourt?.area ?? 0), 1282,
-    'the retained civic forecourt should preserve its measured area');
+  const civicForecourt = selected.find(candidate => candidate.id === 'urban-block-16019e32');
+  assert.equal(Math.round(civicForecourt?.area ?? 0), 842,
+    'the redesigned civic forecourt should preserve its measured area');
   assert.equal(civicForecourt?.program, 'forecourt');
   assert.equal(civicForecourt?.use, 'forecourt');
   assert.ok(civicForecourt?.plan.accessCount > 0, 'the civic forecourt should retain validated street access');

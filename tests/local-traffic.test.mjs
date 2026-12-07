@@ -163,3 +163,21 @@ test('the shared Neon Mile main-street junction receives a two-axis signal plan'
   assert.ok(control.sourceRoadIds.includes('downtown-neon-mile'));
   assert.ok(control.sourceRoadIds.includes('local-neon-mile-arts-district-avenue'));
 });
+
+test('Downtown avoids five-way knots and signalizes four-approach junctions', () => {
+  const roads = ROAD_EDGES.filter(road => road.from === 'downtown');
+  const { nodes } = createLocalTrafficGraph(roads);
+  const uncontrolledKnots = [...nodes.values()].filter(node => node.edges.length > 4);
+  assert.deepEqual(uncontrolledKnots, [], 'Downtown streets should not form five-way or larger same-grade knots');
+
+  const plan = createTrafficSignalPlan(roads, { regionIds: ['downtown'] });
+  const mainT = plan.find(control => control.key === trafficNodeKey({ x: 1270, z: 850 }));
+  const civicCrossing = plan.find(control => control.key === trafficNodeKey({ x: 950, z: 830 }));
+  const museumCrossing = plan.find(control => control.key === trafficNodeKey({ x: 1320, z: 680 }));
+  assert.ok(mainT, 'the boulevard and crescent junction should have an approach signal');
+  assert.equal(mainT.approaches.length, 4, 'the former seven-approach knot should now be a signalized four-approach junction');
+  assert.ok(civicCrossing, 'the four-approach civic junction should be signalized');
+  assert.equal(civicCrossing.approaches.length, 4);
+  assert.ok(museumCrossing, 'the all-collector four-approach museum junction should also be signalized');
+  assert.equal(museumCrossing.approaches.length, 4);
+});

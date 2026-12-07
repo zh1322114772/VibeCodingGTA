@@ -1,0 +1,63 @@
+{
+  "cycle": 247,
+  "date": "2026-12-06",
+  "objective": "Reduce the over-connected Downtown junction without lowering building visual quality.",
+  "environment": {
+    "url": "http://127.0.0.1:4177/",
+    "playwrightTabs": 1,
+    "quality": "High",
+    "viewportCssPixels": [1536, 768],
+    "timeOfDay": "12:00 PM",
+    "legacyPlayerPosition": [270, 450],
+    "cameraYaw": -0.7,
+    "cameraPitch": 0.19,
+    "settledActiveChunks": 9,
+    "fullDetailChunks": 9,
+    "simplifiedChunks": 0,
+    "pendingChunks": 0,
+    "hudDistrictLabel": "MARINA DISTRICT"
+  },
+  "evidence": {
+    "beforeScreenshot": "downtown-knot-before.png",
+    "afterScreenshot": "downtown-knot-after.png"
+  },
+  "roadGraph": {
+    "beforeApproachesAtFormerKnot": 7,
+    "afterApproachesAtFormerKnot": 4,
+    "afterDowntownMaximumSameGradeApproaches": 4,
+    "afterDowntownNodesOverFourApproaches": 0,
+    "controlledUrbanJunctions": 121,
+    "controlledUrbanApproaches": 464,
+    "downtownNeonMilePortAzureParcels": 1301,
+    "canonicalCollisionCheckedPublicFurnishings": 59,
+    "productionCollisionCheckedPublicFurnishings": 49
+  },
+  "renderAfter": {
+    "drawCalls": 775,
+    "triangles": 2605966,
+    "geometries": 457,
+    "textures": 36
+  },
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "validation": {
+    "fullTestSuite": "pass",
+    "productionBuild": "pass; 131 modules",
+    "productionBuildAdvisory": "The existing minified JavaScript bundle exceeds Vite's 500 kB advisory threshold.",
+    "targetedChecks": [
+      "Downtown shared road graph has no same-grade node over four approaches.",
+      "The former seven-approach junction now has four signalized approaches.",
+      "Two additional four-approach Downtown junctions are signalized.",
+      "Road-front parcels clear the redesigned corridors.",
+      "The collision-checked public-space plan contains 49 production details and 59 canonical test details."
+    ]
+  },
+  "limits": [
+    "No moving-drive timing sample was run for this cycle; smoother driving is not claimed.",
+    "Signal timing, vehicle queues, turn conflicts, braking, and deadlock were not observed; S02 remains partial.",
+    "The after view still shows broad pavement and simplified silhouettes; A13 remains partial.",
+    "The five-minute drive, 15-minute soak, rural-art survey, minimap alignment, collision barriers, slope handling, and other bridge approaches remain open."
+  ]
+}
