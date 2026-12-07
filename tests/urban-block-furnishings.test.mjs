@@ -238,6 +238,39 @@ test('features avoid existing oriented parcel footprints and access walks', () =
   }
 });
 
+test('occupied urban block residuals receive deterministic landscaping outside building footprints', () => {
+  const face = {
+    id: 'synthetic-occupied-landscape',
+    regionId: 'neon-mile',
+    program: 'building',
+    use: 'building',
+    area: 2_400,
+    parcelCount: 1,
+    parcelFootprintAreaM2: 96,
+    centroid: [30, 20],
+    polygon: [[0, 0], [60, 0], [60, 40], [0, 40]],
+    boundarySegments: [],
+    plan: { accessPoints: [] },
+  };
+  const parcel = { hub: 'neon-mile', center: [14, 20], width: 12, depth: 8, rotation: .2 };
+  const options = { parcels: [parcel], includeOccupiedResiduals: true, residualAreaPerFeature: 360 };
+  const features = planUrbanBlockFurnishings([face], options);
+  assert.equal(features.length, 6, 'residual landscape density follows measured unbuilt area');
+  assert.deepEqual(features, planUrbanBlockFurnishings([face], options), 'residual feature positions remain seeded');
+  assert.ok(features.some(feature => feature.kind === 'tree'));
+  assert.ok(features.some(feature => ['raisedBed', 'bench', 'lamp'].includes(feature.kind)));
+  const building = orientedRect(parcel.center, parcel.width, parcel.depth, parcel.rotation);
+  for (const feature of features) {
+    assert.ok(feature.footprint.every(point => pointInPolygon(point, face.polygon)));
+    assert.ok(!feature.footprint.some(point => pointInPolygon(point, building)),
+      `${feature.id} must stay outside the occupied parcel footprint`);
+    for (let edge = 0; edge < feature.footprint.length; edge += 1) {
+      assert.ok(!segmentIntersectsPolygon(feature.footprint[edge], feature.footprint[(edge + 1) % feature.footprint.length], building),
+        `${feature.id} must not cross a building footprint`);
+    }
+  }
+});
+
 test('AABB filtering matches exhaustive polygon checks for rotated, touching, and sparse parcels', () => {
   const faces = [
     { ...concaveFace, id: 'rotated-parcel-face', polygon: [[0, 0], [40, 0], [40, 40], [0, 40]], centroid: [20, 20], area: 1600 },

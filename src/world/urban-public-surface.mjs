@@ -110,6 +110,9 @@ export function planUrbanPublicSurfaceTiles(face, {
         || !Number.isFinite(parcel.depth) || parcel.depth <= 0)) {
     throw new TypeError('Public surface tiles need an aligned face and bounded layout options');
   }
+  // A building-programmed face includes private yard and lot residuals. Those
+  // areas need frontage or landscape treatment, not a blanket paver overlay.
+  if (!['forecourt', 'ground-hardscape', 'civic', 'service'].includes(face.use)) return Object.freeze([]);
   const cosine = Math.cos(rotation), sine = Math.sin(rotation), [originX, originZ] = face.centroid;
   const localPolygon = face.polygon.map(([x, z]) => [
     cosine * (x - originX) + sine * (z - originZ),

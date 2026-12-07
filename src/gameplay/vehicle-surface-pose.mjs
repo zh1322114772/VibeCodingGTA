@@ -40,6 +40,11 @@ export function sampleVehicleSurfacePose({
   });
 }
 
+/** A road vehicle can use terrain or a sampled elevated deck as its support surface. */
+export function vehicleHasSupportSurface({ walkableLand = false, bridgeDeck = null } = {}) {
+  return Boolean(walkableLand || (bridgeDeck && Number.isFinite(bridgeDeck.y)));
+}
+
 /** Ackermann front-wheel angles for a normalized left/right steering input. */
 export function ackermannSteeringAngles(steer, wheelbase = 2.6, track = 1.6, maxAngle = 0.42) {
   if (![steer, wheelbase, track, maxAngle].every(Number.isFinite)

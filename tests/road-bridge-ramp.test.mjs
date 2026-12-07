@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
+import { ROAD_EDGES, legacyToWorld, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import { BRIDGE_DECK_OFFSET, bridgeDeckHeightAtPoint, bridgeDeckOffsetAtPoint, bridgeDeckOffsetAtStation, carTravelDirectionFromYaw, carTravelDirectionInWorldFromYaw, createBridgeDeckSurfaceSampler, resolveCameraBelowBridgeDecks } from '../src/world/road-surface.mjs';
-import { ackermannSteeringAngles, sampleVehicleSurfacePose } from '../src/gameplay/vehicle-surface-pose.mjs';
-import { VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
+import { ackermannSteeringAngles, sampleVehicleSurfacePose, vehicleHasSupportSurface } from '../src/gameplay/vehicle-surface-pose.mjs';
+import { VEHICLE_CLASSES, getVehicleClass, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
 
 test('bridge decks rise smoothly from terrain and return to terrain at both endpoints', () => {
   const offset = station => bridgeDeckOffsetAtStation(station, 300, 4.2, 100);
@@ -167,6 +167,63 @@ test('four tire samples retain the selected deck at a grade-separated bridge cro
             `${edge.id} tire must stay on its selected deck at the crossing`);
         }
       }
+    }
+  }
+});
+
+test('continuous sedan travel keeps its pose on a raised bridge in both directions', () => {
+  const edge = ROAD_EDGES.find(candidate => candidate.id === 'westbrook-south-suburban-interchange-overpass');
+  assert.ok(edge, 'the representative raised bridge is present in the shared road graph');
+  const bridgeDeck = createBridgeDeckSurfaceSampler([edge], worldElevation, { directionAlignment: .25 });
+  assert.equal(vehicleHasSupportSurface({ walkableLand: false, bridgeDeck: { y: 7.5 } }), true,
+    'a raised bridge deck is a valid driving surface over non-walkable terrain');
+  assert.equal(vehicleHasSupportSurface({ walkableLand: false, bridgeDeck: null }), false,
+    'uncovered water remains a blocked driving surface');
+  assert.equal(vehicleHasSupportSurface({ walkableLand: true, bridgeDeck: null }), true,
+    'ordinary land remains drivable');
+  const vehicle = getVehicleClass('sedan');
+  const totalLength = Math.hypot(edge.points[1][0] - edge.points[0][0], edge.points[1][1] - edge.points[0][1]);
+
+  for (const sign of [1, -1]) {
+    const from = sign > 0 ? edge.points[0] : edge.points[1];
+    const to = sign > 0 ? edge.points[1] : edge.points[0];
+    const dx = (to[0] - from[0]) / totalLength, dz = (to[1] - from[1]) / totalLength;
+    const yaw = Math.atan2(-dx, dz);
+    const worldDirection = carTravelDirectionInWorldFromYaw(yaw);
+    const localStart = worldToLegacy(from[0], from[1]);
+    let x = localStart.x, z = localStart.z, distance = 0, speed = 0, previousY = null;
+    let selectedEdgeId = null;
+
+    while (distance < totalLength - 1e-6) {
+      const dt = 1 / 60;
+      const driving = stepRoadVehicle(speed, { accelerating: true }, dt, vehicle);
+      speed = driving.speed;
+      const stepDistance = Math.min(speed * dt, totalLength - distance);
+      x -= Math.sin(yaw) * stepDistance;
+      z -= Math.cos(yaw) * stepDistance;
+      distance += stepDistance;
+
+      const world = legacyToWorld(x, z);
+      const deck = bridgeDeck(world.x, world.z, worldDirection, 2.8, selectedEdgeId);
+      selectedEdgeId = deck?.edgeId ?? null;
+      assert.equal(selectedEdgeId, edge.id, `${edge.id} remains selected at ${distance.toFixed(1)} m, direction ${sign}`);
+
+      const pose = sampleVehicleSurfacePose({
+        x, z, yaw, wheelbase: vehicle.wheelbase, track: 2 * vehicle.widthScale,
+        sampleHeight: (wheelX, wheelZ) => {
+          const tireWorld = legacyToWorld(wheelX, wheelZ);
+          const tireDeck = selectedEdgeId
+            ? bridgeDeck.forEdge(selectedEdgeId, tireWorld.x, tireWorld.z)
+            : bridgeDeck(tireWorld.x, tireWorld.z, worldDirection, .8);
+          return tireDeck?.y ?? worldElevation(tireWorld.x, tireWorld.z) + .035;
+        },
+      });
+      assert.ok(pose, `${edge.id} has finite tire contacts at ${distance.toFixed(1)} m, direction ${sign}`);
+      assert.ok(Math.abs(pose.y - deck.y) < .2,
+        `${edge.id} body follows the selected deck at ${distance.toFixed(1)} m, direction ${sign}`);
+      if (previousY !== null) assert.ok(Math.abs(pose.y - previousY) < .2,
+        `${edge.id} has no frame-to-frame height drop at ${distance.toFixed(1)} m, direction ${sign}`);
+      previousY = pose.y;
     }
   }
 });

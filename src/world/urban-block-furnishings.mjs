@@ -198,14 +198,16 @@ function roadSegments(face) {
     a: segment.a, b: segment.b,
     bounds: segmentBounds(segment.a, segment.b),
     id: road.id,
+    sidewalk: Boolean(road.sidewalk),
     minimumDistance: (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8) + ROAD_CLEARANCE,
   })));
 }
 
-function drivableRoadSegments(roadEdges) {
+function drivableRoadSegments(roadEdges, sidewalkClearance = 0) {
   return roadEdges.flatMap(road => {
     if (!road || road.bridge || !Array.isArray(road.points) || road.points.length < 2) return [];
-    const minimumDistance = (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8) + ROAD_CLEARANCE;
+    const minimumDistance = (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8)
+      + ROAD_CLEARANCE + (road.sidewalk ? sidewalkClearance : 0);
     return road.points.slice(1).flatMap((b, index) => {
       const a = road.points[index];
       if (!Array.isArray(a) || !Array.isArray(b) || ![...a, ...b].every(Number.isFinite)) return [];
@@ -214,10 +216,14 @@ function drivableRoadSegments(roadEdges) {
   });
 }
 
-function roadSegmentsNearFace(face, sharedRoadSegments) {
+function roadSegmentsNearFace(face, sharedRoadSegments, sidewalkClearance = 0) {
   const faceBounds = polygonBounds(face.polygon);
+  const boundaryRoads = roadSegments(face).map(road => ({
+    ...road,
+    minimumDistance: road.minimumDistance + (road.sidewalk ? sidewalkClearance : 0),
+  }));
   return [
-    ...roadSegments(face),
+    ...boundaryRoads,
     ...sharedRoadSegments.filter(road => boundsOverlap(faceBounds, road.bounds, road.minimumDistance)),
   ];
 }
@@ -256,7 +262,7 @@ function candidateIsClear(face, feature, roads, parcels, paths, placed) {
   return true;
 }
 
-function featureCandidates(face) {
+function featureCandidates(face, { spacing = 3, jitter = 0 } = {}) {
   const xs = face.polygon.map(point => point[0]), zs = face.polygon.map(point => point[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
   // The former 6 m grid could miss narrow residual faces between curved
@@ -264,16 +270,25 @@ function featureCandidates(face) {
   // finding sidewalk-side pockets for small lights, beds, and benches.
   // This narrow hardscape remnant needs a finer search to find its small
   // residual pocket between road buffers and public access walks.
-  const seed = hash(face.id), step = HARDSCAPE_DETAIL_FACES.has(face.id) ? .5 : 3;
+  const seed = hash(face.id), step = HARDSCAPE_DETAIL_FACES.has(face.id) ? .5 : spacing;
   const offsetX = (seed % 400) / 100, offsetZ = ((seed >>> 9) % 400) / 100;
-  const candidates = [face.centroid];
+  const candidates = [{ point: face.centroid, index: 0 }];
   for (let x = minX + offsetX; x <= maxX; x += step) for (let z = minZ + offsetZ; z <= maxZ; z += step) {
-    if (pointInPolygon([x, z], face.polygon)) candidates.push([x, z]);
+    const index = candidates.length;
+    const rank = hash(`${face.id}:${index}:${x.toFixed(2)}:${z.toFixed(2)}`);
+    const jitterX = jitter ? (((rank & 0xffff) / 0xffff) * 2 - 1) * jitter : 0;
+    const jitterZ = jitter ? ((((rank >>> 16) & 0xffff) / 0xffff) * 2 - 1) * jitter : 0;
+    const point = [x + jitterX, z + jitterZ];
+    if (pointInPolygon(point, face.polygon)) candidates.push({ point, index, rank });
   }
-  return candidates.map((point, index) => ({ point, index,
-    distance: (point[0] - face.centroid[0]) ** 2 + (point[1] - face.centroid[1]) ** 2,
-    rank: hash(`${face.id}:${index}:${point[0].toFixed(2)}:${point[1].toFixed(2)}`),
-  })).sort((a, b) => a.distance - b.distance || a.rank - b.rank);
+  return candidates.map(candidate => {
+    const [x, z] = candidate.point;
+    return {
+      ...candidate,
+      distance: (x - face.centroid[0]) ** 2 + (z - face.centroid[1]) ** 2,
+      rank: candidate.rank ?? hash(`${face.id}:${candidate.index}:${x.toFixed(2)}:${z.toFixed(2)}`),
+    };
+  }).sort((a, b) => a.distance - b.distance || a.rank - b.rank);
 }
 
 function spreadAcrossPublicFace(candidates, origin) {
@@ -298,41 +313,86 @@ function spreadAcrossPublicFace(candidates, origin) {
   return distributed;
 }
 
+function* spreadResidualCandidates(candidates, origin) {
+  const remaining = new Set(candidates);
+  const nearestDistances = new Map(candidates.map(candidate => [candidate,
+    (candidate.point[0] - origin[0]) ** 2 + (candidate.point[1] - origin[1]) ** 2]));
+  while (remaining.size) {
+    let best = null, bestDistance = -1;
+    for (const candidate of remaining) {
+      const distance = nearestDistances.get(candidate);
+      if (distance > bestDistance || (distance === bestDistance && candidate.rank < best.rank)) {
+        best = candidate;
+        bestDistance = distance;
+      }
+    }
+    remaining.delete(best);
+    yield best;
+    for (const candidate of remaining) {
+      const dx = candidate.point[0] - best.point[0], dz = candidate.point[1] - best.point[1];
+      const distance = dx * dx + dz * dz;
+      if (distance < nearestDistances.get(candidate)) nearestDistances.set(candidate, distance);
+    }
+  }
+}
+
 /** Plan deterministic, collision-checked public-space furnishings in world X/Z coordinates. */
 export function planUrbanBlockFurnishings(faces, {
   parcels = [],
   roadEdges = [],
   excludedFaceIds = [],
   maxFeaturesPerFace = DEFAULT_LIMIT,
+  includeOccupiedResiduals = false,
+  residualAreaPerFeature = 360,
   groundHeightAt = () => 0,
 } = {}) {
   if (!Array.isArray(faces) || !Array.isArray(parcels) || !Array.isArray(roadEdges) || !Array.isArray(excludedFaceIds)
       || !excludedFaceIds.every(id => typeof id === 'string') || typeof groundHeightAt !== 'function'
-      || !Number.isInteger(maxFeaturesPerFace) || maxFeaturesPerFace < 0 || maxFeaturesPerFace > 32) {
+      || !Number.isInteger(maxFeaturesPerFace) || maxFeaturesPerFace < 0 || maxFeaturesPerFace > 32
+      || typeof includeOccupiedResiduals !== 'boolean' || !Number.isFinite(residualAreaPerFeature) || residualAreaPerFeature < 1) {
     throw new TypeError('Urban block furnishings need faces, parcel footprints, a height sampler, and a bounded feature limit');
   }
   const excludedFaces = new Set(excludedFaceIds);
   const parcelFootprints = parcels.map(parcelFootprint).filter(Boolean);
   const sharedRoadSegments = drivableRoadSegments(roadEdges);
+  const sharedSidewalkRoadSegments = includeOccupiedResiduals ? drivableRoadSegments(roadEdges, 2.5) : sharedRoadSegments;
   const features = [];
   for (const face of faces) {
     if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3 || !Array.isArray(face.centroid)
         || !Number.isFinite(face.area) || !face.id || !face.regionId) throw new TypeError('Urban furnishing faces need identity, polygon, centroid, and area');
     const hardscapeDetail = HARDSCAPE_DETAIL_FACES.has(face.id) && face.program === 'vacant-land';
-    if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || face.parcelCount > 0
-        || (!hardscapeDetail && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
+    const occupiedResidual = includeOccupiedResiduals && face.parcelCount > 0
+      && ['building', 'forecourt'].includes(face.program ?? face.use)
+      && face.regionId !== 'port-azure'
+      && face.area - (face.parcelFootprintAreaM2 ?? 0) >= residualAreaPerFeature;
+    if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || (face.parcelCount > 0 && !occupiedResidual)
+        || (!hardscapeDetail && !occupiedResidual && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
     const faceBounds = polygonBounds(face.polygon);
     const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
       && polygonsOverlap(parcel.polygon, face.polygon));
-    const roads = roadSegmentsNearFace(face, sharedRoadSegments), paths = publicAccessPaths(face);
-    const candidates = featureCandidates(face);
-    if (face.id === MARQUEE_SQUARE_FACE_ID) candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));
+    const roads = roadSegmentsNearFace(face, occupiedResidual ? sharedSidewalkRoadSegments : sharedRoadSegments,
+      occupiedResidual ? 2.5 : 0), paths = publicAccessPaths(face);
+    const candidates = featureCandidates(face, occupiedResidual
+      ? { spacing: 9, jitter: 2.25 }
+      : {});
+    if (face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual) {
+      candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));
+    }
+    else if (occupiedResidual) candidates.sort((a, b) => a.rank - b.rank || a.index - b.index);
     const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 5 : 3;
     const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 350 : 900;
+    const residualOpenArea = Math.max(0, face.area - (face.parcelFootprintAreaM2 ?? 0));
     const desiredCount = Math.min(maxFeaturesPerFace, hardscapeDetail
-      ? 1 : Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
-    const scheme = hardscapeDetail ? ['lamp'] : featureScheme(face), placed = [];
-    for (const candidate of candidates) {
+      ? 1 : occupiedResidual
+        ? Math.max(1, Math.floor(residualOpenArea / residualAreaPerFeature))
+        : Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
+    const scheme = hardscapeDetail ? ['lamp'] : occupiedResidual
+      ? ['tree', 'raisedBed', 'tree', 'bench', 'lamp']
+      : featureScheme(face), placed = [];
+    const candidateSequence = occupiedResidual
+      ? spreadResidualCandidates(candidates, face.centroid)
+      : candidates;
+    for (const candidate of candidateSequence) {
       if (placed.length >= desiredCount) break;
       const firstKindIndex = placed.length % scheme.length;
       const candidateKinds = [...scheme.slice(firstKindIndex), ...scheme.slice(0, firstKindIndex)];

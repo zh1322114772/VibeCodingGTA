@@ -70,7 +70,16 @@ test('Marquee Square pavers cover a broad, collision-clear public area', () => {
   }
 });
 
-test('production urban faces gain broad paver coverage without touching roads or buildings', () => {
+test('paver planner accepts only explicit public or service hardscape uses', () => {
+  for (const use of ['forecourt', 'ground-hardscape', 'civic', 'service']) {
+    assert.ok(planUrbanPublicSurfaceTiles({ ...marqueeSquare, use }).length > 0, `${use} should receive pavers`);
+  }
+  for (const use of ['building', 'park', 'vacant-land', undefined]) {
+    assert.equal(planUrbanPublicSurfaceTiles({ ...marqueeSquare, use }).length, 0, `${use} must not receive pavers`);
+  }
+});
+
+test('explicit-use pavers cover forecourts while building faces are not tiled wholesale', () => {
   const targets = [
     faces.find(candidate => candidate.id === 'urban-block-03f22b0a'),
     faces.find(candidate => candidate.id === 'urban-block-0be08ca8'),
@@ -80,6 +89,10 @@ test('production urban faces gain broad paver coverage without touching roads or
   for (const face of targets) {
     assert.ok(face.parcelCount > 0, 'the sampled block has building lots');
     const tiles = planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS });
+    if (face.use === 'building') {
+      assert.equal(tiles.length, 0, 'building-programmed lot residuals must not become a blanket paver field');
+      continue;
+    }
     assert.ok(tiles.length > 100, `${face.id} should receive broad paver coverage, got ${tiles.length} tiles`);
     const faceBounds = polygonBounds(face.polygon);
     const parcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
