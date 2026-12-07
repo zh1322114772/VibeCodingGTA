@@ -16,3 +16,22 @@ test('unbuilt buildings and road-only batches count as retained chunk content', 
   assert.equal(shouldRetainWorldChunk(0, roadOnly), true);
   assert.equal(worldChunkRetainedContentCount({ regionalParcelCount: 0, hasRoadData: false }), 0);
 });
+
+test('retained content count preserves ordered positive counts and ignores invalid counts', () => {
+  assert.equal(worldChunkRetainedContentCount({
+    renderedChildCount: 3,
+    deferredDetailCount: 5,
+    regionalParcelCount: 7,
+  }), 3);
+  assert.equal(worldChunkRetainedContentCount({
+    renderedChildCount: Number.NaN,
+    deferredDetailCount: -1,
+    regionalParcelCount: 7,
+  }), 7);
+  assert.equal(worldChunkRetainedContentCount({
+    renderedChildCount: Number.POSITIVE_INFINITY,
+    deferredDetailCount: 0,
+    regionalParcelCount: -1,
+    hasRoadData: true,
+  }), 1);
+});

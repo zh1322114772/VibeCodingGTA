@@ -33,7 +33,7 @@ export function playerMarkerMapRotation({ mode, yaw, speed }) {
   }
 
   const vehicle = mode !== 'onFoot';
-  const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+  const reverse = (mode === 'car' || mode === 'boat') && speed < 0;
   return headingToMapRotation(yaw, vehicle ? '-z' : '+z', { reverse });
 }
 
@@ -47,7 +47,7 @@ export function playerWorldMarkerMapRotation({ mode, yaw, speed }) {
   }
 
   const vehicle = mode !== 'onFoot';
-  const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+  const reverse = (mode === 'car' || mode === 'boat') && speed < 0;
   const direction = reverse ? -1 : 1;
   const localForward = vehicle ? -1 : 1;
   const worldX = localForward * direction * Math.sin(yaw);

@@ -29,6 +29,10 @@ const parkedSportsCar = stepRoadVehicle(0, { steer: 1 }, 1, getVehicleClass('spo
 assert.equal(parkedSportsCar.yawDelta, 0, 'steering while stopped does not spin the chassis');
 assert.equal(parkedSportsCar.wheelSteeringScale, getVehicleClass('sports').steeringGain,
   'the front wheels still steer while stopped and use this vehicle class steering ratio');
+const movingLeft = stepRoadVehicle(8, { steer: 1 }, .1, getVehicleClass('sedan'));
+const movingRight = stepRoadVehicle(8, { steer: -1 }, .1, getVehicleClass('sedan'));
+assert.ok(movingLeft.yawDelta > 0 && movingRight.yawDelta < 0,
+  'positive A/left steering turns the car left and negative D/right steering turns it right');
 const fastVan = stepRoadVehicle(20, { steer: 1 }, .1, getVehicleClass('delivery-van'));
 assert.ok(fastVan.wheelSteeringScale < getVehicleClass('delivery-van').steeringGain,
   'front wheel angle follows high speed steering authority');
@@ -52,4 +56,7 @@ assert.match(mainSource,
 assert.match(mainSource,
   /sweptCollision\|\|blocked\(nx,nz\)\|\|trafficImpact/,
   'car position advances only when the swept path and endpoint are clear');
+assert.match(mainSource,
+  /steer=\(keys\.KeyA\|\|keys\.ArrowLeft\?1:0\)-\(keys\.KeyD\|\|keys\.ArrowRight\?1:0\)/,
+  'A/left and D/right inputs keep their expected steering signs in the driving path');
 console.log('vehicle surface pose tests passed');

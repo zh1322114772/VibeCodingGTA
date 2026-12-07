@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTrafficSignalPlan } from '../src/world/intersection-controls.mjs';
+import { createCrosswalksForPrefixes } from '../src/world/crosswalks.mjs';
+import { createLocalTrafficGraph } from '../src/world/local-traffic.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
 
 const road = id => {
@@ -55,4 +57,33 @@ test('Neon Mile connector roads meet the arterial at deliberate shared nodes', (
   assert.deepEqual(new Set(signal.sourceRoadIds), new Set([arterial.id, esplanade.id]));
   assert.equal(signal.approaches.length, 4, 'the signal node remains within the four-approach limit');
   assert.ok(signal.phaseCount >= 2, 'conflicting approaches receive separate signal phases');
+});
+
+test('Neon Mile Lantern Row and Theatre Market form separated controlled T-junctions', () => {
+  const lantern = road('local-neon-mile-lantern-row');
+  const theatreMarket = road('local-neon-mile-theatre-market-link');
+  const roads = ROAD_EDGES.filter(edge => ['downtown', 'neon-mile', 'port-azure'].includes(edge.from));
+  const graph = createLocalTrafficGraph(roads);
+  const formerCrossing = graph.nodes.get('1849.37256,2112.288754');
+  assert.equal(formerCrossing, undefined, 'the connector no longer cuts across Lantern Row mid-block');
+  assert.deepEqual(intersectionsBetween(lantern, theatreMarket), [[1850, 2125]],
+    'the two streets meet once at their authored shared node');
+
+  for (const [key, label] of [
+    ['1850,2125', 'Lantern Row'],
+    ['1900,2190', 'Night Market'],
+  ]) {
+    const node = graph.nodes.get(key);
+    assert.equal(node?.edges.length, 3, `${label} should be a clear three-approach T-junction`);
+    const signal = createTrafficSignalPlan(roads).find(control => control.key === key);
+    assert.ok(signal, `${label} should have a traffic-control plan`);
+    assert.equal(signal.approaches.length, 3, `${label} controls should face each approach`);
+  }
+
+  const crosswalks = createCrosswalksForPrefixes(roads, ['local-neon-mile-']).get('local-neon-mile-');
+  for (const [x, z, label] of [[1850, 2125, 'Lantern Row'], [1900, 2190, 'Night Market']]) {
+    const nearby = crosswalks.filter(crossing => Math.hypot(crossing.x - x, crossing.z - z) < 35);
+    assert.ok(nearby.some(crossing => crossing.roadId === lantern.id || crossing.roadId === theatreMarket.id),
+      `${label} should retain road-aligned crosswalk approaches`);
+  }
 });

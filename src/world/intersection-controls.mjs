@@ -91,14 +91,16 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
     if (node.edges.some(edge => edge.bridge) || sourceRoads.some(road => road.bridge)) continue;
     const regions = [...new Set(sourceRoads.map(road => road.from).filter(Boolean))];
     const majorEdges = node.edges.filter(edge => SIGNAL_ROAD_CLASSES.has(edge.roadClass));
-    const busyKnot = node.edges.length >= 5;
-    if (!busyKnot && !regions.some(region => allowedRegions.has(region))) continue;
+    if (!regions.some(region => allowedRegions.has(region))) continue;
     // A three-arm collector junction is still a busy urban crossing even when
     // no arterial reaches it. Keep this narrow: local streets and rural roads
     // do not gain signals from this rule.
     const collectorT = node.edges.length === 3
       && node.edges.every(edge => COLLECTOR_CLASSES.has(edge.roadClass));
-    if (!majorEdges.length && node.edges.length < 4 && !collectorT) continue;
+    const urbanNeighborhoodT = node.edges.length === 3
+      && regions.some(region => allowedRegions.has(region))
+      && node.edges.every(edge => ['street', 'collector'].includes(edge.roadClass));
+    if (!majorEdges.length && node.edges.length < 4 && !collectorT && !urbanNeighborhoodT) continue;
     const primaryEdge = majorEdges[0] ?? node.edges.reduce((best, edge) =>
       (ROAD_PRIORITY[edge.roadClass] ?? 1) > (ROAD_PRIORITY[best.roadClass] ?? 1) ? edge : best);
     const primaryNeighbor = primaryEdge.a === node ? primaryEdge.b : primaryEdge.a;

@@ -518,7 +518,10 @@ test('Neon Mile forms irregular blocks between its marquee curves', () => {
   const coreRoads = DISTRICT_ROADS.filter(edge => edge.from === 'neon-mile');
   const links = names.map(name => coreRoads.find(edge => edge.id === `local-neon-mile-${name}`));
   const linkIds = new Set(links.map(edge => edge?.id));
-  const establishedRoads = coreRoads.filter(edge => !linkIds.has(edge.id));
+  // Lantern Row is the established curved spine for the new Theatre Market
+  // connector, so keep it in the junction endpoint checks.
+  const establishedRoads = coreRoads.filter(edge => !linkIds.has(edge.id)
+    || edge.id === 'local-neon-mile-lantern-row');
   const neonMile = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile');
   const linkParcels = neonMile.filter(parcel => names.some(name => parcel.id.startsWith(`parcel-v2-local-neon-mile-${name}-`)));
   const theatreBoulevard = coreRoads.find(edge => edge.id === 'local-neon-mile-theatre-boulevard');
@@ -992,8 +995,8 @@ test('regional mountain, forest, desert and lake roads follow accessible contour
     'the Golden Valley four-way hub should have a stop-controlled approach on every arm');
   const pinewoodStops = createRuralStopPlan(ROAD_EDGES.filter(edge =>
     edge.from === 'pinewood' || edge.to === 'pinewood'));
-  assert.equal(pinewoodStops.find(control => Math.hypot(control.x - pinewoodHub[0], control.z - pinewoodHub[1]) < 0.01)?.approaches.length, 4,
-    'Pinewood should mark the compact forest four-way as an all-way stop');
+  assert.equal(pinewoodStops.find(control => Math.hypot(control.x - pinewoodHub[0], control.z - pinewoodHub[1]) < 0.01)?.approaches.length, 2,
+    'Pinewood should give the collector spine priority and control both minor approaches');
 
   let pinewoodLength = 0;
   for (const edge of pinewoodRoads) {

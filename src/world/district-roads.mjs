@@ -186,7 +186,10 @@ function neonMileRoads() {
     // block faces. Their endpoints are shared centerline nodes, so routing,
     // traffic, sidewalks, parcels and the atlas use the same street plan.
     curvedRoad('lantern-row', region, [[1870,1890],[1840,1970],[1865,2050],[1850,2125],[1900,2190]], 6, 'street'),
-    curvedRoad('theatre-market-link', region, [[1690,2110],[1750,2070],[1820,2090],[1875,2140],[1900,2190]], 6, 'street'),
+    // Make this connector a separate T-junction on Lantern Row. The previous
+    // S-curve crossed Lantern Row and then rejoined it, creating two closely
+    // spaced four-arm nodes.
+    curvedRoad('theatre-market-link', region, [[1690,2110],[1750,2160],[1820,2180],[1850,2125]], 6, 'street'),
     curvedRoad('arcade-cut-through', region, [[1900,2320],[1960,2340],[2005,2385],[1970,2425],[1940,2440]], 6, 'street'),
     curvedRoad('arts-quarter-lane', region, [[1730,2250],[1790,2255],[1830,2290],[1810,2345],[1810,2360]], 6, 'street'),
     curvedRoad('music-quarter-link', region, [[1940,2440],[1980,2495],[2050,2520],[2120,2480],[2175,2435],[2220,2410]], 6, 'street'),
@@ -401,9 +404,12 @@ function pinewoodRoads() {
     [913.9455063939795,-1535.6800558126793], [824.8300290251825,-1490.3368355376429],
     [788.5182630379135,-1473.5623734118997],
   ];
+  // The north/south forest spine is Pinewood's collector route. Keeping it
+  // above the access roads in the hierarchy makes the central junction legible
+  // and gives the scenic and airfield approaches clear stop control.
   const northForestSpine = road('forest-spine-north', region, originalNorthContour.map((point, index) => (
     index === 0 ? point : [point[0] + forestContourOffset[0], point[1] + forestContourOffset[1]]
-  )));
+  )), 'collector');
   const southForestSpine = road('forest-spine-south', region, [
     center, [2033.3589900829509,-2894.262387509653], [2062.2914385239887,-2989.9755076812535],
     [2086.5692397823736,-3086.973104594849], [2105.9653325389518,-3185.062808482911],
@@ -415,7 +421,7 @@ function pinewoodRoads() {
     [1974.0212812541229,-4262.131370661683], [1934.3473421858973,-4353.917619651745],
     [1891.258393080082,-4444.151792910717], [1844.9622504878635,-4532.783680413015],
     [1813.2200436652263,-4589.504440677914],
-  ]);
+  ], 'collector');
   return [
     northForestSpine,
     southForestSpine,

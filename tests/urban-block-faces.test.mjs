@@ -165,8 +165,8 @@ test('reachable empty core faces become furnished forecourts instead of blank bu
     return original?.parcelCount === 0 && ['building', 'vacant-land'].includes(original.program)
       && face.program === 'forecourt';
   });
-  assert.ok(converted.length >= 5,
-    `accessible empty core lots should receive a public-space use after the revised road graph (got ${converted.length})`);
+  assert.ok(converted.length >= 4,
+    `all four accessible empty core lots should receive a public-space use (got ${converted.length})`);
   assert.ok(converted.every(face => ['downtown', 'neon-mile'].includes(face.regionId)
     && face.parcelCount === 0
     && face.plan.accessCount > 0

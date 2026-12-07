@@ -92,10 +92,10 @@ test('AABB prefilters preserve the exact canonical ordered furnishing records', 
   });
   const orderedRecords = features.map(({ id, kind, position, rotation }) => ({ id, kind, position, rotation }));
 
-  assert.equal(features.length, 59);
+  assert.equal(features.length, 54);
   assert.equal(
     createHash('sha256').update(JSON.stringify(orderedRecords)).digest('hex'),
-    '924908f7b33f24472e840e1ea905b9b1d6e5a34bc47a5c6f92f1857dd3462c9b',
+    '37fa2ce9eadc1853385ab69bc079a09a13b03b5ce629ddaa81dad91653ba6cdc',
     'ordered IDs, kinds, positions, rotations and count must match the current canonical road plan',
   );
 });

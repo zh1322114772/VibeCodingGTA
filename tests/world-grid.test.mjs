@@ -8,7 +8,7 @@ import { connectedRegionIds, roadLengthMeters } from '../src/world/roads.mjs';
 import { BUILDING_PARCELS, generateBuildingParcels, getDevelopedAreaKm2, parcelFootprintsOverlap, parcelStructureIntersectsRoads, roofSilhouetteAllowance, sampleDevelopedAreaKm2 } from '../src/world/buildings.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { DESTINATIONS, generateDestinations } from '../src/world/destinations.mjs';
-import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREE_ARCHETYPES, TREES, generateFlowerClusters, generateGroundCover, generateGroundCoverAsync, generateTrees } from '../src/world/vegetation.mjs';
+import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREE_ARCHETYPES, TREES, REGIONAL_FOREST_TREES, generateFlowerClusters, generateGroundCover, generateGroundCoverAsync, generateTrees } from '../src/world/vegetation.mjs';
 import { generateForestFloorLogs } from '../src/world/forest-floor.mjs';
 import { FOREST_CLEARINGS, forestStandAt } from '../src/world/forest-biomes.mjs';
 import { forestUnderstoryScaleAt, groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from '../src/world/ground-cover-payload.mjs';
@@ -509,17 +509,17 @@ test('debug developed-area metric is memoized and preserves its canonical sample
   assert.deepEqual(area, {
     samplingStepMeters: 25,
     developedLandKm2: 20.13375,
-    routableRoadKm2: 1.12375,
-    nonRoadLandKm2: 19.009999999999998,
+    routableRoadKm2: 1.123125,
+    nonRoadLandKm2: 19.010624999999997,
   });
   assert.strictEqual(getDevelopedAreaKm2(), area);
 });
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
-  assert.equal(TREES.length, 49_903);
+  assert.equal(TREES.length, 65_633);
   assert.equal(createHash('sha256').update(JSON.stringify(TREES)).digest('hex'),
-    'c999a394f5433413bd9202ad6699313cca6688558b85db07329bcf95f137152b',
-    'the seeded tree population reflects the revised Golden Valley road layout and remains deterministic');
+    'c0a676f6d36ed0e4b9ec4db8784465e94e82b0bb3aa37abd44d2fcf552e0b7c1',
+    'the seeded tree population includes connected mountain-slope forest while retaining road clearance');
   assert.equal(TREE_ARCHETYPES.length, 12);
   assert.ok(TREES.filter(tree => tree.regionId === 'pinewood'
     && tree.center[0] >= 1300 && tree.center[0] <= 2800
@@ -532,11 +532,29 @@ test('seeded vegetation includes all tree archetypes and four variants with vali
   for (const plot of [
     { regionId: 'pinewood', x: 2350, z: -3200 },
     { regionId: 'northern-range', x: 250, z: -3800 },
+    { regionId: 'pinewood', x: 1300, z: -3300 },
   ]) {
     const treesInPlot = forestPlotCount(plot.regionId, plot.x, plot.z);
     assert.ok(treesInPlot >= 400 && treesInPlot <= 1000,
       `${plot.regionId} forest interior should average one tree per 40–100 m² in its 200 m square plot; got ${treesInPlot}`);
   }
+  const mountainCanopy = REGIONAL_FOREST_TREES.filter(tree => tree.regionId === 'northern-range');
+  assert.ok(mountainCanopy.length >= 17_000,
+    'Northern Range lower slopes should carry connected forest stands instead of scattered trees');
+  const pinewoodConnector = REGIONAL_FOREST_TREES.filter(tree => tree.regionId === 'pinewood'
+    && tree.center[0] >= 920 && tree.center[0] <= 1660
+    && tree.center[1] >= -4250 && tree.center[1] <= -2675);
+  assert.ok(pinewoodConnector.length >= 6_000,
+    'the Pinewood connector should close the eastern forest transition into the mountain slopes');
+  assert.ok(pinewoodConnector.every(tree => tree.elevation <= 730
+    && !isWorldRoad(...tree.center, 18)),
+  'connector trees should stop at the treeline and leave road approaches clear');
+  const northernChunkCounts = new Map();
+  for (const tree of TREES.filter(item => item.regionId === 'northern-range')) {
+    northernChunkCounts.set(tree.chunk, (northernChunkCounts.get(tree.chunk) ?? 0) + 1);
+  }
+  assert.ok(Math.max(...northernChunkCounts.values()) <= 900,
+    'the denser Northern Range canopy remains bounded within streamed 250 m chunks');
   assert.deepEqual(generateTrees(WORLD_MANIFEST.seed, 100), TREES.slice(0, 100));
   assert.notDeepEqual(generateTrees(WORLD_MANIFEST.seed + 1, 100), TREES.slice(0, 100));
   for (const archetype of TREE_ARCHETYPES) {
@@ -637,7 +655,8 @@ test('ground cover meets shrub and flower-cluster targets with eight archetypes 
   assert.equal(forestUnderstoryScaleAt(2350, -3200, 'shrub'), 1.5, 'forest shrubs should be visible from player height');
   assert.equal(forestUnderstoryScaleAt(2350, -3200, 'flower'), 2.2, 'forest flower clumps should read at street level');
   assert.equal(forestUnderstoryScaleAt(2000, -2800, 'shrub'), 1, 'the authored clearing keeps meadow-scale plants');
-  assert.equal(forestUnderstoryScaleAt(1200, -3200, 'flower'), 1, 'non-forest flower scale stays unchanged');
+  assert.equal(forestUnderstoryScaleAt(1200, -3200, 'flower'), 2.2,
+    'the Northern Range to Pinewood connector should carry forest-scale understory');
   assert.ok(pinewoodShrubs.every(plant => ['flowering-shrub', 'ornamental-grass', 'fern', 'vine'].includes(plant.archetype)),
     'Pinewood understory must use forest species instead of desert or tropical plants');
   assert.ok(valleyShrubs.every(plant => ['hedge', 'ornamental-grass', 'flowering-shrub', 'vine'].includes(plant.archetype)),

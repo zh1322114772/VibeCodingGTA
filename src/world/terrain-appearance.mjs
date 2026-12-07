@@ -63,7 +63,11 @@ export function farmlandTerrainColor(x, z, baseHex = '#8a966d') {
   const variedCrop = crop.map(channel => clamp(channel + (fieldNoise - 0.5) * 0.055));
   const radius = Math.hypot((x + 3000) / 1450, (z + 400) / 1120);
   const farmland = 1 - smoothstep(0.72, 1.08, radius);
-  return mix(toLinearRgb(baseHex), variedCrop, farmland * 0.82);
+  // Keep the terrain-wide crop mosaic legible between the streamed field
+  // meshes. Match the authored farmland shader's 0.9 blend so the large
+  // regional pattern remains visible at distance without changing urban or
+  // forest palettes.
+  return mix(toLinearRgb(baseHex), variedCrop, farmland * 0.9);
 }
 
 /** Stable mountain ground colors from world coordinates, elevation, and rise per meter. */

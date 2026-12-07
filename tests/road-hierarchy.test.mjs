@@ -3,6 +3,8 @@ import test from 'node:test';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
 import { ROAD_CLASS_PROFILES, withRoadClass } from '../src/world/road-classes.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
+import { createRuralStopPlan } from '../src/world/intersection-controls.mjs';
+import { createLocalTrafficGraph } from '../src/world/local-traffic.mjs';
 
 test('every shared drivable centerline carries a complete authored road profile', () => {
   assert.ok(ROAD_EDGES.length >= 100);
@@ -46,6 +48,24 @@ test('regional access roads retain their rural, mountain, and resort character',
   assert.ok(classesFor('northern-range').has('mountain'), 'Northern Range trail roads should use mountain profiles');
   assert.ok(classesFor('starfish-key').has('scenic'), 'Starfish Key resort access should read as scenic roads');
   assert.ok(!classesFor('starfish-key').has('local'), 'resort access should not inherit the urban local-street profile');
+});
+
+test('Pinewood forest spines carry collector priority through the hub', () => {
+  const spines = ROAD_EDGES.filter(edge => [
+    'local-pinewood-forest-spine-north', 'local-pinewood-forest-spine-south',
+  ].includes(edge.id));
+  assert.equal(spines.length, 2);
+  assert.ok(spines.every(edge => edge.roadClass === 'collector'));
+
+  const { nodes } = createLocalTrafficGraph(ROAD_EDGES);
+  const hub = nodes.get('2000,-2800');
+  assert.ok(hub, 'the established Pinewood road hub remains connected');
+  assert.equal(hub.edges.length, 4, 'the central crossing remains a four-approach junction');
+  const stopPlan = createRuralStopPlan(ROAD_EDGES).find(control => control.key === '2000,-2800');
+  assert.ok(stopPlan);
+  assert.deepEqual(new Set(stopPlan.approaches.map(approach => approach.roadClass)), new Set(['mountain', 'rural']));
+  assert.equal(stopPlan.approaches.length, 2,
+    'only the lower-priority scenic and airfield roads receive stop signs');
 });
 
 test('road classification is attached explicitly and unknown profiles fail', () => {

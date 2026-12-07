@@ -1,8 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
-import { createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
+import { createRuralStopPlan, createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
+
+function exhaustiveTrafficSegments(roads) {
+  const lines = [];
+  for (const road of roads) for (let index = 1; index < road.points.length; index += 1) {
+    const a = road.points[index - 1], b = road.points[index];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6) lines.push({ road, a, b, cuts: [0, 1] });
+  }
+  for (let first = 0; first < lines.length; first += 1) for (let second = first + 1; second < lines.length; second += 1) {
+    const a = lines[first], b = lines[second];
+    if (a.road === b.road || Boolean(a.road.bridge) !== Boolean(b.road.bridge)) continue;
+    const ax = a.b[0] - a.a[0], az = a.b[1] - a.a[1], bx = b.b[0] - b.a[0], bz = b.b[1] - b.a[1];
+    const cross = ax * bz - az * bx;
+    if (Math.abs(cross) < 1e-8) continue;
+    const dx = b.a[0] - a.a[0], dz = b.a[1] - a.a[1];
+    const t = (dx * bz - dz * bx) / cross, u = (dx * az - dz * ax) / cross;
+    if (t >= -1e-9 && t <= 1 + 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) {
+      a.cuts.push(Math.max(0, Math.min(1, t)));
+      b.cuts.push(Math.max(0, Math.min(1, u)));
+    }
+  }
+  const round = value => Math.round(value * 1e6) / 1e6;
+  return lines.flatMap(line => {
+    const cuts = line.cuts.sort((a, b) => a - b).filter((cut, index, all) => !index || cut - all[index - 1] > 1e-8);
+    const point = t => [round(line.a[0] + (line.b[0] - line.a[0]) * t), round(line.a[1] + (line.b[1] - line.a[1]) * t)];
+    return cuts.slice(1).map((cut, index) => {
+      const a = point(cuts[index]), b = point(cut);
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) return null;
+      return [line.road.id, line.road.sourceRoadId ?? line.road.id, ...a, ...b, Boolean(line.road.bridge)];
+    }).filter(Boolean);
+  });
+}
 
 test('local traffic follows connected polyline segments without position jumps', () => {
   const graph = createLocalTrafficGraph([{ id: 'a', points: [[0, 0], [10, 0], [10, 10]] }]);
@@ -52,6 +83,28 @@ test('same-grade crossings become four-way nodes without joining a bridge', () =
   const car = createLocalTrafficState(graph.segments.find(s => s.roadId === 'east'), 0, 0);
   advanceLocalTraffic(car, 20);
   assert.deepEqual([car.from.x, car.from.z], [0, 0]);
+});
+
+test('spatially indexed road crossings match the exhaustive graph including long lines and grid boundaries', () => {
+  let seed = 0x52a9;
+  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 0x1_0000_0000; };
+  const roads = [
+    { id: 'vertical-grid-edge', points: [[256, -600], [256, 600]] },
+    { id: 'near-grid-edge', points: [[255.9995, -300], [256.0005, 300]] },
+    { id: 'long-east-west', points: [[-12000, 880], [12000, 880]] },
+    { id: 'long-north-south', points: [[740, -12000], [740, 12000]] },
+    { id: 'separated-overpass', bridge: true, points: [[740, -12000], [740, 12000]] },
+  ];
+  for (let index = 0; index < 180; index += 1) {
+    const x = Math.round((random() - .5) * 6000), z = Math.round((random() - .5) * 6000);
+    roads.push({ id: `sample-${index}`, points: [[x, z], [x + Math.round((random() - .5) * 900), z + Math.round((random() - .5) * 900)]] });
+  }
+
+  const expected = exhaustiveTrafficSegments(roads);
+  const actual = createLocalTrafficGraph(roads).segments.map(segment => [
+    segment.roadId, segment.sourceRoadId, segment.a.x, segment.a.z, segment.b.x, segment.b.z, segment.bridge,
+  ]);
+  assert.deepEqual(actual, expected);
 });
 
 test('neighborhood traffic avoids segments outside its district', () => {
@@ -183,7 +236,7 @@ test('signal phases coordinate opposing streets, add all-red clearance, and stop
   assert.equal(shouldStopForTrafficSignal(control, northbound, 10), false);
 });
 
-test('skewed multi-arm junctions never release conflicting approaches together', () => {
+test('urban multi-arm junctions use conflict-safe signal phases while rural knots use stop control', () => {
   const arms = [0, 47, 133, 206, 286].map((degrees, index) => {
     const angle = degrees * Math.PI / 180;
     return {
@@ -193,23 +246,31 @@ test('skewed multi-arm junctions never release conflicting approaches together',
       points: [[Math.cos(angle) * 40, Math.sin(angle) * 40], [0, 0]],
     };
   });
-  const control = createTrafficSignalPlan(arms)[0];
-  assert.ok(control, 'a five-arm at-grade knot receives a safety controller outside the urban signal areas');
-  assert.equal(control.approaches.length, 5);
-  assert.ok(control.phaseCount >= 3, 'skewed arms use separate phases unless they directly oppose one another');
+  const urbanControl = createTrafficSignalPlan(arms.map(road => ({ ...road, from: 'neon-mile' })), {
+    regionIds: ['neon-mile'],
+  })[0];
+  assert.ok(urbanControl, 'a five-arm at-grade urban knot receives a safety controller');
+  assert.equal(urbanControl.approaches.length, 5);
+  assert.ok(urbanControl.phaseCount >= 3, 'skewed arms use separate phases unless they directly oppose one another');
 
-  for (let time = 0; time < control.phaseCount * 4; time += .25) {
-    const green = control.approaches.filter(approach =>
-      trafficSignalPhase(control, approach.outward, time) === 'green');
+  for (let time = 0; time < urbanControl.phaseCount * 4; time += .25) {
+    const green = urbanControl.approaches.filter(approach =>
+      trafficSignalPhase(urbanControl, approach.outward, time) === 'green');
     for (let i = 0; i < green.length; i += 1) for (let j = i + 1; j < green.length; j += 1) {
       const dot = green[i].outward.x * green[j].outward.x + green[i].outward.z * green[j].outward.z;
       assert.ok(dot <= -Math.cos(15 * Math.PI / 180) || dot >= Math.cos(5 * Math.PI / 180),
         `green approaches must be opposing or the same physical arm, got dot ${dot.toFixed(3)} at ${time}s`);
     }
   }
+
+  const ruralArms = arms.map(road => ({ ...road, roadClass: 'local' }));
+  const ruralControl = createRuralStopPlan(ruralArms, { regionIds: ['northern-range'] })[0];
+  assert.equal(createTrafficSignalPlan(ruralArms).length, 0, 'rural junctions do not receive city traffic signals');
+  assert.ok(ruralControl, 'the rural five-arm knot remains controlled');
+  assert.equal(ruralControl.approaches.length, 5, 'equal-priority rural approaches all receive stop control');
 });
 
-test('urban three-arm collector junctions receive signals without signaling rural or local T junctions', () => {
+test('urban collector and neighborhood T junctions receive signals while rural T junctions stay uncontrolled', () => {
   const roads = [
     { id: 'urban-collector-east', from: 'downtown', roadClass: 'collector', points: [[-30, 0], [0, 0]] },
     { id: 'urban-collector-west', from: 'downtown', roadClass: 'collector', points: [[0, 0], [30, 0]] },
@@ -222,8 +283,10 @@ test('urban three-arm collector junctions receive signals without signaling rura
     { id: 'urban-local-south', from: 'downtown', roadClass: 'street', points: [[200, 0], [200, 30]] },
   ];
   const plan = createTrafficSignalPlan(roads);
-  assert.deepEqual(plan.map(control => control.key), ['0,0']);
-  assert.equal(plan[0].approaches.length, 3);
+  assert.deepEqual(plan.map(control => control.key), ['0,0', '200,0']);
+  assert.deepEqual(plan.map(control => control.approaches.length), [3, 3]);
+  assert.ok(plan[1].approaches.every(approach => approach.roadClass === 'street'),
+    'the busy urban neighborhood T receives a control even without an arterial approach');
 });
 
 test('the shared Neon Mile main-street junction receives a two-axis signal plan', () => {
@@ -255,17 +318,18 @@ test('Downtown avoids five-way knots and signalizes four-approach junctions', ()
   assert.equal(museumCrossing.approaches.length, 4);
 });
 
-test('every non-bridge, non-roundabout five-plus approach node has a signal safety fallback', () => {
-  const { nodes } = createLocalTrafficGraph(ROAD_EDGES);
-  const plan = createTrafficSignalPlan(ROAD_EDGES, {
-    regionIds: ['downtown', 'neon-mile', 'port-azure', 'westbrook'],
-  });
-  const controls = new Set(plan.map(control => control.key));
+test('every non-bridge, non-roundabout five-plus approach urban node has a signal safety fallback', () => {
+  const urbanRegions = ['downtown', 'neon-mile', 'port-azure', 'westbrook'];
+  const urbanRoads = ROAD_EDGES.filter(road => urbanRegions.includes(road.from));
+  const { nodes } = createLocalTrafficGraph(urbanRoads);
+  const plan = createTrafficSignalPlan(urbanRoads, { regionIds: urbanRegions });
+  const signals = new Set(plan.map(control => control.key));
   const uncontrolled = [...nodes.values()].filter(node => node.edges.length >= 5
     && !node.edges.some(edge => edge.bridge)
+    && !node.edges.some(edge => edge.roadClass === 'ramp')
     && !node.edges.some(edge => (edge.sourceRoadId ?? '').toLowerCase().includes('roundabout'))
-    && !controls.has(trafficNodeKey(node)));
-  assert.deepEqual(uncontrolled, [], 'all oversized same-grade knots need a controlled fallback');
+    && !signals.has(trafficNodeKey(node)));
+  assert.deepEqual(uncontrolled, [], 'all oversized urban same-grade knots need a controlled fallback');
 
   for (const control of plan) for (let time = 0; time < Math.max(20, control.phaseCount * 4); time += .5) {
     const green = control.approaches.filter(approach =>

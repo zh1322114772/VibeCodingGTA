@@ -2,6 +2,12 @@ export const FOREST_STANDS = Object.freeze([
   Object.freeze({ id: 'pinewood-core', regionId: 'pinewood', minX: 1325, maxX: 2785, minZ: -3475, maxZ: -2030, spacing: 8.9, limit: 14_500, edgePhase: 0.42 }),
   Object.freeze({ id: 'northern-west', regionId: 'northern-range', minX: -420, maxX: 620, minZ: -4050, maxZ: -3120, spacing: 9.2, limit: 6_000, edgePhase: 2.16 }),
   Object.freeze({ id: 'northern-east', regionId: 'northern-range', minX: 560, maxX: 1070, minZ: -3870, maxZ: -3430, spacing: 10.2, limit: 1_500, edgePhase: 1.31 }),
+  // Connected lower-slope stands fill the broad western and eastern faces
+  // around the alpine core. A treeline cap preserves exposed high ridges;
+  // the shared road and parcel masks keep the timber edge legible.
+  Object.freeze({ id: 'northern-west-slope', regionId: 'northern-range', minX: -1650, maxX: -500, minZ: -4450, maxZ: -2750, spacing: 9.1, limit: 11_000, maxElevation: 680, edgePhase: 0.78 }),
+  Object.freeze({ id: 'northern-east-slope', regionId: 'northern-range', minX: 625, maxX: 1450, minZ: -4200, maxZ: -2650, spacing: 9.1, limit: 8_000, maxElevation: 660, edgePhase: 2.72 }),
+  Object.freeze({ id: 'pinewood-north-connector', regionId: 'pinewood', minX: 920, maxX: 1660, minZ: -4250, maxZ: -2675, spacing: 8.9, limit: 8_500, maxElevation: 730, edgePhase: 1.92 }),
 ]);
 
 export const FOREST_CLEARINGS = Object.freeze([

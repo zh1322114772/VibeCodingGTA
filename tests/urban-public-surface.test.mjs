@@ -80,9 +80,16 @@ test('paver planner accepts only explicit public or service hardscape uses', () 
 });
 
 test('explicit-use pavers cover forecourts while building faces are not tiled wholesale', () => {
+  const neonForecourt = faces.filter(candidate => candidate.regionId === 'neon-mile'
+    && candidate.use === 'forecourt' && candidate.parcelCount > 0)
+    .map(face => ({ face, tiles: planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS }).length }))
+    .filter(candidate => candidate.tiles > 100)
+    .sort((a, b) => b.tiles - a.tiles)[0]?.face;
+  const downtownBuilding = faces.find(candidate => candidate.regionId === 'downtown'
+    && candidate.use === 'building' && candidate.parcelCount > 0);
   const targets = [
-    faces.find(candidate => candidate.id === 'urban-block-03f22b0a'),
-    faces.find(candidate => candidate.id === 'urban-block-0be08ca8'),
+    neonForecourt,
+    downtownBuilding,
   ];
   assert.deepEqual(targets.map(face => face?.use), ['forecourt', 'building']);
   assert.deepEqual(targets.map(face => face?.regionId), ['neon-mile', 'downtown']);

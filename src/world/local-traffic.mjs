@@ -1,4 +1,45 @@
 // Split same-grade road crossings so vehicles can recognize real junctions.
+const TRAFFIC_GRAPH_CELL_SIZE = 256;
+const TRAFFIC_GRAPH_MAX_CELLS_PER_LINE = 1024;
+const TRAFFIC_GRAPH_BOUNDS_PADDING = 1e-3;
+
+function createIntersectionCandidates(lines) {
+  const cells = new Map(), cellsByLine = Array.from({ length: lines.length }, () => null), globalLines = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const { a, b } = lines[index], padding = TRAFFIC_GRAPH_BOUNDS_PADDING;
+    const minX = Math.floor((Math.min(a[0], b[0]) - padding) / TRAFFIC_GRAPH_CELL_SIZE);
+    const maxX = Math.floor((Math.max(a[0], b[0]) + padding) / TRAFFIC_GRAPH_CELL_SIZE);
+    const minZ = Math.floor((Math.min(a[1], b[1]) - padding) / TRAFFIC_GRAPH_CELL_SIZE);
+    const maxZ = Math.floor((Math.max(a[1], b[1]) + padding) / TRAFFIC_GRAPH_CELL_SIZE);
+    const width = maxX - minX + 1, height = maxZ - minZ + 1;
+    if (![minX, maxX, minZ, maxZ, width, height].every(Number.isSafeInteger)
+        || width <= 0 || height <= 0 || width * height > TRAFFIC_GRAPH_MAX_CELLS_PER_LINE) {
+      globalLines.push(index);
+      continue;
+    }
+    const lineCells = [];
+    for (let cellZ = minZ; cellZ <= maxZ; cellZ += 1) {
+      for (let cellX = minX; cellX <= maxX; cellX += 1) {
+        const key = `${cellX},${cellZ}`;
+        let bucket = cells.get(key);
+        if (!bucket) cells.set(key, bucket = []);
+        bucket.push(index);
+        lineCells.push(key);
+      }
+    }
+    cellsByLine[index] = lineCells;
+  }
+
+  return index => {
+    if (!cellsByLine[index]) return Array.from({ length: lines.length - index - 1 }, (_, offset) => index + offset + 1);
+    const candidates = new Set(globalLines.filter(candidate => candidate > index));
+    for (const key of cellsByLine[index]) {
+      for (const candidate of cells.get(key)) if (candidate > index) candidates.add(candidate);
+    }
+    return [...candidates].sort((a, b) => a - b);
+  };
+}
+
 export function createLocalTrafficGraph(roads) {
   const nodes = new Map(), segments = [], lines = [];
   for (const road of roads) for (let i = 1; i < road.points.length; i++) {
@@ -6,7 +47,8 @@ export function createLocalTrafficGraph(roads) {
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6)
       lines.push({ road, a, b, cuts: [0, 1] });
   }
-  for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
+  const intersectionCandidates = createIntersectionCandidates(lines);
+  for (let i = 0; i < lines.length; i++) for (const j of intersectionCandidates(i)) {
     const a = lines[i], b = lines[j];
     if (a.road === b.road || Boolean(a.road.bridge) !== Boolean(b.road.bridge)) continue;
     const ax = a.b[0] - a.a[0], az = a.b[1] - a.a[1];

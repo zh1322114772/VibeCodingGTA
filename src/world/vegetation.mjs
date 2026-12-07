@@ -269,6 +269,7 @@ export function generateRegionalForestTrees(seed = WORLD_MANIFEST.seed, existing
         const x = stand.minX + (column + (row % 2) * 0.5) * stand.spacing + (random() - 0.5) * 3.2;
         const z = stand.minZ + row * rowSpacing + (random() - 0.5) * 3.2;
         if (x > stand.maxX || z > stand.maxZ || !isInsideForestStand(x, z, stand) || !isWorldLand(x, z)
+            || Number.isFinite(stand.maxElevation) && worldElevationOnLand(x, z) > stand.maxElevation
             || nearestRegion(x, z).id !== stand.regionId || isWorldRoad(x, z, 18)
             || FOREST_CLEARINGS.some(clear => ((x - clear.x) / clear.rx) ** 2 + ((z - clear.z) / clear.rz) ** 2 < 1)) continue;
 

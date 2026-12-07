@@ -1,3 +1,5 @@
+import { rotatedFootprintCorners } from '../world/map-geometry.mjs';
+
 /** Index rendered building bounds in source-world coordinates for the moving local radar. */
 export function createMinimapBuildingIndex(buildings, {
   localToWorld = (x, z) => ({ x, z }),
@@ -17,16 +19,41 @@ export function createMinimapBuildingIndex(buildings, {
     const width = building.w ?? building.width;
     const depth = building.d ?? building.depth;
     if (![width, depth].every(Number.isFinite) || width < 0 || depth < 0) continue;
-    const center = localToWorld(building.x, building.z);
-    if (![center?.x, center?.z].every(Number.isFinite)) continue;
+
+    const footprints = Array.isArray(building.mapFootprints) && building.mapFootprints.length
+      ? building.mapFootprints
+      : [{
+        x: building.x,
+        z: building.z,
+        width: Number.isFinite(building.width) ? building.width : building.w,
+        depth: Number.isFinite(building.depth) ? building.depth : building.d,
+        rotation: Number.isFinite(building.width) && Number.isFinite(building.depth)
+          ? building.rotation ?? 0 : 0,
+      }];
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const footprint of footprints) {
+      const x = footprint?.x ?? building.x, z = footprint?.z ?? building.z;
+      const footprintWidth = footprint?.width, footprintDepth = footprint?.depth;
+      if (![x, z, footprintWidth, footprintDepth].every(Number.isFinite)
+          || footprintWidth <= 0 || footprintDepth <= 0) continue;
+      const corners = rotatedFootprintCorners(x, z, footprintWidth, footprintDepth,
+        Number.isFinite(footprint.rotation) ? footprint.rotation : building.rotation ?? 0);
+      for (const corner of corners) {
+        const world = localToWorld(corner.x, corner.z);
+        if (![world?.x, world?.z].every(Number.isFinite)) continue;
+        minX = Math.min(minX, world.x); maxX = Math.max(maxX, world.x);
+        minZ = Math.min(minZ, world.z); maxZ = Math.max(maxZ, world.z);
+      }
+    }
+    if (![minX, maxX, minZ, maxZ].every(Number.isFinite)) continue;
 
     const entry = {
       building,
       order: entries.length,
-      minX: center.x - width / 2,
-      maxX: center.x + width / 2,
-      minZ: center.z - depth / 2,
-      maxZ: center.z + depth / 2,
+      minX,
+      maxX,
+      minZ,
+      maxZ,
     };
     entries.push(entry);
 

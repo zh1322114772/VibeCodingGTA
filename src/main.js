@@ -105,7 +105,7 @@ import { clampInteriorPoint, interiorWorldPoint, isAtInteriorDoor, nearestInteri
 import { FLOWER_ARCHETYPES, SHRUB_ARCHETYPES, TREES, TREE_ARCHETYPES } from './world/vegetation.mjs';
 import { generateForestFloorLogs } from './world/forest-floor.mjs';
 import { generateFlowerClustersAsync, generateGroundCoverAsync } from './world/ground-cover-generation.mjs';
-import { generateFarmFields, generateFarmOrchardTrees, groupFarmFieldsByChunk } from './world/farm-fields.mjs';
+import { buildPastureFenceSections, generateFarmFields, generateFarmOrchardTrees, groupFarmFieldsByChunk } from './world/farm-fields.mjs';
 import { buildFarmFieldChunkData } from './world/farm-field-mesh-data.mjs';
 import { forestUnderstoryScaleAt, groundCoverPlantAt, groundCoverPlantCount, packGroundCoverByChunk } from './world/ground-cover-payload.mjs';
 import { worldRenderCellKey } from './world/render-cells.mjs';
@@ -415,6 +415,14 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
     function makeFarmFieldTexture(){const size=128,pixels=new Uint8Array(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){let hash=Math.imul((x+0x4000)^Math.imul(y+0x4000,0x45d9f3b),0x119de1f3);hash=Math.imul(hash^(hash>>>16),0x45d9f3b);const grain=((hash^(hash>>>16))>>>0)/0x1_0000_0000;let broadHash=Math.imul((x>>3)+0x4000,0x45d9f3b)^Math.imul((y>>3)+0x4000,0x119de1f3);broadHash=Math.imul(broadHash^(broadHash>>>16),0x45d9f3b);const broad=((broadHash^(broadHash>>>16))>>>0)/0x1_0000_0000,variation=(grain-.5)*16+(broad-.5)*14,offset=(y*size+x)*4;pixels[offset]=THREE.MathUtils.clamp(246+variation,0,255);pixels[offset+1]=THREE.MathUtils.clamp(250+variation,0,255);pixels[offset+2]=THREE.MathUtils.clamp(238+variation,0,255);pixels[offset+3]=255}const texture=new THREE.DataTexture(pixels,size,size,THREE.RGBAFormat);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.needsUpdate=true;return texture}
     const farmFieldSurfaceMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1,side:THREE.DoubleSide,map:makeFarmFieldTexture()});
     const farmCropRowMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',vertexColors:true,roughness:1,side:THREE.DoubleSide});
+    function makeFarmFenceGeometry(){
+      const pieces=[new THREE.BoxGeometry(4.2,.09,.085).translate(0,.34,0),
+        new THREE.BoxGeometry(4.2,.09,.085).translate(0,.7,0),
+        new THREE.BoxGeometry(.14,1,.14).translate(0,.5,0)];
+      const geometry=mergeGeometries(pieces,false);for(const piece of pieces)piece.dispose();
+      geometry.computeBoundingSphere();return geometry;
+    }
+    const farmFenceGeometry=makeFarmFenceGeometry(),farmFenceMaterial=new THREE.MeshStandardMaterial({color:'#98754e',roughness:.92});
     function createFarmFieldMesh(data,name,material){
       if(!data.indices.length)return null;
       const geometry=new THREE.BufferGeometry(),positions=data.positions,uvs=[];
@@ -429,10 +437,11 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
     function* addRegionalFarmFields(group,column,row){
       const chunkKey=column+':'+row,fields=farmFieldsByChunk.get(chunkKey)||[],chunkSize=WORLD_MANIFEST.chunkSize;
       group.userData.farmFieldCount=fields.length;group.userData.farmCropRows=0;group.userData.farmCropSegments=0;group.userData.farmHedgeCount=0;group.userData.farmPasturePlantCount=0;
-      group.userData.farmFieldGeometries=[];group.userData.farmRowMeshes=[];group.userData.farmHedgeMeshes=[];group.userData.farmGrassMeshes=[];
+      group.userData.farmFieldGeometries=[];group.userData.farmRowMeshes=[];group.userData.farmHedgeMeshes=[];group.userData.farmGrassMeshes=[];group.userData.farmFenceMeshes=[];
       if(!fields.length)return;
       const bounds={minX:WORLD_MANIFEST.envelope.minX+column*chunkSize,maxX:WORLD_MANIFEST.envelope.minX+(column+1)*chunkSize,minZ:WORLD_MANIFEST.envelope.minZ+row*chunkSize,maxZ:WORLD_MANIFEST.envelope.minZ+(row+1)*chunkSize};
-      const data=yield* buildFarmFieldChunkData(fields,{bounds,heightAt:(x,z)=>{const point=worldToLegacy(x,z);return terrainHeight(point.x,point.z)},rowsPerBatch:4});
+      const data=yield* buildFarmFieldChunkData(fields,{bounds,heightAt:(x,z)=>{const point=worldToLegacy(x,z);return terrainHeight(point.x,point.z)},rowsPerBatch:1});
+      const fenceSections=yield* buildPastureFenceSections(fields,{bounds,sectionsPerBatch:64});
       const surface=createFarmFieldMesh(data.surface,'farm-field-surfaces:'+chunkKey,farmFieldSurfaceMaterial);
       if(surface){group.add(surface.mesh);group.userData.farmFieldGeometries.push(surface.geometry)}
       const rows=createFarmFieldMesh(data.cropRows,'farm-crop-rows:'+chunkKey,farmCropRowMaterial);
@@ -463,6 +472,19 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
         }
         mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();
         group.add(mesh);group.userData.farmHedgeMeshes.push(mesh);
+      }
+      if(fenceSections.length){
+        const mesh=new THREE.InstancedMesh(farmFenceGeometry,farmFenceMaterial,fenceSections.length),dummy=new THREE.Object3D();
+        mesh.name='farm-pasture-fences:'+chunkKey;mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=true;
+        for(let index=0;index<fenceSections.length;index++){
+          const section=fenceSections[index],point=worldToLegacy(...section.center);
+          dummy.position.set(point.x,terrainHeight(point.x,point.z),point.z);
+          dummy.rotation.set(0,worldYawToLegacy(section.yaw),0);dummy.scale.set(section.length/4.2,1,1);dummy.updateMatrix();
+          mesh.setMatrixAt(index,dummy.matrix);
+          if((index&63)===63)yield {phase:'pasture-fence-instances',completed:index+1,total:fenceSections.length};
+        }
+        mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
+        group.add(mesh);group.userData.farmFenceMeshes.push(mesh);
       }
     }
     function addRegionalForestLogs(group,column,row){
@@ -718,7 +740,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       for(const mesh of group.userData.plantMeshes||[])mesh.visible=fullDetail;
       for(const mesh of group.userData.streetFurnitureMeshes||[])mesh.visible=fullDetail;
        for(const mesh of group.userData.farmRowMeshes||[])mesh.visible=fullDetail;
-       for(const mesh of group.userData.farmHedgeMeshes||[])mesh.visible=fullDetail;
+       for(const mesh of group.userData.farmHedgeMeshes||[])mesh.visible=fullDetail;for(const mesh of group.userData.farmFenceMeshes||[])mesh.visible=fullDetail;
        for(const mesh of group.userData.farmGrassMeshes||[])mesh.visible=fullDetail;
     }
     let lastChunkLodTransitionFrameId=-1;
@@ -1738,7 +1760,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
   }
   return rows.sort((a,b)=>b.meshes-a.meshes).slice(0,40);
 };if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.geometryAudit=()=>{const issues=[];scene.traverse(object=>{if(!object.isMesh)return;const geometry=object.geometry;if(!geometry){issues.push({name:object.name||object.type,issue:'missing geometry'});return}for(const [name,attribute]of Object.entries(geometry.attributes||{})){const array=attribute?.isInterleavedBufferAttribute?attribute.data?.array:attribute?.array;if(!array||typeof array.byteLength!=='number')issues.push({name:object.name||object.type,attribute:name,issue:'missing typed array'})}if(geometry.index&&(!geometry.index.array||typeof geometry.index.array.byteLength!=='number'))issues.push({name:object.name||object.type,attribute:'index',issue:'missing typed array'});if(object.isInstancedMesh&&(!object.instanceMatrix?.array||typeof object.instanceMatrix.array.byteLength!=='number'))issues.push({name:object.name||object.type,attribute:'instanceMatrix',issue:'missing typed array'})});return {count:issues.length,issues:issues.slice(0,80)}};if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.roadMeshAudit=()=>{const rows=[];scene.traverse(object=>{if(!object.isMesh||!object.name.startsWith('regional-'))return;const position=object.geometry?.attributes?.position?.array,match=/^regional-[^-]+-(\d+):(\d+)$/.exec(object.name);if(!position||!match)return;let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;for(let i=0;i<position.length;i+=3){minX=Math.min(minX,position[i]);maxX=Math.max(maxX,position[i]);minZ=Math.min(minZ,position[i+2]);maxZ=Math.max(maxZ,position[i+2])}const column=Number(match[1]),row=Number(match[2]),worldMinX=WORLD_MANIFEST.legacyOrigin.worldX+minX-WORLD_MANIFEST.legacyOrigin.localX,worldMaxX=WORLD_MANIFEST.legacyOrigin.worldX+maxX-WORLD_MANIFEST.legacyOrigin.localX,worldMinZ=WORLD_MANIFEST.legacyOrigin.worldZ-(maxZ-WORLD_MANIFEST.legacyOrigin.localZ),worldMaxZ=WORLD_MANIFEST.legacyOrigin.worldZ-(minZ-WORLD_MANIFEST.legacyOrigin.localZ),tileMinX=WORLD_GRID.minX+column*WORLD_GRID.chunkSize,tileMaxX=tileMinX+WORLD_GRID.chunkSize,tileMinZ=WORLD_GRID.minZ+row*WORLD_GRID.chunkSize,tileMaxZ=tileMinZ+WORLD_GRID.chunkSize,excess=Math.max(tileMinX-worldMinX,worldMaxX-tileMaxX,tileMinZ-worldMinZ,worldMaxZ-tileMaxZ);rows.push({name:object.name,vertices:position.length/3,worldBounds:[+worldMinX.toFixed(1),+worldMinZ.toFixed(1),+worldMaxX.toFixed(1),+worldMaxZ.toFixed(1)],tileExcess:+excess.toFixed(1)})});return {meshCount:rows.length,oversized:rows.filter(item=>item.tileExcess>30).slice(0,40),largest:rows.sort((a,b)=>b.vertices-a.vertices).slice(0,12)}};let firstFrameRendered=false,firstFrameAtMs=0,lastUpdateMs=0,lastRenderMs=0,lastFrameMs=0,maxFrameMs=0,lastCityTrafficSignalCullAt=-Infinity;if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.frameTimings=()=>({updateMs:+lastUpdateMs.toFixed(2),renderMs:+lastRenderMs.toFixed(2),frameWorkMs:+lastFrameMs.toFixed(2),maxFrameWorkMs:+maxFrameMs.toFixed(2)});const fixedStepClock=createFixedStepClock();let elapsed=0;if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.fixedStepStats=()=>({...fixedStepClock.state,stepSeconds:FIXED_SIMULATION_STEP_SECONDS});function animate(){animationFrameId+=1;requestAnimationFrame(animate);const frameStart=performance.now();const frameDelta=clock.getDelta();if(!paused){const framePlan=fixedStepClock.advance(frameDelta);elapsed=framePlan.simulationTimeSeconds;if(treeMaterial.userData.windShader)treeMaterial.userData.windShader.uniforms.uWindTime.value=currentSettings.reduceMotion?0:elapsed;const updateStart=performance.now();for(let stepIndex=0;stepIndex<framePlan.steps;stepIndex++){const stepTime=elapsed-(framePlan.steps-stepIndex-1)*FIXED_SIMULATION_STEP_SECONDS;update(FIXED_SIMULATION_STEP_SECONDS,stepTime,stepIndex===framePlan.steps-1)}lastUpdateMs=performance.now()-updateStart;updateTouchControls();vehicleAudio.update({inCar,inPlane,inBoat,carSpeed,planeSpeed,boatSpeed});if(elapsed-lastSaveAt>=12){saveProgress();lastSaveAt=elapsed}}else fixedStepClock.resetAccumulator();const signalCullNow=performance.now();if(signalCullNow-lastCityTrafficSignalCullAt>=150){refreshVisibleCityTrafficSignals();lastCityTrafficSignalCullAt=signalCullNow}const renderStart=performance.now();window.__trafficBatchStats=trafficInstanceBatches.update(movingTrafficVehicles);renderer.render(scene,camera);if(!firstFrameRendered){firstFrameRendered=true;firstFrameAtMs=performance.now()}lastRenderMs=performance.now()-renderStart;lastFrameMs=performance.now()-frameStart;maxFrameMs=Math.max(maxFrameMs,lastFrameMs);lastMeasuredFrameWorkMs=lastFrameMs;}animate();
-    if(window.__VIBE_DEBUG__){window.__VIBE_DEBUG__.farmDetailAudit=()=>({plannedFields:farmFieldPlan.length,plannedOrchardTrees:farmOrchardTrees.length,activeChunks:Array.from(activeTerrainChunks.values(),group=>({chunk:group.userData.chunkColumn+':'+group.userData.chunkRow,fields:group.userData.farmFieldCount||0,cropRows:group.userData.farmCropRows||0,cropSegments:group.userData.farmCropSegments||0,hedges:group.userData.farmHedgeCount||0,pasturePlants:group.userData.farmPasturePlantCount||0,rowMeshes:(group.userData.farmRowMeshes||[]).map(mesh=>({visible:mesh.visible,triangles:mesh.geometry.index?.count/3||0})),hedgeMeshes:(group.userData.farmHedgeMeshes||[]).map(mesh=>({visible:mesh.visible,instances:mesh.count})),grassMeshes:(group.userData.farmGrassMeshes||[]).map(mesh=>({visible:mesh.visible,instances:mesh.count}))})).filter(chunk=>chunk.fields>0)});window.__VIBE_DEBUG__.readiness=()=>({firstFrameRendered,firstFrameAtMs,urbanBlockLayoutReady,urbanBlockLayoutInstalledAtMs:+urbanBlockLayoutInstalledAtMs.toFixed(1),urbanBlockLayoutInstallMs:+urbanBlockLayoutInstallMs.toFixed(1),urbanBlockLayoutInstallWorkMs:+urbanBlockLayoutInstallWorkMs.toFixed(1),urbanBlockLayoutMaxSliceMs:+urbanBlockLayoutMaxSliceMs.toFixed(1),urbanBlockLayoutYieldCount,flowerClustersReady:flowerPopulationReady,activeChunkCount:activeTerrainChunks.size})}
+    if(window.__VIBE_DEBUG__){window.__VIBE_DEBUG__.farmDetailAudit=()=>({plannedFields:farmFieldPlan.length,plannedOrchardTrees:farmOrchardTrees.length,activeChunks:Array.from(activeTerrainChunks.values(),group=>({chunk:group.userData.chunkColumn+':'+group.userData.chunkRow,fields:group.userData.farmFieldCount||0,cropRows:group.userData.farmCropRows||0,cropSegments:group.userData.farmCropSegments||0,hedges:group.userData.farmHedgeCount||0,pasturePlants:group.userData.farmPasturePlantCount||0,rowMeshes:(group.userData.farmRowMeshes||[]).map(mesh=>({visible:mesh.visible,triangles:mesh.geometry.index?.count/3||0})),hedgeMeshes:(group.userData.farmHedgeMeshes||[]).map(mesh=>({visible:mesh.visible,instances:mesh.count})),grassMeshes:(group.userData.farmGrassMeshes||[]).map(mesh=>({visible:mesh.visible,instances:mesh.count})),fenceMeshes:(group.userData.farmFenceMeshes||[]).map(mesh=>({visible:mesh.visible,instances:mesh.count}))})).filter(chunk=>chunk.fields>0)});window.__VIBE_DEBUG__.readiness=()=>({firstFrameRendered,firstFrameAtMs,urbanBlockLayoutReady,urbanBlockLayoutInstalledAtMs:+urbanBlockLayoutInstalledAtMs.toFixed(1),urbanBlockLayoutInstallMs:+urbanBlockLayoutInstallMs.toFixed(1),urbanBlockLayoutInstallWorkMs:+urbanBlockLayoutInstallWorkMs.toFixed(1),urbanBlockLayoutMaxSliceMs:+urbanBlockLayoutMaxSliceMs.toFixed(1),urbanBlockLayoutYieldCount,flowerClustersReady:flowerPopulationReady,activeChunkCount:activeTerrainChunks.size})}
     async function installGroundCoverStage(kind,byChunk,{count,filteredCount,generationMs}={}){
       const isShrub=kind==='shrubs',target=isShrub?shrubsByChunk:flowersByChunk;
       target.clear();

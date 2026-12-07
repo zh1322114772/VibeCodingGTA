@@ -166,15 +166,25 @@ export function isWorldLand(x, z) {
   const { minX, maxX, minZ, maxZ } = WORLD_MANIFEST.envelope;
   if (!Number.isFinite(x) || !Number.isFinite(z) || x < minX || x > maxX || z < minZ || z > maxZ) return false;
 
-  const local = worldToLegacy(x, z);
-  if (isLegacyBay(local.x, local.z)) return legacyBayLand(local.x, local.z);
+  const legacyOrigin = WORLD_MANIFEST.legacyOrigin;
+  const localX = legacyOrigin.localX + (x - legacyOrigin.worldX);
+  const localZ = legacyOrigin.localZ + (legacyOrigin.reflectZ ? -(z - legacyOrigin.worldZ) : z - legacyOrigin.worldZ);
+  if (isLegacyBay(localX, localZ)) return legacyBayLand(localX, localZ);
+
+  // Most samples are ordinary mainland points. Check the lake's compact bounds
+  // first so water samples can skip the coast trigonometry, and avoid evaluating
+  // either ellipse outside its bounding rectangle.
+  if (x >= SILVER_LAKE.x - SILVER_LAKE.radiusX && x <= SILVER_LAKE.x + SILVER_LAKE.radiusX
+      && z >= SILVER_LAKE.z - SILVER_LAKE.radiusZ && z <= SILVER_LAKE.z + SILVER_LAKE.radiusZ
+      && ((x - SILVER_LAKE.x) / SILVER_LAKE.radiusX) ** 2 + ((z - SILVER_LAKE.z) / SILVER_LAKE.radiusZ) ** 2 < 1) return false;
 
   const westCoast = -4520 + 170 * Math.sin(z * 0.0013) + 95 * Math.sin(z * 0.0031 + 1.4);
   const eastBay = 1680 * Math.exp(-(((z - 3400) / 1250) ** 2));
   const eastCoast = 4450 + 110 * Math.sin(z * 0.0011 + 0.6) - eastBay;
-  const starfishKey = ((x - STARFISH.x) / STARFISH.radiusX) ** 2 + ((z - STARFISH.z) / STARFISH.radiusZ) ** 2 <= 1;
-  const lake = ((x - SILVER_LAKE.x) / SILVER_LAKE.radiusX) ** 2 + ((z - SILVER_LAKE.z) / SILVER_LAKE.radiusZ) ** 2 < 1;
-  return (x >= westCoast && x <= eastCoast || starfishKey) && !lake;
+  if (x >= westCoast && x <= eastCoast) return true;
+  if (x < STARFISH.x - STARFISH.radiusX || x > STARFISH.x + STARFISH.radiusX
+      || z < STARFISH.z - STARFISH.radiusZ || z > STARFISH.z + STARFISH.radiusZ) return false;
+  return ((x - STARFISH.x) / STARFISH.radiusX) ** 2 + ((z - STARFISH.z) / STARFISH.radiusZ) ** 2 <= 1;
 }
 
 export function hasRenderableWorldTerrain(x, z) {

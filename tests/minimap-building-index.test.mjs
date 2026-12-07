@@ -32,6 +32,18 @@ test('local radar index transforms legacy bounds and preserves insertion order',
   assert.deepEqual(index.query(1000, 482, 8).map(item => item.id), ['first']);
 });
 
+test('local radar index includes visible component footprints beyond the parent parcel bounds', () => {
+  const porch = {
+    id: 'deep-porch', x: 0, z: 0, width: 10, depth: 10, rotation: 0,
+    w: 10, d: 12.8,
+    mapFootprints: [{ x: 0, z: 5.7, width: 4, depth: 1.7, rotation: 0 }],
+  };
+  const index = createMinimapBuildingIndex([porch]);
+
+  assert.deepEqual(index.query(0, 12.96, 6.5).map(item => item.id), ['deep-porch'],
+    'the porch reaches the query even though the aggregate AABB stops short');
+});
+
 test('local radar skips invalid bounds and rejects invalid query values', () => {
   const index = createMinimapBuildingIndex([
     { x: 0, z: 0, w: 8, d: 8 },

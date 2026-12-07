@@ -40,7 +40,7 @@ test('runtime player marker policy follows movement vectors in every mode', () =
         const arrow = { x: Math.sin(rotation), y: -Math.cos(rotation) };
         const vehicle = mode !== 'onFoot';
         const axisSign = vehicle ? -1 : 1;
-        const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+        const reverse = (mode === 'car' || mode === 'boat') && speed < 0;
         const directionSign = reverse ? -1 : 1;
         const expected = {
           x: axisSign * directionSign * Math.sin(yaw),
@@ -87,11 +87,11 @@ test('north-up player marker points along reflected world travel in every mode',
   ];
   for (const mode of ['onFoot', 'car', 'plane', 'boat']) {
     for (const { yaw, onFoot, vehicle: vehicleHeading } of cardinals) {
-      for (const speed of [-2, 0, 2]) {
+      for (const speed of [-2, -0.01, 0, 2]) {
         const rotation = playerWorldMarkerMapRotation({ mode, yaw, speed });
         const arrow = { x: Math.sin(rotation), y: -Math.cos(rotation) };
         const vehicle = mode !== 'onFoot';
-        const reverse = (mode === 'car' || mode === 'boat') && speed < -0.05;
+        const reverse = (mode === 'car' || mode === 'boat') && speed < 0;
         const heading = vehicle ? vehicleHeading : onFoot;
         const direction = reverse ? -1 : 1;
         const expected = { x: heading[0] * direction, y: heading[1] * direction };

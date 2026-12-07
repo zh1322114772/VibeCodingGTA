@@ -50,7 +50,7 @@ test('batched city crosswalk planning preserves each authored crossing layout', 
   const expected = [
     ['local-westbrook-', 51, '659a11e1186bdf5264498ea42e08f60546ce637def8a6a80571cf16d8c169280'],
     ['local-downtown-', 171, '8527f2620de5548f7e27fa5f4b12e7d96b813952d7e9fa209adb2cb246f9d01e'],
-    ['local-neon-mile-', 123, 'f9e3de169f2ea20b8621849a967141f3275d4b416a9ca697917ec1506f779aa6'],
+    ['local-neon-mile-', 123, '9696543b115b91fe7a3f8f19712ab8c94536d5d31a44a9b0f1d4d0683b4cb83d'],
     ['local-port-azure-', 46, 'f9862d736e58fcd3af1516c75ad127bca2f8ee80bba19d7d069b56fc895dd73d'],
   ];
   const prefixes = expected.map(([prefix]) => prefix);

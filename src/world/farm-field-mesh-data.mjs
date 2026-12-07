@@ -1,3 +1,5 @@
+import { isFencedPasturePaddock } from './farm-fields.mjs';
+
 function fieldPoint(field, across, along) {
   const cosine = Math.cos(field.rotation), sine = Math.sin(field.rotation);
   return [field.center[0] + cosine * across - sine * along,
@@ -87,6 +89,8 @@ export function* buildFarmFieldChunkData(fields, {
   rowSegmentLength = 8,
   hedgeSpacing = 4.2,
   rowsPerBatch = 8,
+  patchesPerBatch = 32,
+  pasturePlantsPerBatch = 128,
 } = {}) {
   if (!Array.isArray(fields) || !bounds || typeof heightAt !== 'function') {
     throw new TypeError('Farm field chunk data needs field plans, world bounds and a terrain sampler');
@@ -95,15 +99,18 @@ export function* buildFarmFieldChunkData(fields, {
     if (!Number.isFinite(value)) throw new TypeError('Farm field geometry settings must be finite');
   }
   if (bounds.minX >= bounds.maxX || bounds.minZ >= bounds.maxZ || rowSpacing <= 0 || rowWidth <= 0
-      || rowSegmentLength <= 0 || hedgeSpacing <= 0 || !Number.isSafeInteger(rowsPerBatch) || rowsPerBatch < 1) {
+      || rowSegmentLength <= 0 || hedgeSpacing <= 0 || !Number.isSafeInteger(rowsPerBatch) || rowsPerBatch < 1
+      || !Number.isSafeInteger(patchesPerBatch) || patchesPerBatch < 1
+      || !Number.isSafeInteger(pasturePlantsPerBatch) || pasturePlantsPerBatch < 1) {
     throw new RangeError('Farm field geometry bounds and spacing must be positive');
   }
 
   const surface = { positions: [], colors: [], indices: [] };
   const cropRows = { positions: [], colors: [], indices: [] };
   const hedges = [], pasturePlants = [];
-  let totalRows = 0, cropSegmentCount = 0;
-  for (const field of fields) {
+  let totalRows = 0, cropSegmentCount = 0, totalPatches = 0, totalPasturePlants = 0;
+  for (let fieldIndex = 0; fieldIndex < fields.length; fieldIndex += 1) {
+    const field = fields[fieldIndex];
     const [centerX, centerZ] = field.center;
     const corners = [
       fieldPoint(field, -field.width / 2, -field.depth / 2),
@@ -123,7 +130,13 @@ export function* buildFarmFieldChunkData(fields, {
           fieldPoint(field, localX0, localZ0), fieldPoint(field, localX1, localZ0),
           fieldPoint(field, localX1, localZ1), fieldPoint(field, localX0, localZ1),
         ], bounds);
-        if (patch.length < 3) continue;
+        if (patch.length < 3) {
+          totalPatches += 1;
+          if (totalPatches % patchesPerBatch === 0) {
+            yield { phase: 'surface-patches', fieldId: field.id, completedFields: fieldIndex, completedPatches: totalPatches };
+          }
+          continue;
+        }
         const tint = 0.9 + patchTint(field.id, cellX, cellZ) * 0.18;
         const color = colorFor(field.kind, field.variant).map(channel => Math.min(1, channel * tint));
         const center = patch.reduce((sum, point) => [sum[0] + point[0] / patch.length, sum[1] + point[1] / patch.length], [0, 0]);
@@ -133,6 +146,10 @@ export function* buildFarmFieldChunkData(fields, {
           appendTriangle(surface, centerVertex,
             [a[0], a[1], heightAt(a[0], a[1]) + 0.035],
             [b[0], b[1], heightAt(b[0], b[1]) + 0.035], color);
+        }
+        totalPatches += 1;
+        if (totalPatches % patchesPerBatch === 0) {
+          yield { phase: 'surface-patches', fieldId: field.id, completedFields: fieldIndex, completedPatches: totalPatches };
         }
       }
     }
@@ -146,14 +163,20 @@ export function* buildFarmFieldChunkData(fields, {
           const across = startX + plantColumn * spacing + (patchTint(field.id, plantColumn, plantRow + 113) - 0.5) * spacing * 0.8;
           const along = startZ + plantRow * spacing + (patchTint(field.id, plantColumn + 197, plantRow) - 0.5) * spacing * 0.8;
           const center = fieldPoint(field, across, along);
-          if (!chunkFor(center, bounds)) continue;
-          const tint = patchTint(field.id, plantColumn + 317, plantRow + 41);
-          pasturePlants.push(Object.freeze({
-            center: Object.freeze(center),
-            yaw: patchTint(field.id, plantColumn + 433, plantRow + 67) * Math.PI * 2,
-            variant: Math.floor(tint * 8),
-            scale: 0.48 + tint * 0.34,
-          }));
+          if (chunkFor(center, bounds)) {
+            const tint = patchTint(field.id, plantColumn + 317, plantRow + 41);
+            pasturePlants.push(Object.freeze({
+              center: Object.freeze(center),
+              yaw: patchTint(field.id, plantColumn + 433, plantRow + 67) * Math.PI * 2,
+              variant: Math.floor(tint * 8),
+              scale: 0.48 + tint * 0.34,
+            }));
+          }
+          totalPasturePlants += 1;
+          if (totalPasturePlants % pasturePlantsPerBatch === 0) {
+            yield { phase: 'pasture-plants', fieldId: field.id, completedFields: fieldIndex,
+              completedPlants: totalPasturePlants };
+          }
         }
       }
     }
@@ -214,26 +237,28 @@ export function* buildFarmFieldChunkData(fields, {
       }
     }
 
-    const sides = [
-      { from: [-field.width / 2, -field.depth / 2], to: [field.width / 2, -field.depth / 2] },
-      { from: [field.width / 2, -field.depth / 2], to: [field.width / 2, field.depth / 2] },
-      { from: [field.width / 2, field.depth / 2], to: [-field.width / 2, field.depth / 2] },
-      { from: [-field.width / 2, field.depth / 2], to: [-field.width / 2, -field.depth / 2] },
-    ];
-    for (let side = 0; side < sides.length; side += 1) {
-      const edge = sides[side];
-      const dx = edge.to[0] - edge.from[0], dz = edge.to[1] - edge.from[1];
-      const length = Math.hypot(dx, dz);
-      const count = Math.floor(length / hedgeSpacing);
-      for (let index = 0; index < count; index += 1) {
-        const ratio = (index + 0.5) / count;
-        const across = edge.from[0] + dx * ratio, along = edge.from[1] + dz * ratio;
-        const center = fieldPoint(field, across, along);
-        if (!chunkFor(center, bounds)) continue;
-        const worldFrom = fieldPoint(field, edge.from[0], edge.from[1]);
-        const worldTo = fieldPoint(field, edge.to[0], edge.to[1]);
-        const worldYaw = Math.atan2(worldTo[1] - worldFrom[1], worldTo[0] - worldFrom[0]);
-        hedges.push(Object.freeze({ center: Object.freeze(center), yaw: worldYaw, side, variant: (field.variant + index + side) % 8 }));
+    if (!isFencedPasturePaddock(field)) {
+      const sides = [
+        { from: [-field.width / 2, -field.depth / 2], to: [field.width / 2, -field.depth / 2] },
+        { from: [field.width / 2, -field.depth / 2], to: [field.width / 2, field.depth / 2] },
+        { from: [field.width / 2, field.depth / 2], to: [-field.width / 2, field.depth / 2] },
+        { from: [-field.width / 2, field.depth / 2], to: [-field.width / 2, -field.depth / 2] },
+      ];
+      for (let side = 0; side < sides.length; side += 1) {
+        const edge = sides[side];
+        const dx = edge.to[0] - edge.from[0], dz = edge.to[1] - edge.from[1];
+        const length = Math.hypot(dx, dz);
+        const count = Math.floor(length / hedgeSpacing);
+        for (let index = 0; index < count; index += 1) {
+          const ratio = (index + 0.5) / count;
+          const across = edge.from[0] + dx * ratio, along = edge.from[1] + dz * ratio;
+          const center = fieldPoint(field, across, along);
+          if (!chunkFor(center, bounds)) continue;
+          const worldFrom = fieldPoint(field, edge.from[0], edge.from[1]);
+          const worldTo = fieldPoint(field, edge.to[0], edge.to[1]);
+          const worldYaw = Math.atan2(worldTo[1] - worldFrom[1], worldTo[0] - worldFrom[0]);
+          hedges.push(Object.freeze({ center: Object.freeze(center), yaw: worldYaw, side, variant: (field.variant + index + side) % 8 }));
+        }
       }
     }
     yield { phase: 'field', completedFields: 1 };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { WORLD_MANIFEST, isWorldLand, isWorldRoad } from '../src/world/manifest.mjs';
-import { generateFarmFields, generateFarmOrchardTrees, groupFarmFieldsByChunk } from '../src/world/farm-fields.mjs';
+import { buildPastureFenceSections, generateFarmFields, generateFarmOrchardTrees, groupFarmFieldsByChunk, isFencedPasturePaddock } from '../src/world/farm-fields.mjs';
 import { buildFarmFieldChunkData } from '../src/world/farm-field-mesh-data.mjs';
 import { TREES } from '../src/world/vegetation.mjs';
 
@@ -18,6 +18,16 @@ assert.ok(infillFields.length >= 80, 'the interstitial field mosaic should fill 
 const authoredArea = list => list.reduce((total, field) => total + field.width * field.depth, 0);
 assert.ok(authoredArea(infillFields) >= authoredArea(primaryFields) * 0.07,
   'infill should add meaningful farm coverage while remaining smaller than the main plots');
+
+const ruralPaddocks = fields.filter(field => field.id.includes('-pasture-'));
+assert.ok(ruralPaddocks.length >= 500,
+  'small, road-cleared paddocks should give interstitial Golden Valley land a visible rural use');
+const ruralCropStrips = ruralPaddocks.filter(field => field.kind === 'crop');
+assert.ok(ruralCropStrips.length >= ruralPaddocks.length * 0.5,
+  'rural infill should include enough crop plots to show furrows across the pasture mosaic');
+assert.ok(ruralPaddocks.every(field => field.width >= 33 && field.width <= 36
+  && field.depth >= 25 && field.depth <= 28),
+'paddocks should tile the rural gaps without leaving large blank green strips');
 
 for (const field of fields) {
   assert.ok(field.id.startsWith('golden-field-v1-'));
@@ -63,6 +73,7 @@ for (let first = 0; first < fields.length; first += 1) {
 
 const chunkFields = groupFarmFieldsByChunk(fields);
 assert.ok(chunkFields.size > 40, 'field plots should be assigned to their streamed chunks');
+let allFenceSections = [];
 for (const [key, entries] of chunkFields) {
   const [column, row] = key.split(':').map(Number);
   const minX = WORLD_MANIFEST.envelope.minX + column * WORLD_MANIFEST.chunkSize;
@@ -80,8 +91,31 @@ for (const [key, entries] of chunkFields) {
   }
   assert.ok(result.surface.indices.length > 0, 'every farm chunk should carry visible field land-use patches');
   assert.ok(result.cropRows.indices.length >= 0 && result.cropRows.positions.length === result.cropRows.colors.length);
-  assert.ok(result.hedges.length > 0, 'field edges should carry streamed hedgerow placements');
+  const hasHedgeField = entries.some(field => !isFencedPasturePaddock(field));
+  assert.equal(result.hedges.length > 0, hasHedgeField,
+    'larger field edges keep streamed hedges while fenced paddocks use timber boundaries');
   assert.ok(yielded > 0, 'large field builds should yield to the chunk scheduler');
+  const fenceIterator = buildPastureFenceSections(entries, {
+    bounds: { minX, maxX: minX + WORLD_MANIFEST.chunkSize, minZ, maxZ: minZ + WORLD_MANIFEST.chunkSize },
+    sectionsPerBatch: 64,
+  });
+  let fenceResult, fenceYields = 0;
+  while (true) {
+    const next = fenceIterator.next();
+    if (next.done) { fenceResult = next.value; break; }
+    fenceYields += 1;
+  }
+  assert.ok(fenceResult.every(section => section.center[0] >= minX - 1e-4
+    && section.center[0] < minX + WORLD_MANIFEST.chunkSize + 1e-4
+    && section.center[1] >= minZ - 1e-4
+    && section.center[1] < minZ + WORLD_MANIFEST.chunkSize + 1e-4),
+  `${key} pasture fence placements should stay within their streamed chunk`);
+  assert.ok(fenceResult.every(section => section.length > 0.35 && section.length <= 4.2 + 1e-4
+    && ruralPaddocks.some(field => field.id === section.fieldId && field.kind === 'pasture')),
+  `${key} fences should be short bays on eligible pasture paddocks only`);
+  if (fenceResult.length >= 64) assert.ok(fenceYields > 0,
+    'large chunk fence batches should yield so installation stays cooperative');
+  allFenceSections = allFenceSections.concat(fenceResult);
   for (const geometry of [result.surface, result.cropRows]) {
     for (let index = 0; index < geometry.positions.length; index += 3) {
       const x = geometry.positions[index], z = geometry.positions[index + 2];
@@ -92,8 +126,30 @@ for (const [key, entries] of chunkFields) {
     }
   }
 }
+assert.ok(allFenceSections.length >= 5000,
+  'small pasture paddocks should have enough chunked fence bays to read as bounded fields');
 
 const pasture = fields.find(field => field.kind === 'pasture');
+const pasturePaddock = ruralPaddocks.find(field => field.kind === 'pasture');
+const pastureFenceIterator = buildPastureFenceSections([pasturePaddock], {
+  bounds: { minX: pasturePaddock.center[0] - 125, maxX: pasturePaddock.center[0] + 125,
+    minZ: pasturePaddock.center[1] - 125, maxZ: pasturePaddock.center[1] + 125 },
+});
+let pastureFenceResult;
+while (true) {
+  const next = pastureFenceIterator.next();
+  if (next.done) { pastureFenceResult = next.value; break; }
+}
+assert.ok(pastureFenceResult.length >= 20, 'pasture paddocks should have a visible perimeter fence');
+const cropFenceIterator = buildPastureFenceSections([fields.find(field => field.kind === 'crop')], {
+  bounds: { minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 },
+});
+let cropFenceResult;
+while (true) {
+  const next = cropFenceIterator.next();
+  if (next.done) { cropFenceResult = next.value; break; }
+}
+assert.deepEqual(cropFenceResult, [], 'crop fields should not receive pasture boundary fences');
 const pastureIterator = buildFarmFieldChunkData([pasture], {
   bounds: { minX: pasture.center[0] - 125, maxX: pasture.center[0] + 125,
     minZ: pasture.center[1] - 125, maxZ: pasture.center[1] + 125 },

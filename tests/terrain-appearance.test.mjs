@@ -27,7 +27,10 @@ assert.ok(Math.max(...pinewoodFloor) < Math.max(...pinewoodBase), 'forest loam s
 assert.notDeepEqual(forestFloorTerrainColor(2351, -3200, 168, 0.05, pinewoodBase), pinewoodFloor, 'forest floor should vary at natural scales');
 assert.equal(forestStandAt(2000, -2800), null, 'designed Pinewood clearing stays free of forest-floor material');
 assert.deepEqual(forestFloorTerrainColor(2000, -2800, 168, 0.05, pinewoodBase), pinewoodBase, 'clearing keeps its open meadow color');
-assert.deepEqual(forestFloorTerrainColor(1200, -3200, 168, 0.05, pinewoodBase), pinewoodBase, 'terrain outside the authored stand remains unchanged');
+const northernConnectorBase = mountainTerrainColor(1200, -3200, 168, 0.05, '#58765b');
+assert.equal(forestStandAt(1200, -3200)?.id, 'northern-east-slope', 'the mountain connector now carries a continuous forest stand');
+assert.notDeepEqual(forestFloorTerrainColor(1200, -3200, 168, 0.05, northernConnectorBase), northernConnectorBase,
+  'terrain inside the new connector stand should receive the forest-floor palette');
 
 const northernBase = mountainTerrainColor(250, -3800, 799, 0.25, '#58765b');
 const northernFloor = forestFloorTerrainColor(250, -3800, 799, 0.25, northernBase);
