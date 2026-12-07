@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 253 — 2026-12-07 — Schedule pedestrian collision checks by distance
+
+- **Base SHA:** `808dcb8` (Cycle 252 documentation checkpoint on `master`).
+- **Goal:** Reduce repeated main-thread collision broad-phase work while preserving High visual quality and continuous pedestrian movement.
+- **Requirements:** `docs/spec/03-gameplay-and-systems.md` requires near AI at 10–20 Hz and distant AI at 2–5 Hz; `docs/spec/04-verification-and-roadmap.md` requires measured framework optimization without reducing approved appearance; `docs/spec/05-acceptance-and-scoring.md` retains the five-minute drive and 15-minute soak gates.
+- **Changes:** Pedestrians still animate and update their visible positions each simulation step. Their static building/land collision query now refreshes at 20 Hz within 120 m of the player, 10 Hz within 500 m, and 5 Hz farther away. The cadence is isolated in `src/world/ai-scheduling.mjs` and covered by a focused test. No building, vehicle, road, terrain, or vegetation geometry/material/shadow/LOD setting was reduced.
+- **Checks:** `node tests/ai-scheduling.test.mjs` passes 7 assertions; full `npm.cmd test` passes; `node --check src/main.js` passes; `npm.cmd run build` passes (134 modules; 1,272.39 kB JS / 372.70 kB gzip; existing Vite chunk-size advisory); CRLF-aware `git diff --check` passes.
+- **Playwright:** Used one localhost tab, then closed it at handoff; the Vite server remains on port 4177. Runtime settings were High, pixel ratio 1.25, shadows on. A real E-entry/W-drive sample lasted 5 seconds (336 RAF intervals): interval p50 12.6 ms, p95 20.9 ms, p99 29.2 ms, max 33.3 ms, with 14 intervals above 25 ms and none above 50 ms. Frame-work p95 was 17.2 ms; update p95/p99 5.1/17.8 ms; render p95/p99 12.3/12.8 ms. The car reached 22.94 m/s and stayed at 20 condition. Streaming settled at 21 active chunks (12 full, 9 simplified) and zero pending. Console reported no errors or warnings. Screenshot: `artifacts/playtests/cycle253/high-quality-drive.webp`.
+- **Limits:** This short sample does not pass the five-minute drive or 15-minute soak and does not establish a before/after performance improvement. A separate CPU-profiled entry sample was distorted by profiler overhead and first-use shader work; it remains diagnostic. Chunk generation still recorded a 121.6 ms maximum, so streaming hitches remain open. The captured car stopped near a paved curb; lane contact was not established. Minimap alignment, invisible barriers, road placement, intersection geometry, hills, complete bridge routes, and broad world-art acceptance remain open. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Git:** Changes remain local pending the parallel map/art audits and final checkpoint review.
+
 ## Cycle 252 — 2026-12-07 — Give complex intersections conflict-aware signal phases
 
 - **Base SHA:** `ca7365a` (Cycle 251 documentation checkpoint on `master`).

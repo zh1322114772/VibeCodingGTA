@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 253 — High-quality moving-drive and pedestrian scheduling check
+
+- **Scene:** One local Playwright tab at `http://127.0.0.1:4177/`, High quality, pixel ratio 1.25, shadows on. Used actual E input to enter the saved sedan and held W for five seconds; saved state was restored afterward. The review tab was closed; the local Vite server remains active.
+- **Pacing:** 336 RAF intervals: p50 12.6 ms, p95 20.9 ms, p99 29.2 ms, maximum 33.3 ms; 14 intervals exceeded 25 ms and none exceeded 50 ms. Frame-work p95 was 17.2 ms, update p95/p99 was 5.1/17.8 ms, and render p95/p99 was 12.3/12.8 ms. The car reached 22.94 m/s and retained 20 condition. Streaming settled at 21 active chunks (12 full and 9 simplified) with no pending chunks.
+- **Change:** Static building/land collision checks for wandering pedestrians now refresh at 20 Hz within 120 m, 10 Hz within 500 m, and 5 Hz farther away. Their pose and animation remain updated each fixed simulation step. This follows the specified AI cadence and keeps render assets unchanged.
+- **Visual evidence:** `artifacts/playtests/cycle253/high-quality-drive.webp` retains the High-quality building/windows, lighting, and shadows. The car is stopped beside a paved curb in this image; the road-lane alignment is not validated by the short drive.
+- **Validation and limits:** Focused AI scheduling tests (7 assertions), the full test suite, syntax check, and production build pass; browser console has 0 errors / 0 warnings. This spot check is not the required five-minute drive or 15-minute soak and cannot establish a before/after performance gain. A separate CPU-profiler capture distorted timings during chunk expansion; the measured 121.6 ms maximum chunk-build work and reported moving hitches remain open. No acceptance statuses advance.
+
 ## Cycle 241 — Golden Valley field-edge vegetation and on-foot direction
 
 - **Scene:** High-quality, clear 14:00, seed `1313034049`, one tab at `http://127.0.0.1:4177/`. Golden Valley legacy position `(-4580, 1610)`, camera yaw `π`, pitch `0.19`. Nine full-detail chunks settled; pending chunks `0`.

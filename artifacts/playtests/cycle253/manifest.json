@@ -1,0 +1,75 @@
+{
+  "cycle": 253,
+  "date": "2026-12-07",
+  "baseCommit": "808dcb8416d926795557402c32c7bd3243ae9178",
+  "task": "Apply the specification's distance-based update cadence to pedestrian obstacle checks, measured as a repeat source of collision broad-phase work.",
+  "changes": {
+    "behavior": "Pedestrian collision/land checks refresh at 20 Hz within 120 m, 10 Hz within 500 m, and 5 Hz farther away; movement poses and animations still update every simulation step.",
+    "visualQualityPreserved": true,
+    "buildingGeometryChanged": false,
+    "materialsChanged": false,
+    "shadowsChanged": false,
+    "lodBoundariesChanged": false
+  },
+  "validation": {
+    "focusedTest": "node tests/ai-scheduling.test.mjs (7 assertions)",
+    "fullTest": "npm.cmd test (passed)",
+    "syntax": "node --check src/main.js (passed)",
+    "productionBuild": "npm.cmd run build (134 modules; 1,272.39 kB JS / 372.70 kB gzip; existing Vite chunk-size advisory)",
+    "diffCheck": "git -c core.whitespace=cr-at-eol diff --check (passed)"
+  },
+  "playwright": {
+    "url": "http://127.0.0.1:4177/",
+    "tabsUsed": 1,
+    "tabsOpenAtHandoff": 0,
+    "quality": "high",
+    "pixelRatio": 1.25,
+    "shadows": true,
+    "scenario": "Real keyboard E entry and W driving sample, 5 seconds, 336 RAF intervals; car remained at condition 20 and reached 22.94 m/s.",
+    "frameIntervalsMs": {
+      "p50": 12.6,
+      "p95": 20.9,
+      "p99": 29.2,
+      "max": 33.3,
+      "over25": 14,
+      "over50": 0
+    },
+    "frameWorkMs": {
+      "p50": 13.7,
+      "p95": 17.2,
+      "p99": 29,
+      "max": 29.7
+    },
+    "updateMs": {
+      "p50": 2.7,
+      "p95": 5.1,
+      "p99": 17.8,
+      "max": 19
+    },
+    "renderMs": {
+      "p50": 11,
+      "p95": 12.3,
+      "p99": 12.8,
+      "max": 13.4
+    },
+    "streaming": {
+      "active": 21,
+      "pending": 0,
+      "full": 12,
+      "simplified": 9,
+      "activeRadiusMeters": 500,
+      "retentionRadiusMeters": 750
+    },
+    "console": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "screenshot": "artifacts/playtests/cycle253/high-quality-drive.webp",
+    "limitations": "Five seconds is a spot check, not the five-minute city-drive or 15-minute soak gate. The result does not establish a before/after FPS improvement. A separate CPU-profiled stream-entry sample is diagnostic only because profiling and first-time shader work distorted frame times; chunk-build max remained 121.6 ms. Screenshot shows the car stopped by a paved curb; road-lane contact was not validated."
+  },
+  "acceptance": {
+    "statusesAdvanced": [],
+    "traceabilityPercent": 48,
+    "next": "Continue isolating chunk activation and renderer costs, then run the specified warmed five-minute drive and 15-minute return-loop soak."
+  }
+}
