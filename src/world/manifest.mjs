@@ -87,7 +87,7 @@ const ARTERIAL_ROADS = Object.freeze([
   Object.freeze({ id: 'pinewood-east-collector', from: 'pinewood', to: 'san-amaro-airfield', points: [[2320, -2370], [2700, -2500], [3150, -2400], [3400, -2100], [3200, -1800], [2850, -1550], [2510, -1496], [2200, -1450]] }),
   Object.freeze({ id: 'airfield-palm-heights', from: 'san-amaro-airfield', to: 'palm-heights', points: [[2400, -900], [2050, -530], [1660, -130], [1300, 200]] }),
   Object.freeze({ id: 'palm-heights-downtown', from: 'palm-heights', to: 'downtown', points: [[1300, 200], [1050, 560], [960, 920], DOWNTOWN_CIVIC_EXITS.palmHeights] }),
-  Object.freeze({ id: 'downtown-neon-mile', from: 'downtown', to: 'neon-mile', sidewalk: true, points: [DOWNTOWN_CIVIC_EXITS.neonMile, [1200, 1240], [1380, 1310], [1500, 1430], [1660, 1540], [1810, 1700], [2000, 2000]] }),
+  Object.freeze({ id: 'downtown-neon-mile', from: 'downtown', to: 'neon-mile', sidewalk: true, points: [DOWNTOWN_CIVIC_EXITS.neonMile, [1200, 1240], [1380, 1310], [1500, 1430], [1660, 1540], [1810, 1700], [1915, 1866], [2000, 2000]] }),
   Object.freeze({ id: 'neon-mile-ocean-drive', from: 'neon-mile', to: 'ocean-drive', sidewalk: true, points: [[2000, 2000], [2110, 2140], [2300, 2260], [2650, 2500], [2900, 2700]] }),
   Object.freeze({ id: 'ocean-drive-starfish-causeway', from: 'ocean-drive', to: 'starfish-key', points: [[2900, 2700], [3150, 3000], [3450, 3330], [3750, 3600], [4000, 3800]], bridge: true }),
   Object.freeze({ id: 'ocean-drive-port-coast-road', from: 'ocean-drive', to: 'port-azure', points: [[2900, 2700], [2250, 3050], [1450, 3320], [750, 3400], [0, 3300]] }),

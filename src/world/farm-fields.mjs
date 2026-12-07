@@ -4,6 +4,8 @@ import { WORLD_MANIFEST, isWorldLand, isWorldRoad, worldElevationOnLand } from '
 
 const FIELD_REGION = Object.freeze({ centerX: -3000, centerZ: -400, radiusX: 1520, radiusZ: 1160 });
 const FIELD_GRID = Object.freeze({ width: 156, depth: 126, plotWidth: 118, plotDepth: 84 });
+const INFILL_GRID = Object.freeze({ width: 156, depth: 126, plotWidth: 31, plotDepth: 29 });
+const FIELD_GAP_M = 2.5;
 
 function hashCell(seed, x, z, salt = 0) {
   let value = Math.imul((x + 0x4000) | 0, 0x45d9f3b)
@@ -40,6 +42,27 @@ function fieldClear(centerX, centerZ, width, depth, rotation) {
   return true;
 }
 
+function fieldsHaveClearance(first, second, gap = FIELD_GAP_M) {
+  const firstCos = Math.cos(first.rotation), firstSin = Math.sin(first.rotation);
+  const secondCos = Math.cos(second.rotation), secondSin = Math.sin(second.rotation);
+  const offsetX = second.center[0] - first.center[0], offsetZ = second.center[1] - first.center[1];
+  const axes = [
+    [firstCos, firstSin], [-firstSin, firstCos],
+    [secondCos, secondSin], [-secondSin, secondCos],
+  ];
+  return axes.some(([axisX, axisZ]) => {
+    const firstRadius = Math.abs(firstCos * axisX + firstSin * axisZ) * first.width * 0.5
+      + Math.abs(-firstSin * axisX + firstCos * axisZ) * first.depth * 0.5;
+    const secondRadius = Math.abs(secondCos * axisX + secondSin * axisZ) * second.width * 0.5
+      + Math.abs(-secondSin * axisX + secondCos * axisZ) * second.depth * 0.5;
+    return Math.abs(offsetX * axisX + offsetZ * axisZ) >= firstRadius + secondRadius + gap;
+  });
+}
+
+function hasFieldClearance(candidate, fields) {
+  return fields.every(field => fieldsHaveClearance(candidate, field));
+}
+
 /** Stable, road-safe agricultural plots for Golden Valley's streamed chunks. */
 export function generateFarmFields(seed = WORLD_MANIFEST.seed) {
   if (!Number.isSafeInteger(seed)) throw new RangeError('Farm field generation needs an integer seed');
@@ -65,6 +88,9 @@ export function generateFarmFields(seed = WORLD_MANIFEST.seed) {
       const rotation = (hashCell(seed, cellX, cellZ, 6) - 0.5) * 0.72;
       if (!fieldClear(centerX, centerZ, width, depth, rotation)) continue;
 
+      const primary = { center: [centerX, centerZ], width, depth, rotation };
+      if (!hasFieldClearance(primary, fields)) continue;
+
       const address = chunkAddress(centerX, centerZ);
       if (!address) continue;
       const cropRoll = hashCell(seed, cellX, cellZ, 7);
@@ -77,6 +103,43 @@ export function generateFarmFields(seed = WORLD_MANIFEST.seed) {
         depth,
         rotation,
         variant: Math.floor(hashCell(seed, cellX, cellZ, 8) * 6),
+        chunk: `${address.column}:${address.row}`,
+      }));
+    }
+  }
+
+  // Small, irregular plots occupy the broad gaps between the main fields.
+  // They reuse the same streamed surface/row/hedge meshes, and are rejected
+  // wherever roads, parcels, coast, or neighboring field footprints leave no
+  // safe room.
+  for (let cellZ = minZ; cellZ < maxZ; cellZ += 1) {
+    for (let cellX = minX; cellX < maxX; cellX += 1) {
+      const jitterX = (hashCell(seed, cellX, cellZ, 31) - 0.5) * 10;
+      const jitterZ = (hashCell(seed, cellX, cellZ, 32) - 0.5) * 8;
+      const centerX = (cellX + 0.5) * INFILL_GRID.width + jitterX;
+      const centerZ = (cellZ + 0.5) * INFILL_GRID.depth + jitterZ;
+      const radius = Math.hypot((centerX - FIELD_REGION.centerX) / FIELD_REGION.radiusX,
+        (centerZ - FIELD_REGION.centerZ) / FIELD_REGION.radiusZ);
+      if (radius > 1.05 || hashCell(seed, cellX, cellZ, 33) < 0.38) continue;
+
+      const width = INFILL_GRID.plotWidth * (0.9 + hashCell(seed, cellX, cellZ, 34) * 0.1);
+      const depth = INFILL_GRID.plotDepth * (0.9 + hashCell(seed, cellX, cellZ, 35) * 0.1);
+      const rotation = (hashCell(seed, cellX, cellZ, 36) - 0.5) * 0.28;
+      if (!fieldClear(centerX, centerZ, width, depth, rotation)) continue;
+      const infill = { center: [centerX, centerZ], width, depth, rotation };
+      if (!hasFieldClearance(infill, fields)) continue;
+
+      const address = chunkAddress(centerX, centerZ);
+      if (!address) continue;
+      const kind = hashCell(seed, cellX, cellZ, 37) < 0.58 ? 'crop' : 'pasture';
+      fields.push(Object.freeze({
+        id: `golden-field-v1-gap-${cellX}-${cellZ}`,
+        kind,
+        center: Object.freeze([centerX, centerZ]),
+        width,
+        depth,
+        rotation,
+        variant: Math.floor(hashCell(seed, cellX, cellZ, 38) * 6),
         chunk: `${address.column}:${address.row}`,
       }));
     }

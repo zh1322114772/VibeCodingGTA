@@ -3,6 +3,7 @@ import test from 'node:test';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 import { BRIDGE_DECK_OFFSET, bridgeDeckHeightAtPoint, bridgeDeckOffsetAtPoint, bridgeDeckOffsetAtStation, carTravelDirectionFromYaw, carTravelDirectionInWorldFromYaw, createBridgeDeckSurfaceSampler, resolveCameraBelowBridgeDecks } from '../src/world/road-surface.mjs';
 import { ackermannSteeringAngles, sampleVehicleSurfacePose } from '../src/gameplay/vehicle-surface-pose.mjs';
+import { VEHICLE_CLASSES } from '../src/gameplay/vehicle-classes.mjs';
 
 test('bridge decks rise smoothly from terrain and return to terrain at both endpoints', () => {
   const offset = station => bridgeDeckOffsetAtStation(station, 300, 4.2, 100);
@@ -90,6 +91,81 @@ test('every authored bridge keeps the selected deck in both travel directions', 
         assert.equal(sampled?.edgeId, edge.id, `${edge.id} at ${fraction} in direction ${sign}`);
         assert.ok(Math.abs(sampled.y - expected) < 1e-9,
           `${edge.id} deck height differs at ${fraction} in direction ${sign}`);
+      }
+    }
+  }
+});
+
+test('four tire contacts stay on the selected authored bridge through curves, ramps, and both directions', () => {
+  const bridges = ROAD_EDGES.filter(edge => edge.bridge);
+  const sampleDeck = createBridgeDeckSurfaceSampler(bridges, worldElevation, { directionAlignment: .25 });
+  const sampleStation = (edge, station) => {
+    let remaining = station;
+    for (let index = 1; index < edge.points.length; index += 1) {
+      const [ax, az] = edge.points[index - 1], [bx, bz] = edge.points[index];
+      const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+      if (remaining <= length || index === edge.points.length - 1) {
+        const t = Math.max(0, Math.min(1, remaining / length));
+        return { x: ax + dx * t, z: az + dz * t, dx: dx / length, dz: dz / length };
+      }
+      remaining -= length;
+    }
+    assert.fail(`bridge ${edge.id} has no sampleable segment`);
+  };
+
+  for (const edge of bridges) {
+    const length = edge.points.slice(1).reduce((sum, point, index) =>
+      sum + Math.hypot(point[0] - edge.points[index][0], point[1] - edge.points[index][1]), 0);
+    for (const fraction of [.02, .05, .25, .5, .75, .95, .98]) {
+      const center = sampleStation(edge, length * fraction);
+      for (const sign of [1, -1]) {
+        const forward = { x: center.dx * sign, z: center.dz * sign };
+        const right = { x: forward.z, z: -forward.x };
+        for (const vehicle of VEHICLE_CLASSES) {
+          const halfWheelbase = vehicle.wheelbase / 2;
+          const halfTrack = vehicle.widthScale;
+          for (const longitudinal of [-halfWheelbase, halfWheelbase]) {
+            for (const lateral of [-halfTrack, halfTrack]) {
+              const x = center.x + forward.x * longitudinal + right.x * lateral;
+              const z = center.z + forward.z * longitudinal + right.z * lateral;
+              const sampled = sampleDeck.forEdge(edge.id, x, z);
+              assert.equal(sampled?.edgeId, edge.id,
+                `${edge.id} ${vehicle.id} tire at ${fraction} in direction ${sign}`);
+              const expected = bridgeDeckHeightAtPoint(edge, x, z, worldElevation, 8);
+              assert.ok(Math.abs(sampled.y - expected) < 1e-9,
+                `${edge.id} ${vehicle.id} tire height at ${fraction} in direction ${sign}`);
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
+test('four tire samples retain the selected deck at a grade-separated bridge crossing', () => {
+  const lowerDeck = {
+    id: 'lower-east-west', bridge: true, pavedWidthM: 9.6, deckOffsetM: 4.2,
+    points: [[-200, 0], [200, 0]],
+  };
+  const upperDeck = {
+    id: 'upper-north-south', bridge: true, pavedWidthM: 9.6, deckOffsetM: 9.2,
+    points: [[0, -200], [0, 200]],
+  };
+  const sampleDeck = createBridgeDeckSurfaceSampler([lowerDeck, upperDeck], () => 0);
+  for (const edge of [lowerDeck, upperDeck]) {
+    for (const sign of [1, -1]) {
+      const forward = edge === lowerDeck ? { x: sign, z: 0 } : { x: 0, z: sign };
+      const right = { x: forward.z, z: -forward.x };
+      const vehicle = VEHICLE_CLASSES.find(candidate => candidate.id === 'sedan');
+      for (const longitudinal of [-vehicle.wheelbase / 2, vehicle.wheelbase / 2]) {
+        for (const lateral of [-vehicle.widthScale, vehicle.widthScale]) {
+          const x = forward.x * longitudinal + right.x * lateral;
+          const z = forward.z * longitudinal + right.z * lateral;
+          const sampled = sampleDeck.forEdge(edge.id, x, z);
+          assert.equal(sampled?.edgeId, edge.id);
+          assert.ok(Math.abs(sampled.y - edge.deckOffsetM) < 1e-9,
+            `${edge.id} tire must stay on its selected deck at the crossing`);
+        }
       }
     }
   }

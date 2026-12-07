@@ -47,6 +47,21 @@ function segmentDistance(a, b, c, d) {
   return Math.min(pointDistance(a, c, d), pointDistance(b, c, d), pointDistance(c, a, b), pointDistance(d, a, b));
 }
 
+function segmentIntersectsPolygon(a, b, polygon) {
+  if (pointInPolygon(a, polygon) || pointInPolygon(b, polygon)) return true;
+  return polygon.some((point, index) => segmentDistance(a, b, point, polygon[(index + 1) % polygon.length]) < 1e-8);
+}
+
+function polygonBounds(polygon) {
+  const xs = polygon.map(([x]) => x), zs = polygon.map(([, z]) => z);
+  return { minX: Math.min(...xs), minZ: Math.min(...zs), maxX: Math.max(...xs), maxZ: Math.max(...zs) };
+}
+
+function boundsOverlap(first, second, clearance = 0) {
+  return first.minX <= second.maxX + clearance && first.maxX >= second.minX - clearance
+    && first.minZ <= second.maxZ + clearance && first.maxZ >= second.minZ - clearance;
+}
+
 const concaveFace = {
   id: 'synthetic-concave-park',
   regionId: 'neon-mile',
@@ -67,6 +82,7 @@ test('AABB prefilters preserve the exact canonical ordered furnishing records', 
   });
   const features = planUrbanBlockFurnishings(faces, {
     parcels: BUILDING_PARCELS,
+    roadEdges: ROAD_EDGES,
     groundHeightAt: worldElevation,
   });
   const orderedRecords = features.map(({ id, kind, position, rotation }) => ({ id, kind, position, rotation }));
@@ -74,9 +90,42 @@ test('AABB prefilters preserve the exact canonical ordered furnishing records', 
   assert.equal(features.length, 59);
   assert.equal(
     createHash('sha256').update(JSON.stringify(orderedRecords)).digest('hex'),
-    'bffc702b2d921b7bd3667ba4018d926e4878acc85d3b8b1b1db157a8a7cc097a',
+    '8501702be535cc795056b0ac1f997c497ca0dda858791cc7a89a204383703d01',
     'ordered IDs, kinds, positions, rotations and count must match the current canonical road plan',
   );
+});
+
+test('production public-space furnishings clear every shared at-grade road corridor', () => {
+  const faces = extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  });
+  const features = planUrbanBlockFurnishings(faces, {
+    parcels: BUILDING_PARCELS,
+    roadEdges: ROAD_EDGES,
+    groundHeightAt: worldElevation,
+  });
+  const forecourtFeatures = features.filter(feature => feature.id.startsWith('urban-block-1cbeeaab:'));
+  assert.ok(forecourtFeatures.length > 0, 'the arterial-side forecourt may keep furnishings in pockets clear of traffic');
+
+  for (const feature of features) {
+    const footprint = orientedRect([feature.position.x, feature.position.z], feature.width + .85,
+      feature.depth + .85, feature.rotation);
+    const footprintBounds = polygonBounds(footprint);
+    for (const road of ROAD_EDGES) {
+      if (road.bridge) continue;
+      const minimumDistance = road.pavedWidthM / 2 + .25;
+      for (let index = 1; index < road.points.length; index += 1) {
+        const a = road.points[index - 1], b = road.points[index];
+        const roadBounds = polygonBounds([a, b]);
+        if (!boundsOverlap(footprintBounds, roadBounds, minimumDistance)) continue;
+        const distance = segmentIntersectsPolygon(a, b, footprint) ? 0 : Math.min(...footprint.map((point, side) =>
+          segmentDistance(point, footprint[(side + 1) % footprint.length], a, b)));
+        assert.ok(distance >= minimumDistance - 1e-8,
+          `${feature.id} at ${feature.position.x.toFixed(2)},${feature.position.z.toFixed(2)} must clear ${road.id}`);
+      }
+    }
+  }
 });
 
 test('actual extracted public faces receive deterministic bounded world-space features', () => {
@@ -202,5 +251,6 @@ test('planner validates its bounded inputs', () => {
   assert.throws(() => planUrbanBlockFurnishings(null), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { maxFeaturesPerFace: 33 }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { excludedFaceIds: [null] }), TypeError);
+  assert.throws(() => planUrbanBlockFurnishings([], { roadEdges: null }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([{}]), TypeError);
 });

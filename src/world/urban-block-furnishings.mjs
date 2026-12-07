@@ -194,8 +194,29 @@ function roadSegments(face) {
   return (face.boundarySegments ?? []).flatMap(segment => (segment.roads ?? []).map(road => ({
     a: segment.a, b: segment.b,
     bounds: segmentBounds(segment.a, segment.b),
+    id: road.id,
     minimumDistance: (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8) + ROAD_CLEARANCE,
   })));
+}
+
+function drivableRoadSegments(roadEdges) {
+  return roadEdges.flatMap(road => {
+    if (!road || road.bridge || !Array.isArray(road.points) || road.points.length < 2) return [];
+    const minimumDistance = (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8) + ROAD_CLEARANCE;
+    return road.points.slice(1).flatMap((b, index) => {
+      const a = road.points[index];
+      if (!Array.isArray(a) || !Array.isArray(b) || ![...a, ...b].every(Number.isFinite)) return [];
+      return [{ a, b, bounds: segmentBounds(a, b), id: road.id, minimumDistance }];
+    });
+  });
+}
+
+function roadSegmentsNearFace(face, sharedRoadSegments) {
+  const faceBounds = polygonBounds(face.polygon);
+  return [
+    ...roadSegments(face),
+    ...sharedRoadSegments.filter(road => boundsOverlap(faceBounds, road.bounds, road.minimumDistance)),
+  ];
 }
 
 function clearanceRectangle(feature) {
@@ -255,17 +276,19 @@ function featureCandidates(face) {
 /** Plan deterministic, collision-checked public-space furnishings in world X/Z coordinates. */
 export function planUrbanBlockFurnishings(faces, {
   parcels = [],
+  roadEdges = [],
   excludedFaceIds = [],
   maxFeaturesPerFace = DEFAULT_LIMIT,
   groundHeightAt = () => 0,
 } = {}) {
-  if (!Array.isArray(faces) || !Array.isArray(parcels) || !Array.isArray(excludedFaceIds)
+  if (!Array.isArray(faces) || !Array.isArray(parcels) || !Array.isArray(roadEdges) || !Array.isArray(excludedFaceIds)
       || !excludedFaceIds.every(id => typeof id === 'string') || typeof groundHeightAt !== 'function'
       || !Number.isInteger(maxFeaturesPerFace) || maxFeaturesPerFace < 0 || maxFeaturesPerFace > 32) {
     throw new TypeError('Urban block furnishings need faces, parcel footprints, a height sampler, and a bounded feature limit');
   }
   const excludedFaces = new Set(excludedFaceIds);
   const parcelFootprints = parcels.map(parcelFootprint).filter(Boolean);
+  const sharedRoadSegments = drivableRoadSegments(roadEdges);
   const features = [];
   for (const face of faces) {
     if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3 || !Array.isArray(face.centroid)
@@ -276,7 +299,7 @@ export function planUrbanBlockFurnishings(faces, {
     const faceBounds = polygonBounds(face.polygon);
     const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
       && polygonsOverlap(parcel.polygon, face.polygon));
-    const roads = roadSegments(face), paths = publicAccessPaths(face), candidates = featureCandidates(face);
+    const roads = roadSegmentsNearFace(face, sharedRoadSegments), paths = publicAccessPaths(face), candidates = featureCandidates(face);
     const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 5 : 3;
     const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 350 : 900;
     const desiredCount = Math.min(maxFeaturesPerFace, hardscapeDetail

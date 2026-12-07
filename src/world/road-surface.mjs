@@ -158,6 +158,29 @@ export function bridgeDeckHeightAtPoint(edge, x, z, endpointHeightAt, tolerance 
     Number.isFinite(edge.rampLengthM) ? edge.rampLengthM : BRIDGE_RAMP_LENGTH);
 }
 
+function sampleBridgePathHeight(path, x, z) {
+  let nearestDistance = Infinity, nearestStation = 0;
+  for (const segment of path.segments) {
+    const t = Math.max(0, Math.min(1,
+      ((x - segment.ax) * segment.dx + (z - segment.az) * segment.dz) / (segment.length * segment.length)));
+    const px = segment.ax + segment.dx * t, pz = segment.az + segment.dz * t;
+    const distance = Math.hypot(x - px, z - pz);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestStation = segment.start + segment.length * t;
+    }
+  }
+  const { edge, totalLength, startHeight, endHeight } = path;
+  const deckOffset = Number.isFinite(edge.deckOffsetM) ? edge.deckOffsetM
+    : edge.roadClass === 'causeway' ? 0 : BRIDGE_DECK_OFFSET;
+  return {
+    y: bridgeDeckHeightAtStation(nearestStation, totalLength, startHeight, endHeight,
+      deckOffset, Number.isFinite(edge.rampLengthM) ? edge.rampLengthM : BRIDGE_RAMP_LENGTH),
+    edgeId: edge.id,
+    distance: nearestDistance,
+  };
+}
+
 /** Precompute bridge station data for fast, allocation-light vehicle height sampling. */
 export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, { directionAlignment = 0.5 } = {}) {
   if (!Array.isArray(bridges) || typeof endpointHeightAt !== 'function') {
@@ -185,7 +208,7 @@ export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, { dire
     }
   }
 
-  return function sampleBridgeDeck(x, z, travelDirection = null, tolerance = 1.5, preferredEdgeId = null) {
+  const sampleBridgeDeck = function sampleBridgeDeck(x, z, travelDirection = null, tolerance = 1.5, preferredEdgeId = null) {
     if (![x, z, tolerance].every(Number.isFinite) || tolerance < 0
         || (travelDirection && (![travelDirection.x, travelDirection.z].every(Number.isFinite)
           || Math.hypot(travelDirection.x, travelDirection.z) < 1e-8))) return null;
@@ -224,6 +247,12 @@ export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, { dire
     }
     return preferred ?? selected;
   };
+  sampleBridgeDeck.forEdge = (edgeId, x, z) => {
+    if (typeof edgeId !== 'string' || !Number.isFinite(x) || !Number.isFinite(z)) return null;
+    const path = paths.find(candidate => candidate.edge.id === edgeId);
+    return path ? sampleBridgePathHeight(path, x, z) : null;
+  };
+  return sampleBridgeDeck;
 }
 
 export function roadSurfaceOffsets(halfWidth, maxSpacing = 3) {

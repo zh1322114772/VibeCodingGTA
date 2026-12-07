@@ -178,11 +178,34 @@ export function* buildFarmFieldChunkData(fields, {
             return [point[0], point[1], heightAt(...point) + lift];
           });
           const a = section(alongA), b = section(alongB);
+          const sectionPoints = [...a, ...b];
+          const intersectsChunk = Math.min(...sectionPoints.map(point => point[0])) <= bounds.maxX
+            && Math.max(...sectionPoints.map(point => point[0])) >= bounds.minX
+            && Math.min(...sectionPoints.map(point => point[1])) <= bounds.maxZ
+            && Math.max(...sectionPoints.map(point => point[1])) >= bounds.minZ;
+          if (!intersectsChunk) continue;
           for (let band = 0; band < profile.length - 1; band += 1) {
             const shade = band === 2 ? 1.1 : band === 1 ? 1.04 : 0.82;
             const bandColor = color.map(channel => Math.min(1, channel * shade));
-            appendTriangle(cropRows, a[band], b[band], b[band + 1], bandColor);
-            appendTriangle(cropRows, a[band], b[band + 1], a[band + 1], bandColor);
+            const clipped = clipPolygon([
+              [a[band][0], a[band][1]], [b[band][0], b[band][1]],
+              [b[band + 1][0], b[band + 1][1]], [a[band + 1][0], a[band + 1][1]],
+            ], bounds);
+            if (clipped.length < 3) continue;
+            const start = profile[band], end = profile[band + 1];
+            const vertices = clipped.map(([x, z]) => {
+              const dx = x - centerX, dz = z - centerZ;
+              const localAcross = field.rotation === 0
+                ? dx
+                : Math.cos(field.rotation) * dx + Math.sin(field.rotation) * dz;
+              const acrossOffset = localAcross - across;
+              const ratio = Math.max(0, Math.min(1, (acrossOffset - start[0]) / (end[0] - start[0])));
+              const lift = start[1] + (end[1] - start[1]) * ratio;
+              return [x, z, heightAt(x, z) + lift];
+            });
+            for (let index = 1; index < vertices.length - 1; index += 1) {
+              appendTriangle(cropRows, vertices[0], vertices[index], vertices[index + 1], bandColor);
+            }
           }
           cropSegmentCount += 1;
         }

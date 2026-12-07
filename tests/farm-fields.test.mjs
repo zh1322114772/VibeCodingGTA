@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { WORLD_MANIFEST, isWorldLand, isWorldRoad } from '../src/world/manifest.mjs';
 import { generateFarmFields, generateFarmOrchardTrees, groupFarmFieldsByChunk } from '../src/world/farm-fields.mjs';
 import { buildFarmFieldChunkData } from '../src/world/farm-field-mesh-data.mjs';
@@ -11,6 +12,13 @@ assert.ok(fields.some(field => field.kind === 'crop'));
 assert.ok(fields.some(field => field.kind === 'pasture'));
 assert.ok(fields.some(field => field.kind === 'orchard'));
 
+const infillFields = fields.filter(field => field.id.includes('-gap-'));
+const primaryFields = fields.filter(field => !field.id.includes('-gap-'));
+assert.ok(infillFields.length >= 80, 'the interstitial field mosaic should fill open spaces between the larger plots');
+const authoredArea = list => list.reduce((total, field) => total + field.width * field.depth, 0);
+assert.ok(authoredArea(infillFields) >= authoredArea(primaryFields) * 0.07,
+  'infill should add meaningful farm coverage while remaining smaller than the main plots');
+
 for (const field of fields) {
   assert.ok(field.id.startsWith('golden-field-v1-'));
   const cosine = Math.cos(field.rotation), sine = Math.sin(field.rotation);
@@ -21,6 +29,35 @@ for (const field of fields) {
       assert.equal(isWorldLand(x, z), true, `${field.id} must remain on land`);
       assert.equal(isWorldRoad(x, z, 6.5), false, `${field.id} must leave a safe buffer around drivable roads`);
     }
+  }
+
+  const parcelClearance = Math.hypot(field.width, field.depth) * 0.55 + 10;
+  for (const parcel of BUILDING_PARCELS) {
+    const parcelClearanceRadius = parcelClearance + Math.hypot(parcel.width, parcel.depth) * 0.5;
+    assert.ok(Math.hypot(field.center[0] - parcel.center[0], field.center[1] - parcel.center[1])
+      >= parcelClearanceRadius,
+    `${field.id} must stay outside the building-parcel exclusion buffer for ${parcel.id}`);
+  }
+}
+
+function fieldHasGap(first, second, gap = 2.5) {
+  const firstCos = Math.cos(first.rotation), firstSin = Math.sin(first.rotation);
+  const secondCos = Math.cos(second.rotation), secondSin = Math.sin(second.rotation);
+  const offsetX = second.center[0] - first.center[0], offsetZ = second.center[1] - first.center[1];
+  const axes = [[firstCos, firstSin], [-firstSin, firstCos],
+    [secondCos, secondSin], [-secondSin, secondCos]];
+  return axes.some(([axisX, axisZ]) => {
+    const firstRadius = Math.abs(firstCos * axisX + firstSin * axisZ) * first.width / 2
+      + Math.abs(-firstSin * axisX + firstCos * axisZ) * first.depth / 2;
+    const secondRadius = Math.abs(secondCos * axisX + secondSin * axisZ) * second.width / 2
+      + Math.abs(-secondSin * axisX + secondCos * axisZ) * second.depth / 2;
+    return Math.abs(offsetX * axisX + offsetZ * axisZ) >= firstRadius + secondRadius + gap;
+  });
+}
+for (let first = 0; first < fields.length; first += 1) {
+  for (let second = first + 1; second < fields.length; second += 1) {
+    assert.ok(fieldHasGap(fields[first], fields[second]),
+      `${fields[first].id} and ${fields[second].id} need separate field footprints`);
   }
 }
 
@@ -45,12 +82,15 @@ for (const [key, entries] of chunkFields) {
   assert.ok(result.cropRows.indices.length >= 0 && result.cropRows.positions.length === result.cropRows.colors.length);
   assert.ok(result.hedges.length > 0, 'field edges should carry streamed hedgerow placements');
   assert.ok(yielded > 0, 'large field builds should yield to the chunk scheduler');
-  for (let index = 0; index < result.surface.positions.length; index += 3) {
-    const x = result.surface.positions[index], z = result.surface.positions[index + 2];
-    assert.ok(x >= minX - 1e-4 && x <= minX + WORLD_MANIFEST.chunkSize + 1e-4);
-    assert.ok(z >= minZ - 1e-4 && z <= minZ + WORLD_MANIFEST.chunkSize + 1e-4);
+  for (const geometry of [result.surface, result.cropRows]) {
+    for (let index = 0; index < geometry.positions.length; index += 3) {
+      const x = geometry.positions[index], z = geometry.positions[index + 2];
+      assert.ok(x >= minX - 1e-4 && x <= minX + WORLD_MANIFEST.chunkSize + 1e-4,
+        `${key} farm geometry must not escape its streamed chunk bounds`);
+      assert.ok(z >= minZ - 1e-4 && z <= minZ + WORLD_MANIFEST.chunkSize + 1e-4,
+        `${key} farm geometry must not escape its streamed chunk bounds`);
+    }
   }
-  break;
 }
 
 const pasture = fields.find(field => field.kind === 'pasture');

@@ -470,7 +470,8 @@ test('Downtown core lots form compact, sidewalk-close commercial frontages', () 
 
 test('urban frontage stations vary deterministically while preserving block rhythm', () => {
   const metroParcels = BUILDING_PARCELS.filter(parcel => ['downtown', 'neon-mile', 'port-azure'].includes(parcel.hub));
-  assert.ok(metroParcels.length >= 1300, `the metropolitan core should retain at least 1,300 parcels (got ${metroParcels.length})`);
+  assert.ok(metroParcels.length >= 1290,
+    `the metropolitan core should retain at least 1,290 parcels after removing overlapping street frontage (got ${metroParcels.length})`);
   assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === 'downtown').length >= 500,
     'Downtown should retain its 500-parcel floor');
   assert.ok(BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile').length >= 400,
@@ -511,7 +512,7 @@ test('urban frontage stations vary deterministically while preserving block rhyt
 
 test('Neon Mile forms irregular blocks between its marquee curves', () => {
   const names = [
-    'lantern-row', 'studio-cinema-link', 'theatre-market-link', 'arcade-cut-through',
+    'lantern-row', 'arts-market-lane', 'theatre-market-link', 'arcade-cut-through',
     'arts-quarter-lane', 'music-quarter-link', 'canal-crescent-diagonal', 'harbor-backstreet',
   ];
   const coreRoads = DISTRICT_ROADS.filter(edge => edge.from === 'neon-mile');
@@ -584,7 +585,7 @@ test('Neon Mile avoids uncontrolled multi-road knots at same-grade junctions', (
 
 test('Neon Mile connects Downtown to its expanded irregular waterfront frontage', () => {
   const names = [
-    'midtown-market-avenue', 'arts-market-esplanade', 'west-market-street', 'arts-market-lane',
+    'studio-row', 'midtown-market-avenue', 'arts-market-esplanade', 'west-market-street', 'arts-market-lane',
     'oceanfront-avenue', 'east-marina-drive', 'marina-cut', 'harbor-ward-lane', 'crescent-waterfront-link',
   ];
   const neonRoads = ROAD_EDGES.filter(edge => edge.from === 'neon-mile' && edge.kind === 'local');

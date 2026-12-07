@@ -1,0 +1,1086 @@
+
+> vibecodinggta@0.1.0 test
+> node tests/farm-fields.test.mjs && node tests/world-road-index.test.mjs && node tests/world-grid.test.mjs && node tests/world-elevation-land.test.mjs && node tests/new-game-start.test.mjs && node tests/facade-panels.test.mjs && node tests/district-roads.test.mjs && node tests/urban-junction-layout.test.mjs && node tests/on-foot-controls.test.mjs && node tests/terrain-surface.test.mjs && node tests/terrain-appearance.test.mjs && node tests/terrain-chunk-surface.test.mjs && node tests/terrain-chunk-geometry-data.test.mjs && node tests/dynamic-frustum-bounds.test.mjs && node tests/render-distance-policy.test.mjs && node tests/mission-rewards.test.mjs && node tests/vehicle-service.test.mjs && node tests/vehicle-surface-pose.test.mjs && node tests/vehicle-mesh-profiles.test.mjs && node tests/scenic-spots.test.mjs && node tests/challenge-trials.test.mjs && node tests/player-health.test.mjs && node tests/save-system.test.mjs && node tests/road-markings.test.mjs && node tests/lane-markings.test.mjs && node tests/facade-window-grid.test.mjs && node tests/urban-street-furniture.test.mjs && node tests/street-trees.test.mjs && node tests/neighborhood-landscape.test.mjs && node tests/entry-path-mask.test.mjs && node tests/crosswalks.test.mjs && node tests/building-collision.test.mjs && node tests/collision-probe.test.mjs && node tests/parked-vehicle-collision.test.mjs && node tests/parked-vehicle-rendering.test.mjs && node tests/parked-vehicle-sites.test.mjs && node tests/map-render-parity.test.mjs && node tests/minimap-building-index.test.mjs && node tests/frontage-class-policy.test.mjs && node tests/bridge-guardrails.test.mjs && node tests/bridge-supports.test.mjs && node tests/bridge-site-clearance.test.mjs && node tests/local-traffic.test.mjs && node tests/storefront-signs.test.mjs && node tests/storefront-planters.test.mjs && node tests/commercial-balconies.test.mjs && node tests/commercial-facade-bays.test.mjs && node tests/urban-building-massing.test.mjs && node tests/urban-facade-surface.test.mjs && node tests/urban-rooftop-crowns.test.mjs && node tests/urban-roof-equipment.test.mjs && node tests/urban-facade-relief.test.mjs && node tests/intersection-aprons.test.mjs && node tests/terrain-edge.test.mjs && node tests/building-foundations.test.mjs && node tests/world-chunk-content.test.mjs && node tests/urban-courtyard-park.test.mjs && node tests/map-geometry.test.mjs && node tests/region-label.test.mjs && node tests/walkability.test.mjs && node tests/road-hierarchy.test.mjs && node tests/road-bridge-ramp.test.mjs && node tests/highway-interchanges.test.mjs && node tests/parcel-frontage-frame.test.mjs && node tests/commercial-public-space.test.mjs && node tests/urban-block-faces.test.mjs && node tests/urban-block-furnishings.test.mjs && node tests/road-ground-fit.test.mjs && node tests/road-corridor-index.test.mjs && node tests/port-yard-details.test.mjs && node tests/streaming-policy.test.mjs && node tests/world-chunk-activation.test.mjs && node tests/world-chunk-lod.test.mjs && node tests/regional-building-lod.test.mjs && node tests/chunk-lod-scan-cadence.test.mjs && node tests/chunk-lod-transition-queue.test.mjs && node tests/incremental-build-queue.test.mjs && node tests/instanced-mesh-batches.test.mjs && node tests/spatial-instance-batches.test.mjs && node tests/fixed-step-clock.test.mjs && node tests/ai-scheduling.test.mjs && node tests/port-yard-instance-build.test.mjs && node tests/tree-lod-warmup.test.mjs && node tests/regional-road-mesh-stage.test.mjs && node tests/regional-building-proxy-stage.test.mjs && node tests/regional-building-proxy-facades.test.mjs && node tests/regional-building-proxy-lod.test.mjs && node tests/facade-window-glazing.test.mjs
+
+farm field tests passed (208 fields, 997 orchard trees, 104 chunks)
+World road index matches the exhaustive oracle for 6999 points, varied widths, and 3505 canonical segments.
+✔ versioned save round-trips safe location and progress (2.8976ms)
+✔ legacy saves receive safe settings defaults and malformed settings are normalized (0.5518ms)
+✔ aircraft and boat state normalize bounds, headings and condition safely (0.3597ms)
+✔ cash is rounded, bounded and defaults safely for legacy data (0.2327ms)
+✔ health is bounded and old saves default to full health (0.2847ms)
+✔ repeatable trial kind and elapsed time survive save normalization (0.2184ms)
+✔ vehicle state is bounded and malformed or unknown classes are discarded safely (0.2623ms)
+✔ vehicle ownership survives save normalization with source IDs validated by owner (0.4359ms)
+✔ save rejects a different world or out-of-bounds location without deleting the record (0.2289ms)
+✔ malformed JSON is reported and left intact for recovery (0.232ms)
+✔ quota and unavailable storage fail without throwing (0.1966ms)
+✔ world manifest versions the current shared road plan (0.0791ms)
+✔ saved parked-source identity requires the original site location (0.1579ms)
+✔ parked vehicle fleet contains 150 spaced, off-road sites across the region graph (139.0743ms)
+✔ road vehicle roster defines six distinct visual and handling classes (0.2317ms)
+✔ each road vehicle class has a distinct reusable body silhouette (0.1564ms)
+✔ only a reachable, fully stopped detailed NPC car can transfer to the player (0.2ms)
+✔ vehicle class profiles produce distinct acceleration, braking, steering and speed limits (0.4144ms)
+✔ aircraft and boat engine performance degrades with condition and clamps invalid health (0.174ms)
+✔ on-foot walk, run and sprint use separate tuned speeds with sprint priority (0.1123ms)
+✔ camera arm retracts before crossing terrain or a nearby building (0.6774ms)
+✔ vehicle recovery selects the nearest clear road point with vehicle-sized clearance (0.337ms)
+✔ vehicle recovery rejects unsafe roads and traffic-blocked candidates (0.8822ms)
+✔ vehicle recovery moves off a clear but obstructive current position (0.1387ms)
+✔ vehicle recovery can require an inset road corridor instead of the road edge (0.1331ms)
+✔ world grid target is a 40 by 40 array of 250 metre chunks (0.0735ms)
+✔ chunk addresses cover the full envelope, including maximum edges (0.1087ms)
+✔ chunk identity and generation seed remain stable for the same world cell (0.1138ms)
+✔ world origin transform preserves local metre scale and round-trips old coordinates (0.1437ms)
+✔ expanded-city roads receive a terrain mesh outside the legacy ground plane (0.1138ms)
+✔ all fourteen regional entries are on land and the sampled land target clears 60 km2 (4.4506ms)
+✔ regional road graph connects every region and its centerlines are physically traversable (13.7583ms)
+✔ Northern Range elevation rises above 850 metres (0.1648ms)
+✔ aircraft flight envelope clears sampled regional terrain with margin (1.6592ms)
+✔ seeded regional parcels and detached-house parts exceed the footprint target and avoid roads and water (2550.4237ms)
+✔ named regional destinations use unique land coordinates on the shared road graph (49.7487ms)
+✔ regional route planner connects the player region to every named destination (161.5715ms)
+✔ regional GPS route follows connected arterial and local road centerlines (20.3064ms)
+✔ bridge GPS keeps an 8 metre road-edge vehicle inside the drivable corridor (1.302ms)
+✔ GPS keeps a stable road snap while approaching a nearby parallel road (0.4701ms)
+✔ GPS next-step guidance reports road access, left/right turns and arrival (0.1531ms)
+✔ vehicle GPS guidance aligns heading toward road access and the route before distant turns (0.2999ms)
+✔ air and boat navigation use direct-line distance instead of the road graph (0.2016ms)
+✔ authored regional landmarks are unique, all-region, road-clear and parcel-clear (6.4819ms)
+✔ developed hub land clears the 12 square kilometre target after a road-area allowance (166.6472ms)
+✔ debug developed-area metric is memoized and preserves its canonical sample (165.5883ms)
+✔ seeded vegetation includes all tree archetypes and four variants with valid spacing (437.6442ms)
+✔ seeded forest floor logs stay in stands, off roads, and out of clearings (27.1512ms)
+✔ ground cover meets shrub and flower-cluster targets with eight archetypes and exclusion masks (2471.8202ms)
+✔ ground-cover worker payload preserves deterministic chunk placements in transferable buffers (8.5422ms)
+✔ vegetation render batches use stable half-chunk cells for tighter frustum culling (0.1611ms)
+✔ cooperatively generated ground cover preserves exact seeded output across yields (22.3305ms)
+✔ ten named public interiors have unique, land-accessible entrances (0.4512ms)
+✔ Westbrook school door and Golden Valley first-aid service match their landmarks (0.2057ms)
+✔ regional parcels provide forty deterministic facade and roof combinations (522.326ms)
+✔ building clearance includes roofs and raised architectural crowns (0.1809ms)
+✔ interior room transforms round-trip, clamp at walls, and expose a usable exit doorway (0.3874ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8141.4476
+Land-only world elevation matches the checked API on representative land coordinates.
+✔ new games start on a walkable urban frontage beside a reachable road vehicle (3.9754ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.1033
+✔ Art Deco parcels receive one facade panel per stepped wall and district-scale UV repeats (2.8022ms)
+✔ Art Deco facade panels follow all four parcel massing variants (4.2502ms)
+✔ regional non Art Deco buildings keep the shared facade material (0.1567ms)
+✔ facade panel geometry rejects invalid dimensions and offsets (0.4366ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.3151
+✔ regional street plans replace generated square grids and stay on land (6.2572ms)
+✔ pedestrian sidewalks are authored only on the urban district streets that need them (0.3059ms)
+✔ Golden Valley uses winding field spines and branching lanes instead of a rectangular farm grid (0.3834ms)
+✔ Golden Valley field lanes form a deterministic open branch network (1.3047ms)
+✔ Palm Heights uses irregular hillside streets instead of concentric contour rings (0.7082ms)
+✔ the central city has a connected mixed-grain street plan and distinct urban frontage (0.8232ms)
+✔ Port Azure distributes yard access across connected service streets (25.62ms)
+✔ Downtown northeast infill connects to the shared street graph and adds clear frontage (6.9933ms)
+✔ Downtown east arterial and Gallery Quarter collector form a connected hierarchy (6.2635ms)
+✔ Neon Mile lantern cross street breaks an oversized block with connected frontage (3.3638ms)
+✔ Downtown civic interior streets subdivide the oversized City Hall block with connected frontage (191.7489ms)
+✔ Palm Avenue mid-block connector halves the oversized Downtown face without cutting existing lots (164.1539ms)
+✔ Downtown core lots form compact, sidewalk-close commercial frontages (13.8745ms)
+✔ urban frontage stations vary deterministically while preserving block rhythm (21.3487ms)
+✔ Neon Mile forms irregular blocks between its marquee curves (2.3534ms)
+✔ Neon Mile central hub has a compact main junction with offsets for local streets (0.869ms)
+✔ Neon Mile avoids uncontrolled multi-road knots at same-grade junctions (37.7797ms)
+✔ Neon Mile connects Downtown to its expanded irregular waterfront frontage (14.093ms)
+✔ Neon Mile has compact, tightly packed storefront frontages without overlapping buildings (1004.5479ms)
+✔ road corridor clearance uses each road class width (0.574ms)
+✔ parcel footprint overlap follows rotated rectangles instead of conservative circles (0.1769ms)
+✔ rotated parcel corners clear curved and crossing road corridors (0.2514ms)
+✔ road clearance uses the source-world corners of a non-cardinal parcel (0.2102ms)
+✔ road checks use source-world yaw for the Neon Mile ramp parcel and preserve safe frontage (0.9462ms)
+✔ West Cape house collision checks use the rendered reflected component frame (0.6478ms)
+✔ detached-house structural road checks keep already-clear frontage in place (0.8651ms)
+✔ each regional street joins the shared route graph from its named district center (292.1347ms)
+✔ regional mountain, forest, desert and lake roads follow accessible contours (857.5605ms)
+✔ district buildings are seeded road-front parcels across the regional settlements (700.7481ms)
+✔ Westbrook residential frontages use a deterministic 32 m rhythm and 22 m setback (502.7167ms)
+✔ Westbrook lanes form one irregular hierarchy with T-junctions and bulb dead ends (10.5878ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3884.4353
+✔ Neon Mile connector roads meet the arterial at deliberate shared nodes (670.2583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 679.9828
+✔ on-foot left and right follow the camera screen directions (0.9265ms)
+✔ on-foot forward and strafe directions rotate with the camera (0.1537ms)
+✔ on-foot left always moves toward the left side of the camera at every cardinal heading (0.1915ms)
+✔ opposing movement inputs cancel (0.7521ms)
+✔ resolved foot steps report open, axis-blocked, and fully blocked displacement (0.4701ms)
+✔ foot facing follows actual displacement and preserves facing at zero displacement (0.1632ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.2726
+✔ terrain sampling follows the rendered B-C diagonal on both triangles (0.9706ms)
+✔ terrain sampling reads interleaved mesh heights and handles grid edges (0.1551ms)
+✔ terrain sampling rejects incomplete data and invalid grids (0.1235ms)
+✔ shore boundary points stay on land instead of inheriting zero-height water (0.312ms)
+✔ terrain sampling matches the clipped mesh beside zero-height water cells (0.6134ms)
+✔ precomputed terrain vertex masks preserve clipped sampling and shore interpolation (0.3834ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.9372
+terrain appearance tests passed
+terrain chunk surface tests passed
+terrain chunk geometry data tests passed
+✔ rain frustum bounds follow the player camera anchor with a conservative radius (1.508ms)
+✔ anchored frustum bounds reject invalid radii and anchors (0.4202ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.9914
+render distance policy tests passed
+✔ activity completion grants its reward once and notifies the game (2.7088ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 662.5788
+✔ vehicle service charges by missing condition and refuses unaffordable repairs (1.4324ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.1553
+vehicle surface pose tests passed
+✔ road vehicle tires use a smooth circular mesh (0.8034ms)
+✔ all road vehicle classes have authored, distinct body silhouettes and shaped glazing (1.4051ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.6751
+✔ extra scenic discoveries are unique, land-accessible stops across all regions (0.866ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5.8068
+✔ foot trial starts its clock in foot mode and can be replayed for a new time/reward (1.3497ms)
+✔ car and boat trials wait for their vehicle mode before starting the clock (0.201ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.6855
+✔ player health is bounded and impact damage cannot go below zero (0.8293ms)
+✔ health kit costs cash, restores health and rejects full-health or unaffordable purchases (0.7872ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.751
+✔ versioned save round-trips safe location and progress (3.1547ms)
+✔ legacy saves receive safe settings defaults and malformed settings are normalized (0.5772ms)
+✔ aircraft and boat state normalize bounds, headings and condition safely (0.3453ms)
+✔ cash is rounded, bounded and defaults safely for legacy data (0.2339ms)
+✔ health is bounded and old saves default to full health (0.2979ms)
+✔ repeatable trial kind and elapsed time survive save normalization (0.2ms)
+✔ vehicle state is bounded and malformed or unknown classes are discarded safely (0.256ms)
+✔ vehicle ownership survives save normalization with source IDs validated by owner (0.4425ms)
+✔ save rejects a different world or out-of-bounds location without deleting the record (0.2855ms)
+✔ malformed JSON is reported and left intact for recovery (0.3019ms)
+✔ quota and unavailable storage fail without throwing (0.2251ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.2216
+✔ junction clearance detects same-grade roads and ignores bridges and the road itself (1.1837ms)
+✔ junction clearance spatial index matches the exhaustive predicate at boundaries and overflow ranges (3.3945ms)
+✔ sidewalk junction cutoff follows each crossing road width (0.3298ms)
+✔ regional road ribbons use explicit widths, with non-authored compatibility defaults (0.5016ms)
+✔ road surface tessellation keeps lateral terrain samples within three metres (0.2429ms)
+✔ streetlights follow sidewalk roads at stable spacing and clear junctions and obstructions (0.4996ms)
+✔ streetlight tree-grid clearance matches exhaustive radius checks across negative cells (6.6687ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20.0575
+✔ urban boulevards receive double center lines, lane dividers, and edge lines (3.345ms)
+✔ local streets retain a dashed center line without arterial edge lines (0.2569ms)
+✔ urban markings follow curved roads and keep junction clearances open (0.596ms)
+✔ non-sidewalk roads, bridges, and invalid lane widths are handled explicitly (0.931ms)
+✔ explicit road profiles generate class-aware lane and shoulder markings (3.7499ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15.2663
+✔ dense urban commercial facades use a tighter, more complete window rhythm (1.5483ms)
+✔ small and regional buildings retain scale-appropriate window spacing (0.183ms)
+✔ invalid dimensions and palettes are rejected (0.4273ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.962
+✔ metro sidewalks receive deterministic bins, hydrants, and benches away from crossings (2.2337ms)
+✔ props use their sidewalk bands and reject blocked or off-land sites (0.8932ms)
+✔ bridges, rural roads, and short streets stay clear of urban furniture (0.4544ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.1887
+✔ street tree sites are deterministic, sidewalk-only, and outside the walk surface (2.0865ms)
+✔ per-side tree spacing remains varied and within the target interval (0.2489ms)
+✔ tree sites on segmented roads retain the matching segment position (0.286ms)
+✔ junction, land, and obstruction filters leave clear tree sites (0.2105ms)
+✔ tree sites maintain cross-road clearance when streets converge (0.3405ms)
+✔ dense urban trees can use narrow frontage strips while trunks stay clear of buildings (0.3022ms)
+✔ building index preserves strict clearance at cell and footprint boundaries (0.4417ms)
+✔ invalid and unusually large bounds use the exact fallback path (0.4893ms)
+✔ indexed canonical building clearance preserves road site membership and order (264.9556ms)
+✔ core street trees stay below the building-canopy scale while regional trees keep their natural height (0.5775ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.7236
+✔ residential planting is deterministic and composes the frontage around a clear route (2.9283ms)
+✔ different residential parcels vary their plant palette while retaining frontage coverage (0.355ms)
+✔ planned residential streets meet the frontage and street-edge continuity targets (2.9315ms)
+✔ unsupported building kits do not receive residential planting (0.1489ms)
+✔ rural lots get a deterministic, broken field-edge windbreak (0.7105ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.2028
+✔ path mask follows parcel rotation and leaves unrelated world placements alone (0.9331ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.5344
+✔ crosswalks occupy both approaches without crossing the junction (2.611ms)
+✔ bridges and shallow parallel roads do not produce crosswalks (0.2926ms)
+✔ batched city crosswalk planning preserves each authored crossing layout (836.2957ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 845.5663
+✔ residential districts use four deterministic house massing forms (4.2153ms)
+✔ craftsman house leaves its front recesses and open porch passable (0.3027ms)
+✔ vehicle collision follows visible house parts instead of the full parcel envelope (0.5716ms)
+✔ residential collision volumes rotate with their visible geometry (0.2213ms)
+✔ rotated commercial parcels keep their storefront sidewalk and camera clear (0.4671ms)
+✔ rotated storefront planter blocks only its visible footprint (0.1696ms)
+✔ vehicle collision follows the raw rotated parcel footprint (0.1724ms)
+✔ vehicle approach impact checks actual OBB contact instead of distance alone (0.1956ms)
+✔ other building collision retains its existing axis-aligned behavior (0.1484ms)
+✔ malformed footprints cannot become invisible vehicle blockers through NaN SAT bounds (0.2524ms)
+✔ open Port Azure canopies and gantries block only at their visible support posts (0.3143ms)
+✔ rotated Port Azure collision posts follow the rendered scene yaw (0.3542ms)
+✔ Port Azure service tanks keep their rendered cylindrical corners passable (0.1984ms)
+✔ lighthouse shaft collision follows its visible circular base instead of the old 3.2 m square (0.1338ms)
+✔ runtime collision uses attached visible footprints and leaves aggregate gaps clear (0.2014ms)
+✔ attached low component retains its vertical clearance (0.19ms)
+✔ walking radius follows a round actor footprint around building corners (0.0861ms)
+✔ on-foot collision allows authored 0.3 m steps and blocks taller props (0.1079ms)
+✔ raised lookout bounds block at deck height but leave the ground route below clear (0.1261ms)
+✔ missing vertical metadata stays conservatively collidable (0.1171ms)
+✔ camera can see out of a house recess but cannot pass through its wing (0.3535ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.5756
+✔ reports off-road land-mask rejection as a walkability blocker (1.633ms)
+✔ reports exact visible building component hit and leaves inputs unchanged (0.8643ms)
+✔ keeps a clear frontage gap unblocked between visible components (0.1698ms)
+✔ reports a rotated vehicle hit with the matching component volume (0.591ms)
+✔ reports rotated on-foot component hits with the same orientation as runtime collision (0.2432ms)
+✔ reports an on-foot tree blocker using the rounded trunk and actor-height filter (0.3597ms)
+✔ reports car/tree overlap with the same rotated vehicle footprint used at runtime (0.2561ms)
+✔ on-foot collision probe honors an airborne actor height at an elevated obstacle (0.211ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.9749
+✔ parked-car OBB contains every rendered class body, window, accessory, and wheel (3.5338ms)
+✔ on-foot collision follows the parked car rotation and leaves its AABB-only corner clear (0.8573ms)
+✔ vehicle movement blocks on actual parked-vehicle OBB overlap (0.4805ms)
+✔ parked-car collision retains the rendered vertical clearance (0.1923ms)
+✔ moving car contact follows visible vehicle footprints and vertical clearance (0.3221ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.3325
+✔ parked render pool count stays fixed as fleet size grows (20.7139ms)
+✔ parked body and cabin pools use distinct authored profile geometry for every class (5.3414ms)
+✔ parked instance transform preserves class scale, site yaw, and class paint (4.8156ms)
+✔ parked instance pools frustum-cull to visible instances and exclude hidden fleet slots (2.9062ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.0478
+✔ spatial spacing preserves exhaustive results for finite positive spacings (24.5614ms)
+✔ nonpositive and nonfinite spacing retains the exhaustive fallback semantics (6.8397ms)
+✔ nonfinite local coordinates preserve the original strict-distance behavior (0.5881ms)
+✔ road segment index matches the original inclusive corridor test at boundaries (0.8899ms)
+✔ production road and region inputs preserve all candidate and selected-site results (1364.9512ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1404.3892
+✔ regional atlas preserves equal world scale on its square map envelope (1.566ms)
+✔ atlas and minimap both project positive world Z south (0.1699ms)
+✔ atlas terrain texture samples north at the top and south at the bottom (388.6529ms)
+✔ regional atlas terrain distinguishes farm fields, forest stands and mountain relief (722.6198ms)
+✔ regional atlas keeps major road classes readable at the whole-map zoom (0.2361ms)
+✔ regional atlas unprojects world corners and canvas clicks through its centered inset (0.3529ms)
+✔ regional atlas unprojection rejects non-finite canvas positions (0.3948ms)
+✔ regional atlas player arrow follows the minimap heading at four cardinals and in reverse (2.5153ms)
+✔ on-foot strafe movement and map arrow agree at every cardinal camera heading (0.4038ms)
+✔ regional atlas road strokes follow authored pavement width at map scale (0.3183ms)
+✔ regional atlas waypoint labels use the same centered projection as map content (0.5127ms)
+✔ generated diagonal commercial parcel matches renderer, local radar and atlas (1.2638ms)
+✔ asymmetric detached-house rendered parts appear at the same corners in both maps (9.9368ms)
+✔ local minimap projects reflected legacy parcel corners at their source-world positions (0.4379ms)
+✔ four representative sites keep rendered roads and building corners within one minimap pixel (1.5469ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1137.9545
+✔ local radar query covers its full radius on both sides of a cell boundary (1.8054ms)
+✔ local radar index transforms legacy bounds and preserves insertion order (0.2472ms)
+✔ local radar skips invalid bounds and rejects invalid query values (0.4483ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.0912
+✔ rural, mountain, and scenic frontage is sparse and clustered at settlement nodes (158.0035ms)
+✔ Golden Valley setbacks taper into the farm village and tall shop shells stay in its center (0.5241ms)
+✔ class-aware thinning is deterministic and retains core, suburban, and world count floors (549.9034ms)
+✔ stable road-slot IDs survive thinning for the village and island settlement nodes (2.4315ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 717.0573
+✔ bridge guardrails follow each visible deck edge with continuous, seeded geometry (2.9866ms)
+✔ causeway guardrails use the narrow causeway deck width and remain outside the road surface (0.2159ms)
+✔ guardrail collision bounds preserve visible dimensions and local orientation (0.8269ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.1336
+✔ overpass piers stay on land and outside all ground-level road corridors (31.6024ms)
+✔ pier bottoms and tops match rendered terrain and bridge-deck profile (1.3543ms)
+✔ collision bounds use the same box footprint and vertical extent as visible piers (1.9883ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.4171
+✔ bridge clearance includes paved width, vehicle sweep, and object radius (1.0698ms)
+✔ non-bridge roads do not create elevated-object exclusions (0.14ms)
+✔ the Westbrook overpass no longer shares vehicle space with its roadside tree and light (0.2903ms)
+✔ invalid object extents are rejected (0.4358ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.1366
+✔ local traffic follows connected polyline segments without position jumps (2.1577ms)
+✔ lane position and heading remain continuous at a turn (0.2793ms)
+✔ shared road coordinates connect and separate roads stay separate (0.3558ms)
+✔ same-grade crossings become four-way nodes without joining a bridge (0.2767ms)
+✔ neighborhood traffic avoids segments outside its district (0.2031ms)
+✔ traffic graph carries authored road class, lane count and speed limit (0.1342ms)
+✔ source-road selection preserves every split section under its original route ID (0.5347ms)
+✔ one equal-distance approach yields until the winning car clears the junction (0.2756ms)
+✔ urban major-road junctions receive signals while roundabouts, bridges and rural junctions stay uncontrolled (1.5006ms)
+✔ signal planning resolves split route source IDs when segment IDs differ (0.3037ms)
+✔ signal phases coordinate opposing streets, add all-red clearance, and stop traffic before red lights (0.5163ms)
+✔ skewed multi-arm junctions never release conflicting approaches together (0.68ms)
+✔ urban three-arm collector junctions receive signals without signaling rural or local T junctions (0.2644ms)
+✔ the shared Neon Mile main-street junction receives a two-axis signal plan (142.8171ms)
+✔ Downtown avoids five-way knots and signalizes four-approach junctions (40.9125ms)
+✔ every non-bridge, non-roundabout five-plus approach node has a signal safety fallback (1150.5973ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1350.8606
+✔ commercial storefront signs are deterministic and add varied shop names (4.6137ms)
+✔ storefront sign geometry faces the parcel street frontage and uses its atlas cell (0.4313ms)
+✔ storefront sign atlas draws each original shop label into a bounded tile (0.4193ms)
+✔ storefront sign layout rejects invalid commercial parcel geometry (0.4467ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14.1264
+✔ commercial storefronts receive layered planted beds outside the entry and sidewalk paths (37.2957ms)
+✔ every rendered storefront planter clears the paved road corridor (109.1702ms)
+✔ storefront planter variation is deterministic across stone, foliage, and flowers (45.1941ms)
+✔ storefront planter layout rejects invalid frontage dimensions (0.516ms)
+✔ Downtown and Neon Mile tower and apartment setbacks receive planted entrance courts (46.8109ms)
+✔ Neon Mile mixes three patterned public courts with planted lawn frontages (5.7322ms)
+✔ raised planters are collidable while a player-sized entry route stays clear (0.9359ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 252.0089
+✔ Neon Mile commercial facades receive deterministic upper-floor balconies (10.7526ms)
+✔ residential and low-rise parcels do not receive commercial balcony hardware (0.27ms)
+✔ commercial balconies stay within all four deterministic wall profiles (1.7624ms)
+✔ commercial balcony layout rejects invalid parcel dimensions (0.3983ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19.2949
+✔ commercial upper-floor bay windows are deterministic and vary across urban facades (49.2497ms)
+✔ ground-floor shop windows and unsupported kits do not get commercial bay projections (0.1588ms)
+✔ commercial bay layout rejects unstable parcel and window indices (0.3968ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.6026
+✔ core city kits use distinct, deterministic stepped massing profiles (5.6134ms)
+✔ each core kit exposes four distinct stable silhouettes (0.4928ms)
+✔ urban frontage neighbors alternate silhouettes by road station (0.3151ms)
+✔ generated Downtown and Neon Mile same-kit frontage neighbors do not repeat silhouettes (2.6675ms)
+✔ core city kits include slab, tower, podium, and compact block silhouettes (0.2023ms)
+✔ urban parcels distribute across profiles with meaningful occupied-mass variation (4.4117ms)
+✔ every profile variant has valid stepped tiers, shell bounds, UVs and normals (8.8644ms)
+✔ selected urban silhouettes use aligned projecting crown tiers (1.6702ms)
+✔ unsupported building kits retain the standard rectangular shell (0.2747ms)
+✔ massing height lookup clamps to the profile and rejects invalid heights (0.5254ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.972
+✔ urban building kits receive distinct surface families and stable material response (1.5796ms)
+✔ each urban kit has four deterministic, visibly structured surface variants (0.2758ms)
+✔ facade maps render stable, restrained detail with distinct kit and variant signatures (494.7235ms)
+✔ urban facade variants reject non-integer and out-of-range indices (0.4848ms)
+✔ horizontal apartment relief has continuous courses without partial vertical marks (20.7666ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 524.7002
+✔ Art Deco and office-tower roofs receive deterministic stepped crowns (14.9666ms)
+✔ residential and unsupported roofs keep their own silhouette families (0.1915ms)
+✔ midrise commercial and apartment roofs keep a valid single-tier profile (5.4155ms)
+✔ roof crowns fit the top footprint for all four massing variants (0.781ms)
+✔ urban roof-crown layout rejects invalid supported parcels (0.3988ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28.857
+✔ Downtown and Neon Mile tall roofs gain varied, deterministic skyline equipment (16.0819ms)
+✔ residential and non-metropolitan roofs keep their own designs (0.2804ms)
+✔ supported rooftop equipment rejects incomplete building geometry (0.5738ms)
+✔ roof equipment stays inside all four parcel-specific roof footprints (1.2213ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.0172
+✔ urban-core facade relief wraps all four walls with deterministic bands and piers (3.2481ms)
+✔ facade relief follows each of the four deterministic massing variants (12.3463ms)
+✔ facade relief is limited to Downtown and Neon Mile urban building kits (0.5568ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21.6293
+✔ four way junction aprons connect the sidewalk bands outside both road corridors (2.8482ms)
+✔ angled aprons meet the true sidewalk offsets at unequal-width road edges (1.0766ms)
+✔ a branch at a shared polyline vertex receives corner returns from both through-road arms (0.3317ms)
+✔ sidewalk returns account for a crossing road that has no sidewalk strip (0.4206ms)
+✔ an apron is rejected when land sampling finds water inside its paving (0.2724ms)
+✔ crossings, bridges, and excluded roads do not create pedestrian aprons (0.1757ms)
+✔ urban district junctions receive deterministic corner paving on land (138.0382ms)
+✔ Downtown west approach meets the civic circle as one pedestrian junction (126.1842ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275.9932
+✔ legacy city boundary meets the flat core continuously and reaches regional height smoothly (0.924ms)
+✔ edge blend preserves special legacy ridge height and rejects invalid parameters (0.1513ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.0334
+✔ flat building sites do not add retaining foundation faces (1.5876ms)
+✔ sloped sites follow the sampled grade and preserve the front entry opening (0.3791ms)
+✔ rotated parcels remain deterministic and invalid input returns no geometry plan (0.9918ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.5297
+✔ empty terrain chunks remain when they own streamed city content (0.7591ms)
+✔ unbuilt buildings and road-only batches count as retained chunk content (0.1762ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.9406
+✔ Lantern Garden is a deterministic, connected public space with more than 100 m² of programmed land (3.099ms)
+✔ the garden fits the open Neon Mile block and its frontage walkway clears road and building footprints (61.4797ms)
+✔ the path network preserves a clear walking route from three road gates to the central plaza (0.4473ms)
+✔ every garden path keeps player-width clearance from beds, benches, lamps, fountain, and stone edges (5.0549ms)
+✔ Downtown civic road loop keeps regional and local access on distinct roundabout exits (2.3947ms)
+✔ Civic Circle Garden paths and building setbacks keep the central space walkable (50.1433ms)
+✔ park furnishings and boundaries stay outside every paved road corridor (2.5843ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.5467
+✔ map arrow rotation points along the player forward vector (1.5503ms)
+✔ runtime player marker policy follows movement vectors in every mode (0.6741ms)
+✔ runtime player marker policy rejects unknown modes and invalid headings (0.4659ms)
+✔ north-up minimap projection follows source-world X/Z and keeps positive Z south (0.9317ms)
+✔ local radar road strokes use authored paved width at its source-world scale (0.4104ms)
+✔ north-up player marker points along reflected world travel in every mode (0.953ms)
+✔ atlas and minimap use the same reflected player marker rotation (0.2884ms)
+✔ runtime minimap arrow follows camera-relative foot travel and signed vehicle motion through the screen projection (0.5576ms)
+✔ on-foot minimap arrow follows post-collision displacement and keeps prior facing when blocked (0.3773ms)
+✔ map footprint corners preserve parcel size and renderer yaw convention (0.3708ms)
+✔ rotated map footprints reject degenerate and non-finite parcel bounds (0.1853ms)
+✔ reflected regional parcel footprints keep the same world corners on the legacy scene (0.2665ms)
+✔ authored road samples convert to the same source coordinates used by the atlas (0.3179ms)
+✔ rendered asymmetric building offsets map back to their actual source-world positions (0.252ms)
+✔ minimap road culling retains crossing segments with distant vertices (0.2676ms)
+✔ road culling includes exact rectangle edges and expanded-boundary tangencies (0.1958ms)
+✔ local radar culling keeps a wide road whose rendered stroke overlaps the clipped map edge (0.1635ms)
+✔ minimap land mask samples shared world coordinates through reflected local Z (0.3091ms)
+✔ north-up land mask samples source-world Z from top to bottom (0.1888ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16.3778
+✔ legacy core and bay keep their authored area labels (0.8759ms)
+✔ positions outside legacy ground and bay bounds use the nearest mapped world region (0.1912ms)
+✔ invalid coordinates have no region label (0.113ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.8492
+✔ legacy bay water stays blocked unless the shared road graph covers the point (1.095ms)
+✔ shared road centerlines crossing the legacy bay water mask stay traversable (6.4954ms)
+✔ legacy land remains walkable even when the shared world sampler marks it water (0.1562ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.4935
+✔ every shared drivable centerline carries a complete authored road profile (1.5271ms)
+✔ authored roads represent the regional hierarchy and land-use network (0.2212ms)
+✔ regional access roads retain their rural, mountain, and resort character (0.3877ms)
+✔ road classification is attached explicitly and unknown profiles fail (0.4669ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.0656
+✔ bridge decks rise smoothly from terrain and return to terrain at both endpoints (1.0587ms)
+✔ bridge height lookup follows the rendered centerline and ignores nearby ground roads (0.4108ms)
+✔ car yaw uses the same diagonal forward vector for movement and bridge height (0.487ms)
+✔ diagonal bridge sampling converts legacy car direction into reflected world Z (0.5174ms)
+✔ every authored bridge keeps the selected deck in both travel directions (2.6073ms)
+✔ four tire contacts stay on the selected authored bridge through curves, ramps, and both directions (14.1559ms)
+✔ four tire samples retain the selected deck at a grade-separated bridge crossing (0.4063ms)
+✔ vehicle surface pose aligns pitch and roll to its tire contact heights (0.9341ms)
+✔ front wheels use tighter Ackermann angle on the inside of a turn (0.2337ms)
+✔ follow camera stays below an overhead bridge when its anchor is on the surface road (0.5301ms)
+✔ the authored Starfish causeway transitions between shore heights without following the water mask (4.385ms)
+✔ bridge elevation helpers reject malformed deck profiles (0.2995ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32.9973
+✔ four authored interchanges preserve grade separation and have exactly two clean ramp joins (4.9026ms)
+✔ the Westbrook-Port access highway adds a continuous limited-access route with three exits (2.2697ms)
+✔ Pinewood uses a slower rural airfield route and keeps the collector connected to forest roads (4.3583ms)
+✔ both ramp approaches at every interchange are routable and stay below an 8 percent terrain grade (5.8249ms)
+✔ arterial traffic selection retains each split highway, overpass, and interchange ramp (4.7775ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.361
+✔ rendered parcel frontage faces its source road and width follows straight and diagonal links (24.0519ms)
+✔ resampled structural parcels are indexed at their final center across a cell edge (0.5ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30.5833
+✔ commercial frontage plans are deterministic, chunk-ready, and immutable (131.496ms)
+✔ commercial courts with any road-facing obstruction are omitted as a whole (95.7923ms)
+✔ plans stay in the setback, clear storefront entries and sidewalk, and do not cover lots uniformly (53.902ms)
+✔ Neon Mile plans yield to existing forecourts and ineligible parcels are omitted (9.4432ms)
+✔ seeded selection changes while parcel identity remains stable (1.1116ms)
+✔ bike-rack collider follows its thin visible profile and leaves the approach clear (408.174ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 706.6252
+✔ extracts bounded faces from divided road blocks and excludes the outer face (13.5413ms)
+✔ supports irregular non-square blocks and computes polygon centroids (0.6109ms)
+✔ splits crossing centerlines and drops open, degenerate, and bridge-only closures (0.9696ms)
+✔ face IDs, polygons, and land-use categories are deterministic (1.4547ms)
+✔ block plans derive coverage, frontage rhythm, and sidewalk entry targets (0.8064ms)
+✔ too-narrow faces do not receive building coverage without street access (0.3869ms)
+✔ existing parcel placements override park and civic labels on occupied faces (112.3756ms)
+✔ rotated parcel footprints count as block occupancy even when their centers sit across a road-face boundary (0.6056ms)
+✔ production public faces do not overlap generated parcel centers (123.3248ms)
+✔ reachable empty core faces become furnished forecourts instead of blank building or vacant blocks (357.7593ms)
+✔ production core forecourts remain backed by planned fixture geometry (444.7192ms)
+✔ large reachable empty faces with no safe fixtures retain a truthful ground-hardscape use (0.7579ms)
+✔ small faces without safe fixtures keep their original use (0.2929ms)
+✔ face extraction rejects malformed parcel occupancy data (0.1363ms)
+✔ face extraction respects region filters and area bounds (1.0161ms)
+✔ only same-grade local roads in a single selected district bound faces (0.2704ms)
+✔ authored district faces receive intentional civic, park, forecourt, and service uses (92.8737ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1164.4045
+✔ AABB prefilters preserve the exact canonical ordered furnishing records (380.9862ms)
+✔ production public-space furnishings clear every shared at-grade road corridor (434.5229ms)
+✔ actual extracted public faces receive deterministic bounded world-space features (315.1001ms)
+✔ vacant hardscape only receives detail where a full lamp footprint clears roads and access (138.4482ms)
+✔ concave faces keep complete feature footprints inside and occupied faces are skipped (2.1386ms)
+✔ features avoid existing oriented parcel footprints and access walks (4.0537ms)
+✔ AABB filtering matches exhaustive polygon checks for rotated, touching, and sparse parcels (11.6336ms)
+✔ planner validates its bounded inputs (0.5975ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1299.1116
+{
+  "samples": 344706,
+  "groups": {
+    "coast": 85316,
+    "slope": 114796,
+    "ordinary": 144594
+  },
+  "maximumSeparationM": 0.047831247905548935,
+  "maxSample": {
+    "edge": "local-silver-lake-northwest-marina-access",
+    "x": -2938.958443871094,
+    "z": 3549.9389274333566,
+    "road": 283.71037259021676,
+    "ground": 283.6625413423112,
+    "separation": 0.047831247905548935
+  }
+}
+Indexed road corridor matches exhaustive checks for 10776 points and 3 margins.
+✔ production Port Azure faces get deterministic container rows and service features (894.1723ms)
+✔ concave occupied service yards pack only safe footprints and honor access lanes (1.9856ms)
+✔ yard planner ignores other districts and validates limits (0.5131ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 903.0161
+✔ shorter on-foot coverage reduces Palm Avenue chunk activation requests (2.3461ms)
+✔ ground startup uses a materially smaller footprint than fast or high travel (0.7197ms)
+✔ radii align to the 250 m chunk grid and retention encloses active chunks (0.1583ms)
+✔ prior high tier is retained across a small downward threshold crossing (0.2252ms)
+✔ low quality and invalid inputs remain bounded and deterministic (0.156ms)
+✔ title screen caps activation at 800 m and starting restores normal radii (0.2199ms)
+✔ spends measured non-streaming frame headroom and preserves bounded progress (0.224ms)
+✔ finishes the player chunk before allowing a bounded set of background activations (0.4279ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.1582
+✔ activates chunks whose AABB touches the active circle in nearest-first order (1.6884ms)
+✔ keeps loaded chunks in the larger retention radius and unloads those outside it (0.2473ms)
+✔ clips candidate chunks at grid edges (0.173ms)
+✔ prioritizes nearby camera-forward chunks without omitting the rest of the active ring (1.1121ms)
+✔ rejects malformed camera-forward priority settings (0.4839ms)
+✔ does not duplicate activation or unload keys (0.1462ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.0805
+✔ chunk detail distance follows its nearest bounds instead of its center (1.1174ms)
+✔ classifies deterministic distance boundaries (0.1227ms)
+✔ hysteresis delays outward and inward transitions by 50 metres (0.1863ms)
+✔ hysteresis handles large jumps in either direction (0.1116ms)
+✔ rejects invalid distances and prior levels (0.8895ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.3529
+✔ empty source produces no groups for either lazy building tier (1.5567ms)
+✔ simplified groups use urban kit zero shells and regional house shells (9.6717ms)
+✔ coarse tier groups every parcel under the box geometry key (0.8569ms)
+✔ output is deterministic across input ordering and preserves base transforms and colors (0.4662ms)
+✔ stepped house body uses deterministic residential main-body dimensions and offset (0.3869ms)
+✔ rejects invalid tier, dimensions, duplicate IDs, and incomplete parcel descriptors (0.5407ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19.3691
+✔ limits repeated scans to one per 100 ms (0.8303ms)
+✔ scans immediately when the player changes chunks (0.1824ms)
+✔ active chunk membership changes do not bypass the scan cadence (0.1204ms)
+✔ supports explicit immediate refreshes (0.1023ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.7518
+✔ prioritizes nearby promotions before far promotions and far demotions (1.8023ms)
+✔ deduplicates a chunk to its latest desired transition (0.1913ms)
+✔ drops stale work and consumes completed jobs exactly once (0.7227ms)
+✔ eviction cancellation releases a queued chunk immediately (0.1799ms)
+✔ enforces the caller frame cap and retains work not yet started (0.2387ms)
+✔ enforces the transition cap across repeated scheduler calls in one animation frame (0.2447ms)
+✔ frame-scoped scheduling rejects invalid animation frame IDs (0.4194ms)
+✔ stale work consumes the frame budget even when no transition is returned (0.1926ms)
+✔ does not scan past the frame cap when prioritized jobs have gone stale (0.2611ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11.0408
+✔ processes no more than the fixed step budget in one frame (2.7537ms)
+✔ urgent building work advances first while regular work receives a fair turn (0.7939ms)
+✔ regular work continues to advance under sustained priority work (0.2577ms)
+✔ prioritized stale jobs are disposed before regular work begins (0.2224ms)
+✔ stops starting new work when the elapsed-time budget is reached, allowing one step to overrun (0.1845ms)
+✔ zero measured headroom still allows one atomic progress step, then stops (0.1623ms)
+✔ completion timing and elapsed budget include the atomic commit callback (0.2469ms)
+✔ drops stale jobs and releases their staging once (0.1644ms)
+✔ replacing and evicting jobs disposes prior staging once (0.2104ms)
+✔ disposes a failed build before propagating the iterator error (0.5268ms)
+✔ disposes a job when its current-state validator throws (0.2029ms)
+✔ a failing iterator cannot remove a replacement queued under its key (0.2308ms)
+✔ reports completion only after the iterator finishes (0.1901ms)
+✔ a target replacement and eviction release partial staging without publishing it (0.1997ms)
+✔ stale job validation consumes the per-frame work and elapsed-time budgets (0.2961ms)
+✔ an indivisible stale cleanup may overrun once, then yields until the next frame (0.1592ms)
+✔ replacing cancelled keys cannot duplicate work or promote jobs unfairly (1.2673ms)
+✔ clear keeps jobs enqueued reentrantly by a disposer reachable (0.2781ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17.3252
+✔ populates in stable entry order and yields one record per bounded batch (1.6602ms)
+✔ uses the default batch size of 16 and handles an empty entry list (0.2224ms)
+✔ supports meshes without an instanceColor attribute (0.1381ms)
+✔ validates mesh, entries, callback, batch size, and mesh capacity (0.558ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.9233
+✔ groups entries into stable-order chunk buckets without changing entry identity (1.7173ms)
+✔ assigns minimum, internal, and maximum boundaries consistently (0.1914ms)
+✔ returns no buckets for empty input (0.1323ms)
+✔ preserves every out-of-envelope entry in the explicit outside bucket (0.1892ms)
+✔ separate cell batches expose independent Three.js frustum bounds (2.7553ms)
+✔ rejects malformed options and positions (0.7185ms)
+✔ maps dynamic positions to bounded bins and assigns the maximum edge to the last bin (0.2372ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.0248
+✔ accumulates substeps and advances only on complete fixed ticks (1.0485ms)
+✔ produces equivalent simulation time at 30, 60, and 120 rendered frames per second (0.8314ms)
+✔ clamps a long frame to 100 ms and never runs more than five catch-up steps (0.1485ms)
+✔ drops overflow after the five-step cap while retaining only fractional interpolation time (0.1323ms)
+✔ reset clears paused backlog without rewinding simulation time or dropped-time totals (0.1535ms)
+✔ rejects invalid clock settings and frame deltas (0.4925ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.7803
+Pedestrian obstacle scheduling tests passed (7 assertions).
+port-yard staged instance builder tests passed
+tree LOD warmup tests passed
+regional road mesh stage tests passed
+regional building proxy stage tests passed
+regional building proxy facade tests passed
+regional building proxy LOD tests passed
+✔ facade glazing follows front and side window normals without changing the frame pose (1.527ms)
+✔ window emission fades through daylight and stays bounded at night (0.1645ms)
+✔ facade glazing rejects invalid dimensions and lighting values (0.4237ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8.2173

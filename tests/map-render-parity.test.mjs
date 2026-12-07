@@ -421,8 +421,8 @@ test('four representative sites keep rendered roads and building corners within 
     {
       name: 'legacy-to-regional boundary',
       roadId: 'downtown-neon-mile',
-      roadPoint: [1810, 1700],
-      parcelId: 'parcel-v2-local-neon-mile-midtown-market-avenue-9-1',
+      roadPoint: [1915, 1866],
+      parcelId: 'parcel-v2-local-neon-mile-arts-market-esplanade-5-1',
     },
     {
       name: 'rural road',

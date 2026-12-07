@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 255 — Junction clearance, farm infill, vehicle controls, and bridge crossing
+
+- **Scene:** One Playwright tab on `http://127.0.0.1:4177/`, High quality, pixel ratio 1.0, shadows enabled. The tab was closed after review; the Vite server remains active.
+- **City and farm:** The Neon Mile road-side raised bed is no longer placed in the arterial corridor. Live pedestrian/car probes at `(928, -581)` report walkable, unblocked, and no blockers. The Golden Valley view displays the new crop infill while retaining 108 primary fields, 997 orchard trees, and High building quality. Streaming settled at 9 full-detail chunks with no pending work. The view still shows broad asphalt, open ground, and simple building masses, so it does not pass broad world-art acceptance.
+- **Controls and bridge:** Real A/D holds at four camera headings all moved to the expected screen-relative side. A 17-second W hold crossed the 360 m Westbrook South Suburban Interchange overpass and reached the far ramp/land with the selected bridge ID retained through the deck. Car height transitioned from about 20.4 m on the deck to 13.7 m beyond the ramp, with no additional condition loss during this correctly aligned crossing. The car was already at 6 condition from a prior invalid-heading setup probe.
+- **Validation:** Full `npm.cmd test`, `npm.cmd run build`, module syntax checks, focused furnishing (8/8), bridge (12/12), farm, junction, and road-ground fit checks pass. Road-ground fit: 344,706 samples, maximum separation 0.047831 m. Browser console: 0 errors / 0 warnings. Build retains Vite’s existing large-bundle advisory (1,275.25 kB JS / 373.56 kB gzip).
+- **Evidence and limits:** `artifacts/playtests/cycle255/manifest.json` records live measurements and screenshots. This does not replace the remaining multi-bridge route checks, hill sweep, five-minute drive, 15-minute soak, or broad city/countryside review. No acceptance statuses advance; S02, V02, A13, and traceability (48%) remain unchanged.
+
 ## Cycle 253 — High-quality moving-drive and pedestrian scheduling check
 
 - **Scene:** One local Playwright tab at `http://127.0.0.1:4177/`, High quality, pixel ratio 1.25, shadows on. Used actual E input to enter the saved sedan and held W for five seconds; saved state was restored afterward. The review tab was closed; the local Vite server remains active.

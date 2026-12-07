@@ -69,7 +69,7 @@ function groundY(x, z) {
       return blendLegacyEdgeElevation(local.x, local.z, worldElevation(sampleX, sampleZ), ridgeHeight(local.x, local.z));
     },
   });
-  return sampled ?? worldElevation(world.x, world.z);
+  return sampled ?? blendLegacyEdgeElevation(x, z, worldElevation(world.x, world.z), ridgeHeight(x, z));
 }
 
 function barycentricY(point, a, b, c) {

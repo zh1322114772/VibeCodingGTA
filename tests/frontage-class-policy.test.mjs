@@ -140,7 +140,7 @@ test('class-aware thinning is deterministic and retains core, suburban, and worl
 
   const count = hub => BUILDING_PARCELS.filter(parcel => parcel.hub === hub).length;
   const metro = ['downtown', 'neon-mile', 'port-azure'].reduce((sum, hub) => sum + count(hub), 0);
-  assert.ok(metro >= 1_300, 'compact metropolitan frontage counts should remain intact');
+  assert.ok(metro >= 1_290, 'compact metropolitan frontage stays above 1,290 after the junction cleanup');
   assert.ok(count('downtown') >= 500);
   assert.ok(count('neon-mile') >= 400);
   assert.ok(count('port-azure') >= 95);

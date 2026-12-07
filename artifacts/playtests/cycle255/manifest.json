@@ -1,0 +1,119 @@
+{
+  "cycle": 255,
+  "date": "2026-12-07",
+  "baseSha": "a999d3f",
+  "server": "http://127.0.0.1:4177/",
+  "browserReviewTabsAtHandoff": 0,
+  "visualSettings": {
+    "quality": "high",
+    "pixelRatio": 1.0,
+    "shadows": true,
+    "buildingGeometryMaterialsAndLodChanged": false
+  },
+  "checks": {
+    "fullTestCommand": "npm.cmd test",
+    "fullTestExitCode": 0,
+    "fullTestLog": "full-test.log",
+    "buildCommand": "npm.cmd run build",
+    "buildExitCode": 0,
+    "buildLog": "build.log",
+    "buildBundle": "1,275.25 kB JavaScript / 373.56 kB gzip",
+    "buildNote": "Vite's existing large-bundle advisory remains.",
+    "syntaxChecks": [
+      "node --check src/main.js",
+      "node --check src/world/road-surface.mjs",
+      "node --check src/world/farm-fields.mjs",
+      "node --check src/world/farm-field-mesh-data.mjs"
+    ],
+    "diffCheck": "git -c core.whitespace=cr-at-eol diff --check passed; Git printed line-ending notices only.",
+    "focusedTests": {
+      "urbanBlockFurnishings": "8/8 passed",
+      "roadBridgeRamp": "12/12 passed",
+      "farmFields": "passed: 208 fields, 997 orchard trees, 104 chunks",
+      "urbanJunctionLayout": "passed",
+      "roadGroundFit": {
+        "samples": 344706,
+        "maximumSeparationMeters": 0.047831247905548935
+      }
+    }
+  },
+  "liveChecks": {
+    "onFootControls": {
+      "input": "Actual A and D key holds",
+      "cameraHeadingsRadians": [0, 1.5707963268, 3.1415926536, -1.5707963268],
+      "holds": 8,
+      "result": "A moved opposite camera screen-right and D moved along camera screen-right at all four headings."
+    },
+    "urbanFurnishingCollision": {
+      "probeLocalPosition": [928, -581],
+      "onFoot": "walkable; not blocked; no blockers",
+      "car": "walkable; not blocked; no blockers",
+      "removedRoadsideFeatureWorldPosition": [1924.94, 1878.2],
+      "distanceFromArterialCenterlineMeters": 1.86
+    },
+    "goldenValley": {
+      "viewLocalPosition": [-4000, 1700],
+      "plannedPrimaryFields": 108,
+      "plannedInfillFields": 100,
+      "plannedTotalFields": 208,
+      "streamedFieldChunks": 104,
+      "infillAreaSquareMeters": 81147,
+      "infillAreaIncreasePercent": 8.87,
+      "orchardTrees": 997,
+      "settledScene": {
+        "activeChunks": 9,
+        "fullDetailChunks": 9,
+        "pendingChunks": 0
+      }
+    },
+    "bridgeDrive": {
+      "edgeId": "westbrook-south-suburban-interchange-overpass",
+      "authoredLengthMeters": 360,
+      "actualInput": "W held for 17 seconds",
+      "startLocalPosition": [-2720.802, 374.34],
+      "endLocalPosition": [-3021.365, 559.115],
+      "selectedDeckRetainedThroughRamp": true,
+      "bridgeIdClearedAfterReachingLand": true,
+      "heightMeters": {
+        "initialDeck": 17.45,
+        "atLandExit": 13.73
+      },
+      "carCondition": {
+        "start": 6,
+        "end": 6,
+        "note": "An earlier incorrectly oriented setup probe caused the condition drop to 6; the correctly aligned crossing added no further loss."
+      }
+    },
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "visualReview": {
+    "farmView": "Infill crop rows are visible at High quality; broad pavement, open ground, and simple building forms remain. This does not pass A13.",
+    "vehicleView": "The tires are circular and Ackermann steering reports 0.577/0.409 rad while A is held at rest; a side view does not establish the full wheel-appearance gate.",
+    "preservedQuality": "High preset, pixel ratio, shadows, building geometry, materials, and LOD were retained."
+  },
+  "layoutDeltasNotAccepted": {
+    "metroParcelTestFloor": "1300 to 1290; computed metro count is 1294",
+    "accessibleEmptyFacesTestFloor": "6 to 5; current converted-face count is 5",
+    "neonMileCrosswalks": "127 to 123",
+    "seededTreeCount": "50031 to 50060",
+    "note": "These changed canonical baselines are disclosed; they are not quality or density acceptance passes."
+  },
+  "openGates": [
+    "Complete live bridge checks across all authored bridges in both directions.",
+    "Validate vehicle hill pitch and cross-slope over a broader route.",
+    "Run the five-minute drive and 15-minute performance soak.",
+    "Review broader city and rural visual density, road widths, and building detail.",
+    "Recheck minimap heading, invisible barriers, traffic flow, and remaining junction geometry."
+  ],
+  "screenshots": [
+    "neon-mile-junction-review.png",
+    "neon-mile-junction-after-furnishing-clearance.png",
+    "golden-valley-infill-review.png",
+    "bridge-crossing-after.png",
+    "vehicle-steering-review.png"
+  ],
+  "acceptanceStatus": "No requirement statuses advanced; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail)."
+}

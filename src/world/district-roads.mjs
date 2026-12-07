@@ -145,7 +145,10 @@ function neonMileRoads() {
     // Keep the marquee crescent, but branch it from the ocean route beyond
     // Lantern Garden instead of stacking another approach on the city hub.
     curvedRoad('neon-crescent-east', region, [[2300,2260],[2430,2030],[2480,2200],[2400,2350],[2220,2410],[2050,2280]], 7, 'collector'),
-    curvedRoad('studio-row', region, [[1740,1870],[1810,1740],[1960,1695],[2110,1740],[2195,1825],[2300,1910]], 6, 'collector'),
+    // The studio connector meets the downtown arterial once at a deliberate
+    // four-arm junction. Keep its eastern leg north of the arterial so the two
+    // road ribbons do not cross again a few metres beyond the junction.
+    curvedRoad('studio-row', region, [[1810,1880],[1810,1700],[1950,1680],[2110,1740],[2195,1825],[2300,1910]], 6, 'collector'),
     curvedRoad('music-quarter-loop', region, [[1660,2400],[1775,2515],[1960,2605],[2140,2575],[2290,2470],[2220,2410]], 7, 'collector'),
     curvedRoad('canal-side-drive', region, [[2190,2120],[2270,2150],[2390,2195],[2480,2200]], 6, 'street'),
     curvedRoad('grand-arcade', region, [[1900,2320],[1940,2370],[1930,2445],[2030,2530],[2140,2575]], 6, 'street'),
@@ -154,18 +157,23 @@ function neonMileRoads() {
     curvedRoad('cinema-street', region, [[1950,1680],[1955,1760],[1945,1840],[1970,1920],[1940,1950]], 6, 'street'),
     // Break the long cinema/theatre block with a crooked diagonal between
     // the existing theater corner and the western theater boulevard bend.
-    curvedRoad('lantern-cross-street', region, [[1810,1880],[1790,1900],[1760,1925],[1735,1945],[1690,1970]], 6, 'street'),
+    curvedRoad('lantern-cross-street', region, [[1840,1970],[1810,1940],[1790,1900],[1760,1925],[1735,1945],[1690,1970]], 6, 'street'),
     curvedRoad('night-market-boulevard', region, [[1730,2250],[1900,2190],[2110,2140],[2270,2150]], 6, 'collector'),
     curvedRoad('eastside-ramp', region, [[2300,1910],[2260,2070],[2270,2150]], 6, 'street'),
     curvedRoad('crescent-connector', region, [[2140,1900],[2210,1830],[2330,1860],[2300,1910]], 6, 'street'),
     curvedRoad('arts-quarter-crossing', region, [[1660,2400],[1810,2360],[1950,2320],[2050,2280]], 6, 'collector'),
     curvedRoad('midtown-connector', region, [[1710,1855],[1690,1970],[1690,2110]], 6, 'collector'),
-    // Carry the walkable city west across the Downtown/Neon Mile arterial gap.
-    // These diagonals create irregular frontage blocks rather than an empty
-    // connector corridor or a second copy of either district's street pattern.
-    curvedRoad('midtown-market-avenue', region, [[1660,1540],[1700,1575],[1750,1630],[1850,1790]], 6, 'collector'),
-    curvedRoad('arts-market-esplanade', region, [[1850,1790],[1895,1790],[1905,1850],[1870,1890]], 6, 'boulevard'),
-    curvedRoad('west-market-street', region, [[1660,1540],[1690,1590],[1705,1645],[1685,1700],[1750,1630]], 6, 'street'),
+    // Keep one short market street from the arterial junction into the west
+    // market blocks. The previous pair of diagonals tracked alongside the
+    // arterial and then crossed it again, creating overlapping pavement.
+    curvedRoad('west-market-street', region, [[1660,1540],[1670,1600],[1680,1650],[1685,1700],[1690,1760],[1705,1815],[1710,1855]], 6, 'street'),
+    // A separate south-side connector fills a real block-length route between
+    // the arterial and Theatre Boulevard while staying clear of the arterial.
+    curvedRoad('midtown-market-avenue', region, [[1660,1540],[1700,1610],[1740,1695],[1780,1790],[1810,1880]], 6, 'collector'),
+    // This boulevard crosses the arterial at one authored, signal-controlled
+    // node, then feeds Theatre Boulevard. The matching arterial point lives in
+    // the regional manifest so map, collision and traffic share the same node.
+    road('arts-market-esplanade', region, [[1950,1680],[1950,1750],[1935,1810],[1915,1866],[1880,1882],[1870,1890]], 'boulevard'),
     curvedRoad('arts-market-lane', region, [[1685,1700],[1735,1715],[1760,1760],[1735,1800],[1710,1855]], 6, 'street'),
     // Extend the entertainment district into connected, irregular waterfront
     // blocks and join the existing Ocean Drive shore route at its true node.
@@ -178,7 +186,6 @@ function neonMileRoads() {
     // block faces. Their endpoints are shared centerline nodes, so routing,
     // traffic, sidewalks, parcels and the atlas use the same street plan.
     curvedRoad('lantern-row', region, [[1870,1890],[1840,1970],[1865,2050],[1850,2125],[1900,2190]], 6, 'street'),
-    curvedRoad('studio-cinema-link', region, [[1810,1740],[1850,1700],[1890,1670],[1940,1665],[1950,1680]], 6, 'street'),
     curvedRoad('theatre-market-link', region, [[1690,2110],[1750,2070],[1820,2090],[1875,2140],[1900,2190]], 6, 'street'),
     curvedRoad('arcade-cut-through', region, [[1900,2320],[1960,2340],[2005,2385],[1970,2425],[1940,2440]], 6, 'street'),
     curvedRoad('arts-quarter-lane', region, [[1730,2250],[1790,2255],[1830,2290],[1810,2345],[1810,2360]], 6, 'street'),

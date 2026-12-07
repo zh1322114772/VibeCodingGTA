@@ -504,17 +504,17 @@ test('debug developed-area metric is memoized and preserves its canonical sample
   assert.deepEqual(area, {
     samplingStepMeters: 25,
     developedLandKm2: 20.13375,
-    routableRoadKm2: 1.12625,
-    nonRoadLandKm2: 19.0075,
+    routableRoadKm2: 1.125625,
+    nonRoadLandKm2: 19.008125,
   });
   assert.strictEqual(getDevelopedAreaKm2(), area);
 });
 
 test('seeded vegetation includes all tree archetypes and four variants with valid spacing', () => {
-  assert.equal(TREES.length, 50_031);
+  assert.equal(TREES.length, 50_060);
   assert.equal(createHash('sha256').update(JSON.stringify(TREES)).digest('hex'),
-    'c93fc45904b0c7e7abcc3a8fb360fa71e81a8f507cd31243ebb852cd0dab9e93',
-    'the complete seeded tree population must retain its exact canonical records after the forest clearing was refined');
+    'da3ab5cbb76bbd9bdc8e2fcf5acd3b6e512fca7a8aa153bdf9fad24ffd745a98',
+    'the seeded tree population reflects the revised urban road coverage and remains deterministic');
   assert.equal(TREE_ARCHETYPES.length, 12);
   assert.ok(TREES.filter(tree => tree.regionId === 'pinewood'
     && tree.center[0] >= 1300 && tree.center[0] <= 2800
