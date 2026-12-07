@@ -1,0 +1,98 @@
+{
+  "cycle": 274,
+  "date": "2026-12-07",
+  "baseSha": "853025ce6cc60b8267f8e6b1e6cce6ff91f3f3dd",
+  "codeSha": "b7f58b20c57281e1062ee4b4b102725c64e9ce21",
+  "evidence": {
+    "url": "http://127.0.0.1:4177/?debug=1",
+    "viewport": "1920x1080",
+    "quality": "high",
+    "shadows": true,
+    "pixelRatio": 1,
+    "camera": "first-person",
+    "yawPitch": [-3.069, 0.19],
+    "captures": [
+      { "screenshot": "neon-a13-01.png", "legacyPosition": [893, -596] },
+      { "screenshot": "neon-a13-02.png", "legacyPosition": [877, -584] },
+      { "screenshot": "neon-a13-03.png", "legacyPosition": [856, -576] },
+      { "screenshot": "neon-a13-04.png", "legacyPosition": [834, -573] },
+      { "screenshot": "neon-a13-05.png", "legacyPosition": [815, -572] },
+      { "screenshot": "neon-a13-06.png", "legacyPosition": [797, -568] }
+    ],
+    "browserConsole": { "errors": 0, "warnings": 0 }
+  },
+  "runtime": {
+    "firstFrameMs": 5492.3,
+    "urbanLayoutWorkerResponseMs": 14102.8,
+    "urbanLayoutReadyMs": 14258.1,
+    "workerPlanningMs": 8492.5,
+    "planningPhasesMs": {
+      "faceExtraction": 347.4,
+      "classification": 0.8,
+      "publicPaths": 1916.5,
+      "furnishings": 4708.4,
+      "publicSurfaces": 1335.2,
+      "portYard": 182.8
+    },
+    "publicPathPlan": { "candidateFaces": 31, "routes": 27, "quads": 1326 },
+    "mainThreadInstallMs": 155.2,
+    "mainThreadInstallWorkMs": 55.7,
+    "maxInstallSliceMs": 7.7,
+    "installYields": 8,
+    "furnishings": {
+      "plannedFeatures": 1623,
+      "batches": 718,
+      "componentInstances": 6862,
+      "batchCellSizeMeters": 125,
+      "cellsPerLogicalChunk": "2x2",
+      "byKind": {
+        "tree": 430,
+        "raisedBed": 212,
+        "bench": 400,
+        "lamp": 485,
+        "sculpture": 14,
+        "landscapeBed": 82
+      }
+    },
+    "streaming": {
+      "activeChunks": 12,
+      "fullDetailChunks": 9,
+      "simplifiedChunks": 3,
+      "pendingChunks": 0
+    },
+    "renderer": { "calls": 930, "triangles": 3256936 },
+    "frustum": {
+      "worldBatches": 819,
+      "visible": 36,
+      "culled": 783,
+      "uncullableMeshes": 0,
+      "invalidBounds": 0
+    },
+    "stationaryFrameSampleMs": { "last": 10.0, "maximum": 1115.4 }
+  },
+  "validation": {
+    "fullTestSuite": "passed; npm.cmd test exit 0",
+    "focusedSpatialBatchTests": "8/8 passed",
+    "focusedFurnishingTests": "11/11 passed",
+    "focusedFurnishingPartTests": "4/4 passed",
+    "productionBuild": "passed; 140 modules; 1,274.42 kB JS; 373.33 kB gzip; existing large-chunk advisory",
+    "syntaxChecks": "passed",
+    "diffCheck": "passed"
+  },
+  "acceptance": {
+    "A13": "partial",
+    "weightedTraceability": "48%",
+    "statusChanged": false,
+    "limits": [
+      "All six eye-level captures are in Neon Mile; no Downtown views were captured.",
+      "Broad asphalt and open frontage remain visible; the contiguous 100 m² gap measurement was not performed.",
+      "The worker timing is one uncontrolled sample and is slower than the Cycle 273 sample; no speedup is claimed.",
+      "The 1,115.4 ms maximum frame sample is uncharacterized; no moving-drive or soak benchmark ran."
+    ]
+  },
+  "git": {
+    "featureCommit": "b7f58b20c57281e1062ee4b4b102725c64e9ce21",
+    "pushVerified": true,
+    "remoteHeadAtVerification": "b7f58b20c57281e1062ee4b4b102725c64e9ce21"
+  }
+}
