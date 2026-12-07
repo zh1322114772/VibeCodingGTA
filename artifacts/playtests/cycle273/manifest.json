@@ -1,0 +1,69 @@
+{
+  "cycle": 273,
+  "date": "2026-12-07",
+  "baseSha": "3d4aab39f3067fc5ed368c8eb0c673c3cc6c6354",
+  "codeSha": "01ea73a4276e9e023be816ad1f9810dbf5f1946d",
+  "evidence": {
+    "screenshot": "neon-marquee-paths.png",
+    "url": "http://127.0.0.1:4177/?debug=1",
+    "viewport": "1920x1080",
+    "quality": "high",
+    "shadows": true,
+    "camera": "third-person diagnostic view",
+    "legacyPosition": [932.149, -576.771],
+    "cameraYawPitch": [0.7, 0.1],
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "runtime": {
+    "firstFrameMs": 5344.5,
+    "urbanLayoutWorkerResponseMs": 12085.2,
+    "urbanLayoutReadyMs": 12220.9,
+    "workerPlanningMs": 7347.9,
+    "planningPhasesMs": {
+      "faceExtraction": 271.4,
+      "classification": 0.8,
+      "publicPaths": 1757.2,
+      "furnishings": 3864.1,
+      "publicSurfaces": 1259.0,
+      "portYard": 194.3
+    },
+    "publicPathPlan": {
+      "candidateFaces": 31,
+      "routes": 27,
+      "quads": 1326
+    },
+    "mainThreadInstallMs": 135.6,
+    "mainThreadInstallWorkMs": 51.3,
+    "maxInstallSliceMs": 7.1,
+    "activeChunks": 12,
+    "fullDetailChunks": 9,
+    "simplifiedChunks": 3,
+    "pendingChunks": 0,
+    "drawCalls": 889,
+    "triangles": 2560325,
+    "lastFrameWorkMs": 9.2,
+    "maxFrameWorkMs": 947.3
+  },
+  "validation": {
+    "fullTestSuite": "passed",
+    "focusedPublicSurfaceTests": "6/6 passed",
+    "focusedFurnishingTests": "11/11 passed",
+    "productionBuild": "passed; 140 modules; 1272.05 kB JS; 372.62 kB gzip; existing large-chunk advisory",
+    "syntaxChecks": "passed",
+    "diffCheck": "passed"
+  },
+  "acceptance": {
+    "A13": "partial",
+    "weightedTraceability": "48%",
+    "statusChanged": false,
+    "limits": [
+      "One third-person view only; the required six eye-level views in both districts remain incomplete.",
+      "Open green frontage remains visible.",
+      "The 947.3 ms maximum frame-work sample was not characterized and no moving-drive or soak benchmark ran.",
+      "The prior 31.78 s readiness measurement and this run are separate, uncontrolled samples."
+    ]
+  }
+}

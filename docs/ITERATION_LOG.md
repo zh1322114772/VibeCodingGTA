@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 273 — 2026-12-07 — Connect public paths and measure layout-worker cost
+
+- **Base SHA:** `3d4aab39f3067fc5ed368c8eb0c673c3cc6c6354` (`master`, `origin/master`).
+- **Goal and requirements:** Address A13's large occupied-block residuals and reduce layout startup cost without changing High-quality building appearance or skipping the requested visual gates.
+- **Observation:** Three large Neon Mile forecourts have 6,946 m², 22,687 m² and 6,836 m² of open residual area. They need connected pedestrian routes to make the available public space usable. The preceding local High-quality readiness sample took 31.78 s, but did not isolate worker phases.
+- **Changes:** Add collision-clear, connected paths to eligible large Downtown/Neon Mile forecourts, render their surfaces in chunk buckets, and keep path corridors clear of furniture. Add a local parcel-footprint spatial index and evaluate each undirected grid edge once. Add worker phase and output-count telemetry to the runtime debug readiness probes. High-quality shells, facade detail, shadows and LOD are unchanged.
+- **Validation:** Full `npm.cmd test` exits 0; public-surface and furnishing suites pass 6/6 and 11/11. Build passes (140 modules; 1,272.05 kB JS / 372.62 kB gzip; existing large-chunk advisory). Three changed scripts pass `node --check`; CRLF-aware `git diff --check` passes.
+- **Live evidence:** On one 1920×1080 High tab, first frame is 5.34 s, worker planning 7.35 s, and urban-layout readiness 12.22 s. Path planning is 1.76 s; furnishing planning is 3.86 s. Main-thread layout installation is 51.3 ms of work with a 7.1 ms maximum slice. Settled streaming has 12 active chunks (9 full, 3 simplified), 0 pending work, and 0 console errors/warnings. Last frame work is 9.2 ms but maximum is 947.3 ms; this was not a moving-drive benchmark. One third-person Marquee view is saved in `artifacts/playtests/cycle273/neon-marquee-paths.png`.
+- **Evidence and limits:** `artifacts/playtests/cycle273/manifest.json`. Path surfaces are visible; the scene still has broad green frontage and needs the full A13 six-view eye-level inspection. The two readiness timings are separate non-controlled runs. Keep A13 Partial, make no acceptance status changes, and retain 48% weighted traceability.
+- **Git:** Feature/test checkpoint `01ea73a4276e9e023be816ad1f9810dbf5f1946d` is on `master`; documentation and screenshot evidence are included in this cycle's accompanying repository update under the automatic publishing requirement in `docs/spec/01-mission-and-workflow.md`.
+
 ## Cycle 271 — 2026-12-07 — Move hydrants clear of the sidewalk
 
 - **Base SHA:** `1e28ade` (Cycle 270 documentation checkpoint on `master`).
