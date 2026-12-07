@@ -15,7 +15,48 @@ const ROAD_PRIORITY = Object.freeze({
   ramp: 0,
 });
 const axisThreshold = Math.SQRT1_2;
+const opposingApproachDot = -Math.cos(15 * Math.PI / 180);
+const sameApproachDot = Math.cos(5 * Math.PI / 180);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+function assignConflictSafePhases(approaches, primaryAxis) {
+  const remaining = new Set(approaches.map((_, index) => index));
+  const groups = [];
+  while (remaining.size) {
+    const seed = [...remaining].sort((left, right) => {
+      const a = approaches[left].outward, b = approaches[right].outward;
+      return Math.abs(b.x * primaryAxis.x + b.z * primaryAxis.z)
+        - Math.abs(a.x * primaryAxis.x + a.z * primaryAxis.z);
+    })[0];
+    remaining.delete(seed);
+    const outward = approaches[seed].outward;
+    const group = [seed];
+    for (const index of [...remaining]) {
+      const candidate = approaches[index].outward;
+      if (outward.x * candidate.x + outward.z * candidate.z >= sameApproachDot) {
+        group.push(index);
+        remaining.delete(index);
+      }
+    }
+    const opposing = [...remaining]
+      .map(index => ({ index, dot: outward.x * approaches[index].outward.x + outward.z * approaches[index].outward.z }))
+      .filter(candidate => candidate.dot <= opposingApproachDot)
+      .sort((a, b) => a.dot - b.dot)[0];
+    if (opposing) {
+      const opposingDirection = approaches[opposing.index].outward;
+      for (const index of [...remaining]) {
+        const candidate = approaches[index].outward;
+        if (opposingDirection.x * candidate.x + opposingDirection.z * candidate.z >= sameApproachDot) {
+          group.push(index);
+          remaining.delete(index);
+        }
+      }
+    }
+    groups.push(group);
+  }
+  groups.forEach((group, phase) => group.forEach(index => { approaches[index].phase = phase; }));
+  return groups.length;
+}
 
 function roadSourcesById(roads) {
   const roadBySourceId = new Map();
@@ -48,9 +89,9 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
     const sourceRoads = sourceRoadIds.map(id => roadById.get(id)).filter(Boolean);
     if (node.edges.some(edge => edge.bridge) || sourceRoads.some(road => road.bridge)) continue;
     const regions = [...new Set(sourceRoads.map(road => road.from).filter(Boolean))];
-    if (!regions.some(region => allowedRegions.has(region))) continue;
-
     const majorEdges = node.edges.filter(edge => SIGNAL_ROAD_CLASSES.has(edge.roadClass));
+    const busyKnot = node.edges.length >= 5;
+    if (!busyKnot && !regions.some(region => allowedRegions.has(region))) continue;
     // A three-arm collector junction is still a busy urban crossing even when
     // no arterial reaches it. Keep this narrow: local streets and rural roads
     // do not gain signals from this rule.
@@ -78,12 +119,13 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
       return {
         outward,
         axis: alignment >= axisThreshold ? 0 : 1,
+        phase: 0,
         roadClass: edge.roadClass,
         laneCount: edge.laneCount,
       };
     });
-
-    plan.push({ key, x: node.x, z: node.z, regions, sourceRoadIds, phaseOffset, primaryAxis, approaches });
+    const phaseCount = assignConflictSafePhases(approaches, primaryAxis);
+    plan.push({ key, x: node.x, z: node.z, regions, sourceRoadIds, phaseOffset, primaryAxis, phaseCount, approaches });
   }
 
   return plan.sort((a, b) => a.x - b.x || a.z - b.z);
@@ -94,13 +136,24 @@ export function trafficSignalPhase(control, travelDirection, simulationTimeSecon
   if (!control || !travelDirection || !Number.isFinite(simulationTimeSeconds)) return 'uncontrolled';
   const length = Math.hypot(travelDirection.x, travelDirection.z);
   if (length < 1e-6) return 'uncontrolled';
-  const alignment = Math.abs(
-    (travelDirection.x / length) * control.primaryAxis.x
-      + (travelDirection.z / length) * control.primaryAxis.z,
-  );
-  const axis = alignment >= axisThreshold ? 0 : 1;
-  const phase = ((simulationTimeSeconds + control.phaseOffset + axis * 10) % 20 + 20) % 20;
-  return phase < 7 ? 'green' : phase < 9 ? 'yellow' : 'red';
+  const direction = { x: travelDirection.x / length, z: travelDirection.z / length };
+  let approach = null, alignment = -1;
+  for (const candidate of control.approaches ?? []) {
+    const score = Math.abs(direction.x * candidate.outward.x + direction.z * candidate.outward.z);
+    if (score > alignment) { alignment = score; approach = candidate; }
+  }
+  if (!approach || alignment < .8) return 'uncontrolled';
+  const phaseCount = Math.max(1, control.phaseCount ?? 2);
+  const cycleSeconds = Math.max(20, phaseCount * 4);
+  const phaseDuration = cycleSeconds / phaseCount;
+  const yellowSeconds = phaseCount === 2 ? 2 : 1;
+  const greenSeconds = Math.max(1, phaseDuration - yellowSeconds - 1);
+  const elapsed = ((simulationTimeSeconds + (control.phaseOffset ?? 0)) % cycleSeconds + cycleSeconds) % cycleSeconds;
+  const activePhase = Math.floor(elapsed / phaseDuration);
+  const withinPhase = elapsed - activePhase * phaseDuration;
+  if (activePhase !== approach.phase) return 'red';
+  return withinPhase < greenSeconds ? 'green'
+    : withinPhase < greenSeconds + yellowSeconds ? 'yellow' : 'red';
 }
 
 /** Stop a vehicle before a red light or a yellow it can still safely stop for. */

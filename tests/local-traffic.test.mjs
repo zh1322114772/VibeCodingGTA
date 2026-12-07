@@ -165,6 +165,32 @@ test('signal phases coordinate opposing streets, add all-red clearance, and stop
   assert.equal(shouldStopForTrafficSignal(control, northbound, 10), false);
 });
 
+test('skewed multi-arm junctions never release conflicting approaches together', () => {
+  const arms = [0, 47, 133, 206, 286].map((degrees, index) => {
+    const angle = degrees * Math.PI / 180;
+    return {
+      id: `range-arm-${index}`,
+      from: 'northern-range',
+      roadClass: index === 0 ? 'main-street' : 'local',
+      points: [[Math.cos(angle) * 40, Math.sin(angle) * 40], [0, 0]],
+    };
+  });
+  const control = createTrafficSignalPlan(arms)[0];
+  assert.ok(control, 'a five-arm at-grade knot receives a safety controller outside the urban signal areas');
+  assert.equal(control.approaches.length, 5);
+  assert.ok(control.phaseCount >= 3, 'skewed arms use separate phases unless they directly oppose one another');
+
+  for (let time = 0; time < control.phaseCount * 4; time += .25) {
+    const green = control.approaches.filter(approach =>
+      trafficSignalPhase(control, approach.outward, time) === 'green');
+    for (let i = 0; i < green.length; i += 1) for (let j = i + 1; j < green.length; j += 1) {
+      const dot = green[i].outward.x * green[j].outward.x + green[i].outward.z * green[j].outward.z;
+      assert.ok(dot <= -Math.cos(15 * Math.PI / 180) || dot >= Math.cos(5 * Math.PI / 180),
+        `green approaches must be opposing or the same physical arm, got dot ${dot.toFixed(3)} at ${time}s`);
+    }
+  }
+});
+
 test('urban three-arm collector junctions receive signals without signaling rural or local T junctions', () => {
   const roads = [
     { id: 'urban-collector-east', from: 'downtown', roadClass: 'collector', points: [[-30, 0], [0, 0]] },
@@ -209,4 +235,27 @@ test('Downtown avoids five-way knots and signalizes four-approach junctions', ()
   assert.equal(civicCrossing.approaches.length, 4);
   assert.ok(museumCrossing, 'the all-collector four-approach museum junction should also be signalized');
   assert.equal(museumCrossing.approaches.length, 4);
+});
+
+test('every non-bridge, non-roundabout five-plus approach node has a signal safety fallback', () => {
+  const { nodes } = createLocalTrafficGraph(ROAD_EDGES);
+  const plan = createTrafficSignalPlan(ROAD_EDGES, {
+    regionIds: ['downtown', 'neon-mile', 'port-azure', 'westbrook'],
+  });
+  const controls = new Set(plan.map(control => control.key));
+  const uncontrolled = [...nodes.values()].filter(node => node.edges.length >= 5
+    && !node.edges.some(edge => edge.bridge)
+    && !node.edges.some(edge => (edge.sourceRoadId ?? '').toLowerCase().includes('roundabout'))
+    && !controls.has(trafficNodeKey(node)));
+  assert.deepEqual(uncontrolled, [], 'all oversized same-grade knots need a controlled fallback');
+
+  for (const control of plan) for (let time = 0; time < Math.max(20, control.phaseCount * 4); time += .5) {
+    const green = control.approaches.filter(approach =>
+      trafficSignalPhase(control, approach.outward, time) === 'green');
+    for (let i = 0; i < green.length; i += 1) for (let j = i + 1; j < green.length; j += 1) {
+      const dot = green[i].outward.x * green[j].outward.x + green[i].outward.z * green[j].outward.z;
+      assert.ok(dot <= -Math.cos(15 * Math.PI / 180) || dot >= Math.cos(5 * Math.PI / 180),
+        `${control.key} releases conflicting approaches in the same phase at ${time}s`);
+    }
+  }
 });

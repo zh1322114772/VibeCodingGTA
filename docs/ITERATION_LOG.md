@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 252 — 2026-12-07 — Give complex intersections conflict-aware signal phases
+
+- **Base SHA:** `ca7365a` (Cycle 251 documentation checkpoint on `master`).
+- **Goal:** Resume the user's report of uncontrolled multi-road intersections while preserving the High-quality world. No acceptance statuses advance.
+- **Requirements:** `docs/spec/02-world-and-art.md` road hierarchy and intersection control; `docs/spec/05-acceptance-and-scoring.md` S02; automatic checkpoint publishing in `docs/spec/06-delivery-and-evaluation.md`.
+- **Changes:** Signal plans now inspect the complete authored road graph. Busy non-bridge, non-roundabout nodes with five or more arms receive a controlled safety fallback even outside the normal urban signal regions. Signal phases are assigned from approach directions: coincident headings share one physical approach, directly opposing headings may share a phase, and skewed/conflicting approaches receive separate phases. Signal-state updates now use the authored world-space approach vector rather than the reflected local placement vector. The existing oversized road knots have not yet been redesigned into compact roundabouts or simpler junctions.
+- **Checks:** `node tests/local-traffic.test.mjs` passes 16/16, including synthetic skewed five-arm cases and phase sweeps across every authored signal plan. Full `npm.cmd test` exits 0; `node --check src/main.js` passes; `npm.cmd run build` passes (133 modules; 1,272.03 kB JS / 372.52 kB gzip; existing Vite large-chunk advisory). CRLF-aware `git diff --check` passes.
+- **Playwright:** The existing single tab at `http://127.0.0.1:4177/` was kept open at High quality, pixel ratio 1.25, shadows enabled. Runtime reports 196 signal junctions / 792 approaches, 142 rural stop junctions / 499 approaches, and only red/yellow/green states (no uncontrolled signal heads). The latest stationary frame-work sample was 9.3 ms; renderer reported 964 calls and 2,645,893 triangles across 9 full-detail active chunks. Console had 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle252/marina-signals-high.webp`.
+- **Limits:** Stationary timing does not establish smooth driving; prior telemetry shows chunk-build maxima above 100 ms, so a moving-drive capture and phase-correlated profiling remain necessary. The signal fallback improves control coverage but does not correct the underlying over-connected road geometry or satisfy the compact-roundabout design target. Cross-slope roll, reported movement/collision barriers, road/map alignment, visual city/rural density and broad live traffic obedience remain open. The valid mountain sample had about 0.143 rad pitch and 0.405 rad roll; longitudinal pitch followed the grade, while crossfall still looks too steep. Traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+- **Git:** This checkpoint will be committed and pushed to `origin/master` under the existing automatic-publish instruction, with the remote head verified afterward.
+
 ## Cycle 251 — 2026-12-06 — Preserve render quality while tuning streamed work and regional detail
 
 - **Base SHA:** `62692b5` (Cycle 250 on `master`).
