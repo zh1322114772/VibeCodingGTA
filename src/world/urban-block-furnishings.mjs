@@ -1,3 +1,5 @@
+import { insetUrbanPublicAccessStart, MARQUEE_SQUARE_FACE_ID } from './urban-public-surface.mjs';
+
 const DEFAULT_LIMIT = 10;
 const ROAD_CLEARANCE = .25;
 const ACCESS_HALF_WIDTH = .8;
@@ -149,8 +151,8 @@ function boundsOverlap(first, second, clearance = 0) {
 function publicAccessPaths(face) {
   const accessPoints = face.plan?.accessPoints ?? [];
   return accessPoints.flatMap(access => {
-    const start = access.point;
-    if (!Array.isArray(start) || start.length !== 2 || !start.every(Number.isFinite)) return [];
+    const start = insetUrbanPublicAccessStart(face, access);
+    if (!start || start.length !== 2 || !start.every(Number.isFinite)) return [];
     const destination = face.centroid;
     const fits = end => {
       const dx = end[0] - start[0], dz = end[1] - start[1], length = Math.hypot(dx, dz);
@@ -273,6 +275,28 @@ function featureCandidates(face) {
   })).sort((a, b) => a.distance - b.distance || a.rank - b.rank);
 }
 
+function spreadAcrossPublicFace(candidates, origin) {
+  const remaining = new Set(candidates), nearestDistances = new Map(candidates.map(candidate => [candidate,
+    (candidate.point[0] - origin[0]) ** 2 + (candidate.point[1] - origin[1]) ** 2])), distributed = [];
+  while (remaining.size) {
+    let best = null, bestDistance = -1;
+    for (const candidate of remaining) {
+      const nearestDistance = nearestDistances.get(candidate);
+      if (nearestDistance > bestDistance || (nearestDistance === bestDistance && candidate.rank < best.rank)) {
+        best = candidate;
+        bestDistance = nearestDistance;
+      }
+    }
+    remaining.delete(best);
+    distributed.push(best);
+    for (const candidate of remaining) {
+      const distance = (candidate.point[0] - best.point[0]) ** 2 + (candidate.point[1] - best.point[1]) ** 2;
+      if (distance < nearestDistances.get(candidate)) nearestDistances.set(candidate, distance);
+    }
+  }
+  return distributed;
+}
+
 /** Plan deterministic, collision-checked public-space furnishings in world X/Z coordinates. */
 export function planUrbanBlockFurnishings(faces, {
   parcels = [],
@@ -299,7 +323,9 @@ export function planUrbanBlockFurnishings(faces, {
     const faceBounds = polygonBounds(face.polygon);
     const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
       && polygonsOverlap(parcel.polygon, face.polygon));
-    const roads = roadSegmentsNearFace(face, sharedRoadSegments), paths = publicAccessPaths(face), candidates = featureCandidates(face);
+    const roads = roadSegmentsNearFace(face, sharedRoadSegments), paths = publicAccessPaths(face);
+    const candidates = featureCandidates(face);
+    if (face.id === MARQUEE_SQUARE_FACE_ID) candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));
     const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 5 : 3;
     const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 350 : 900;
     const desiredCount = Math.min(maxFeaturesPerFace, hardscapeDetail

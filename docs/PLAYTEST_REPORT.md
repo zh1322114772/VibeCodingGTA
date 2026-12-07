@@ -1,5 +1,15 @@
 # Playtest report
 
+## Cycle 261 — Marquee Square surface fit and frame-budget yielding
+
+- **Scene and settings:** One local Playwright tab at `http://127.0.0.1:4177/`, High quality, pixel ratio 1.25, shadows enabled, seed `1313034049`. Reviewed Neon Mile Marquee Square at local `(932, -577)`, camera yaw `2.82`, pitch `0.19`, noon. Screenshot: `artifacts/playtests/cycle261/neon-mile-marquee-square.png`.
+- **Changes:** Added bounded Cinema-specific Art Deco geometry without changing its footprint or collision. Marquee Square's deterministic paver cells follow the sampled terrain and keep a 1.8 m sidewalk allowance plus clearance from roads. Furnishings are distributed over the available face rather than clustered by the center. Removed generated access strips after the live view showed broad bands crossing the road. The incremental builder now yields without starting non-preemptible work when measured frame headroom is zero.
+- **Runtime sample:** Settled streaming reported 12 active chunks, 0 pending chunks, 0 pending LOD transitions, and 250 m / 500 m active / retention radii. One stationary frame sample reported 8.2 ms work. The same settled scene reported 1,076 render calls and 3,336,444 triangles. The page-session maximum chunk build was 102.4 ms. This single stationary sample does not measure driving smoothness and the load-time spike remains relevant.
+- **Visual review:** The screenshot shows the pavers grounded beside the road with the road and markings visible; the previously observed wide access bands are gone. The surrounding scene still has broad green spaces and simple building forms, so the GTA-like city density and rural transition requirement remains open. The High preset, shadows, models, materials, and LOD quality were not reduced.
+- **Input and console:** A live A/D check at one camera heading moved screen-left/right as expected; four-heading integration remains open. Browser console: 0 errors / 0 warnings.
+- **Validation:** Full `npm.cmd test` exits 0, including the new cinema geometry, terrain-alignment, public-surface clearance and zero-headroom scheduler tests. `npm.cmd run build` passes (138 modules; 1,286.55 kB JavaScript / 377.29 kB gzip; existing Vite large-chunk advisory). CRLF-aware `git diff --check` passes.
+- **Limits:** No acceptance statuses advance; traceability remains 48%. The minimap/barrier/map-offset reports, broader city infill, live traffic, hillside car pose, full bridge traversal, the five-minute drive and 15-minute soak remain open. Evidence is diagnostic for this one plaza view only.
+
 ## Cycle 260 — Instanced route traffic with camera-frustum culling
 
 - **Scene and settings:** One isolated local Playwright tab at `http://127.0.0.1:4177/`, High preset, pixel ratio 1.25, shadows enabled. The observed Neon Mile capture was debug-positioned and is diagnostic only.

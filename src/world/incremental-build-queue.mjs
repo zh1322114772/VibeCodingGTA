@@ -85,7 +85,7 @@ export class IncrementalBuildQueue {
     let examined = 0, cancelled = 0;
 
     while ((this.#head || this.#priorityHead) && examined < maxSteps
-      && (examined === 0 || clock() - frameStartedAt < budgetMs)) {
+      && clock() - frameStartedAt < budgetMs) {
       const hasPriority = Boolean(this.#priorityHead);
       const hasRegular = Boolean(this.#head);
       const takePriority = hasPriority && (!hasRegular

@@ -1,0 +1,40 @@
+{
+  "cycle": 261,
+  "baseRevision": "728aaf8fd991d1c8410c0c307bb931902ea98710",
+  "scene": "Neon Mile Marquee Square near local (932, -577), camera yaw 2.82 rad and pitch 0.19 rad",
+  "quality": "High, pixel ratio 1.25, shadows enabled; building, vehicle, terrain and LOD quality unchanged",
+  "changes": {
+    "cinemaLandmark": "Added bounded detailed Art Deco geometry for Sunset Cinema; collision and footprint are unchanged.",
+    "plaza": "Deterministic paver tiles align to the rendered terrain and clear boundary roads and sidewalks. Public furnishings cover more of the available face.",
+    "frameBudget": "Incremental work starts zero steps when measured headroom is zero; queued work is retained."
+  },
+  "runtimeSample": {
+    "activeChunks": 12,
+    "pendingChunks": 0,
+    "pendingLodTransitions": 0,
+    "activeRadiusMeters": 250,
+    "retentionRadiusMeters": 500,
+    "cameraFarMeters": 496.8,
+    "fogNearMeters": 381.4,
+    "fogFarMeters": 476.8,
+    "stationaryFrameWorkMs": 8.2,
+    "maximumChunkBuildMsThisPageSession": 102.4,
+    "rendererCalls": 1076,
+    "triangles": 3336444,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "onFootADAtOneHeading": "A moved screen-left and D screen-right."
+  },
+  "validation": {
+    "fullTestSuite": "pass",
+    "productionBuild": "pass; 138 modules; 1,286.55 kB JavaScript / 377.29 kB gzip; existing Vite large-chunk advisory remains",
+    "diffCheck": "pass with CRLF-aware whitespace handling"
+  },
+  "limits": [
+    "The 8.2 ms value is a stationary frame sample, not a moving-drive benchmark; the 102.4 ms maximum chunk build during page activation remains a hitch risk.",
+    "The screenshot is one plaza view. Broad green spaces and simple building forms remain visible elsewhere in the city.",
+    "Minimap and collision parity, four-heading live controls, broader city and rural infill, traffic, hill vehicle attitude, full bridge crossings, five-minute driving and fifteen-minute soak remain open.",
+    "No acceptance statuses advance; requirement traceability remains 48%."
+  ],
+  "screenshot": "neon-mile-marquee-square.png"
+}

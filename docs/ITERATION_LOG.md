@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 261 — 2026-12-07 — Grounded Marquee Square and zero-headroom yielding
+
+- **Base SHA:** `728aaf8fd991d1c8410c0c307bb931902ea98710` (Cycle 260 checkpoint on `master`).
+- **Goal:** Improve a visibly empty Neon Mile public-space slice and keep incremental construction from starting atomic work when the previous frame has no spare budget.
+- **Requirements:** Preserve high-quality nearby assets during framework optimization; validate one before/after-quality view at a fixed pose; yield zero work at zero headroom; keep roads, public space and collision clearances aligned. Broader A13 and moving-drive requirements remain governed by the acceptance matrix.
+- **Changes:** Added a detailed bounded Sunset Cinema mesh without changing collision/footprint; laid deterministic Marquee Square pavers against the terrain sample with road and sidewalk clearances; spread its furnishings across the face; removed access ribbons after the live view showed them crossing paved streets. The frame scheduler now starts no incremental step when measured headroom is zero. Existing geometry quality, High preset, shadows, pixel ratio and LOD thresholds remain unchanged.
+- **Checks:** Full `npm.cmd test` exits 0, including new cinema bounds, terrain vertex fit, paver-road clearance, and queue headroom cases. `npm.cmd run build` passes (138 modules; 1,286.55 kB JavaScript / 377.29 kB gzip; Vite's existing large-chunk warning remains). `git -c core.whitespace=cr-at-eol diff --check` passes.
+- **Playwright:** High quality, pixel ratio 1.25, shadows on. At `(932, -577)`, noon, the screenshot shows grounded plaza pavers beside a visible road with the formerly observed access strips removed. A/D screen-relative movement aligned at one live camera heading. The settled runtime has 12 active and 0 pending chunks; one static frame-work sample is 8.2 ms. The session maximum chunk build is 102.4 ms, and the scene reports 1,076 calls / 3,336,444 triangles.
+- **Limits:** The surrounding Neon Mile view still contains broad green spaces and simple masses; this is not city-density acceptance. The static frame does not establish smooth driving, and the 102.4 ms chunk-build spike remains. Minimap/barrier/map offsets, four-heading movement, city and rural infill, live traffic, hill orientation, full bridge crossings, five-minute driving, and fifteen-minute soak remain open. No acceptance statuses advance; traceability remains 48%.
+- **Evidence:** `artifacts/playtests/cycle261/manifest.json` and `neon-mile-marquee-square.png`.
+
 ## Cycle 260 — 2026-12-07 — Instance and frustum-cull route traffic
 
 - **Base SHA:** `70773dc` (Cycle 259 feature checkpoint on `master`).

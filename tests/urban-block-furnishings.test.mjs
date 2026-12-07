@@ -8,12 +8,17 @@ import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 
 const plannerSource = await readFile(new URL('../src/world/urban-block-furnishings.mjs', import.meta.url), 'utf8');
-const exhaustivePlannerSource = plannerSource.replace(
+const surfaceModuleUrl = new URL('../src/world/urban-public-surface.mjs', import.meta.url).href;
+const executablePlannerSource = plannerSource.replace(
+  "from './urban-public-surface.mjs';",
+  `from '${surfaceModuleUrl}';`,
+);
+const exhaustivePlannerSource = executablePlannerSource.replace(
   `const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
       && polygonsOverlap(parcel.polygon, face.polygon));`,
   'const faceParcels = parcelFootprints.filter(parcel => polygonsOverlap(parcel.polygon, face.polygon));',
 );
-assert.notEqual(exhaustivePlannerSource, plannerSource, 'the exhaustive reference must bypass only the AABB prefilter');
+assert.notEqual(exhaustivePlannerSource, executablePlannerSource, 'the exhaustive reference must bypass only the AABB prefilter');
 const exhaustivePlannerUrl = `data:text/javascript;base64,${Buffer.from(exhaustivePlannerSource).toString('base64')}`;
 const { planUrbanBlockFurnishings: planUrbanBlockFurnishingsExhaustive } = await import(exhaustivePlannerUrl);
 
@@ -90,7 +95,7 @@ test('AABB prefilters preserve the exact canonical ordered furnishing records', 
   assert.equal(features.length, 59);
   assert.equal(
     createHash('sha256').update(JSON.stringify(orderedRecords)).digest('hex'),
-    '8501702be535cc795056b0ac1f997c497ca0dda858791cc7a89a204383703d01',
+    'aa08436cfb71e0aeb2d9bdfe797ebf57896eafcb424bf2a3ce7c82f5ca3f7d52',
     'ordered IDs, kinds, positions, rotations and count must match the current canonical road plan',
   );
 });
@@ -107,6 +112,12 @@ test('production public-space furnishings clear every shared at-grade road corri
   });
   const forecourtFeatures = features.filter(feature => feature.id.startsWith('urban-block-1cbeeaab:'));
   assert.ok(forecourtFeatures.length > 0, 'the arterial-side forecourt may keep furnishings in pockets clear of traffic');
+  const forecourtXs = forecourtFeatures.map(feature => feature.position.x);
+  const forecourtZs = forecourtFeatures.map(feature => feature.position.z);
+  assert.ok(Math.max(...forecourtXs) - Math.min(...forecourtXs) >= 40,
+    'Marquee Square furnishings should span multiple planted/seating areas across the block');
+  assert.ok(Math.max(...forecourtZs) - Math.min(...forecourtZs) >= 70,
+    'Marquee Square furnishings should not collapse into one tight cluster');
 
   for (const feature of features) {
     const footprint = orientedRect([feature.position.x, feature.position.z], feature.width + .85,

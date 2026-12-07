@@ -114,10 +114,9 @@ export function chooseIncrementalStreamingBudget(previousFrameWorkMs, { previous
       - Math.max(0, previousFrameWorkMs - streamingWorkMs));
   const budgetMs = Math.floor(Math.min(5, remainingFrameBudget) * 2) / 2;
   return {
-    // Each iterator step is atomic. Preserve one unit of forward progress even
-    // when no measured headroom remains; the queue never starts a second step
-    // after that unit has exhausted the zero-time budget.
-    maxSteps: budgetMs > 0 ? MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME : 1,
+    // Iterator steps are atomic and cannot be interrupted once started. Leave
+    // queued work untouched when the measured frame has no remaining headroom.
+    maxSteps: budgetMs > 0 ? MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME : 0,
     budgetMs,
   };
 }
