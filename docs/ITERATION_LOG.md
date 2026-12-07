@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 267 — 2026-12-07 — Add farm/forest detail and fix regional traffic and reverse-map behavior
+
+- **Base SHA:** `4d7814f0320ee34202acac4e26a502db44ba6ce2` on `master`.
+- **Goal and requirements:** Continue regional landscape and city infill while retaining High visual quality; address map direction, traffic-region policy, rendering/collision indexing, and farm/forest density under A02/A07/A13/A16, P01/U02, and S02.
+- **Changes:** Golden Valley now plans 975 fields and 931 orchard trees, with additional crop-row and pasture planting detail and chunk-batched timber paddock fences. Pinewood and Northern Range forest stands extend along connector areas. Spatial road-crossing candidate generation and retained world-content counting avoid repeated work; exact graph parity is covered. Minimap building bounds include transformed component footprints. Urban five-plus junction fallback signals no longer spill into rural regions; rural stop-control tests cover the corresponding rural multi-arm case. Car and boat minimap arrows now follow any negative speed as reverse, including `-0.01`.
+- **Validation:** Full `npm.cmd test` and `npm.cmd run build` pass. The local-traffic suite passes 18/18 and map-geometry suite passes 19/19. Production build transforms 138 modules and emits a 1,266.39 kB JavaScript bundle (371.04 kB gzip); Vite retains the existing >500 kB chunk advisory. `node --check` and CRLF-aware `git diff --check` pass.
+- **Playwright:** One isolated High-quality tab with shadows enabled and daylight at 11:00 AM. Golden Valley and Pinewood each settled at 9 full-detail chunks, zero pending; the farm audit recorded 814 visible fence instances in 8 chunks. Neon Mile settled at 12 chunks (11 full, 1 simplified), zero pending. The console reported 0 errors and 0 warnings. Four-cardinal real A/D input stayed screen-left/right in the default browser session; the user's saved key/browser settings were not reproduced.
+- **Visual review and limits:** Screenshots show crop rows, hedgerows, timber fences and mixed forest stands; the broad foreground pasture remains plain. The Neon Mile junction was captured but live head orientation, phases, braking, queues and conflict behavior were not observed. A collision audit found no demonstrated bridge deck height mismatch, but bridge props still use a separate chunk candidate lookup; no target-location or seam-crossing reproduction has validated the user's barrier report. Map pixel-error sampling at known coordinates, broader rural/city density, moving-drive smoothness, complete bridge/hill routes, five-minute driving and soak remain open. No acceptance statuses advance; traceability remains 48%.
+- **Evidence:** `artifacts/playtests/cycle267/` (local captures) and `docs/PLAYTEST_REPORT.md`.
+- **Git:** Feature/test checkpoint `d3c691b` is pushed to `origin/master`; this cycle's documentation is being published in the follow-up checkpoint.
+
 ## Cycle 266 — 2026-12-07 — Fill residual city blocks and verify vehicle surface behavior
 
 - **Base SHA:** `6fc59fa8d9dd818d80059f32c392dc1802f75be9` on `master`.
