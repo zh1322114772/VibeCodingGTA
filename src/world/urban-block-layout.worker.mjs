@@ -41,7 +41,7 @@ self.addEventListener('message', ({ data }) => {
       excludedFaceIds: authoredCourtyardFaceIds,
       groundHeightAt: worldElevation,
       includeOccupiedResiduals: true,
-      maxFeaturesPerFace: 56,
+      maxFeaturesPerFace: 128,
       residualAreaPerFeature: 360,
       pathPlansByFace,
     });

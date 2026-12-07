@@ -10,9 +10,42 @@ const COMPONENTS_BY_KIND = Object.freeze({
   ],
   raisedBed: feature => [
     part('box', 'lightStone', [0, .22, 0], [feature.width, .44, feature.depth]),
-    ...[-.32, 0, .32].map((x, index) => part('foliage', index === 1 ? 'foliageLight' : 'foliage',
-      [x * feature.width, .57, 0], [.45, .42, .46])),
+    part('box', 'mulch', [0, .465, 0], [feature.width * .88, .09, feature.depth * .78]),
+    ...[
+      [-.31, -.11, .32, .73, .42, .38, 'foliage'],
+      [-.1, .12, .34, .91, .46, .41, 'foliageLight'],
+      [.14, -.13, .32, .68, .4, .36, 'foliage'],
+      [.33, .11, .36, .82, .43, .39, 'foliageLight'],
+    ].map(([x, z, y, sy, sx, sz, material]) => part('foliage', material,
+      [x * feature.width, y, z * feature.depth], [sx * feature.width * .2, sy * .44, sz * feature.depth * .2])),
+    ...[
+      [-.22, .13, .55, 'foliageLight'],
+      [-.01, -.12, .59, 'foliage'],
+      [.23, .14, .56, 'foliageLight'],
+    ].map(([x, z, y, material]) => part('foliage', material,
+      [x * feature.width, y, z * feature.depth], [feature.width * .13, .26, feature.depth * .14])),
   ],
+  landscapeBed: feature => {
+    const edge = Math.min(.08, feature.width * .035, feature.depth * .035);
+    return [
+      part('box', 'mulch', [0, .03, 0], [feature.width * .92, .06, feature.depth * .92]),
+      part('box', 'stone', [0, .075, -feature.depth / 2 + edge / 2], [feature.width, .15, edge]),
+      part('box', 'stone', [0, .075, feature.depth / 2 - edge / 2], [feature.width, .15, edge]),
+      part('box', 'stone', [-feature.width / 2 + edge / 2, .075, 0], [edge, .15, feature.depth - edge * 2]),
+      part('box', 'stone', [feature.width / 2 - edge / 2, .075, 0], [edge, .15, feature.depth - edge * 2]),
+      ...[
+        [-.31, -.22, .29, .34, .09, .11, 'foliage'],
+        [-.12, .18, .39, .4, .1, .12, 'foliageLight'],
+        [.11, -.17, .32, .36, .095, .1, 'foliage'],
+        [.32, .21, .35, .38, .09, .12, 'foliageLight'],
+        [-.32, .26, .22, .22, .075, .09, 'foliageLight'],
+        [-.03, -.27, .24, .24, .085, .09, 'foliage'],
+        [.25, -.28, .26, .25, .08, .1, 'foliageLight'],
+        [.02, .03, .26, .24, .075, .09, 'foliage'],
+      ].map(([x, z, y, sy, sx, sz, material]) => part('foliage', material,
+        [x * feature.width, y, z * feature.depth], [sx * feature.width, sy, sz * feature.depth])),
+    ];
+  },
   tree: () => [
     part('cylinder', 'bronze', [0, 1.15, 0], [.28, 2.3, .28]),
     part('foliage', 'foliage', [0, 3.05, 0], [1.18, 1.28, 1.18]),

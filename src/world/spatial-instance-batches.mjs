@@ -66,3 +66,44 @@ export function spatialBinIndex(value, { origin, size, count } = {}) {
   if (value < origin || value > max) return -1;
   return Math.min(count - 1, Math.floor((value - origin) / size));
 }
+
+/** Assign a world position to a bounded subdivision inside its logical chunk. */
+export function worldCellAddress(x, z, {
+  chunkSize,
+  originX,
+  originZ,
+  columns,
+  rows,
+  cellsPerChunk = 2,
+} = {}) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) throw new TypeError('World cell coordinates must be finite');
+  if (!Number.isFinite(chunkSize) || chunkSize <= 0) throw new RangeError('Chunk size must be positive and finite');
+  if (!Number.isFinite(originX) || !Number.isFinite(originZ)) throw new RangeError('Chunk origins must be finite');
+  if (!Number.isSafeInteger(columns) || columns <= 0 || !Number.isSafeInteger(rows) || rows <= 0) {
+    throw new RangeError('Chunk columns and rows must be positive safe integers');
+  }
+  if (!Number.isSafeInteger(cellsPerChunk) || cellsPerChunk <= 0) {
+    throw new RangeError('Cells per chunk must be a positive safe integer');
+  }
+
+  const maxX = originX + columns * chunkSize;
+  const maxZ = originZ + rows * chunkSize;
+  if (!Number.isFinite(maxX) || !Number.isFinite(maxZ)) throw new RangeError('Chunk envelope must be finite');
+  if (x < originX || x > maxX || z < originZ || z > maxZ) return null;
+
+  const column = Math.min(columns - 1, Math.floor((x - originX) / chunkSize));
+  const row = Math.min(rows - 1, Math.floor((z - originZ) / chunkSize));
+  const cellSize = chunkSize / cellsPerChunk;
+  const chunkMinX = originX + column * chunkSize;
+  const chunkMinZ = originZ + row * chunkSize;
+  const cellColumn = Math.min(cellsPerChunk - 1, Math.floor((x - chunkMinX) / cellSize));
+  const cellRow = Math.min(cellsPerChunk - 1, Math.floor((z - chunkMinZ) / cellSize));
+  return {
+    column,
+    row,
+    cellColumn,
+    cellRow,
+    cellSize,
+    key: `${column}:${row}:${cellColumn}:${cellRow}`,
+  };
+}

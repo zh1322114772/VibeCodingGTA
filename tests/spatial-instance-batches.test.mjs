@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { groupInstancesByChunk, spatialBinIndex } from '../src/world/spatial-instance-batches.mjs';
+import { groupInstancesByChunk, spatialBinIndex, worldCellAddress } from '../src/world/spatial-instance-batches.mjs';
 
 const options = {
   getPosition: entry => entry.position,
@@ -127,4 +127,23 @@ test('maps dynamic positions to bounded bins and assigns the maximum edge to the
   assert.equal(spatialBinIndex(510.01, config), -1);
   assert.throws(() => spatialBinIndex(NaN, config), TypeError);
   assert.throws(() => spatialBinIndex(0, { ...config, count: 1.5 }), RangeError);
+});
+
+test('subdivides each 250 m logical chunk into aligned 125 m world cells', () => {
+  const chunking = { originX: -500, originZ: -500, chunkSize: 250, columns: 2, rows: 2, cellsPerChunk: 2 };
+  assert.deepEqual(worldCellAddress(-500, -500, chunking), {
+    column: 0, row: 0, cellColumn: 0, cellRow: 0, cellSize: 125, key: '0:0:0:0',
+  });
+  assert.deepEqual(worldCellAddress(-375, -375, chunking), {
+    column: 0, row: 0, cellColumn: 1, cellRow: 1, cellSize: 125, key: '0:0:1:1',
+  });
+  assert.deepEqual(worldCellAddress(-250, -250, chunking), {
+    column: 1, row: 1, cellColumn: 0, cellRow: 0, cellSize: 125, key: '1:1:0:0',
+  });
+  assert.deepEqual(worldCellAddress(0, 0, chunking), {
+    column: 1, row: 1, cellColumn: 1, cellRow: 1, cellSize: 125, key: '1:1:1:1',
+  });
+  assert.equal(worldCellAddress(-500.01, -500, chunking), null);
+  assert.throws(() => worldCellAddress(NaN, 0, chunking), TypeError);
+  assert.throws(() => worldCellAddress(0, 0, { ...chunking, cellsPerChunk: 0 }), RangeError);
 });

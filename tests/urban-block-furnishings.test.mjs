@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
+import { planUrbanPublicAccessPaths } from '../src/world/urban-public-surface.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { MARQUEE_SQUARE_FACE_ID } from '../src/world/urban-public-surface.mjs';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
@@ -214,24 +215,66 @@ test('large Neon Mile occupied forecourts get denser layered planting and public
   const targets = extractUrbanBlockFaces(ROAD_EDGES, {
     parcels: BUILDING_PARCELS,
     designAccessibleEmptyFaces: true,
-  }).filter(face => ['urban-block-233f6db3', 'urban-block-04fcbdb0'].includes(face.id));
-  assert.equal(targets.length, 2);
+  }).filter(face => ['urban-block-233f6db3', 'urban-block-04fcbdb0', 'urban-block-b2d25adf'].includes(face.id));
+  assert.equal(targets.length, 3);
+  const pathPlansByFace = new Map(targets.map(face => [face.id,
+    planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
   const features = planUrbanBlockFurnishings(targets, {
     parcels: BUILDING_PARCELS,
     roadEdges: ROAD_EDGES,
     groundHeightAt: worldElevation,
     includeOccupiedResiduals: true,
-    maxFeaturesPerFace: 56,
+    maxFeaturesPerFace: 128,
+    pathPlansByFace,
   });
   const byFace = new Map(targets.map(face => [face.id, features.filter(feature => feature.id.startsWith(`${face.id}:`))]));
-  assert.ok(byFace.get('urban-block-233f6db3').length >= 50,
-    'the 22,600 m² residual needs a broad treatment, not a sparse 32-feature cap');
-  assert.ok(byFace.get('urban-block-04fcbdb0').length >= 22,
+  assert.ok(byFace.get('urban-block-233f6db3').length >= 100,
+    'the 22,600 m² residual needs a broad landscape and amenity treatment');
+  assert.ok(byFace.get('urban-block-04fcbdb0').length >= 45,
     'the 6,800 m² residual needs enough planting and amenities to read as a designed frontage');
+  assert.ok(byFace.get('urban-block-b2d25adf').length >= 75,
+    'the 12,396 m² view 06 residual needs enough deliberate landscape elements to break up broad turf');
+  assert.ok(byFace.get('urban-block-b2d25adf').filter(feature => feature.kind === 'landscapeBed').length >= 20,
+    'view 06 needs broad planted beds across its open forecourt');
   for (const [id, plan] of byFace) {
+    const face = targets.find(candidate => candidate.id === id);
+    assert.ok(pathPlansByFace.get(id).routes.length >= 2, `${id} paths connect the forecourt to multiple road entries`);
     assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 6, `${id} needs shade trees`);
-    assert.ok(plan.filter(feature => feature.kind === 'raisedBed').length >= 3, `${id} needs layered planting beds`);
+    assert.ok(plan.filter(feature => ['raisedBed', 'landscapeBed'].includes(feature.kind)).length >= 8,
+      `${id} needs enough layered planting beds to read as a public garden`);
     assert.ok(plan.some(feature => ['bench', 'lamp'].includes(feature.kind)), `${id} needs public amenities`);
+    for (const feature of plan) {
+      const footprintBounds = polygonBounds(feature.footprint);
+      assert.ok(feature.footprint.every(point => pointInPolygon(point, face.polygon)),
+        `${feature.id} stays within its public-space block`);
+      for (const parcel of BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)) {
+        const parcelPolygon = orientedRect(parcel.center, parcel.width, parcel.depth, parcel.rotation);
+        assert.ok(!feature.footprint.some(point => pointInPolygon(point, parcelPolygon))
+          && !feature.footprint.some((point, edge) => segmentIntersectsPolygon(point,
+            feature.footprint[(edge + 1) % feature.footprint.length], parcelPolygon)),
+        `${feature.id} stays clear of occupied building parcels`);
+      }
+      for (const road of ROAD_EDGES) {
+        if (road.bridge) continue;
+        const minimumDistance = road.pavedWidthM / 2 + .25 + (road.sidewalk ? 2.5 : 0);
+        for (let segment = 1; segment < road.points.length; segment += 1) {
+          const a = road.points[segment - 1], b = road.points[segment];
+          if (!boundsOverlap(footprintBounds, polygonBounds([a, b]), minimumDistance)) continue;
+          const distance = Math.min(...feature.footprint.map((point, edge) => segmentDistance(point,
+            feature.footprint[(edge + 1) % feature.footprint.length], a, b)));
+          assert.ok(distance >= minimumDistance - 1e-8, `${feature.id} stays clear of ${road.id}`);
+        }
+      }
+      for (const route of pathPlansByFace.get(id).routes) {
+        for (let segment = 1; segment < route.points.length; segment += 1) {
+          for (let edge = 0; edge < feature.footprint.length; edge += 1) {
+            assert.ok(segmentDistance(feature.footprint[edge], feature.footprint[(edge + 1) % feature.footprint.length],
+              route.points[segment - 1], route.points[segment]) >= route.width / 2 + .35 - 1e-8,
+            `${feature.id} clears its connected pedestrian path`);
+          }
+        }
+      }
+    }
   }
 });
 
@@ -357,7 +400,7 @@ test('AABB filtering matches exhaustive polygon checks for rotated, touching, an
 
 test('planner validates its bounded inputs', () => {
   assert.throws(() => planUrbanBlockFurnishings(null), TypeError);
-  assert.throws(() => planUrbanBlockFurnishings([], { maxFeaturesPerFace: 57 }), TypeError);
+  assert.throws(() => planUrbanBlockFurnishings([], { maxFeaturesPerFace: 129 }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { excludedFaceIds: [null] }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { roadEdges: null }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([{}]), TypeError);

@@ -5,7 +5,7 @@ import { urbanBlockFurnishingParts } from '../src/world/urban-block-furnishing-p
 const feature = (kind, width = 3.2, depth = 3.2, height = 4.6) => ({ kind, width, depth, height });
 
 test('all authored furnishing component transforms retain their detailed multi-part shapes', () => {
-  const expectedCounts = { fountain: 3, sculpture: 2, raisedBed: 4, tree: 3, bench: 4, lamp: 2 };
+  const expectedCounts = { fountain: 3, sculpture: 2, raisedBed: 9, landscapeBed: 13, tree: 3, bench: 4, lamp: 2 };
   for (const [kind, count] of Object.entries(expectedCounts)) {
     const parts = urbanBlockFurnishingParts(feature(kind));
     assert.equal(parts.length, count, `${kind} keeps all authored pieces`);
@@ -14,6 +14,53 @@ test('all authored furnishing component transforms retain their detailed multi-p
     assert.ok(parts.every(part => part.position.length === 3 && part.position.every(Number.isFinite)));
     assert.ok(parts.every(part => part.scale.length === 3 && part.scale.every(value => Number.isFinite(value) && value > 0)));
     assert.ok(Object.isFrozen(parts) && parts.every(part => Object.isFrozen(part.position) && Object.isFrozen(part.scale)));
+  }
+});
+
+test('landscape beds layer low varied planting over mulch within compact edging', () => {
+  const width = 8, depth = 4.5;
+  const parts = urbanBlockFurnishingParts(feature('landscapeBed', width, depth, .2));
+  const mulch = parts.find(part => part.material === 'mulch');
+  const foliage = parts.filter(part => part.geometry === 'foliage');
+
+  assert.ok(mulch, 'the bed uses a thin mulch surface');
+  assert.equal(foliage.length, 8, 'the planting stays detailed with a restrained component count');
+  assert.ok(new Set(foliage.map(part => part.material)).size > 1, 'leaf tones vary through the planting');
+  assert.ok(Math.max(...foliage.map(part => part.position[1] + part.scale[1]))
+    > Math.max(...foliage.map(part => part.position[1] - part.scale[1])) + .3,
+  'the planting has a clear low and taller layer');
+  for (const part of parts) {
+    const extentX = part.geometry === 'foliage' ? part.scale[0] : part.scale[0] / 2;
+    const extentZ = part.geometry === 'foliage' ? part.scale[2] : part.scale[2] / 2;
+    assert.ok(Math.abs(part.position[0]) + extentX <= width / 2,
+      'every plant and edging piece stays within the bed width');
+    assert.ok(Math.abs(part.position[2]) + extentZ <= depth / 2,
+      'every plant and edging piece stays within the bed depth');
+  }
+});
+
+test('raised beds layer varied foliage over a soil insert within the planter footprint', () => {
+  const width = 3.8, depth = 2.1;
+  const parts = urbanBlockFurnishingParts(feature('raisedBed', width, depth, .65));
+  const soil = parts.find(part => part.material === 'mulch');
+  const foliage = parts.filter(part => part.geometry === 'foliage');
+
+  assert.ok(soil, 'the bed has a visible soil layer inside its stone rim');
+  assert.equal(foliage.length, 7, 'the bed uses a compact mix of taller and lower plants');
+  assert.ok(new Set(foliage.map(part => part.material)).size > 1, 'leaf tones vary through the planting');
+  const soilTop = soil.position[1] + soil.scale[1] / 2;
+  assert.ok(foliage.every(part => part.position[1] + part.scale[1] > soilTop + .08),
+    'every plant emerges visibly above the soil insert');
+  assert.ok(Math.max(...foliage.map(part => part.position[1] + part.scale[1]))
+    > Math.max(...foliage.map(part => part.position[1] - part.scale[1])) + .35,
+  'the planting has clear height layers');
+  for (const part of [...foliage, soil]) {
+    const extentX = part.geometry === 'foliage' ? part.scale[0] : part.scale[0] / 2;
+    const extentZ = part.geometry === 'foliage' ? part.scale[2] : part.scale[2] / 2;
+    assert.ok(Math.abs(part.position[0]) + extentX <= width / 2,
+      'every plant and soil insert stays within the bed width');
+    assert.ok(Math.abs(part.position[2]) + extentZ <= depth / 2,
+      'every plant and soil insert stays within the bed depth');
   }
 });
 

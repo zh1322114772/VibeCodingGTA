@@ -82,7 +82,7 @@ import { classifyChunkLodWithHysteresis, distanceToExpandedChunkBounds } from '.
 import { ChunkLodTransitionQueue } from './world/chunk-lod-transition-queue.mjs';
 import { IncrementalBuildQueue } from './world/incremental-build-queue.mjs';
 import { populateInstanceBatches } from './world/instanced-mesh-batches.mjs';
-import { groupInstancesByChunk, spatialBinIndex } from './world/spatial-instance-batches.mjs';
+import { groupInstancesByChunk, spatialBinIndex, worldCellAddress } from './world/spatial-instance-batches.mjs';
 import { createFixedStepClock, FIXED_SIMULATION_STEP_SECONDS } from './core/fixed-step-clock.mjs';
 import { createRenderPoseBuffer } from './core/render-pose-buffer.mjs';
 import { buildPortYardInstanceStage } from './world/port-yard-instance-build.mjs';
@@ -168,7 +168,7 @@ const REGIONAL_COURTYARD_PLANS = Object.freeze([
     const hemisphere=new THREE.HemisphereLight('#e6f7ff','#626450',2.05);scene.add(hemisphere);
     const sun = new THREE.DirectionalLight('#fff1d3', 3.0); sun.position.set(-65, 110, 42); sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.camera.near=.5;sun.shadow.camera.far=280;sun.shadow.bias=-.00015;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun,sun.target);
     const mat = (color, rough=.82) => new THREE.MeshStandardMaterial({ color, roughness:rough });
-    const worldInstanceChunking={chunkSize:WORLD_GRID.chunkSize,originX:WORLD_MANIFEST.envelope.minX,originZ:WORLD_MANIFEST.envelope.minZ,columns:WORLD_GRID.columns,rows:WORLD_GRID.rows};
+    const worldInstanceChunking={chunkSize:WORLD_GRID.chunkSize,originX:WORLD_MANIFEST.envelope.minX,originZ:WORLD_MANIFEST.envelope.minZ,columns:WORLD_GRID.columns,rows:WORLD_GRID.rows},urbanFurnishingCellChunking={...worldInstanceChunking,cellsPerChunk:2};
     const worldInstanceBuckets=(entries,getPosition)=>groupInstancesByChunk(entries,{...worldInstanceChunking,getPosition});
     function registerWorldFrustumMesh(mesh,category,chunkId){mesh.name=`${category}:${chunkId}`;worldFrustumMeshes.push({mesh,category,chunkId});scene.add(mesh)}
     const box = new THREE.BoxGeometry(1,1,1); const sphere = new THREE.SphereGeometry(1,12,10); const cyl = new THREE.CylinderGeometry(.5,.5,1,10);const foliageGeo=new THREE.IcosahedronGeometry(1,1),foliageMats=['#3d6849','#497951','#55845a','#426f4c'].map(c=>mat(c));
@@ -199,7 +199,7 @@ const REGIONAL_COURTYARD_PLANS = Object.freeze([
     const urbanBlockLayoutPromise=planUrbanBlockLayoutInWorker(courtyardWorldCenters).then(layout=>{urbanBlockLayoutWorkerMetrics=layout.planningMetrics??null;urbanBlockLayoutWorkerResponseMs=performance.now()-urbanBlockLayoutStartedAt;return layout});
     let urbanBlockFaces=[],urbanBlockFurnishingPlan=[],urbanPublicSurfacePlans=[],portYardDetailPlan=[],urbanBlockLayoutReady=false;
     const urbanBlockSurfacePartsByUse=new Map(),groundAlignedSurfaceGeometry=[];
-    const urbanFurnishingMaterials={stone:mat('#9c9586'),lightStone:mat('#c0b49d'),metal:mat('#505854'),bronze:mat('#8e7251'),foliage:mat('#49754f'),foliageLight:mat('#6d8952'),water:new THREE.MeshStandardMaterial({color:'#70afb0',roughness:.24,metalness:.16,transparent:true,opacity:.82}),lamp:new THREE.MeshStandardMaterial({color:'#e8d69b',emissive:'#b98f4a',emissiveIntensity:.34,roughness:.52})};
+    const urbanFurnishingMaterials={stone:mat('#9c9586'),lightStone:mat('#c0b49d'),metal:mat('#505854'),bronze:mat('#8e7251'),mulch:mat('#71583f'),foliage:mat('#49754f'),foliageLight:mat('#6d8952'),water:new THREE.MeshStandardMaterial({color:'#70afb0',roughness:.24,metalness:.16,transparent:true,opacity:.82}),lamp:new THREE.MeshStandardMaterial({color:'#e8d69b',emissive:'#b98f4a',emissiveIntensity:.34,roughness:.52})};
     const urbanFurnishingGeometries={box,cylinder:cyl,foliage:foliageGeo},urbanFurnishingBatches=new Map(),urbanFurnishingPartMatrix=new THREE.Matrix4(),urbanFurnishingPartRotation=new THREE.Quaternion(),urbanFurnishingRootRotation=new THREE.Quaternion(),urbanFurnishingRootScale=new THREE.Vector3(1,1,1),urbanFurnishingPartPosition=new THREE.Vector3(),urbanFurnishingPartScale=new THREE.Vector3(),urbanFurnishingRootPosition=new THREE.Vector3();
     async function installUrbanBlockLayout(layout){
       const installStartedAt=performance.now();let sliceStartedAt=performance.now(),installWorkMs=0,maxSliceMs=0,yieldCount=0;
@@ -227,11 +227,11 @@ const REGIONAL_COURTYARD_PLANS = Object.freeze([
         const surfaceLift=bucket.use==='pedestrian-path' ? .055 : .03;if(renderedTerrainGrid){const position=geometry.attributes.position;groundSurfaceVertexPositions(position.array,terrainHeight,surfaceLift);position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere()}else groundAlignedSurfaceGeometry.push({geometry,lift:surfaceLift});await yieldWhenOverBudget();
       }
       for(const feature of urbanBlockFurnishingPlan){
-        const local=worldToLegacy(feature.position.x,feature.position.z),address=chunkAddress(feature.position.x,feature.position.z);if(!address)continue;
+        const local=worldToLegacy(feature.position.x,feature.position.z),address=chunkAddress(feature.position.x,feature.position.z),cellAddress=worldCellAddress(feature.position.x,feature.position.z,urbanFurnishingCellChunking);if(!address||!cellAddress)continue;
         urbanFurnishingRootPosition.set(local.x,terrainHeight(local.x,local.z),local.z);urbanFurnishingRootRotation.setFromEuler(new THREE.Euler(0,worldYawToLegacy(feature.rotation),0));
         const rootMatrix=new THREE.Matrix4().compose(urbanFurnishingRootPosition,urbanFurnishingRootRotation,urbanFurnishingRootScale);
         for(const part of urbanBlockFurnishingParts(feature)){
-          const key=`${address.column}:${address.row}:${part.geometry}:${part.material}`,bucket=urbanFurnishingBatches.get(key)||{column:address.column,row:address.row,geometry:part.geometry,material:part.material,matrices:[],featureKinds:new Set()};
+          const key=`${cellAddress.key}:${part.geometry}:${part.material}`,bucket=urbanFurnishingBatches.get(key)||{column:cellAddress.column,row:cellAddress.row,cellColumn:cellAddress.cellColumn,cellRow:cellAddress.cellRow,cellSize:cellAddress.cellSize,geometry:part.geometry,material:part.material,matrices:[],featureKinds:new Set()};
           urbanFurnishingPartPosition.set(...part.position);urbanFurnishingPartScale.set(...part.scale);urbanFurnishingPartMatrix.compose(urbanFurnishingPartPosition,urbanFurnishingPartRotation,urbanFurnishingPartScale);
           bucket.matrices.push(rootMatrix.clone().multiply(urbanFurnishingPartMatrix));bucket.featureKinds.add(feature.kind);urbanFurnishingBatches.set(key,bucket);
         }
@@ -241,7 +241,7 @@ const REGIONAL_COURTYARD_PLANS = Object.freeze([
         const mesh=new THREE.InstancedMesh(urbanFurnishingGeometries[bucket.geometry],urbanFurnishingMaterials[bucket.material],bucket.matrices.length);
         for(let index=0;index<bucket.matrices.length;index++)mesh.setMatrixAt(index,bucket.matrices[index]);
         mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();
-        mesh.name=`urban-block-furnishing-${key}`;mesh.userData={kind:'urban-block-furnishing-batch',chunkKey:`${bucket.column}:${bucket.row}`,featureKinds:[...bucket.featureKinds].sort(),instanceCount:bucket.matrices.length};scene.add(mesh);await yieldWhenOverBudget();
+        mesh.name=`urban-block-furnishing-${key}`;mesh.userData={kind:'urban-block-furnishing-batch',chunkKey:`${bucket.column}:${bucket.row}`,cellIndex:[bucket.cellColumn,bucket.cellRow],cellSize:bucket.cellSize,featureKinds:[...bucket.featureKinds].sort(),instanceCount:bucket.matrices.length};scene.add(mesh);await yieldWhenOverBudget();
       }
       for(const feature of portYardDetailPlan){
         const local=worldToLegacy(feature.position.x,feature.position.z),address=chunkAddress(feature.position.x,feature.position.z);if(!address)continue;
