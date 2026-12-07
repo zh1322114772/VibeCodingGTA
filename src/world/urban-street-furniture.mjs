@@ -77,7 +77,9 @@ export function generateUrbanStreetFurniture(roads, {
       add('trash-bin', station, (Math.floor(station / 62) + (seed & 1)) % 2 === 0 ? 1 : -1, halfWidth + 1.68);
     }
     for (let station = 58 + (seed >>> 4) % 29; station < length - 24; station += 112) {
-      add('hydrant', station, (Math.floor(station / 112) + ((seed >>> 1) & 1)) % 2 === 0 ? 1 : -1, halfWidth + .42);
+      // Keep the hydrant beyond the sidewalk's 2.15 m outer edge so its
+      // 0.22 m body does not intrude into the pedestrian clearway.
+      add('hydrant', station, (Math.floor(station / 112) + ((seed >>> 1) & 1)) % 2 === 0 ? 1 : -1, halfWidth + 2.4);
     }
     for (let station = 104 + (seed >>> 8) % 37; station < length - 24; station += 168) {
       add('bench', station, (seed >>> 12) & 1 ? 1 : -1, halfWidth + 2.62);

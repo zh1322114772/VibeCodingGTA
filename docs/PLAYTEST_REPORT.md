@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 271 — Clear hydrants from the sidewalk walking surface
+
+- **Baseline:** The sixth Theatre Row sample from Cycle 270 shows a hydrant within the paved sidewalk. The planner placed its center only 0.27 m beyond the carriageway edge, inside the sidewalk that extends 2.15 m beyond the road half-width.
+- **Change:** Keep the existing deterministic side selection, station retries, land and obstacle checks, and move hydrant centers to 2.40 m beyond the road half-width. The 0.22 m body now clears the sidewalk paving by 0.03 m. Building geometry, visual quality, shadows and LOD are unchanged.
+- **Validation:** Street-furniture tests pass (4/4), block-furnishing tests pass (9/9), public-surface tests pass (5/5), and the production build passes (140 modules; 1,271.34 kB JS / 372.44 kB gzip; existing Vite large-chunk advisory). The local debug app loads with 0 console errors and 0 warnings. The geometric regression asserts that the hydrant body remains outside the 2.15 m sidewalk edge; a target-specific after screenshot was not recorded.
+- **Acceptance:** This fixes the sampled clearway obstruction, but it does not complete the six-view Downtown and Neon Mile A13 survey. A13 remains Partial and weighted traceability remains 48%.
+
 ## Cycle 270 — Downtown Market Commons and A13 residual-space review
 
 - **Baseline:** The prior first-person capture at Downtown `urban-block-f50c6b65`, centroid `(639.126, 682.054)` in road/world coordinates, showed an unprogrammed green field inside a 69,040.75 m² occupied block. It had 17 road-front parcels but only 6,838 m² of measured parcel footprint. Screenshot: `artifacts/playtests/cycle270/downtown-block-f50c6b65-center.png`.

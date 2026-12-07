@@ -18,6 +18,16 @@ test('metro sidewalks receive deterministic bins, hydrants, and benches away fro
   assert.ok(items.every(item => Math.hypot(item.x - 145, item.z) >= 10));
 });
 
+test('hydrants stay outside the sidewalk clearway', () => {
+  const road = { id: 'local-downtown-hydrant-clearway', from: 'downtown', sidewalk: true, roadClass: 'collector', points: [[0, 0], [320, 0]] };
+  const hydrants = generateUrbanStreetFurniture([road], { roadHalfWidth }).filter(item => item.type === 'hydrant');
+
+  assert.ok(hydrants.length > 0);
+  // The rendered sidewalk ends at roadHalfWidth + 2.15 m. Hydrant bodies
+  // have a 0.22 m radius, leaving at least a small gap from that paving.
+  assert.ok(hydrants.every(item => Math.abs(item.z) - 0.22 >= roadHalfWidth(road) + 2.15));
+});
+
 test('props use their sidewalk bands and reject blocked or off-land sites', () => {
   const road = { id: 'local-downtown-main', from: 'downtown', sidewalk: true, roadClass: 'boulevard', points: [[0, 0], [320, 0]] };
   const items = generateUrbanStreetFurniture([road], {

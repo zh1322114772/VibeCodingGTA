@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 271 moves hydrants clear of the sidewalk clearway and verifies their 0.22 m body stays outside the sidewalk's 2.15 m outer edge. Street-furniture, block-furnishing, public-surface tests and the production build pass; a local runtime smoke check reports 0 console errors/warnings. A13's Downtown and Neon Mile visual review is still incomplete, so statuses do not advance and weighted traceability stays 48%.
+
 Cycle 270 creates Market Commons in the previously confirmed Downtown residual block and adds a stricter A13 rule for pedestrian paths, planting and amenities on occupied blocks. Geometry and live rendering are validated, but six-view Downtown/Neon review is incomplete. A13 remains Partial; weighted traceability stays 48%.
 
 Cycle 260 adds per-region instanced rendering and per-car frustum rejection for the 105-car route fleet without lowering High visual quality or removing car geometry. A live view culled 99 off-screen cars and submitted 8 active traffic meshes. Full tests and build pass. A/D matches screen-relative controls in four cardinal headings, and direct deck spot checks passed across the authored bridges. The renderer still exceeds the suggested 600-call target; the short drive includes a >1 s frame gap, and it does not meet the drive gate. Full bridge crossings, traffic safety, map/collision parity, city density, hills, and long-drive/soak evidence remain open. No acceptance statuses advance; traceability remains 48%.

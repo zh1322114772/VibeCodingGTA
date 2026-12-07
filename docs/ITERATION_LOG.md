@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 271 — 2026-12-07 — Move hydrants clear of the sidewalk
+
+- **Base SHA:** `1e28ade` (Cycle 270 documentation checkpoint on `master`).
+- **Goal and requirements:** Correct the hydrant observed in the Theatre Row sidewalk while preserving the authored road, buildings, and High visual-quality settings.
+- **Observation:** Cycle 270's sixth eye-level Theatre Row view showed a hydrant body extending into the pedestrian paving. The planner's center was at `roadHalfWidth + 0.42 m`; the sidewalk extends to `roadHalfWidth + 2.15 m`.
+- **Changes:** Place hydrant centers at `roadHalfWidth + 2.40 m`, which leaves 0.03 m between the sidewalk edge and the 0.22 m body. Keep deterministic side selection, station retries, terrain checks, and obstruction checks. Add a regression test for the body's full sidewalk clearance.
+- **Validation:** Street-furniture tests pass 4/4; block furnishing 9/9; public surface 5/5; production build passes with 140 modules (1,271.34 kB JS / 372.44 kB gzip; existing Vite chunk-size advisory). Local debug runtime smoke check: 0 console errors, 0 warnings. The Playwright browser was closed after the check; no target-specific after screenshot was recorded.
+- **Evidence and limits:** `docs/PLAYTEST_REPORT.md`. The geometric regression addresses the sampled obstruction. The six-view Downtown/Neon A13 survey remains incomplete; no acceptance status advances, and weighted traceability remains 48%.
 ## Cycle 270 — 2026-12-07 — Landscape the confirmed Downtown residual block
 
 - **Base SHA:** `c439c87` (Cycle 269 collision-index documentation checkpoint on `master`).
