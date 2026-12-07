@@ -1,0 +1,90 @@
+{
+  "cycle": 275,
+  "date": "2026-12-07",
+  "baseSha": "c6f86007365af35456d272ccf4de4da391ebcd4a",
+  "codeSha": "4afdc1c4df695e16e92d924b8aeac1e22b16ee72",
+  "evidence": {
+    "url": "http://127.0.0.1:4177/?debug=1",
+    "viewport": "1920x1080",
+    "quality": "high",
+    "shadows": true,
+    "pixelRatio": 1,
+    "camera": "first-person",
+    "yawPitch": [-3.069, 0.19],
+    "captures": [
+      {
+        "screenshot": "neon-a13-b2d25adf-after.png",
+        "legacyPosition": [797, -568],
+        "notes": "One Neon Mile view showing the denser planted beds and paths; open frontage and stylized forms remain visible."
+      }
+    ],
+    "browserConsole": { "errors": 0, "warnings": 0 }
+  },
+  "runtime": {
+    "firstFrameMs": 5330.4,
+    "urbanLayoutWorkerResponseMs": 14823.1,
+    "urbanLayoutReadyMs": 15047.9,
+    "workerPlanningMs": 10113.4,
+    "planningPhasesMs": {
+      "faceExtraction": 277.7,
+      "classification": 2.6,
+      "publicPaths": 1797.5,
+      "furnishings": 6586.6,
+      "publicSurfaces": 1261.4,
+      "portYard": 186.7
+    },
+    "publicPathPlan": { "candidateFaces": 31, "routes": 27, "quads": 1326 },
+    "mainThreadInstallMs": 224.8,
+    "mainThreadInstallWorkMs": 66.9,
+    "maxInstallSliceMs": 7.1,
+    "installYields": 10,
+    "furnishings": {
+      "plannedFeatures": 1669,
+      "batches": 717,
+      "componentInstances": 6982,
+      "targetFaceSpacingMeters": 3
+    },
+    "streaming": {
+      "activeChunks": 12,
+      "fullDetailChunks": 9,
+      "simplifiedChunks": 3,
+      "pendingChunks": 0,
+      "pendingLodTransitions": 0,
+      "totalLodTransitions": 3,
+      "cameraFarMeters": 496.8,
+      "fogFarMeters": 476.8
+    },
+    "frameTimingProbe": {
+      "startupWindowMaxFrameMs": 1230.3,
+      "startupWindowMaxSceneRenderMs": 1228.1,
+      "settledStationarySampleMs": 2516.7,
+      "settledMaxFrameMs": 19.7,
+      "settledMaxSceneRenderMs": 16.4,
+      "settledFramesAtOrAbove50Ms": 0
+    }
+  },
+  "validation": {
+    "fullTestSuite": "passed; npm.cmd test exit 0",
+    "focusedFurnishingTests": "11/11 passed",
+    "productionBuild": "passed; 140 modules; 1,275.32 kB JS; 373.59 kB gzip; existing large-chunk advisory",
+    "syntaxCheck": "passed; node --check src/main.js",
+    "diffCheck": "passed; git -c core.whitespace=cr-at-eol diff --check"
+  },
+  "acceptance": {
+    "A13": "partial",
+    "weightedTraceability": "48%",
+    "statusChanged": false,
+    "limits": [
+      "Only one Neon Mile view was captured; Downtown views and the six-view survey are still outstanding.",
+      "The contiguous 100 m2 unprogrammed gap audit was not performed.",
+      "Worker planning is slower than Cycle 274's single uncontrolled sample; no speedup is claimed.",
+      "The settled frame sample is short and stationary; moving-drive smoothness is not established.",
+      "The image retains open frontage and stylized city forms; no visual acceptance gate is closed."
+    ]
+  },
+  "git": {
+    "featureCommit": "4afdc1c4df695e16e92d924b8aeac1e22b16ee72",
+    "featurePushVerified": true,
+    "remoteHeadAtVerification": "4afdc1c4df695e16e92d924b8aeac1e22b16ee72"
+  }
+}

@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 275 — 2026-12-07 — Densify one Neon Mile face and attribute frame hitches
+
+- **Base SHA:** `c6f86007365af35456d272ccf4de4da391ebcd4a` (`master`, `origin/master`).
+- **Goal and requirements:** Continue the A13 urban infill review without reducing building visual quality, and find which frame phase causes the observed loading hitches.
+- **Changes:** Increase the furnishing density only on the mapped `urban-block-b2d25adf` face and update its regression expectations. Add a bounded debug frame sample with update, traffic-signal culling, traffic batching, scene-render, and total-frame timings. Existing building shells, facade detail, shadows, materials, and LOD are unchanged.
+- **Validation:** Full `npm.cmd test` exits 0. `npm.cmd run build` passes (140 modules; 1,275.32 kB JS / 373.59 kB gzip; existing >500 kB advisory). `node --check src/main.js` and CRLF-aware `git diff --check` pass. Focused furnishing coverage passes 11/11.
+- **Live evidence:** One 1920×1080 Neon Mile first-person capture at `(797,-568)`, yaw `-3.069`, pitch `.19`, saved as `artifacts/playtests/cycle275/neon-a13-b2d25adf-after.png`. The worker planned 1,669 furnishings in 10.11 s and responded in 14.82 s; installation used 66.9 ms of main-thread work, 7.1 ms maximum slice, and 10 yields. Runtime has 717 furnishing batches / 6,982 component instances, with 12 active chunks (9 full, 3 simplified) and no pending work. The startup profiler recorded a 1,230.3 ms maximum frame, of which 1,228.1 ms was scene rendering. After reset in the settled scene, a 2.5 s stationary sample peaked at 19.7 ms total and 16.4 ms scene render, with no frames at or above 50 ms. Browser console errors/warnings are 0/0.
+- **Evidence and limits:** `artifacts/playtests/cycle275/manifest.json`. This is one view in Neon Mile; no Downtown view or contiguous 100 m² gap measurement was completed. The image still shows open frontage and stylized street forms. Worker planning is slower than Cycle 274's uncontrolled sample; no speedup is claimed. The settled frame sample was stationary and short, so smooth driving remains unverified. Keep A13 Partial and weighted traceability at 48%; no acceptance status advances.
+- **Git:** Feature/test/evidence checkpoint `4afdc1c4df695e16e92d924b8aeac1e22b16ee72` is pushed to `origin/master`; `git ls-remote` verified the remote head at this SHA before the documentation/manifest checkpoint was created.
+
 ## Cycle 274 — 2026-12-07 — Fill mapped Neon Mile public faces and align furnishing culling cells
 
 - **Base SHA:** `853025ce6cc60b8267f8e6b1e6cce6ff91f3f3dd` (`master`, `origin/master`).
