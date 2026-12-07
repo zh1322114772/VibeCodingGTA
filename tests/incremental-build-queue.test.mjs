@@ -69,6 +69,19 @@ test('stops starting new work when the elapsed-time budget is reached, allowing 
   assert.equal(queue.size, 1);
 });
 
+test('zero measured headroom still allows one atomic progress step, then stops', () => {
+  const queue = new IncrementalBuildQueue();
+  let now = 0;
+  let completedSteps = 0;
+  const work = (function* () { while (true) { completedSteps++; now += 3; yield 'parcel'; } })();
+  queue.enqueue({ key: 'zero-budget', iterator: work });
+  const result = queue.processFrame(1, 1, () => true, { budgetMs: 0, clock: () => now });
+  assert.equal(result.steps.length, 1);
+  assert.equal(completedSteps, 1);
+  assert.equal(now, 3);
+  assert.equal(queue.size, 1);
+});
+
 test('completion timing and elapsed budget include the atomic commit callback', () => {
   const queue = new IncrementalBuildQueue();
   let now = 0;

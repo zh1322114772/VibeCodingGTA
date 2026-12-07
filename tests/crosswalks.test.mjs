@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCrosswalks } from '../src/world/crosswalks.mjs';
+import { createHash } from 'node:crypto';
+import { createCrosswalks, createCrosswalksForPrefixes } from '../src/world/crosswalks.mjs';
+import { ROAD_EDGES } from '../src/world/manifest.mjs';
 
 test('crosswalks occupy both approaches without crossing the junction', () => {
   const roads = [
@@ -17,4 +19,24 @@ test('bridges and shallow parallel roads do not produce crosswalks', () => {
   const road = { id: 'local-westbrook-a', points: [[-50, 0], [50, 0]] };
   assert.equal(createCrosswalks([road, { id: 'bridge', bridge: true, points: [[0, -50], [0, 50]] }]).length, 0);
   assert.equal(createCrosswalks([road, { id: 'shallow', points: [[-50, -2], [50, 2]] }]).length, 0);
+});
+
+test('batched city crosswalk planning preserves each authored crossing layout', () => {
+  const expected = [
+    ['local-westbrook-', 51, '659a11e1186bdf5264498ea42e08f60546ce637def8a6a80571cf16d8c169280'],
+    ['local-downtown-', 171, '8527f2620de5548f7e27fa5f4b12e7d96b813952d7e9fa209adb2cb246f9d01e'],
+    ['local-neon-mile-', 127, '1d89ffca3ffed4fa80b7e4c4a97b8506e76047b44dda07a8bd40d52ae9299fe3'],
+    ['local-port-azure-', 46, 'f9862d736e58fcd3af1516c75ad127bca2f8ee80bba19d7d069b56fc895dd73d'],
+  ];
+  const prefixes = expected.map(([prefix]) => prefix);
+  const layouts = createCrosswalksForPrefixes(ROAD_EDGES, prefixes);
+
+  for (const [prefix, count, hash] of expected) {
+    const crossings = layouts.get(prefix);
+    assert.equal(crossings.length, count, `${prefix}: crossing count`);
+    assert.equal(createHash('sha256').update(JSON.stringify(crossings)).digest('hex'), hash,
+      `${prefix}: crossing positions, approach direction and stable ordering`);
+    assert.deepEqual(crossings, createCrosswalks(ROAD_EDGES, prefix),
+      `${prefix}: the single-family API shares the same layout`);
+  }
 });

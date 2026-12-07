@@ -95,3 +95,48 @@ export function residentialYardPlanting(parcel) {
 
   return Object.freeze(sites);
 }
+
+/**
+ * Return a light, broken boundary planting plan for rural house lots. These
+ * windbreak and hedgerow clumps soften the edge between a farmhouse and open
+ * land without turning the whole parcel into a suburban garden.
+ */
+export function ruralParcelPlanting(parcel) {
+  if (!parcel || parcel.kit !== 'rural'
+      || !Number.isFinite(parcel.width) || !Number.isFinite(parcel.depth)
+      || parcel.width <= 0 || parcel.depth <= 0) return Object.freeze([]);
+
+  const sites = [];
+  const salt = parcelSalt(parcel);
+  const palette = Number.isInteger(parcel.palette) ? parcel.palette : 0;
+  const sideX = parcel.width / 2 + 2.2;
+  const sideStart = -parcel.depth * 0.12;
+  const sideEnd = parcel.depth * 0.38;
+  const sideStep = Math.max(3.8, Math.min(6.2, parcel.depth / 9));
+
+  // Uneven side rows read as field boundaries while leaving gaps for access.
+  for (const side of [-1, 1]) {
+    for (let index = 0, z = sideStart; z <= sideEnd; index += 1, z += sideStep) {
+      if ((index + (side > 0 ? 1 : 0)) % 4 === 2) continue;
+      const scale = 0.78 + ((palette + index + (side > 0 ? 2 : 0)) % 4) * 0.09;
+      sites.push(site('shrub', 'rural-boundary', side * sideX,
+        z + (side > 0 ? sideStep * 0.2 : 0),
+        [scale, scale * (0.9 + (index % 2) * 0.08), scale],
+        (salt + index * 3 + (side > 0 ? 5 : 0)) % SHRUB_VARIANTS));
+    }
+  }
+
+  // Short rear groups connect the side runs without enclosing the front yard.
+  const rearZ = parcel.depth / 2 + 2.4;
+  const rearStep = Math.max(5, Math.min(8, parcel.width / 7));
+  const rearLimit = parcel.width * 0.34;
+  for (let index = 0, x = -rearLimit; x <= rearLimit; index += 1, x += rearStep) {
+    if (index % 4 === 1) continue;
+    const scale = 0.84 + ((palette + index * 2) % 3) * 0.1;
+    sites.push(site('shrub', 'rural-boundary', x, rearZ,
+      [scale, scale * (0.88 + (index % 2) * 0.1), scale],
+      (salt + index * 5 + 2) % SHRUB_VARIANTS));
+  }
+
+  return Object.freeze(sites);
+}

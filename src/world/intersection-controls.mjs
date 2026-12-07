@@ -1,6 +1,7 @@
 import { createLocalTrafficGraph } from './local-traffic.mjs';
 
 const SIGNAL_ROAD_CLASSES = new Set(['arterial', 'boulevard', 'main-street']);
+const COLLECTOR_CLASSES = new Set(['collector']);
 const ROAD_PRIORITY = Object.freeze({
   highway: 5,
   arterial: 4,
@@ -16,6 +17,14 @@ const ROAD_PRIORITY = Object.freeze({
 const axisThreshold = Math.SQRT1_2;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
+function roadSourcesById(roads) {
+  const roadBySourceId = new Map();
+  for (const road of roads) {
+    roadBySourceId.set(road.sourceRoadId ?? road.id, road);
+  }
+  return roadBySourceId;
+}
+
 export function trafficNodeKey(point) {
   if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z)) return null;
   const x = Math.round(point.x * 1e6) / 1e6;
@@ -27,7 +36,7 @@ export function trafficNodeKey(point) {
 export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-mile', 'port-azure'] } = {}) {
   if (!Array.isArray(roads)) throw new TypeError('Traffic signal planning needs a road array');
   const allowedRegions = new Set(regionIds);
-  const roadById = new Map(roads.map(road => [road.id, road]));
+  const roadById = roadSourcesById(roads);
   const { nodes } = createLocalTrafficGraph(roads);
   const plan = [];
 
@@ -42,7 +51,12 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
     if (!regions.some(region => allowedRegions.has(region))) continue;
 
     const majorEdges = node.edges.filter(edge => SIGNAL_ROAD_CLASSES.has(edge.roadClass));
-    if (!majorEdges.length && node.edges.length < 4) continue;
+    // A three-arm collector junction is still a busy urban crossing even when
+    // no arterial reaches it. Keep this narrow: local streets and rural roads
+    // do not gain signals from this rule.
+    const collectorT = node.edges.length === 3
+      && node.edges.every(edge => COLLECTOR_CLASSES.has(edge.roadClass));
+    if (!majorEdges.length && node.edges.length < 4 && !collectorT) continue;
     const primaryEdge = majorEdges[0] ?? node.edges.reduce((best, edge) =>
       (ROAD_PRIORITY[edge.roadClass] ?? 1) > (ROAD_PRIORITY[best.roadClass] ?? 1) ? edge : best);
     const primaryNeighbor = primaryEdge.a === node ? primaryEdge.b : primaryEdge.a;
@@ -108,7 +122,7 @@ export function createRuralStopPlan(roads, {
 } = {}) {
   if (!Array.isArray(roads)) throw new TypeError('Rural stop planning needs a road array');
   const allowedRegions = new Set(regionIds);
-  const roadById = new Map(roads.map(road => [road.id, road]));
+  const roadById = roadSourcesById(roads);
   const { nodes } = createLocalTrafficGraph(roads);
   const plan = [];
 

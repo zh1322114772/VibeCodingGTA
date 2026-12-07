@@ -74,3 +74,19 @@ test('terrain sampling matches the clipped mesh beside zero-height water cells',
     heightAtBoundary: () => 300,
   }), null, 'the water side should stay outside the rendered terrain mesh');
 });
+
+test('precomputed terrain vertex masks preserve clipped sampling and shore interpolation', () => {
+  const heights = [300, 0, 301, 0];
+  const inside = x => x < .5;
+  const sample = (x, z, vertexInsideMask) => sampleClippedTriangulatedGridHeight(heights, grid, x, z, {
+    isInside: inside,
+    vertexInsideMask,
+    heightAtBoundary: (_x, boundaryZ) => 300 + boundaryZ,
+  });
+  const mask = Uint8Array.from([1, 0, 1, 0]);
+
+  for (const point of [[.25, .25], [.7, .7], [.8, .2]]) {
+    assert.equal(sample(...point, mask), sample(...point),
+      `mask and exact predicate agree at ${point.join(', ')}`);
+  }
+});

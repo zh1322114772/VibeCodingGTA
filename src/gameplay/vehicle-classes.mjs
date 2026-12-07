@@ -52,8 +52,11 @@ export function stepRoadVehicle(speed, inputs, dt, vehicle = getVehicleClass('se
   nextSpeed = Math.max(-vehicle.reverseSpeed * performance.topSpeed, Math.min(topSpeed, nextSpeed));
   const speedForSteering = Math.min(1, Math.abs(nextSpeed) / 2.5);
   const steeringAuthority = roadSteeringAuthority(nextSpeed);
+  // Visual tire angle follows the steering rack, while speedForSteering only
+  // damps how quickly the chassis can yaw at walking speed.
+  const wheelSteeringScale = steeringAuthority * vehicle.steeringGain;
   const steeringAngle = Math.max(-1, Math.min(1, inputs.steer || 0))
     * .48 * vehicle.steeringGain * steeringAuthority * speedForSteering;
   const yawDelta = Math.tan(steeringAngle) * nextSpeed / vehicle.wheelbase * dt;
-  return { speed: nextSpeed, yawDelta, steeringAuthority };
+  return { speed: nextSpeed, yawDelta, steeringAuthority, wheelSteeringScale };
 }

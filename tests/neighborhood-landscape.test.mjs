@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { residentialYardPlanting } from '../src/world/neighborhood-landscape.mjs';
+import { residentialYardPlanting, ruralParcelPlanting } from '../src/world/neighborhood-landscape.mjs';
 
 const parcel = Object.freeze({
   id: 'parcel-v2-palm-terrace-12-1',
@@ -99,4 +99,28 @@ test('planned residential streets meet the frontage and street-edge continuity t
 test('unsupported building kits do not receive residential planting', () => {
   assert.deepEqual(residentialYardPlanting({ ...parcel, kit: 'office-tower' }), []);
   assert.deepEqual(residentialYardPlanting(null), []);
+});
+
+test('rural lots get a deterministic, broken field-edge windbreak', () => {
+  const rural = { ...parcel, id: 'golden-valley-rural-7', kit: 'rural', width: 52, depth: 58 };
+  const sites = ruralParcelPlanting(rural);
+  assert.deepEqual(sites, ruralParcelPlanting(rural));
+  assert.ok(sites.length >= 12 && sites.length <= 36,
+    `expected a light boundary planting, got ${sites.length} sites`);
+  assert.ok(sites.every(site => site.kind === 'shrub' && site.role === 'rural-boundary'));
+  assert.ok(sites.every(site => Number.isFinite(site.localX) && Number.isFinite(site.localZ)));
+  assert.ok(sites.every(site => site.scale.every(value => value > 0)));
+
+  const sideRows = sites.filter(site => Math.abs(site.localX) > rural.width / 2);
+  assert.ok(sideRows.some(site => site.localX < 0));
+  assert.ok(sideRows.some(site => site.localX > 0));
+  assert.ok(sideRows.every(site => site.localZ < rural.depth / 2));
+  const rearGroups = sites.filter(site => site.localZ > rural.depth / 2);
+  assert.ok(rearGroups.length >= 3);
+  assert.ok(rearGroups.every(site => Math.abs(site.localX) < rural.width / 2));
+
+  const changed = ruralParcelPlanting({ ...rural, id: `${rural.id}-next`, palette: 6 });
+  assert.notDeepEqual(sites, changed);
+  assert.deepEqual(ruralParcelPlanting({ ...rural, kit: 'detached-house' }), []);
+  assert.deepEqual(ruralParcelPlanting({ ...rural, width: NaN }), []);
 });

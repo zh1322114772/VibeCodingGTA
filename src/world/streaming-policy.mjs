@@ -101,15 +101,20 @@ export function limitTitleScreenChunkActivation(
 }
 
 /** Spend measured 60 Hz frame headroom on resumable chunk work, without stealing queued steps. */
-export function chooseIncrementalStreamingBudget(previousFrameWorkMs) {
+export function chooseIncrementalStreamingBudget(previousFrameWorkMs, { previousStreamingWorkMs = 0 } = {}) {
   if (!Number.isFinite(previousFrameWorkMs)) {
     return { maxSteps: MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME, budgetMs: 4 };
   }
+  const streamingWorkMs = finiteNonNegative(previousStreamingWorkMs);
   const remainingFrameBudget = Math.max(0,
-    STREAMING_FRAME_TARGET_MS - STREAMING_FRAME_RESERVE_MS - Math.max(0, previousFrameWorkMs));
+    STREAMING_FRAME_TARGET_MS - STREAMING_FRAME_RESERVE_MS
+      - Math.max(0, previousFrameWorkMs - streamingWorkMs));
   const budgetMs = Math.floor(Math.min(5, remainingFrameBudget) * 2) / 2;
   return {
-    maxSteps: budgetMs > 0 ? MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME : 0,
+    // Each iterator step is atomic. Preserve one unit of forward progress even
+    // when no measured headroom remains; the queue never starts a second step
+    // after that unit has exhausted the zero-time budget.
+    maxSteps: budgetMs > 0 ? MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME : 1,
     budgetMs,
   };
 }

@@ -128,6 +128,18 @@ test('urban major-road junctions receive signals while roundabouts, bridges and 
   assert.throws(() => createTrafficSignalPlan(null), TypeError);
 });
 
+test('signal planning resolves split route source IDs when segment IDs differ', () => {
+  const roads = [
+    { id: 'downtown-main-segment-1', sourceRoadId: 'downtown-main', from: 'downtown', roadClass: 'boulevard', points: [[-30, 0], [0, 0]] },
+    { id: 'downtown-main-segment-2', sourceRoadId: 'downtown-main', from: 'downtown', roadClass: 'boulevard', points: [[0, 0], [30, 0]] },
+    { id: 'downtown-cross', from: 'downtown', roadClass: 'street', points: [[0, -30], [0, 30]] },
+  ];
+  const plan = createTrafficSignalPlan(roads);
+  assert.equal(plan.length, 1);
+  assert.equal(plan[0].key, '0,0');
+  assert.deepEqual(plan[0].sourceRoadIds.sort(), ['downtown-cross', 'downtown-main']);
+});
+
 test('signal phases coordinate opposing streets, add all-red clearance, and stop traffic before red lights', () => {
   const roads = [
     { id: 'main', from: 'neon-mile', roadClass: 'boulevard', laneCount: 4, points: [[-30, 0], [30, 0]] },
@@ -151,6 +163,23 @@ test('signal phases coordinate opposing streets, add all-red clearance, and stop
   assert.equal(shouldStopForTrafficSignal(control, northbound, 0), true);
   assert.equal(trafficSignalPhase(control, { x: 0, z: 1 }, 10), 'green');
   assert.equal(shouldStopForTrafficSignal(control, northbound, 10), false);
+});
+
+test('urban three-arm collector junctions receive signals without signaling rural or local T junctions', () => {
+  const roads = [
+    { id: 'urban-collector-east', from: 'downtown', roadClass: 'collector', points: [[-30, 0], [0, 0]] },
+    { id: 'urban-collector-west', from: 'downtown', roadClass: 'collector', points: [[0, 0], [30, 0]] },
+    { id: 'urban-collector-south', from: 'downtown', roadClass: 'collector', points: [[0, 0], [0, 30]] },
+    { id: 'rural-collector-east', from: 'pinewood', roadClass: 'collector', points: [[70, 0], [100, 0]] },
+    { id: 'rural-collector-west', from: 'pinewood', roadClass: 'collector', points: [[100, 0], [130, 0]] },
+    { id: 'rural-collector-south', from: 'pinewood', roadClass: 'collector', points: [[100, 0], [100, 30]] },
+    { id: 'urban-local-east', from: 'downtown', roadClass: 'street', points: [[170, 0], [200, 0]] },
+    { id: 'urban-local-west', from: 'downtown', roadClass: 'street', points: [[200, 0], [230, 0]] },
+    { id: 'urban-local-south', from: 'downtown', roadClass: 'street', points: [[200, 0], [200, 30]] },
+  ];
+  const plan = createTrafficSignalPlan(roads);
+  assert.deepEqual(plan.map(control => control.key), ['0,0']);
+  assert.equal(plan[0].approaches.length, 3);
 });
 
 test('the shared Neon Mile main-street junction receives a two-axis signal plan', () => {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { ackermannSteeringAngles, sampleVehicleSurfacePose } from '../src/gameplay/vehicle-surface-pose.mjs';
+import { getVehicleClass, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
 
 const ramp = sampleVehicleSurfacePose({
   x: 0,
@@ -22,4 +23,11 @@ assert.ok(left.left > left.right && left.right > 0,
   'left turns give the left front wheel the tighter positive angle');
 assert.ok(right.right < right.left && right.left < 0,
   'right turns give the right front wheel the tighter negative angle');
+const parkedSportsCar = stepRoadVehicle(0, { steer: 1 }, 1, getVehicleClass('sports'));
+assert.equal(parkedSportsCar.yawDelta, 0, 'steering while stopped does not spin the chassis');
+assert.equal(parkedSportsCar.wheelSteeringScale, getVehicleClass('sports').steeringGain,
+  'the front wheels still steer while stopped and use this vehicle class steering ratio');
+const fastVan = stepRoadVehicle(20, { steer: 1 }, .1, getVehicleClass('delivery-van'));
+assert.ok(fastVan.wheelSteeringScale < getVehicleClass('delivery-van').steeringGain,
+  'front wheel angle follows high speed steering authority');
 console.log('vehicle surface pose tests passed');

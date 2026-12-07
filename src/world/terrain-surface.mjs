@@ -88,6 +88,7 @@ export function sampleTriangulatedGridHeight(values, {
  */
 export function sampleClippedTriangulatedGridHeight(values, grid, x, z, {
   isInside,
+  vertexInsideMask,
   heightAtBoundary,
 } = {}) {
   if (typeof isInside !== 'function' || typeof heightAtBoundary !== 'function') return null;
@@ -97,6 +98,8 @@ export function sampleClippedTriangulatedGridHeight(values, grid, x, z, {
   const {
     columns, rows, minX, minZ, stepX, stepZ, stride = 1, offset = 0,
   } = grid;
+  const hasVertexInsideMask = (Array.isArray(vertexInsideMask) || ArrayBuffer.isView(vertexInsideMask))
+    && vertexInsideMask.length === columns * rows;
   const gridX = (x - minX) / stepX;
   const gridZ = (z - minZ) / stepZ;
   const cellX = Math.min(columns - 2, Math.floor(gridX));
@@ -117,7 +120,7 @@ export function sampleClippedTriangulatedGridHeight(values, grid, x, z, {
       x: worldX,
       z: worldZ,
       y: values[index * stride + offset],
-      inside: Boolean(isInside(worldX, worldZ)),
+      inside: hasVertexInsideMask ? Boolean(vertexInsideMask[index]) : Boolean(isInside(worldX, worldZ)),
     };
   };
   const vertices = indices.map(vertexAt);

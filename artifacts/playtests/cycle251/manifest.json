@@ -1,0 +1,80 @@
+{
+  "cycle": 251,
+  "date": "2026-12-06",
+  "target": "Keep High-quality rendering while advancing streamed world detail, front-wheel steering, and rural/urban systems",
+  "baseSha": "62692b5",
+  "codeChanges": [
+    "src/gameplay/vehicle-classes.mjs",
+    "src/main.js",
+    "src/world/crosswalks.mjs",
+    "src/world/intersection-controls.mjs",
+    "src/world/neighborhood-landscape.mjs",
+    "src/world/streaming-policy.mjs",
+    "src/world/terrain-surface.mjs",
+    "tests/crosswalks.test.mjs",
+    "tests/incremental-build-queue.test.mjs",
+    "tests/local-traffic.test.mjs",
+    "tests/neighborhood-landscape.test.mjs",
+    "tests/streaming-policy.test.mjs",
+    "tests/terrain-surface.test.mjs",
+    "tests/vehicle-surface-pose.test.mjs"
+  ],
+  "automatedChecks": {
+    "fullSuite": "npm.cmd test: passed",
+    "productionBuild": "npm.cmd run build: passed; 133 modules; 1,271.03 kB JavaScript / 372.09 kB gzip",
+    "syntax": "node --check src/main.js: passed",
+    "diff": "git -c core.whitespace=cr-at-eol diff --check: passed",
+    "buildNote": "Vite reports the existing large-chunk advisory."
+  },
+  "browser": {
+    "url": "http://127.0.0.1:4177/",
+    "tabs": 1,
+    "quality": "High",
+    "pixelRatio": 1.25,
+    "shadows": true,
+    "settledActiveFullDetailChunks": 9,
+    "pendingChunkWork": 0,
+    "latestFrameWorkMs": 11.3,
+    "latestFrameUpdateMs": 2.4,
+    "latestFrameRenderMs": 8.9,
+    "firstFrameAfterReloadMs": 5419.6,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "saveRestored": {
+      "playerPosition": [25.405614424973184, 425.66870054024446],
+      "playerHealth": 38,
+      "carCondition": 20
+    }
+  },
+  "liveVehicleSteering": {
+    "inputA": { "leftWheelRadians": 0.577, "rightWheelRadians": 0.409 },
+    "inputD": { "leftWheelRadians": -0.409, "rightWheelRadians": -0.577 },
+    "chassisMovedWhileStationary": false,
+    "visualReview": "front-wheels-left.webp"
+  },
+  "trafficPlannerTelemetry": {
+    "urbanJunctionPlans": 125,
+    "urbanSignalApproaches": 476,
+    "ruralStopPlans": 142,
+    "ruralStopApproaches": 499,
+    "liveTrafficComplianceVerified": false
+  },
+  "invalidDiagnostic": {
+    "issue": "A prior Golden Valley drive probe placed the vehicle approximately 18 m from the nearest road centerline, so its building collision does not establish a road blockage.",
+    "mapChanged": false
+  },
+  "screenshots": [
+    "startup-center-city.webp",
+    "front-wheels-left.webp",
+    "downtown-street.webp",
+    "golden-valley-fields.webp",
+    "marina-open-view.webp"
+  ],
+  "limitations": [
+    "No moving-drive or five-minute smoothness sample was completed in this cycle.",
+    "The settled single-frame sample does not prove hitch-free travel.",
+    "The user-reported hill attitude and intermittent bridge drop remain open for live route testing.",
+    "No live NPC compliance test was performed for urban signals or rural stop signs.",
+    "Broad urban and rural realism acceptance remains open, and traceability is unchanged at 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail)."
+  ]
+}
