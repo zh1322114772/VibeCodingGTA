@@ -1,6 +1,26 @@
 const CROSSWALK_DUPLICATE_DISTANCE = 8;
 const CROSSING_ROAD_CLEARANCE = 9;
 const SPATIAL_BUCKET_SIZE = 32;
+const CROSSWALK_STRIPE_SPACING = 0.92;
+const CROSSWALK_STRIPE_HALF_WIDTH = 0.27;
+
+/** Evenly place crosswalk stripe centers so their ends meet, but never pass, the curb edges. */
+export function crosswalkStripeOffsets(roadHalfWidth, {
+  spacing = CROSSWALK_STRIPE_SPACING,
+  stripeHalfWidth = CROSSWALK_STRIPE_HALF_WIDTH,
+  minimumCount = 4,
+} = {}) {
+  if (!Number.isFinite(roadHalfWidth) || roadHalfWidth <= 0
+      || !Number.isFinite(spacing) || spacing <= 0
+      || !Number.isFinite(stripeHalfWidth) || stripeHalfWidth < 0
+      || !Number.isSafeInteger(minimumCount) || minimumCount < 1
+      || roadHalfWidth < stripeHalfWidth) {
+    throw new RangeError('Crosswalk stripe layout needs positive road width and valid stripe dimensions');
+  }
+  const count = Math.max(minimumCount, Math.ceil((roadHalfWidth - stripeHalfWidth) / spacing));
+  const step = (roadHalfWidth - stripeHalfWidth) / count;
+  return Object.freeze(Array.from({ length: count * 2 + 1 }, (_, index) => (index - count) * step));
+}
 
 function cellKey(x, z, size) {
   return `${Math.floor(x / size)}:${Math.floor(z / size)}`;

@@ -130,6 +130,20 @@ test('a branch at a shared polyline vertex receives corner returns from both thr
   }
 });
 
+test('a bent through street keeps its same-road corner return at a three-arm junction', () => {
+  const roads = [
+    { id: 'bent-through', sidewalk: true, points: [[40, 0], [0, 0], [-20, 34.641016]] },
+    { id: 'branch', sidewalk: true, points: [[0, 0], [-20, -34.641016]] },
+  ];
+  const aprons = createIntersectionAprons(roads, { roadHalfWidth: () => 4 });
+  const sameRoadReturn = aprons.filter(apron => apron.roadIds.length === 1
+    && apron.roadIds[0] === 'bent-through');
+  assert.equal(aprons.length, 3, 'all three sidewalk corners should be paved');
+  assert.equal(sameRoadReturn.length, 1, 'the inside bend should keep one continuous curb return');
+  assert.ok(sameRoadReturn[0].corners.every(([x, z]) => Math.hypot(x, z) > 4.15),
+    'the bend return stays beyond the road edge');
+});
+
 test('sidewalk returns account for a crossing road that has no sidewalk strip', () => {
   const roads = [
     { id: 'major-road', sidewalk: false, pavedWidthM: 14.4, points: [[-40, 0], [0, 0], [40, 0]] },
@@ -172,6 +186,9 @@ test('urban district junctions receive deterministic corner paving on land', () 
   assert.ok(aprons.length >= 40, 'Neon Mile should dress its shared street junctions');
   assert.ok(aprons.every(apron => apron.corners.every(point => isWorldLand(...point))));
   assert.ok(aprons.some(apron => Math.hypot(apron.center[0] - 2000, apron.center[1] - 2000) < 1));
+  assert.ok(aprons.some(apron => Math.hypot(apron.center[0] - 2430, apron.center[1] - 2030) < .1
+    && apron.roadIds.length === 1 && apron.roadIds[0] === 'local-neon-mile-neon-crescent-east'),
+  'the bent Neon Crescent keeps its inside sidewalk return at the Neon Mile junction');
 
   const portAprons = createIntersectionAprons(ROAD_EDGES, {
     includeRoad: () => true,

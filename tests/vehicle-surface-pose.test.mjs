@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ackermannSteeringAngles, sampleVehicleSurfacePose } from '../src/gameplay/vehicle-surface-pose.mjs';
-import { getVehicleClass, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
+import { getVehicleClass, roadSteeringAuthority, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
 
 const ramp = sampleVehicleSurfacePose({
   x: 0,
@@ -30,4 +31,10 @@ assert.equal(parkedSportsCar.wheelSteeringScale, getVehicleClass('sports').steer
 const fastVan = stepRoadVehicle(20, { steer: 1 }, .1, getVehicleClass('delivery-van'));
 assert.ok(fastVan.wheelSteeringScale < getVehicleClass('delivery-van').steeringGain,
   'front wheel angle follows high speed steering authority');
+assert.equal(fastVan.wheelSteeringScale,
+  roadSteeringAuthority(fastVan.speed) * getVehicleClass('delivery-van').steeringGain,
+  'front wheel angle retains the vehicle class steering gain at speed');
+const mainSource = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+assert.equal((mainSource.match(/setFrontWheelSteering\(/g) ?? []).length, 3,
+  'front wheel steering has one writer in the driving path plus the helper and recenter call');
 console.log('vehicle surface pose tests passed');

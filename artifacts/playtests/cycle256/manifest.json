@@ -1,0 +1,102 @@
+{
+  "cycle": 256,
+  "date": "2026-12-07",
+  "baseSha": "0b11828cde7b933216150ff1b996105c18380aa8",
+  "server": "http://127.0.0.1:4177/",
+  "browserReviewTabsAtHandoff": 0,
+  "visualSettings": {
+    "viewportCssPixels": [1920, 1080],
+    "quality": "high",
+    "pixelRatio": 1.25,
+    "shadows": true,
+    "buildingGeometryMaterialsAndLodChanged": false
+  },
+  "checks": {
+    "fullTestCommand": "npm.cmd test",
+    "fullTestExitCode": 0,
+    "reportedTestCases": 484,
+    "reportedPasses": 484,
+    "reportedFailures": 0,
+    "testSuites": 71,
+    "fullTestLog": "full-test.log",
+    "buildCommand": "npm.cmd run build",
+    "buildExitCode": 0,
+    "buildLog": "build.log",
+    "buildBundle": "1,275.52 kB JavaScript / 373.61 kB gzip",
+    "buildNote": "Vite's existing large-bundle advisory remains.",
+    "syntaxChecks": [
+      "node --check src/main.js"
+    ],
+    "focusedTests": {
+      "urbanJunctionLayout": "1/1 passed",
+      "intersectionAprons": "9/9 passed",
+      "crosswalks": "5/5 passed",
+      "vehicleSurfacePoseAndSteering": "1/1 passed"
+    },
+    "diffCheck": "git -c core.whitespace=cr-at-eol diff --check passed; Git printed line-ending notices only."
+  },
+  "liveChecks": {
+    "frontWheelSteering": {
+      "vehicleClass": "sedan",
+      "actualInput": "A and D held separately while stationary at local (928, -581), yaw 0",
+      "leftAnglesRadians": [0.577, 0.409],
+      "rightAnglesRadians": [-0.409, -0.577],
+      "stationaryWheelSpinRadians": [0, 0, 0, 0],
+      "wheelGeometry": {
+        "radialSegments": 48,
+        "radiusMeters": 0.315,
+        "centerHeightMeters": 0.315
+      },
+      "simultaneousDriveAndSteer": {
+        "actualInput": "W+A held for 350 ms",
+        "speedMetersPerSecond": 5.8667,
+        "wheelSpinChanged": true,
+        "frontAnglesRadians": [0.2107, 0.1816],
+        "vehicleConditionPercent": 100
+      },
+      "appearanceLimit": "The 1920x1080 side/three-quarter screenshot shows round tires and a visible steering pose, but does not close the complete six-class wheel-fit gate."
+    },
+    "mountainRoad": {
+      "edgeId": "ring-silver-lake-range",
+      "localTestPosition": [-2850, 4415],
+      "yawRadians": 3.1415926536,
+      "settledPitchRadians": 0.1102,
+      "settledRollRadians": -0.3926,
+      "result": "The car follows longitudinal grade, but the rendered mountain road has a real approximately 22.5 degree cross-slope. A coarse global terrain-grid grading experiment was rejected and reverted because it left roll near 0.40 rad and introduced uneven neighboring heights. Road-local cut/fill and shoulder geometry remain unimplemented."
+    },
+    "urbanCollisionProbe": {
+      "localPosition": [928, -581],
+      "onFoot": "walkable",
+      "car": "walkable; not blocked; no blockers"
+    },
+    "streamingView": {
+      "activeChunks": 9,
+      "fullDetailChunks": 9,
+      "pendingChunks": 0,
+      "renderCalls": 743,
+      "triangles": 1333268,
+      "note": "Settled High-quality city view; this is not a moving-drive frame-pacing benchmark."
+    },
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "visualReview": {
+    "urbanScene": "High-quality building geometry and facades remain intact, with full-detail chunks and no pending work. The view still shows broad empty green parcels and simple building masses, so it does not pass A13 or the requested GTA-like density gate.",
+    "crosswalks": "Curb-bounded stripe layout and bent-street apron returns pass geometric regressions; no broad all-district visual gate is claimed.",
+    "preservedQuality": "High preset, pixel ratio, shadows, building geometry/materials and LOD were retained."
+  },
+  "openGates": [
+    "Engineer a road-local mountain cut/fill profile and matched shoulder surface, then verify wheel contacts and visible road grounding.",
+    "Review steering and tire fit across all six vehicle classes and at road speed.",
+    "Recheck minimap arrow/building parity live and reproduce the reported invisible barriers at exact locations.",
+    "Improve urban and rural density without reducing asset quality; broad visual scoring remains open.",
+    "Validate remaining bridges, live traffic, a five-minute drive and the 15-minute performance soak."
+  ],
+  "screenshots": [
+    "vehicle-steering-side-live.png",
+    "hill-road-on-grade-review.png"
+  ],
+  "acceptanceStatus": "No requirement statuses advanced; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail)."
+}

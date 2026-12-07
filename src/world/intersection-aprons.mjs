@@ -159,9 +159,12 @@ export function createIntersectionAprons(roads, {
 
     for (let index = 0; index < arms.length; index += 1) {
       const first = arms[index], second = arms[(index + 1) % arms.length];
-      if (first.edge.id === second.edge.id || !includeCorner(first, second, node)) continue;
+      if (!includeCorner(first, second, node)) continue;
       let angle = (second.angle - first.angle + Math.PI * 2) % (Math.PI * 2);
       if (angle < MIN_CORNER_ANGLE || angle > MAX_CORNER_ANGLE) continue;
+      // A bent polyline can meet another street at one of its vertices. Its
+      // two same-edge arms still need a return on the inside of the bend;
+      // straight through arms remain excluded by the corner-angle limits.
       const sine = Math.sin(angle);
       if (sine < .5) continue;
 
