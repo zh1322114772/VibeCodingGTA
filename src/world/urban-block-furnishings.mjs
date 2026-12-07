@@ -1,6 +1,9 @@
 import { MARQUEE_SQUARE_FACE_ID } from './urban-public-surface.mjs';
 
 const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 56;
+const MARQUEE_PLANT_SCHEME = Object.freeze(['tree', 'tree', 'raisedBed']);
+const MARQUEE_AMENITY_SCHEME = Object.freeze(['bench', 'lamp', 'bench', 'lamp', 'sculpture']);
 const ROAD_CLEARANCE = .25;
 const ACCESS_HALF_WIDTH = .8;
 const ACCESS_CLEARANCE = .35;
@@ -247,8 +250,8 @@ function candidateIsClear(face, feature, roads, parcels, paths, placed) {
   for (const parcel of parcels) {
     if (boundsOverlap(footprintBounds, parcel.bounds) && polygonsOverlap(footprint, parcel.polygon)) return false;
   }
-  const pathClearance = ACCESS_HALF_WIDTH + ACCESS_CLEARANCE;
   for (const path of paths) {
+    const pathClearance = (Number.isFinite(path.width) ? path.width / 2 : ACCESS_HALF_WIDTH) + ACCESS_CLEARANCE;
     if (!boundsOverlap(footprintBounds, path.bounds, pathClearance)) continue;
     for (let edge = 0; edge < footprint.length; edge += 1) {
       if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], path.a, path.b)
@@ -345,17 +348,19 @@ export function planUrbanBlockFurnishings(faces, {
   includeOccupiedResiduals = false,
   residualAreaPerFeature = 360,
   groundHeightAt = () => 0,
+  pathPlansByFace = new Map(),
 } = {}) {
   if (!Array.isArray(faces) || !Array.isArray(parcels) || !Array.isArray(roadEdges) || !Array.isArray(excludedFaceIds)
       || !excludedFaceIds.every(id => typeof id === 'string') || typeof groundHeightAt !== 'function'
-      || !Number.isInteger(maxFeaturesPerFace) || maxFeaturesPerFace < 0 || maxFeaturesPerFace > 32
-      || typeof includeOccupiedResiduals !== 'boolean' || !Number.isFinite(residualAreaPerFeature) || residualAreaPerFeature < 1) {
+      || !Number.isInteger(maxFeaturesPerFace) || maxFeaturesPerFace < 0 || maxFeaturesPerFace > MAX_LIMIT
+      || typeof includeOccupiedResiduals !== 'boolean' || !Number.isFinite(residualAreaPerFeature) || residualAreaPerFeature < 1
+      || !(pathPlansByFace instanceof Map)) {
     throw new TypeError('Urban block furnishings need faces, parcel footprints, a height sampler, and a bounded feature limit');
   }
   const excludedFaces = new Set(excludedFaceIds);
   const parcelFootprints = parcels.map(parcelFootprint).filter(Boolean);
   const sharedRoadSegments = drivableRoadSegments(roadEdges);
-  const sharedSidewalkRoadSegments = includeOccupiedResiduals ? drivableRoadSegments(roadEdges, 2.5) : sharedRoadSegments;
+  const sharedSidewalkRoadSegments = drivableRoadSegments(roadEdges, 2.5);
   const features = [];
   for (const face of faces) {
     if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3 || !Array.isArray(face.centroid)
@@ -365,26 +370,37 @@ export function planUrbanBlockFurnishings(faces, {
       && ['building', 'forecourt'].includes(face.program ?? face.use)
       && face.regionId !== 'port-azure'
       && face.area - (face.parcelFootprintAreaM2 ?? 0) >= residualAreaPerFeature;
+    const marqueeSquare = face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual;
+    const neonPublicResidual = occupiedResidual && face.regionId === 'neon-mile' && face.use === 'forecourt';
     if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || (face.parcelCount > 0 && !occupiedResidual)
         || (!hardscapeDetail && !occupiedResidual && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
     const faceBounds = polygonBounds(face.polygon);
     const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
       && polygonsOverlap(parcel.polygon, face.polygon));
-    const roads = roadSegmentsNearFace(face, occupiedResidual ? sharedSidewalkRoadSegments : sharedRoadSegments,
-      occupiedResidual ? 2.5 : 0), paths = publicAccessPaths(face);
+    const roads = roadSegmentsNearFace(face, occupiedResidual || marqueeSquare ? sharedSidewalkRoadSegments : sharedRoadSegments,
+      occupiedResidual || marqueeSquare ? 2.5 : 0);
+    const plannedPaths = pathPlansByFace.get(face.id)?.routes?.flatMap(route => route.points.slice(1).map((point, index) => ({
+      a: route.points[index],
+      b: point,
+      width: route.width,
+      bounds: segmentBounds(route.points[index], point),
+    }))) ?? [];
+    const paths = [...publicAccessPaths(face), ...plannedPaths];
     const candidates = featureCandidates(face, occupiedResidual
-      ? { spacing: 9, jitter: 2.25 }
+      ? { spacing: neonPublicResidual ? 6 : 9, jitter: 2.25 }
       : {});
     if (face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual) {
       candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));
     }
     else if (occupiedResidual) candidates.sort((a, b) => a.rank - b.rank || a.index - b.index);
-    const minimumCount = face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 5 : 3;
-    const areaPerFeature = face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 350 : 900;
+    const minimumCount = marqueeSquare ? 48 : face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 5 : 3;
+    const areaPerFeature = marqueeSquare ? 125 : face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 350 : 900;
     const residualOpenArea = Math.max(0, face.area - (face.parcelFootprintAreaM2 ?? 0));
-    const desiredCount = Math.min(maxFeaturesPerFace, hardscapeDetail
+    const faceLimit = marqueeSquare || neonPublicResidual ? maxFeaturesPerFace : Math.min(maxFeaturesPerFace, 32);
+    const occupiedAreaPerFeature = neonPublicResidual ? 240 : residualAreaPerFeature;
+    const desiredCount = Math.min(faceLimit, hardscapeDetail
       ? 1 : occupiedResidual
-        ? Math.max(1, Math.floor(residualOpenArea / residualAreaPerFeature))
+        ? Math.max(1, Math.floor(residualOpenArea / occupiedAreaPerFeature))
         : Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
     const scheme = hardscapeDetail ? ['lamp'] : occupiedResidual
       ? ['tree', 'raisedBed', 'tree', 'bench', 'lamp']
@@ -392,32 +408,52 @@ export function planUrbanBlockFurnishings(faces, {
     const candidateSequence = occupiedResidual
       ? spreadResidualCandidates(candidates, face.centroid)
       : candidates;
-    for (const candidate of candidateSequence) {
-      if (placed.length >= desiredCount) break;
-      const firstKindIndex = placed.length % scheme.length;
-      const candidateKinds = [...scheme.slice(firstKindIndex), ...scheme.slice(0, firstKindIndex)];
+    const placeFeature = (candidate, kind) => {
+      const shape = FEATURE_SHAPES[kind];
+      const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
+      const rotation = (seed % 4) * Math.PI / 2;
+      const [x, z] = candidate.point;
+      const feature = {
+        id: `${face.id}:furnishing:${placed.length}:${kind}`,
+        seed,
+        kind,
+        district: face.regionId,
+        material: `${face.regionId}-${kind}`,
+        position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
+        rotation,
+        width: shape.width,
+        depth: shape.depth,
+        height: shape.height,
+        footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
+      };
+      if (!candidateIsClear(face, feature, roads, faceParcels, paths, placed)) return false;
+      feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
+      placed.push(Object.freeze(feature));
+      return true;
+    };
+    const placeFromScheme = (candidate, activeScheme, startIndex = 0) => {
+      const firstKindIndex = startIndex % activeScheme.length;
+      const candidateKinds = [...activeScheme.slice(firstKindIndex), ...activeScheme.slice(0, firstKindIndex)];
       for (const kind of candidateKinds) {
-        const shape = FEATURE_SHAPES[kind];
-        const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
-        const rotation = (seed % 4) * Math.PI / 2;
-        const [x, z] = candidate.point;
-        const feature = {
-          id: `${face.id}:furnishing:${placed.length}:${kind}`,
-          seed,
-          kind,
-          district: face.regionId,
-          material: `${face.regionId}-${kind}`,
-          position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
-          rotation,
-          width: shape.width,
-          depth: shape.depth,
-          height: shape.height,
-          footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
-        };
-        if (!candidateIsClear(face, feature, roads, faceParcels, paths, placed)) continue;
-        feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
-        placed.push(Object.freeze(feature));
-        break;
+        if (placeFeature(candidate, kind)) return true;
+      }
+      return false;
+    };
+    if (marqueeSquare) {
+      const plantLimit = Math.min(30, desiredCount);
+      for (const candidate of candidateSequence) {
+        if (placed.length >= plantLimit) break;
+        placeFromScheme(candidate, MARQUEE_PLANT_SCHEME, placed.length);
+      }
+      const amenityStart = Math.min(plantLimit, placed.length);
+      for (const candidate of candidateSequence) {
+        if (placed.length >= desiredCount) break;
+        placeFromScheme(candidate, MARQUEE_AMENITY_SCHEME, placed.length - amenityStart);
+      }
+    } else {
+      for (const candidate of candidateSequence) {
+        if (placed.length >= desiredCount) break;
+        placeFromScheme(candidate, scheme, placed.length);
       }
     }
     features.push(...placed);

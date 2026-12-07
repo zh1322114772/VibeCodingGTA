@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
-import { MARQUEE_SQUARE_FACE_ID, planUrbanPublicSurfaceTiles } from '../src/world/urban-public-surface.mjs';
+import { MARQUEE_SQUARE_FACE_ID, planUrbanPublicAccessPaths, planUrbanPublicSurfaceTiles } from '../src/world/urban-public-surface.mjs';
+import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
-import { ROAD_EDGES } from '../src/world/manifest.mjs';
+import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 
 function pointSegmentDistance(point, a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1];
@@ -26,6 +27,14 @@ function parcelFootprint(parcel) {
   });
 }
 
+function orientedRect(center, width, depth, rotation = 0) {
+  const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
+    const x = sx * width / 2, z = sz * depth / 2;
+    return [center[0] + cosine * x + sine * z, center[1] - sine * x + cosine * z];
+  });
+}
+
 function polygonsOverlap(first, second) {
   for (const polygon of [first, second]) {
     for (let index = 0; index < polygon.length; index += 1) {
@@ -45,6 +54,16 @@ function polygonBounds(polygon) {
     minX: Math.min(...polygon.map(point => point[0])), maxX: Math.max(...polygon.map(point => point[0])),
     minZ: Math.min(...polygon.map(point => point[1])), maxZ: Math.max(...polygon.map(point => point[1])),
   };
+}
+
+function pointInPolygon(point, polygon) {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const a = polygon[index], b = polygon[previous];
+    if ((a[1] > point[1]) !== (b[1] > point[1])
+        && point[0] < (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
 }
 
 const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, designAccessibleEmptyFaces: true });
@@ -135,6 +154,69 @@ test('authored plaza access points already begin beyond the sidewalk and road co
       .map(segment => pointSegmentDistance(access.point, segment.a, segment.b)));
     assert.ok(distance >= required - .12, `${road.id} access point starts inside the sidewalk edge`);
     assert.ok(access.point.every(Number.isFinite));
+  }
+});
+
+test('large Neon Mile forecourts get connected, collision-clear pedestrian paths', () => {
+  const targets = ['urban-block-1cbeeaab', 'urban-block-233f6db3', 'urban-block-04fcbdb0']
+    .map(id => faces.find(face => face.id === id));
+  assert.ok(targets.every(Boolean));
+
+  for (const face of targets) {
+    const options = { parcels: BUILDING_PARCELS };
+    const plan = planUrbanPublicAccessPaths(face, options);
+    assert.deepEqual(plan, planUrbanPublicAccessPaths(face, options), `${face.id} path plan must be deterministic`);
+    assert.ok(plan.routes.length >= 2, `${face.id} needs paths from multiple street approaches`);
+    assert.ok(new Set(plan.routes.map(route => route.roadId)).size >= 2,
+      `${face.id} paths must connect distinct sidewalk approaches`);
+    assert.ok(plan.quads.length > 0, `${face.id} needs visible path geometry`);
+    const hub = plan.routes[0].hub;
+    for (const route of plan.routes) {
+      assert.ok(route.points.length >= 2, `${route.id} needs a connected path to the plaza`);
+      assert.deepEqual(route.points.at(-1), hub, `${route.id} must meet the shared plaza hub`);
+      const access = face.plan.accessPoints.find(candidate => candidate.roadId === route.roadId);
+      assert.ok(access, `${route.id} must begin at a known street approach`);
+      assert.ok(Math.min(...route.points.map(point => Math.hypot(point[0] - access.point[0], point[1] - access.point[1]))) <= 45,
+        `${route.id} must stay near its sidewalk approach`);
+    }
+
+    const faceBounds = polygonBounds(face.polygon);
+    const features = planUrbanBlockFurnishings([face], {
+      parcels: BUILDING_PARCELS,
+      roadEdges: ROAD_EDGES,
+      groundHeightAt: worldElevation,
+      includeOccupiedResiduals: true,
+      maxFeaturesPerFace: 56,
+      pathPlansByFace: new Map([[face.id, plan]]),
+    });
+    const parcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
+      .map(parcel => ({ parcel, footprint: parcelFootprint(parcel) }))
+      .filter(({ footprint }) => {
+        const bounds = polygonBounds(footprint);
+        return bounds.minX <= faceBounds.maxX && bounds.maxX >= faceBounds.minX
+          && bounds.minZ <= faceBounds.maxZ && bounds.maxZ >= faceBounds.minZ;
+      });
+    for (const quad of plan.quads) {
+      assert.ok(quad.every(point => point.every(Number.isFinite) && pointInPolygon(point, face.polygon)),
+        `${face.id} path tiles must remain inside the road-bounded face`);
+      for (const { parcel, footprint } of parcels) {
+        assert.equal(polygonsOverlap(quad, footprint), false,
+          `${parcel.id} building footprint remains clear of public paths`);
+      }
+      for (const segment of face.boundarySegments) for (const road of segment.roads) {
+        for (let edge = 0; edge < quad.length; edge += 1) {
+          assert.ok(segmentDistance(quad[edge], quad[(edge + 1) % quad.length], segment.a, segment.b)
+            >= road.pavedWidthM / 2 + .15 - 1e-6,
+          `${face.id} path surface clears the ${road.id} carriageway`);
+        }
+      }
+    }
+    for (const feature of features) {
+      const clearanceFootprint = orientedRect([feature.position.x, feature.position.z],
+        feature.width + .85, feature.depth + .85, feature.rotation);
+      for (const pathQuad of plan.quads) assert.equal(polygonsOverlap(clearanceFootprint, pathQuad), false,
+        `${feature.id} must leave the connected pedestrian path clear`);
+    }
   }
 });
 

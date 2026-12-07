@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
+import { MARQUEE_SQUARE_FACE_ID } from '../src/world/urban-public-surface.mjs';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 
@@ -95,7 +96,7 @@ test('AABB prefilters preserve the exact canonical ordered furnishing records', 
   assert.equal(features.length, 54);
   assert.equal(
     createHash('sha256').update(JSON.stringify(orderedRecords)).digest('hex'),
-    '37fa2ce9eadc1853385ab69bc079a09a13b03b5ce629ddaa81dad91653ba6cdc',
+    '79b654e5d2af92726494c1ee4694c013b2d4308a5b7de9f011c6bc2ecb4ef324',
     'ordered IDs, kinds, positions, rotations and count must match the current canonical road plan',
   );
 });
@@ -116,8 +117,8 @@ test('production public-space furnishings clear every shared at-grade road corri
   const forecourtZs = forecourtFeatures.map(feature => feature.position.z);
   assert.ok(Math.max(...forecourtXs) - Math.min(...forecourtXs) >= 35,
     'Marquee Square furnishings should span multiple planted/seating areas across the block');
-  assert.ok(Math.max(...forecourtZs) - Math.min(...forecourtZs) >= 70,
-    'Marquee Square furnishings should not collapse into one tight cluster');
+  assert.ok(Math.max(...forecourtZs) - Math.min(...forecourtZs) >= 50,
+    'Marquee Square planting should span its sidewalk-clear plaza core');
 
   for (const feature of features) {
     const footprint = orientedRect([feature.position.x, feature.position.z], feature.width + .85,
@@ -169,6 +170,69 @@ test('actual extracted public faces receive deterministic bounded world-space fe
     countByFace.set(id, (countByFace.get(id) ?? 0) + 1);
   }
   assert.ok([...countByFace.values()].every(count => count <= 10), 'per-face counts remain bounded');
+});
+
+test('Marquee Square fills its safe plaza with tree-rich landscaping and clears sidewalks', () => {
+  const face = extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  }).find(candidate => candidate.id === MARQUEE_SQUARE_FACE_ID);
+  assert.ok(face, 'Marquee Square must remain anchored to the measured Neon Mile face');
+  assert.equal(face.program, 'forecourt');
+  assert.equal(face.parcelCount, 0);
+  assert.ok(Math.abs(face.area - 6_945.6786) < 1);
+
+  const options = {
+    parcels: BUILDING_PARCELS,
+    roadEdges: ROAD_EDGES,
+    groundHeightAt: worldElevation,
+    maxFeaturesPerFace: 56,
+  };
+  const features = planUrbanBlockFurnishings([face], options);
+  assert.deepEqual(features, planUrbanBlockFurnishings([face], options));
+  assert.ok(features.length >= 48, `expected a fully furnished square, got ${features.length}`);
+  assert.ok(features.filter(feature => feature.kind === 'tree').length >= 15,
+    'the plaza needs a tree canopy among its paving and furnishings');
+  assert.ok(features.filter(feature => feature.kind === 'raisedBed').length >= 15,
+    'layered planting beds should break up the paved and turf areas');
+
+  for (const feature of features) {
+    assert.ok(feature.footprint.every(point => pointInPolygon(point, face.polygon)),
+      `${feature.id} must stay inside Marquee Square`);
+    for (const segment of face.boundarySegments) for (const road of segment.roads) {
+      if (!road.sidewalk) continue;
+      for (let edge = 0; edge < feature.footprint.length; edge += 1) {
+        assert.ok(segmentDistance(feature.footprint[edge], feature.footprint[(edge + 1) % feature.footprint.length], segment.a, segment.b)
+          >= road.pavedWidthM / 2 + 2.5 - 1e-8,
+        `${feature.id} must stay clear of ${road.id}'s sidewalk`);
+      }
+    }
+  }
+});
+
+test('large Neon Mile occupied forecourts get denser layered planting and public amenities', () => {
+  const targets = extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  }).filter(face => ['urban-block-233f6db3', 'urban-block-04fcbdb0'].includes(face.id));
+  assert.equal(targets.length, 2);
+  const features = planUrbanBlockFurnishings(targets, {
+    parcels: BUILDING_PARCELS,
+    roadEdges: ROAD_EDGES,
+    groundHeightAt: worldElevation,
+    includeOccupiedResiduals: true,
+    maxFeaturesPerFace: 56,
+  });
+  const byFace = new Map(targets.map(face => [face.id, features.filter(feature => feature.id.startsWith(`${face.id}:`))]));
+  assert.ok(byFace.get('urban-block-233f6db3').length >= 50,
+    'the 22,600 m² residual needs a broad treatment, not a sparse 32-feature cap');
+  assert.ok(byFace.get('urban-block-04fcbdb0').length >= 22,
+    'the 6,800 m² residual needs enough planting and amenities to read as a designed frontage');
+  for (const [id, plan] of byFace) {
+    assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 6, `${id} needs shade trees`);
+    assert.ok(plan.filter(feature => feature.kind === 'raisedBed').length >= 3, `${id} needs layered planting beds`);
+    assert.ok(plan.some(feature => ['bench', 'lamp'].includes(feature.kind)), `${id} needs public amenities`);
+  }
 });
 
 test('vacant hardscape only receives detail where a full lamp footprint clears roads and access', () => {
@@ -293,7 +357,7 @@ test('AABB filtering matches exhaustive polygon checks for rotated, touching, an
 
 test('planner validates its bounded inputs', () => {
   assert.throws(() => planUrbanBlockFurnishings(null), TypeError);
-  assert.throws(() => planUrbanBlockFurnishings([], { maxFeaturesPerFace: 33 }), TypeError);
+  assert.throws(() => planUrbanBlockFurnishings([], { maxFeaturesPerFace: 57 }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { excludedFaceIds: [null] }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { roadEdges: null }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([{}]), TypeError);

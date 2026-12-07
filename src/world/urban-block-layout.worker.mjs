@@ -3,7 +3,7 @@ import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
 import { BUILDING_PARCELS } from './buildings.mjs';
 import { ROAD_EDGES, worldElevation } from './manifest.mjs';
 import { planPortYardDetails } from './port-yard-details.mjs';
-import { planUrbanPublicSurfaceTiles } from './urban-public-surface.mjs';
+import { planUrbanPublicAccessPaths, planUrbanPublicSurfaceTiles } from './urban-public-surface.mjs';
 
 function pointInPolygon(point, polygon) {
   let inside = false;
@@ -17,32 +17,67 @@ function pointInPolygon(point, polygon) {
 
 self.addEventListener('message', ({ data }) => {
   try {
+    const planningStartedAt = performance.now();
     const courtyardCenters = Array.isArray(data?.courtyardCenters) ? data.courtyardCenters : [];
+    const extractionStartedAt = performance.now();
     const originalFaces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS });
     const designedFaces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, designAccessibleEmptyFaces: true });
+    const faceExtractionMs = performance.now() - extractionStartedAt;
+    const classificationStartedAt = performance.now();
     const authoredCourtyardFaceIds = designedFaces.filter(face => courtyardCenters.some(center =>
       pointInPolygon(center, face.polygon))).map(face => face.id);
+    const authoredFaceSet = new Set(authoredCourtyardFaceIds);
+    const pavedUses = new Set(['forecourt', 'ground-hardscape', 'civic', 'service']);
+    const publicFaceCandidates = designedFaces.filter(face => !authoredFaceSet.has(face.id) && pavedUses.has(face.use));
+    const classificationMs = performance.now() - classificationStartedAt;
+    const pathPlanningStartedAt = performance.now();
+    const pathPlansByFace = new Map(publicFaceCandidates.map(face => [face.id,
+      planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
+    const pathPlanningMs = performance.now() - pathPlanningStartedAt;
+    const furnishingStartedAt = performance.now();
     const urbanBlockFurnishingPlan = planUrbanBlockFurnishings(designedFaces, {
       parcels: BUILDING_PARCELS,
       roadEdges: ROAD_EDGES,
       excludedFaceIds: authoredCourtyardFaceIds,
       groundHeightAt: worldElevation,
       includeOccupiedResiduals: true,
-      maxFeaturesPerFace: 32,
+      maxFeaturesPerFace: 56,
       residualAreaPerFeature: 360,
+      pathPlansByFace,
     });
+    const furnishingPlanningMs = performance.now() - furnishingStartedAt;
     const urbanBlockFaces = selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, urbanBlockFurnishingPlan);
-    const authoredFaceSet = new Set(authoredCourtyardFaceIds);
-    const pavedUses = new Set(['forecourt', 'ground-hardscape', 'civic', 'service']);
+    const surfacePlanningStartedAt = performance.now();
     const urbanPublicSurfacePlans = urbanBlockFaces
       .filter(face => !authoredFaceSet.has(face.id) && pavedUses.has(face.use))
-      .map(face => ({ use: face.use, tiles: planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS }) }));
+      .map(face => ({
+        faceId: face.id,
+        use: face.use,
+        tiles: planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS }),
+        pathRoutes: pathPlansByFace.get(face.id)?.routes ?? [],
+        pathQuads: pathPlansByFace.get(face.id)?.quads ?? [],
+      }));
+    const surfacePlanningMs = performance.now() - surfacePlanningStartedAt;
+    const portYardStartedAt = performance.now();
     const portYardDetailPlan = planPortYardDetails(urbanBlockFaces, {
       parcels: BUILDING_PARCELS,
       groundHeightAt: worldElevation,
     });
+    const portYardPlanningMs = performance.now() - portYardStartedAt;
+    const planningMetrics = {
+      totalMs: performance.now() - planningStartedAt,
+      faceExtractionMs,
+      classificationMs,
+      pathPlanningMs,
+      pathCandidateFaces: publicFaceCandidates.length,
+      plannedPathRoutes: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.routes.length, 0),
+      plannedPathQuads: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.quads.length, 0),
+      furnishingPlanningMs,
+      surfacePlanningMs,
+      portYardPlanningMs,
+    };
     self.postMessage({ urbanBlockFaces, urbanBlockFurnishingPlan, authoredCourtyardFaceIds,
-      urbanPublicSurfacePlans, portYardDetailPlan });
+      urbanPublicSurfacePlans, portYardDetailPlan, planningMetrics });
   } catch (error) {
     self.postMessage({ error: error instanceof Error ? error.message : String(error) });
   }
