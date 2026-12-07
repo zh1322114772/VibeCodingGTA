@@ -232,10 +232,20 @@ test('large Neon Mile occupied forecourts get denser layered planting and public
     'the 22,600 m² residual needs a broad landscape and amenity treatment');
   assert.ok(byFace.get('urban-block-04fcbdb0').length >= 45,
     'the 6,800 m² residual needs enough planting and amenities to read as a designed frontage');
-  assert.ok(byFace.get('urban-block-b2d25adf').length >= 75,
-    'the 12,396 m² view 06 residual needs enough deliberate landscape elements to break up broad turf');
-  assert.ok(byFace.get('urban-block-b2d25adf').filter(feature => feature.kind === 'landscapeBed').length >= 20,
+  assert.ok(byFace.get('urban-block-b2d25adf').length >= 115,
+    'the long, narrow view 06 residual must use its available collision-clear sites');
+  const view06 = byFace.get('urban-block-b2d25adf');
+  const view06Beds = view06.filter(feature => feature.kind === 'landscapeBed');
+  const view06ProgrammedCells = new Set(view06.map(feature =>
+    `${Math.floor(feature.position.x / 12)}:${Math.floor(feature.position.z / 12)}`));
+  assert.ok(view06.filter(feature => feature.kind === 'tree').length >= 30,
+    'view 06 keeps a park-scale shade tree density across its open residual');
+  assert.ok(view06Beds.length >= 24,
     'view 06 needs broad planted beds across its open forecourt');
+  assert.ok(view06Beds.reduce((area, bed) => area + bed.width * bed.depth, 0) >= 450,
+    'planted beds cover a measurable share of the residual');
+  assert.ok(view06ProgrammedCells.size >= 35,
+    'planting and public amenities are distributed across at least 35 separate 12 m cells');
   for (const [id, plan] of byFace) {
     const face = targets.find(candidate => candidate.id === id);
     assert.ok(pathPlansByFace.get(id).routes.length >= 2, `${id} paths connect the forecourt to multiple road entries`);

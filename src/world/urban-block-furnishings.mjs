@@ -388,7 +388,7 @@ export function planUrbanBlockFurnishings(faces, {
     }))) ?? [];
     const paths = [...publicAccessPaths(face), ...plannedPaths];
     const candidates = featureCandidates(face, occupiedResidual
-      ? { spacing: neonPublicResidual ? 6 : 9, jitter: 2.25 }
+      ? { spacing: denseA13Landscape && face.id === 'urban-block-b2d25adf' ? 3 : neonPublicResidual ? 6 : 9, jitter: 2.25 }
       : {});
     if (face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual) {
       candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));
