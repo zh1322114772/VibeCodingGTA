@@ -1,5 +1,15 @@
 # Playtest report
 
+## Cycle 258 — Ordinary-speed streaming check
+
+- **Scene:** One local Playwright tab at `http://127.0.0.1:4177/`; a sedan drove a straight Westbrook Suburbs road for 4.5 seconds at about 21 m/s. The same saved pose and key hold were used before and after the policy change.
+- **Streaming and visibility:** Active coverage changed from 500 m / 21 chunks to 250 m / 9 chunks; retention changed from 750 m to 500 m. Camera far changed from 746.8 m to 496.8 m, with fog moving from 500–726.8 m to 381.4–476.8 m. Full detail, building geometry, materials, shadows, pixel ratio and the High quality profile were not changed.
+- **Frame gaps:** Before: median/p95/p99/max 6.9/10.8/22.9/55.7 ms across 602 frames. After: 6.0/8.3/20.9/23.2 ms across 687 frames. The p95 gap fell about 23% and the peak fell about 58%. This is one short sample per build, not a five-minute drive or soak benchmark.
+- **Controls and vehicle:** At camera yaw −3.069, 700 ms A/D holds moved the player (−2.623, +0.358) m and (+2.582, −0.034) m in world X/Z; given the camera's right vector, this was screen-left for A and screen-right for D. At a stop, A/D gave mirrored front-wheel Ackermann angles without changing car position or yaw. The tire mesh has 48 radial segments.
+- **Visual review:** The 1536×682 High-quality screenshot retains full detail and fog, but exposes the same sparse Westbrook frontage and broad green ground. The city-density/art concern remains open.
+- **Validation:** `npm.cmd test`, `npm.cmd run build`, the focused streaming-policy tests (8/8), render-distance checks, and `git diff --check` pass. Browser console reports no errors or warnings. Screenshot and metrics: `artifacts/playtests/cycle258/`.
+- **Limits:** This does not validate hills, bridge routes, busy intersections, all steering views, minimap/barrier alignment, a five-minute drive, or a 15-minute soak. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail).
+
 ## Cycle 257 — Golden Valley junction and landmark review
 
 - **Scene:** One isolated Playwright page on `http://127.0.0.1:4177/`, High quality at 1920×1080 CSS pixels, pixel ratio 1.0, shadows enabled. At the settled farm view, all 9 active chunks were full detail and 0 chunks were pending.

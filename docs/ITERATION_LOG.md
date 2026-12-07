@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 258 — 2026-12-07 — Keep ordinary driving inside the compact streaming ring
+
+- **Base SHA:** `d57b6ec` (Cycle 257 documentation checkpoint on `master`).
+- **Goal:** Reduce avoidable work during normal car travel while preserving the High visual profile and all nearby detail.
+- **Requirements:** Runtime frame pacing, streamed-world bounds, fog and distance culling from `docs/spec/02-world-and-art.md` and `docs/spec/05-acceptance-and-scoring.md`.
+- **Changes:** Speed tiers now expand the active streaming radius at 30, 55, and 85 m/s instead of 18, 40, and 75 m/s. At the measured urban speed of about 21 m/s, active coverage stays at 250 m (9 chunks) rather than expanding to 500 m (21 chunks); retention remains 500 m. This also shortens the camera far plane from 746.8 m to 496.8 m and advances fog with the active content edge. Geometry, materials, shadows, pixel ratio, and LOD policy were not reduced.
+- **Checks:** The focused streaming-policy suite passes 8/8 and render-distance policy checks pass. Full `npm.cmd test` passes. Production build passes at 1,276.31 kB JavaScript / 373.83 kB gzip; Vite's existing large-bundle advisory remains.
+- **Playwright:** In two 4.5 s W holds from the same sedan pose, at about 21 m/s, p95 RAF gap changed from 10.8 ms to 8.3 ms and peak gap from 55.7 ms to 23.2 ms; p99 changed from 22.9 ms to 20.9 ms. Active chunks changed 21→9. One sample per revision is directional evidence, not a drive/soak pass. On foot at camera yaw −3.069, actual A moved screen-left and D screen-right. With the stationary sedan, A/D produced mirrored Ackermann angles without changing vehicle position or yaw; the visible tire geometry reports 48 radial segments. No console errors were observed in the live page.
+- **Limits:** The High-quality Westbrook capture still shows broad empty green frontage and sparse visible buildings. World density, the user's intersection concern, mountain cross-slope, bridge route retention, minimap/barrier parity, the five-minute drive and 15-minute soak remain open. No acceptance statuses advance; traceability remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). Evidence: `artifacts/playtests/cycle258/manifest.json` and `car-drive-high-quality.png`.
+- **Git:** Feature/test/evidence checkpoint `1bc96cea9412ef11cb4b0c3ed6fcc0477e9a516a` was pushed to `origin/master` and confirmed through the GitHub commit API. This documentation update records that verified publication.
+
 ## Cycle 257 — 2026-12-07 — Separate Golden Valley junctions and scale farm landmarks
 
 - **Base SHA:** `2db9c43` (Cycle 256 documentation checkpoint on `master`).
