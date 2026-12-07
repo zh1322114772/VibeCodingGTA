@@ -1,0 +1,87 @@
+{
+  "cycle": 249,
+  "date": "2026-12-06",
+  "baseCommit": "6afbbcb",
+  "localUrl": "http://127.0.0.1:4177/",
+  "quality": "high",
+  "viewport": {
+    "width": 1536,
+    "height": 738,
+    "rendererPixelRatio": 1.25
+  },
+  "captures": [
+    {
+      "file": "golden-valley-pasture.png",
+      "legacyPlayerPosition": [-3488, 1934],
+      "cameraYawRadians": -3.069,
+      "time": "10:00 AM",
+      "weather": "sunny",
+      "sha256": "1d1f37383390093376e1173cb48e99fa4476bc575fcf6f6a73264962745e9e0e"
+    },
+    {
+      "file": "golden-valley-crops.png",
+      "legacyPlayerPosition": [-3494, 2050],
+      "cameraYawRadians": 0,
+      "time": "10:00 AM",
+      "weather": "sunny",
+      "sha256": "b7e690b5e3167ce0aba400f8c8355e4b093abc16da73bc9425d99afd02d8f07e"
+    }
+  ],
+  "controls": {
+    "method": "650 ms real key holds; displacement dotted with rendered camera-right vector",
+    "yaw0": {
+      "a": { "direction": "left", "screenRightDotMeters": -2.443 },
+      "d": { "direction": "right", "screenRightDotMeters": 2.377 }
+    },
+    "yawPiOver2": {
+      "a": { "direction": "left", "screenRightDotMeters": -2.443 },
+      "d": { "direction": "right", "screenRightDotMeters": 2.443 }
+    }
+  },
+  "farm": {
+    "fields": 108,
+    "cropFields": 49,
+    "pastureFields": 42,
+    "orchardFields": 17,
+    "orchardTrees": 997,
+    "fieldChunks": 96,
+    "implementation": [
+      "road-cleared deterministic parcels",
+      "chunk-local crop rows and hedgerows",
+      "instanced pasture grass",
+      "shared procedural field texture"
+    ]
+  },
+  "streaming": {
+    "settledActiveChunks": 12,
+    "pendingChunks": 0,
+    "reloadToFirstFrameMs": 7756,
+    "maximumTerrainActivationStepMs": 4,
+    "cameraFarMeters": 496.8,
+    "fogFarMeters": 476.8
+  },
+  "stationaryFrameSample": {
+    "frames": 180,
+    "rafGapMs": { "median": 7, "p95": 9.3, "maximum": 10.5 },
+    "lastFrameWorkMs": 7.4,
+    "lastUpdateMs": 2.6,
+    "lastRenderMs": 4.8,
+    "drawCalls": 520,
+    "triangles": 632835,
+    "note": "Stationary farmland sample; this is not a driving or streaming-boundary benchmark."
+  },
+  "validation": {
+    "npmTest": "passed",
+    "npmBuild": "passed; 133 modules transformed",
+    "browserConsoleErrors": 0,
+    "browserConsoleWarnings": 0,
+    "buildingQualityChanged": false,
+    "highPresetOrLodChanged": false
+  },
+  "knownOpenIssues": [
+    "Rural and city visuals remain stylized and do not pass the broad GTA-like quality review.",
+    "Minimap alignment/coverage, reported air barriers, cross-world road/building placement, bridge retention, slope attitude, wheel turning and real intersection traffic remain open.",
+    "The stationary frame sample does not establish smooth driving or pass the drive/soak gate.",
+    "Farm generation remains on the existing chunk build path rather than a module worker."
+  ]
+}

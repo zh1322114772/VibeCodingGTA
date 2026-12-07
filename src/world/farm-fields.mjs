@@ -1,0 +1,170 @@
+import { chunkAddress } from './grid.mjs';
+import { BUILDING_PARCELS } from './buildings.mjs';
+import { WORLD_MANIFEST, isWorldLand, isWorldRoad, worldElevationOnLand } from './manifest.mjs';
+
+const FIELD_REGION = Object.freeze({ centerX: -3000, centerZ: -400, radiusX: 1520, radiusZ: 1160 });
+const FIELD_GRID = Object.freeze({ width: 156, depth: 126, plotWidth: 118, plotDepth: 84 });
+
+function hashCell(seed, x, z, salt = 0) {
+  let value = Math.imul((x + 0x4000) | 0, 0x45d9f3b)
+    ^ Math.imul((z + 0x4000) | 0, 0x119de1f3)
+    ^ Math.imul((seed + salt) | 0, 0x3449f5);
+  value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+  value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+  return ((value ^ (value >>> 16)) >>> 0) / 0x1_0000_0000;
+}
+
+function rotatePoint(centerX, centerZ, localX, localZ, rotation) {
+  const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+  return [centerX + cosine * localX - sine * localZ, centerZ + sine * localX + cosine * localZ];
+}
+
+function fieldClear(centerX, centerZ, width, depth, rotation) {
+  const samples = Math.max(2, Math.ceil(Math.max(width, depth) / 4.8));
+  for (let row = 0; row <= samples; row += 1) {
+    for (let column = 0; column <= samples; column += 1) {
+      const u = column / samples * 2 - 1;
+      const v = row / samples * 2 - 1;
+      const [x, z] = rotatePoint(centerX, centerZ, u * width * 0.5, v * depth * 0.5, rotation);
+      if (!isWorldLand(x, z) || isWorldRoad(x, z, 6.5)) return false;
+    }
+  }
+
+  // Exclude a buffer around every authored lot so field overlays never cover
+  // houses, yards, or their access paths.
+  const exclusion = Math.hypot(width, depth) * 0.55 + 10;
+  for (const parcel of BUILDING_PARCELS) {
+    const dx = centerX - parcel.center[0], dz = centerZ - parcel.center[1];
+    if (dx * dx + dz * dz < (exclusion + Math.hypot(parcel.width, parcel.depth) * 0.5) ** 2) return false;
+  }
+  return true;
+}
+
+/** Stable, road-safe agricultural plots for Golden Valley's streamed chunks. */
+export function generateFarmFields(seed = WORLD_MANIFEST.seed) {
+  if (!Number.isSafeInteger(seed)) throw new RangeError('Farm field generation needs an integer seed');
+  const fields = [];
+  const halfWidth = FIELD_GRID.width * 0.5, halfDepth = FIELD_GRID.depth * 0.5;
+  const minX = Math.ceil((FIELD_REGION.centerX - FIELD_REGION.radiusX - halfWidth) / FIELD_GRID.width);
+  const maxX = Math.floor((FIELD_REGION.centerX + FIELD_REGION.radiusX + halfWidth) / FIELD_GRID.width);
+  const minZ = Math.ceil((FIELD_REGION.centerZ - FIELD_REGION.radiusZ - halfDepth) / FIELD_GRID.depth);
+  const maxZ = Math.floor((FIELD_REGION.centerZ + FIELD_REGION.radiusZ + halfDepth) / FIELD_GRID.depth);
+
+  for (let cellZ = minZ; cellZ <= maxZ; cellZ += 1) {
+    for (let cellX = minX; cellX <= maxX; cellX += 1) {
+      const jitterX = (hashCell(seed, cellX, cellZ, 1) - 0.5) * 18;
+      const jitterZ = (hashCell(seed, cellX, cellZ, 2) - 0.5) * 16;
+      const centerX = cellX * FIELD_GRID.width + jitterX;
+      const centerZ = cellZ * FIELD_GRID.depth + jitterZ;
+      const radius = Math.hypot((centerX - FIELD_REGION.centerX) / FIELD_REGION.radiusX,
+        (centerZ - FIELD_REGION.centerZ) / FIELD_REGION.radiusZ);
+      if (radius > 1.05 || hashCell(seed, cellX, cellZ, 3) < 0.14) continue;
+
+      const width = FIELD_GRID.plotWidth * (0.86 + hashCell(seed, cellX, cellZ, 4) * 0.14);
+      const depth = FIELD_GRID.plotDepth * (0.86 + hashCell(seed, cellX, cellZ, 5) * 0.14);
+      const rotation = (hashCell(seed, cellX, cellZ, 6) - 0.5) * 0.72;
+      if (!fieldClear(centerX, centerZ, width, depth, rotation)) continue;
+
+      const address = chunkAddress(centerX, centerZ);
+      if (!address) continue;
+      const cropRoll = hashCell(seed, cellX, cellZ, 7);
+      const kind = cropRoll < 0.52 ? 'crop' : cropRoll < 0.88 ? 'pasture' : 'orchard';
+      fields.push(Object.freeze({
+        id: `golden-field-v1-${cellX}-${cellZ}`,
+        kind,
+        center: Object.freeze([centerX, centerZ]),
+        width,
+        depth,
+        rotation,
+        variant: Math.floor(hashCell(seed, cellX, cellZ, 8) * 6),
+        chunk: `${address.column}:${address.row}`,
+      }));
+    }
+  }
+  return Object.freeze(fields);
+}
+
+/** Assign each plot to every chunk touched by its rotated footprint. */
+export function groupFarmFieldsByChunk(fields, chunkSize = WORLD_MANIFEST.chunkSize) {
+  if (!Array.isArray(fields) || !Number.isFinite(chunkSize) || chunkSize <= 0) {
+    throw new TypeError('Farm fields and a positive chunk size are required');
+  }
+  const grouped = new Map();
+  for (const field of fields) {
+    const radiusX = (Math.abs(Math.cos(field.rotation)) * field.width + Math.abs(Math.sin(field.rotation)) * field.depth) * 0.5;
+    const radiusZ = (Math.abs(Math.sin(field.rotation)) * field.width + Math.abs(Math.cos(field.rotation)) * field.depth) * 0.5;
+    const [x, z] = field.center;
+    const minX = Math.floor((x - radiusX - WORLD_MANIFEST.envelope.minX) / chunkSize);
+    const maxX = Math.floor((x + radiusX - WORLD_MANIFEST.envelope.minX) / chunkSize);
+    const minZ = Math.floor((z - radiusZ - WORLD_MANIFEST.envelope.minZ) / chunkSize);
+    const maxZ = Math.floor((z + radiusZ - WORLD_MANIFEST.envelope.minZ) / chunkSize);
+    for (let row = minZ; row <= maxZ; row += 1) {
+      for (let column = minX; column <= maxX; column += 1) {
+        const key = `${column}:${row}`;
+        const bucket = grouped.get(key) ?? [];
+        bucket.push(field);
+        grouped.set(key, bucket);
+      }
+    }
+  }
+  return grouped;
+}
+
+/** Real collision-aware orchard rows, included in the regular tree streaming/LOD system. */
+export function generateFarmOrchardTrees(seed = WORLD_MANIFEST.seed, fields = [], existingTrees = []) {
+  if (!Number.isSafeInteger(seed) || !Array.isArray(fields) || !Array.isArray(existingTrees)) {
+    throw new TypeError('Orchard generation needs an integer seed and field/tree arrays');
+  }
+  const cellSize = 8;
+  const occupied = new Map();
+  const addOccupied = (x, z) => {
+    const key = `${Math.floor(x / cellSize)}:${Math.floor(z / cellSize)}`;
+    const bucket = occupied.get(key) ?? [];
+    bucket.push([x, z]);
+    occupied.set(key, bucket);
+  };
+  for (const tree of existingTrees) addOccupied(tree.center[0], tree.center[1]);
+
+  const orchardTrees = [];
+  for (const field of fields) {
+    if (field.kind !== 'orchard') continue;
+    const [centerX, centerZ] = field.center;
+    const columns = Math.floor((field.width - 16) / 8.8);
+    const rows = Math.floor((field.depth - 16) / 9.6);
+    const startX = -((columns - 1) * 8.8) / 2;
+    const startZ = -((rows - 1) * 9.6) / 2;
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column < columns; column += 1) {
+        const slot = row * Math.max(columns, 1) + column;
+        const localX = startX + column * 8.8 + (hashCell(seed, slot, row, 21) - 0.5) * 1.1;
+        const localZ = startZ + row * 9.6 + (hashCell(seed, column, slot, 22) - 0.5) * 1.1;
+        const [x, z] = rotatePoint(centerX, centerZ, localX, localZ, field.rotation);
+        if (!isWorldLand(x, z) || isWorldRoad(x, z, 3.5)) continue;
+        const cellX = Math.floor(x / cellSize), cellZ = Math.floor(z / cellSize);
+        let tooClose = false;
+        for (let dz = -1; dz <= 1 && !tooClose; dz += 1) {
+          for (let dx = -1; dx <= 1 && !tooClose; dx += 1) {
+            for (const [otherX, otherZ] of occupied.get(`${cellX + dx}:${cellZ + dz}`) ?? []) {
+              if (Math.hypot(x - otherX, z - otherZ) < 5.6) { tooClose = true; break; }
+            }
+          }
+        }
+        if (tooClose) continue;
+        const address = chunkAddress(x, z);
+        if (!address) continue;
+        const variant = Math.floor(hashCell(seed, column, row, 23) * 4);
+        const height = 4.1 * [0.87, 0.96, 1.05, 1.13][variant] * (0.94 + hashCell(seed, column, row, 24) * 0.12);
+        orchardTrees.push(Object.freeze({
+          id: `golden-orchard-v1-${field.id}-${row}-${column}`,
+          species: 'orchard', regionId: 'golden-valley', variant, shape: 'round',
+          color: ['#587548', '#68864e', '#718951', '#536f47'][variant],
+          center: Object.freeze([x, z]), height, radius: height * 0.27,
+          rotation: hashCell(seed, column, row, 25) * Math.PI * 2,
+          elevation: worldElevationOnLand(x, z), chunk: `${address.column}:${address.row}`,
+        }));
+        addOccupied(x, z);
+      }
+    }
+  }
+  return Object.freeze(orchardTrees);
+}
