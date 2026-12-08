@@ -1,0 +1,50 @@
+{
+  "cycle": 287,
+  "date": "2026-12-08",
+  "baseSha": "c1082b111e79402a2ea14e69be2424da419023e7",
+  "requirements": ["A13", "W10", "T02"],
+  "severity": "High-priority road rendering defect; A13 visual gap remains high priority",
+  "scenario": "Neon Mile Lantern Row at legacy coordinates (871.115, -755.529), viewed at eye level in High quality at 1920x1080.",
+  "expected": "Active streamed chunks render their road pavement, sidewalks and markings. A13 paths stay clear of planned furnishings, and large public residuals read as designed spaces.",
+  "before": {
+    "activeChunks": 9,
+    "roadTileMeshes": 0,
+    "observation": "Road and sidewalk batch data existed, but no active regional road tile meshes were installed; the corridor rendered as green terrain."
+  },
+  "after": {
+    "activeChunks": 9,
+    "roadTileChunksBuilt": 9,
+    "regionalRoadMeshes": 36,
+    "roadBuildSteps": 471,
+    "pendingIncrementalJobs": 0,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "observation": "Pavement, sidewalk and lane markings are visible. A broad grass setback between the sidewalk and storefront remains."
+  },
+  "planner": {
+    "interiorPathSegments": 587,
+    "pathQuads": 2585,
+    "benchmarkMs": 8548.7,
+    "sha256": "5c84e92d47b771c88c14ed6fe4648614d7be27d3f6c742ffa6c7fd4e81b543ed",
+    "matchesBaseline": true
+  },
+  "a13GapAudit": {
+    "reviewedFaces": 8,
+    "largestOpenPatchRangeSquareMetres": [1306, 4749],
+    "targetMaximumSquareMetres": 100,
+    "status": "partial"
+  },
+  "performance": {
+    "coldMaxFrameWorkMs": 224.1,
+    "coldMaxSceneRenderMs": 223.4,
+    "sustainedDriveOrSoakRun": false,
+    "status": "not passed"
+  },
+  "validation": {
+    "commands": ["npm.cmd test", "npm.cmd run build", "node tests/regional-road-mesh-stage.test.mjs", "node --check src/main.js", "git -c core.whitespace=cr-at-eol diff --check"],
+    "result": "all passed"
+  },
+  "visualQuality": "Building shells, facade detail, shadows and High preset settings were unchanged.",
+  "screenshot": "neon-mile-lantern-row-road-tiles-high-1920x1080.jpg",
+  "nextAction": "Design and validate layered, connected pedestrian frontage treatments for unbounded Neon Mile green setbacks, then complete the six-view Downtown/Neon survey and exact 100 square metre gap audit."
+}

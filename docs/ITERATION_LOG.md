@@ -1,5 +1,12 @@
 # Playtest Iteration Log
 
+## Cycle 287 — 2026-12-08 — Restore streamed roads and reserve A13 paths before furnishings
+
+- **Road defect/fix:** The live Neon Mile view at legacy `(871.115, -755.529)` had road and sidewalk geometry batches for its nearby chunks, but the incremental scheduler marked road-tile jobs stale until their owning chunk entered the active map. Jobs that ran during asynchronous chunk preparation were discarded. Road-tile jobs now remain valid while their matching chunk is pending or active, and their commit checks the same ownership rule.
+- **A13 planner:** Interior paths for A13 faces are planned before furnishings; path corridors then constrain the furniture planner. This avoids letting beds and trees disconnect the routes. The deterministic benchmark reports 587 interior segments / 2,585 path quads and matches SHA-256 `5c84e92d47b771c88c14ed6fe4648614d7be27d3f6c742ffa6c7fd4e81b543ed`.
+- **Runtime evidence:** One 1920×1080 High-quality browser view settles with 9 active chunks, 9/9 road tiles built, 36 regional road meshes, 471 road-build steps and no pending incremental work. Browser console errors/warnings: 0/0. Compressed screenshot: `artifacts/playtests/cycle287/neon-mile-lantern-row-road-tiles-high-1920x1080.jpg`. Building shells, facade detail, shadows and visual-quality settings are unchanged.
+- **Validation and limits:** Full `npm.cmd test`, `npm.cmd run build`, road-stage regression tests, syntax check and CRLF-aware diff check pass. The A13 gap audit still measures largest open patches from 1,306 to 4,749 m² across the eight reviewed faces, above the 100 m² limit; the screenshot also retains a broad storefront setback. The six-view Downtown/Neon survey and a sustained drive/soak benchmark remain outstanding. No acceptance status advances; A13 remains Partial and weighted traceability remains 48%. Overall implementation estimate remains about 50%.
+
 ## Cycle 286 — 2026-12-07 — Quantify the remaining Downtown turf gaps
 
 - **Audit:** A 5 m raster over the four Cycle 285 Downtown Market Avenue faces excluded parcel footprints, planned furnishing footprints, and authored pedestrian paths. Estimated largest connected uncovered areas were 19,475 m² (`urban-block-7e7b1c8b`), 10,525 m² (`urban-block-b24cb0db`), 12,200 m² (`urban-block-b3987242`), and 19,150 m² (`urban-block-ec33d09d`). This coarse raster is a diagnostic estimate, not the final geometry-level acceptance audit; it still shows each open patch exceeds the 100 m² target by orders of magnitude.

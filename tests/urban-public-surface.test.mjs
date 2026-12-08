@@ -275,22 +275,11 @@ test('Downtown and Neon Mile A13 faces get connected, collision-clear interior g
   const targets = URBAN_A13_LANDSCAPE_FACE_IDS.map(id => faces.find(face => face.id === id));
   assert.ok(targets.every(Boolean), 'all eight Downtown and Neon Mile review faces remain mapped');
   for (const face of targets) {
-    const accessPlan = planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS });
-    const preliminaryFeatures = planUrbanBlockFurnishings([face], {
-      parcels: BUILDING_PARCELS,
-      roadEdges: ROAD_EDGES,
-      groundHeightAt: worldElevation,
-      includeOccupiedResiduals: true,
-      maxFeaturesPerFace: 128,
-      pathPlansByFace: new Map([[face.id, accessPlan]]),
-    });
     const options = {
       parcels: BUILDING_PARCELS,
       interiorSpacing: face.regionId === 'neon-mile'
         ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
       interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
-      obstacles: preliminaryFeatures.map(feature => orientedRect([feature.position.x, feature.position.z],
-        feature.width + .85, feature.depth + .85, feature.rotation)),
     };
     const plan = planUrbanPublicAccessPaths(face, options);
     assert.deepEqual(plan, planUrbanPublicAccessPaths(face, options), `${face.id} interior paths remain deterministic`);

@@ -89,7 +89,7 @@ import { buildPortYardInstanceStage } from './world/port-yard-instance-build.mjs
 import { buildRegionalBuildingProxyStage } from './world/regional-building-proxy-stage.mjs';
 import { createRegionalBuildingProxyFacades } from './world/regional-building-proxy-facades.mjs';
 import { isRegionalBuildingProxyTargetCurrent } from './world/regional-building-proxy-lod.mjs';
-import { buildRegionalRoadMeshStage, hasRegionalRoadMeshStageData } from './world/regional-road-mesh-stage.mjs';
+import { buildRegionalRoadMeshStage, hasRegionalRoadMeshStageData, isRegionalRoadTileBuildCurrent } from './world/regional-road-mesh-stage.mjs';
 import { chooseFogDistances, chooseRenderCameraFar } from './world/render-distance-policy.mjs';
 import { buildTerrainChunkSurface } from './world/terrain-chunk-surface.mjs';
 import { buildTerrainChunkGeometryData } from './world/terrain-chunk-geometry-data.mjs';
@@ -924,8 +924,8 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       const workBudget=chooseIncrementalStreamingBudget(lastMeasuredFrameWorkMs,{previousStreamingWorkMs:lastIncrementalBuildBatchMs}),startedAt=performance.now(),result=regionalChunkBuildQueue.processFrame(animationFrameId,workBudget.maxSteps,job=>{
         if(!job.prepareBeforeCommit)job.prepareBeforeCommit=prepareRendererProgramsBeforeChunkCommit(job);
         if(job.kind==='terrain-activation')return pendingTerrainChunks.get(job.chunkKey)===job.group;
+        if(job.kind==='road-tiles')return isRegionalRoadTileBuildCurrent(job,{activeTerrainChunks,pendingTerrainChunks});
         if(activeTerrainChunks.get(job.chunkKey||job.key)!==job.group)return false;
-        if(job.kind==='road-tiles')return job.group.userData.roadTileBuildTarget==='queued';
         if(job.kind==='building-proxy')return isRegionalBuildingProxyTargetCurrent({desiredLod:job.group.userData.lodLevel,visibleLod:job.group.userData.visibilityLodLevel,targetLod:job.targetLod,buildTargetLod:job.group.userData.buildingProxyBuildTarget});
         if(job.kind==='tree-lod')return job.group.userData.visibilityLodLevel===job.targetLod&&job.group.userData.treeBuildTargetLod===job.targetLod;
         if(job.kind==='courtyard')return job.group.userData.lodLevel==='full'&&job.group.userData.fullDetailRequested&&job.group.userData.courtyardBuildTarget==='full';
@@ -1102,7 +1102,7 @@ for(const bed of park.beds){
     }
     function commitRegionalRoadMeshStage(job){
       const {group,staging}=job;
-      if(activeTerrainChunks.get(job.chunkKey)!==group||group.userData.roadTileBuildTarget!=='queued'){disposeStagedRegionalRoadMeshes(staging);if(group.userData.roadTileBuildTarget==='queued')group.userData.roadTileBuildTarget=null;return}
+      if(!isRegionalRoadTileBuildCurrent(job,{activeTerrainChunks,pendingTerrainChunks})){disposeStagedRegionalRoadMeshes(staging);if(group.userData.roadTileBuildTarget==='queued')group.userData.roadTileBuildTarget=null;return}
       group.userData.roadTileGeometries=staging.userData.roadTileGeometries||[];staging.userData.roadTileGeometries=[];
       for(const mesh of [...staging.children]){staging.remove(mesh);group.add(mesh)}
       group.userData.roadTilesBuilt=true;group.userData.roadTileBuildTarget=null;
@@ -1732,6 +1732,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     };
     if(window.__VIBE_DEBUG__){const previousStreamingStats=window.__VIBE_DEBUG__.streamingStats;window.__VIBE_DEBUG__.streamingStats=()=>({...previousStreamingStats(),lastRoadMeshBuildMs:+lastRoadMeshBuildMs.toFixed(2),maxRoadMeshBuildMs:+maxRoadMeshBuildMs.toFixed(2),maxRoadMeshBuildStepMs:+maxRoadMeshBuildStepMs.toFixed(2),totalRoadMeshBuildSteps,lastGroundCoverBuildMs:+lastGroundCoverBuildMs.toFixed(2),maxGroundCoverBuildMs:+maxGroundCoverBuildMs.toFixed(2),maxGroundCoverBuildStepMs:+maxGroundCoverBuildStepMs.toFixed(2),totalGroundCoverBuildSteps,lastPortYardBuildMs:+lastPortYardBuildMs.toFixed(2),maxPortYardBuildMs:+maxPortYardBuildMs.toFixed(2),maxPortYardBuildStepMs:+maxPortYardBuildStepMs.toFixed(2),totalPortYardBuildSteps,lastCourtyardBuildMs:+lastCourtyardBuildMs.toFixed(2),maxCourtyardBuildMs:+maxCourtyardBuildMs.toFixed(2),maxCourtyardBuildStepMs:+maxCourtyardBuildStepMs.toFixed(2),totalCourtyardBuildSteps})}
     if(window.__VIBE_DEBUG__){const previousStreamingStats=window.__VIBE_DEBUG__.streamingStats;window.__VIBE_DEBUG__.streamingStats=()=>({...previousStreamingStats(),pendingChunkCount:pendingTerrainChunkKeys.length+pendingTerrainChunks.size,pendingTerrainActivationCount:pendingTerrainChunks.size,nextTerrainActivationKeys:[...pendingTerrainChunks.keys(),...pendingTerrainChunkKeys].slice(0,16),cameraViewSector:Math.round(cameraYaw/(Math.PI/4)),lastTerrainActivationsQueuedPerFrame,lastTerrainActivationBuildMs:+lastTerrainActivationBuildMs.toFixed(2),maxTerrainActivationStepMs:+maxTerrainActivationStepMs.toFixed(2),maxTerrainActivationStepPhase,maxTerrainActivationStepChunkKey,maxTerrainActivationStepDetail,totalTerrainActivationSteps,cameraFar:+camera.far.toFixed(1),fogNear:+scene.fog.near.toFixed(1),fogFar:+scene.fog.far.toFixed(1)})}
+    if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.roadChunkAudit=()=>[...activeTerrainChunks.values()].map(group=>{const column=group.userData.chunkColumn,row=group.userData.chunkRow,batch=regionalRoadBatchForChunk(column,row);return {chunk:`${column}:${row}`,hasRoadBatch:Boolean(batch),roadBatchKinds:Object.fromEntries(['road','sidewalk','westbrookWalk','marking','yellowMarking'].map(kind=>[kind,{quads:Math.floor((batch?.[kind+'Positions']?.length??0)/12),indices:batch?.[kind+'Indices']?.length??0}])),roadTilesBuilt:Boolean(group.userData.roadTilesBuilt),roadTileBuildTarget:group.userData.roadTileBuildTarget??null,roadTileGeometryCount:group.userData.roadTileGeometries?.length??0,roadMeshNames:group.children.filter(child=>child.isMesh&&child.name.startsWith('regional-road')).map(child=>child.name)}});
     if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.spatialInstanceStats=()=>({palms:{instances:palms.length,batches:palmBatches.map(batch=>({chunkId:batch.chunkId,instances:batch.palms.length}))},backgroundPedestrians:{instances:backgroundPedestrians.length,bins:backgroundWalkerPools.length,activeBins:backgroundWalkerPools.filter(pool=>pool.body.count>0).length,instancesPerBin:backgroundWalkerPools.map(pool=>pool.body.count)}});
     if(window.__VIBE_DEBUG__)window.__VIBE_DEBUG__.renderFrustumAudit=()=>{
       scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);

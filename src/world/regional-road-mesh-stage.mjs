@@ -6,6 +6,13 @@ const ROAD_KINDS = [
   { kind: 'yellowMarking', tileSize: 0, normals: false, receiveShadow: false, renderOrder: 3 },
 ];
 
+export function isRegionalRoadTileBuildCurrent(job, { activeTerrainChunks, pendingTerrainChunks } = {}) {
+  if (!job || typeof job.chunkKey !== 'string' || !job.group) return false;
+  const groupIsActive = activeTerrainChunks?.get(job.chunkKey) === job.group;
+  const groupIsPending = pendingTerrainChunks?.get(job.chunkKey) === job.group;
+  return (groupIsActive || groupIsPending) && job.group.userData?.roadTileBuildTarget === 'queued';
+}
+
 export function hasRegionalRoadMeshStageData(batches) {
   return Boolean(batches && ROAD_KINDS.some(({ kind }) => batches[kind + 'Positions']?.length && batches[kind + 'Indices']?.length));
 }

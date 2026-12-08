@@ -12,16 +12,6 @@ import {
   planUrbanPublicSurfaceTiles,
 } from './urban-public-surface.mjs';
 
-function expandedFeatureFootprint(feature, padding = .85) {
-  const width = feature.width + padding, depth = feature.depth + padding;
-  const cosine = Math.cos(feature.rotation), sine = Math.sin(feature.rotation);
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
-    const x = sx * width / 2, z = sz * depth / 2;
-    return [feature.position.x + cosine * x + sine * z,
-      feature.position.z - sine * x + cosine * z];
-  });
-}
-
 function pointInPolygon(point, polygon) {
   let inside = false;
   for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
@@ -51,29 +41,15 @@ self.addEventListener('message', ({ data }) => {
     const classificationMs = performance.now() - classificationStartedAt;
     const pathPlanningStartedAt = performance.now();
     const urbanA13Faces = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
-    const pathPlansByFace = new Map(publicFaceCandidates.map(face => [face.id,
+    const pathPlansByFace = new Map(publicFaceCandidates.filter(face => !urbanA13Faces.has(face.id)).map(face => [face.id,
       planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
     const urbanA13FacesForLayout = designedFaces.filter(face => urbanA13Faces.has(face.id));
-    const preliminaryFurnishingStartedAt = performance.now();
-    const preliminaryA13Furnishings = planUrbanBlockFurnishings(urbanA13FacesForLayout, {
-      parcels: BUILDING_PARCELS,
-      roadEdges: ROAD_EDGES,
-      excludedFaceIds: authoredCourtyardFaceIds,
-      groundHeightAt: worldElevation,
-      includeOccupiedResiduals: true,
-      maxFeaturesPerFace: 128,
-      pathPlansByFace,
-    });
-    const preliminaryFurnishingMs = performance.now() - preliminaryFurnishingStartedAt;
     for (const face of urbanA13FacesForLayout) {
-      const features = preliminaryA13Furnishings.filter(feature => feature.id.startsWith(`${face.id}:`));
       pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
         parcels: BUILDING_PARCELS,
         interiorSpacing: face.regionId === 'neon-mile'
           ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
         interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
-        obstacles: features.filter(feature => feature.blocksMovement !== false)
-          .map(feature => expandedFeatureFootprint(feature)),
       }));
     }
     const pathPlanningMs = performance.now() - pathPlanningStartedAt;
@@ -88,7 +64,7 @@ self.addEventListener('message', ({ data }) => {
       residualAreaPerFeature: 360,
       pathPlansByFace,
     });
-    const furnishingPlanningMs = preliminaryFurnishingMs + performance.now() - furnishingStartedAt;
+    const furnishingPlanningMs = performance.now() - furnishingStartedAt;
     const urbanBlockFaces = selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, urbanBlockFurnishingPlan);
     const surfacePlanningStartedAt = performance.now();
     const urbanPublicSurfacePlans = urbanBlockFaces

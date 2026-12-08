@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 287 — Streamed road-tile recovery and Neon Mile A13 path planning
+
+- **Change:** Kept road-tile incremental jobs valid while their exact owning chunk is pending activation or active. Added a regression for pending-chunk ownership. For the A13 faces, planned connected interior paths before furniture placement so planting obstacles cannot disconnect those corridors.
+- **Runtime:** At legacy `(871.115, -755.529)`, a 1920×1080 High-quality Neon Mile view settles with 9 active chunks, all 9 road-tile stages built, 36 regional road meshes, 471 road-build steps, no queued incremental work, and 0 console errors/warnings. Asphalt, sidewalks and road markings appear in the formerly bare green corridor. Compressed screenshot: `artifacts/playtests/cycle287/neon-mile-lantern-row-road-tiles-high-1920x1080.jpg`.
+- **Automated checks:** Full `npm.cmd test`, `npm.cmd run build`, the road-stage regression test, main-script syntax and CRLF-aware diff checks pass. The production-shaped furnishing benchmark completes in 8,548.7 ms, plans 587 path segments / 2,585 quads, and matches SHA-256 `5c84e92d47b771c88c14ed6fe4648614d7be27d3f6c742ffa6c7fd4e81b543ed`.
+- **Severity / requirements / next step:** High-priority road-surface rendering defect fixed for streaming chunks; A13 remains a high-priority visual gap (`A13`), with road-to-ground accuracy (`W10`) and sustained performance (`T02`) not closed by this sample. Expected: active Neon Mile streets render pavement/sidewalk geometry and designed A13 routes remain clear. Observed: all 9 active chunks build road tiles, while bare storefront setbacks and multi-thousand-square-metre block gaps remain. Next: integrate paths and layered public frontage design into the unbounded Neon Mile strip, then repeat the six-view Downtown/Neon and exact 100 m² audits. A cold render sample reached 223.4 ms, so this is not evidence of smooth driving or a performance-gate pass. Building shells, facade detail, shadows, and visual-quality settings are unchanged. No acceptance status advances; A13 remains Partial and weighted traceability remains 48%.
+
 ## Cycle 286 — Coarse Downtown turf-gap audit
 
 - **Method:** Sampled four Downtown Market Avenue faces on a 5 m grid, removing parcel footprints, planned furnishing footprints, and authored path corridors before measuring connected open cells.

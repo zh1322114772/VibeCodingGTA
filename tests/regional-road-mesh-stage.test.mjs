@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { buildRegionalRoadMeshStage, hasRegionalRoadMeshStageData } from '../src/world/regional-road-mesh-stage.mjs';
+import { buildRegionalRoadMeshStage, hasRegionalRoadMeshStageData, isRegionalRoadTileBuildCurrent } from '../src/world/regional-road-mesh-stage.mjs';
 
 class FakeBufferAttribute {
   constructor(array, itemSize) { this.array = array; this.itemSize = itemSize; }
@@ -36,6 +36,19 @@ assert.equal(hasRegionalRoadMeshStageData({ roadPositions: [0, 0, 0], roadIndice
   'road-only content must retain a chunk even when terrain clipping leaves no triangles');
 assert.equal(hasRegionalRoadMeshStageData({ roadPositions: [0, 0, 0], roadIndices: [] }), false);
 assert.equal(hasRegionalRoadMeshStageData({ yellowMarkingPositions: [0, 0, 0], yellowMarkingIndices: [0] }), true);
+
+{
+  const group = { userData: { roadTileBuildTarget: 'queued' } };
+  const job = { chunkKey: '27:28', group };
+  const pendingTerrainChunks = new Map([['27:28', group]]);
+  assert.equal(isRegionalRoadTileBuildCurrent(job, { activeTerrainChunks: new Map(), pendingTerrainChunks }), true,
+    'road tiles remain current while their terrain chunk is waiting to activate');
+  assert.equal(isRegionalRoadTileBuildCurrent(job, { activeTerrainChunks: new Map(), pendingTerrainChunks: new Map() }), false);
+  assert.equal(isRegionalRoadTileBuildCurrent(job, { activeTerrainChunks: new Map([['27:28', group]]), pendingTerrainChunks: new Map() }), true,
+    'the active owner keeps the road stage current');
+  group.userData.roadTileBuildTarget = null;
+  assert.equal(isRegionalRoadTileBuildCurrent(job, { activeTerrainChunks: new Map(), pendingTerrainChunks }), false);
+}
 
 {
   const staging = new FakeGroup();

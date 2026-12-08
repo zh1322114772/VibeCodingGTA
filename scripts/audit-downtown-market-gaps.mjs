@@ -37,16 +37,6 @@ function parcelFootprint(parcel) {
   });
 }
 
-function featureFootprint(feature, padding = .85) {
-  const width = feature.width + padding, depth = feature.depth + padding;
-  const cosine = Math.cos(feature.rotation), sine = Math.sin(feature.rotation);
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
-    const x = sx * width / 2, z = sz * depth / 2;
-    return [feature.position.x + cosine * x + sine * z,
-      feature.position.z - sine * x + cosine * z];
-  });
-}
-
 function roadAndSidewalkFootprint(segment) {
   const width = Math.max(...segment.roads.map(road => Number.isFinite(road.pavedWidthM) ? road.pavedWidthM : 7.6)
     .map((pavedWidth, index) => pavedWidth + (segment.roads[index]?.sidewalk ? 5 : 0)));
@@ -194,8 +184,12 @@ function faceSvg(face, paths, features, audit, offsetX, offsetY, panelSize = 520
 const targetIds = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
 const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, designAccessibleEmptyFaces: true })
   .filter(face => targetIds.has(face.id));
-const pathPlansByFace = new Map(faces.map(face => [face.id,
-  planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
+const pathPlansByFace = new Map(faces.map(face => [face.id, planUrbanPublicAccessPaths(face, {
+    parcels: BUILDING_PARCELS,
+    interiorSpacing: face.regionId === 'neon-mile'
+      ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+    interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+  })]));
 const commonOptions = {
   parcels: BUILDING_PARCELS,
   roadEdges: ROAD_EDGES,
@@ -203,19 +197,6 @@ const commonOptions = {
   includeOccupiedResiduals: true,
   maxFeaturesPerFace: 128,
 };
-const preliminaryFeatures = planUrbanBlockFurnishings(faces, { ...commonOptions, pathPlansByFace });
-for (const face of faces) {
-  const faceFeatures = preliminaryFeatures.filter(feature => feature.id.startsWith(`${face.id}:`));
-  pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
-    parcels: BUILDING_PARCELS,
-    interiorSpacing: face.regionId === 'neon-mile'
-      ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
-    interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
-    obstacles: faceFeatures.filter(feature => feature.blocksMovement !== false)
-      .map(feature => featureFootprint(feature)),
-    includeNetworkDiagnostics: true,
-  }));
-}
 const features = planUrbanBlockFurnishings(faces, { ...commonOptions, pathPlansByFace });
 const result = faces.map(face => {
   const faceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
