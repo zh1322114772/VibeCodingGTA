@@ -1,0 +1,76 @@
+{
+  "cycle": 277,
+  "date": "2026-12-07",
+  "baseSha": "25684c7d3b474c47ce757a397952ec751d3a03e3",
+  "codeSha": "d4dc9c5102afd622b8e4bca8c451f63b6c164c18",
+  "evidence": {
+    "url": "http://127.0.0.1:4177/?debug=1",
+    "viewport": "1920x1080",
+    "quality": "high",
+    "shadows": true,
+    "pixelRatio": 1,
+    "camera": "first-person on foot",
+    "legacyPosition": [795, -788],
+    "cameraYaw": 3.1416,
+    "cameraPitch": 0.19,
+    "weather": "clear daytime",
+    "captures": [
+      {
+        "screenshot": "neon-forecourt-after.png",
+        "notes": "Isolated debug setup at the Neon Mile Lantern forecourt; planted islands, surrounding detailed building facades, and remaining broad uniform paving are visible. Not an acceptance gameplay run."
+      }
+    ],
+    "browserConsole": { "errors": 0, "warnings": 0 },
+    "browserTabsClosed": true
+  },
+  "runtime": {
+    "streaming": {
+      "activeChunks": 9,
+      "layoutReady": true
+    },
+    "urbanFurnishings": {
+      "worldFeatureCount": 1741,
+      "worldBatches": 722,
+      "worldInstances": 7636,
+      "targetFace": "urban-block-0d0eec0c",
+      "targetPaths": 4,
+      "targetFeatureCount": 128,
+      "gardenIslands": 14,
+      "landscapeBeds": 34,
+      "trees": 32,
+      "benches": 13,
+      "lamps": 29,
+      "sculptures": 6
+    },
+    "layoutWorker": {
+      "planningMs": 10299,
+      "responseMs": 15243,
+      "installWorkMs": 124.6,
+      "installYields": 9
+    }
+  },
+  "validation": {
+    "fullTestSuite": "passed; npm.cmd test exit 0",
+    "productionBuild": "passed; 140 modules; 1,278.10 kB JS; 374.47 kB gzip; existing large-chunk advisory",
+    "diffCheck": "passed; git -c core.whitespace=cr-at-eol diff --check"
+  },
+  "acceptance": {
+    "A13": "partial",
+    "P01": "partial",
+    "V02": "partial",
+    "weightedTraceability": "48%",
+    "statusChanged": false,
+    "limits": [
+      "Only one Neon Mile debug-position view was captured; no multi-angle survey was performed.",
+      "The forecourt still contains broad uniform paving.",
+      "The Downtown review and contiguous 100 m2 gap audit remain outstanding.",
+      "No acceptance drive, bridge route, four-side barrier test, or citywide road-clearance audit was completed."
+    ]
+  },
+  "git": {
+    "featureCommit": "d4dc9c5102afd622b8e4bca8c451f63b6c164c18",
+    "featurePushVerified": true,
+    "remoteHeadAtFeatureVerification": "d4dc9c5102afd622b8e4bca8c451f63b6c164c18",
+    "documentationPushVerified": false
+  }
+}

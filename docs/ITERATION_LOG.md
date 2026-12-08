@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 277 — 2026-12-07 — Program the Neon Mile Lantern forecourt
+
+- **Base SHA:** `25684c7d3b474c47ce757a397952ec751d3a03e3` (`master`, `origin/master`).
+- **Goal and requirements:** Address the broad open face observed during A13 review while preserving High-quality building rendering; strengthen road, path, and parcel clearance for public-space furnishings.
+- **Changes:** Add fourteen raised planted tree islands to mapped face `urban-block-0d0eec0c`, with a mature multi-lobed canopy, six understory foliage components, a stone edge, and mulch. Raise that face's landscape-bed allowance to 34 and distribute 32 trees, benches, lamps, and sculptures using the existing deterministic clearance planner. Make clearance checks reject road/path segment endpoints contained inside a proposed feature footprint, and test parcels that fully enclose a proposed feature too. Building shells, facades, materials, shadows, and LOD are unchanged.
+- **Validation:** Full `npm.cmd test` exits 0, including the contained-road/path regression and forecourt distribution checks. `npm.cmd run build` passes (140 modules; 1,278.10 kB JS / 374.47 kB gzip; existing Vite large-chunk advisory). CRLF-aware `git diff --check` passes.
+- **Live evidence:** One isolated Playwright view at 1920×1080, High quality with shadows enabled, first-person on foot near `(795,-788)` in clear daytime. The runtime reports 9 active chunks; urban layout ready; 1,741 furnishing features in 722 batches / 7,636 instances. The target face has 4 connected paths and 128 furnishings: 14 garden islands, 34 landscape beds, 32 trees, 13 benches, 29 lamps, and 6 sculptures. Worker planning took 10.299 s, response 15.243 s, and incremental installation used 124.6 ms across 9 yields. Browser console errors/warnings were 0/0. Screenshot: `artifacts/playtests/cycle277/neon-forecourt-after.png`.
+- **Limits/status:** This is one debug-position view, not an acceptance drive. The plaza still reads as broad uniform paving; no multi-angle survey, Downtown review, or contiguous 100 m² gap audit was completed. No acceptance status advances. A13 remains Partial, P01/V02 remain Partial, and weighted traceability remains 48%; other navigation, collision, bridge, traffic, and drive/soak gates stay open.
+- **Git:** Feature/test/evidence checkpoint `d4dc9c5102afd622b8e4bca8c451f63b6c164c18` (`Fill Neon Mile forecourt and guard furnishing clearance`) is pushed and verified on `origin/master`; documentation and manifest follow in a separate checkpoint.
+
 ## Cycle 276 — 2026-12-08 — Stabilize streetlight shader variants and prepare streamed chunks
 
 - **Base SHA:** `5f8a27cd326e177c20eecaa1a79103cb9cb4693` (`master`, `origin/master`).
