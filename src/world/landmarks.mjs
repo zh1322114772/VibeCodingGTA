@@ -2,6 +2,7 @@ import { BUILDING_PARCELS } from './buildings.mjs';
 import { DESTINATIONS } from './destinations.mjs';
 import { isWorldLand, isWorldRoad, worldElevation } from './manifest.mjs';
 import { chunkAddress } from './grid.mjs';
+import { DOWNTOWN_CIVIC_BOUNDARY_RADIUS, DOWNTOWN_CIVIC_CENTER } from './downtown-civic-plaza.mjs';
 
 export const LANDMARK_STYLES = Object.freeze([
   'civic-tower', 'art-deco', 'hangar', 'marina', 'lookout', 'barn', 'lighthouse', 'arena',
@@ -35,6 +36,12 @@ function parcelClear(x, z, width, depth) {
     }
   }
   return true;
+}
+
+function clearsDowntownCivicGarden(x, z, width, depth) {
+  const [centerX, centerZ] = DOWNTOWN_CIVIC_CENTER;
+  const clearanceRadius = DOWNTOWN_CIVIC_BOUNDARY_RADIUS + Math.hypot(width, depth) / 2 + 5;
+  return Math.hypot(x - centerX, z - centerZ) >= clearanceRadius;
 }
 
 
@@ -75,6 +82,7 @@ export function generateLandmarks() {
         const angle = baseAngle + spoke * Math.PI / 8;
         const x = cx + Math.cos(angle) * radius;
         const z = cz + Math.sin(angle) * radius;
+        if (!clearsDowntownCivicGarden(x, z, width, depth)) continue;
         if (!isWorldLand(x, z) || isWorldRoad(x, z, Math.hypot(width, depth) / 2 + 8)) continue;
         if (!parcelClear(x, z, width, depth)) continue;
         if (placed.some(other => Math.abs(x - other.center[0]) < (width + other.width) / 2 + 8 && Math.abs(z - other.center[1]) < (depth + other.depth) / 2 + 8)) continue;

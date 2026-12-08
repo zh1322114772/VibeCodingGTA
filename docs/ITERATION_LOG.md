@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 280 — 2026-12-07 — Move Civic Plaza landmark clear of the garden
+
+- **Base SHA:** `8adb3ec3d800c499b3d07dee9bda46223059f325` (`master`, `origin/master`).
+- **Goal and requirements:** Remove a misplaced building/collision footprint from the Civic Circle Garden and distinguish control inversion from collision blocking (A13, P01, P06).
+- **Changes:** Reserve the Civic Circle boundary plus the Civic Plaza landmark's half-diagonal footprint and 5 m during deterministic landmark placement. The landmark keeps its 42×38 m footprint and full visual detail, but moves outside the garden. Add a regression test and register it in `npm.cmd test`.
+- **Evidence:** Before the change, the landmark centered at world `(1007.61,1277.42)` overlapped legacy `(24,18)`, and the collision probe returned that 42×38 m box as a blocker. After the change it moves to world `(953.31,1151.06)`. The same position is now walkable and collision-clear. Isolated live keyboard input at four cardinal camera headings moves A screen-left and D screen-right in all eight samples; browser console errors are 0.
+- **Tests:** The complete `npm.cmd test` chain passes (exit 0), including the new landmark regression. Production build passes (140 modules, 1,279.98 kB JS / 374.96 kB gzip; existing Vite large-chunk advisory).
+- **Alignment and limits:** Preserve the landmark model size and the High visual preset. No visual acceptance gate advances; A13 remains Partial and weighted traceability stays 48%. Vehicle steering, the six-view / 100 m² city-space survey, reported map/collision sites, complete bridge/hill drives, and moving-drive / soak checks remain open.
+
 ## Cycle 279 — 2026-12-07 — Index public-path planning without visual changes
 
 - **Base SHA:** `59353de78ba306285a8f37669d3b4111cf011b46` (`master`, `origin/master`).

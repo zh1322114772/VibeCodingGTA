@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 280 — Keep the Civic Plaza landmark clear of Civic Circle Garden
+
+- **Finding and change:** A four-heading foot-input probe at legacy `(24,18)` initially reported no movement because the generated Civic Plaza landmark occupied the player's position: its 42×38 m footprint overlapped the authored garden. Landmark placement now reserves the garden boundary plus the landmark half-diagonal and 5 m. The tower stays full size and moves outside the public garden; no building quality setting or mesh detail changed. A regression enforces this clearance and is part of `npm.cmd test`.
+- **Runtime validation:** After regeneration, the collision probe at `(24,18)` reports walkable and unblocked with no building, planter, tree, or vehicle blockers. Actual A and D key inputs from that position were checked at four cardinal camera headings; all eight moves followed screen-left/screen-right correctly. Browser console errors: 0. This is a control and collision check, not an A13 visual pass.
+- **Limits/status:** The four-heading check covers on-foot movement only; vehicle steering remains unverified. The six-view Downtown/Neon survey and 100 m² gap audit remain open. A13 stays Partial and weighted traceability stays 48%.
+
 ## Cycle 279 — Public path planner spatial indexing
 
 - **Change:** Index face polygon edges by 16 m bands and reuse cached parcel-footprint indexes for immutable regional parcel data. Keep exact containment, parcel overlap, road clearance, and generated public-path geometry unchanged; building meshes, facade detail, shadows, and LOD are untouched.
