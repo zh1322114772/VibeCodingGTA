@@ -6,6 +6,8 @@
  */
 export class IncrementalBuildQueue {
   #jobs = new Map();
+  #completedSinceLastFrame = [];
+  #errorsSinceLastFrame = [];
   #head = null;
   #tail = null;
   #priorityHead = null;
@@ -49,6 +51,45 @@ export class IncrementalBuildQueue {
     finally { job.dispose?.(); }
   }
 
+  #finishPrepared(node, isCurrent, prepareError = null) {
+    const { key, job } = node;
+    if (this.#jobs.get(key) !== node) {
+      if (node.cancelled) {
+        node.cancelled = false;
+        try { this.#dispose(job); }
+        catch (error) { this.#errorsSinceLastFrame.push(error); }
+      }
+      return;
+    }
+    let current;
+    try { current = isCurrent(job); }
+    catch (error) {
+      this.#jobs.delete(key);
+      try { this.#dispose(job); }
+      catch (disposeError) { this.#errorsSinceLastFrame.push(disposeError); }
+      this.#errorsSinceLastFrame.push(error);
+      return;
+    }
+    if (!current) {
+      this.#jobs.delete(key);
+      try { this.#dispose(job); }
+      catch (error) { this.#errorsSinceLastFrame.push(error); }
+      return;
+    }
+
+    this.#jobs.delete(key);
+    node.preparing = false;
+    if (prepareError) job.prepareError = prepareError;
+    try {
+      job.commit?.(job);
+      this.#completedSinceLastFrame.push(job);
+    } catch (error) {
+      try { this.#dispose(job); }
+      catch (disposeError) { this.#errorsSinceLastFrame.push(disposeError); }
+      this.#errorsSinceLastFrame.push(error);
+    }
+  }
+
   enqueue(job, { priority = false } = {}) {
     if (!job || typeof job.key !== 'string' || !job.key || !job.iterator?.next) {
       throw new TypeError('Incremental build jobs need a key and iterator');
@@ -78,9 +119,10 @@ export class IncrementalBuildQueue {
     if (!Number.isInteger(maxSteps) || maxSteps < 0) throw new RangeError('Step limit must be a non-negative integer');
     if (!(budgetMs >= 0) || Number.isNaN(budgetMs)) throw new RangeError('Time budget must be non-negative');
     if (typeof clock !== 'function') throw new TypeError('Clock must be a function');
-    if (frameId === this.#lastFrameId || maxSteps === 0) return { steps: [], completed: [], examined: 0, cancelled: 0 };
+    const completed = this.#completedSinceLastFrame.splice(0), errors = this.#errorsSinceLastFrame.splice(0);
+    if (frameId === this.#lastFrameId || maxSteps === 0) return { steps: [], completed, errors, examined: 0, cancelled: 0 };
     this.#lastFrameId = frameId;
-    const steps = [], completed = [];
+    const steps = [];
     const frameStartedAt = clock();
     let examined = 0, cancelled = 0;
 
@@ -131,19 +173,30 @@ export class IncrementalBuildQueue {
 
       let commitDurationMs = 0;
       if (result.done) {
-        this.#jobs.delete(key);
-        completed.push(job);
         const commitStartedAt = clock();
-        try { job.commit?.(job); }
-        catch (error) {
-          this.#dispose(job);
-          throw error;
+        let preparation = null;
+        try { preparation = job.prepareBeforeCommit?.(job) ?? null; }
+        catch (error) { job.prepareError = error; }
+        if (preparation && typeof preparation.then === 'function') {
+          node.preparing = true;
+          Promise.resolve(preparation).then(
+            () => this.#finishPrepared(node, isCurrent),
+            error => this.#finishPrepared(node, isCurrent, error),
+          );
+        } else {
+          this.#jobs.delete(key);
+          completed.push(job);
+          try { job.commit?.(job); }
+          catch (error) {
+            this.#dispose(job);
+            throw error;
+          }
         }
         commitDurationMs = clock() - commitStartedAt;
       } else if (this.#jobs.get(key) === node) this.#append(node);
 
       steps.push({ job, value: result.value, phase: result.done ? 'finalize' : result.value?.phase, durationMs: clock() - startedAt, commitDurationMs });
     }
-    return { steps, completed, examined, cancelled };
+    return { steps, completed, errors, examined, cancelled };
   }
 }

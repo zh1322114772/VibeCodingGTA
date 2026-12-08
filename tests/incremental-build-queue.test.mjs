@@ -97,6 +97,76 @@ test('completion timing and elapsed budget include the atomic commit callback', 
   assert.equal(queue.size, 1);
 });
 
+test('waits for asynchronous render preparation before committing staged output', async () => {
+  const queue = new IncrementalBuildQueue();
+  let resolvePreparation, commits = 0;
+  const preparation = new Promise(resolve => { resolvePreparation = resolve; });
+  queue.enqueue({
+    key: 'render-prepared',
+    iterator: { next: () => ({ done: true }), return: () => ({ done: true }) },
+    prepareBeforeCommit: () => preparation,
+    commit: () => { commits++; },
+  });
+
+  const started = queue.processFrame(1, 1);
+  assert.equal(started.completed.length, 0);
+  assert.equal(queue.size, 1);
+  assert.equal(commits, 0);
+
+  resolvePreparation();
+  await Promise.resolve();
+  const finished = queue.processFrame(2, 0);
+  assert.equal(finished.completed.length, 1);
+  assert.equal(finished.completed[0].key, 'render-prepared');
+  assert.equal(queue.size, 0);
+  assert.equal(commits, 1);
+});
+
+test('cancelled asynchronous preparation cannot publish stale staged output', async () => {
+  const queue = new IncrementalBuildQueue();
+  let resolvePreparation, disposed = 0, commits = 0;
+  const preparation = new Promise(resolve => { resolvePreparation = resolve; });
+  queue.enqueue({
+    key: 'cancel-render-prepared',
+    iterator: { next: () => ({ done: true }), return: () => ({ done: true }) },
+    prepareBeforeCommit: () => preparation,
+    dispose: () => { disposed++; },
+    commit: () => { commits++; },
+  });
+
+  queue.processFrame(1, 1);
+  assert.equal(queue.size, 1);
+  assert.equal(queue.cancel('cancel-render-prepared'), true);
+  resolvePreparation();
+  await Promise.resolve();
+  assert.equal(queue.processFrame(2, 0).completed.length, 0);
+  assert.equal(queue.size, 0);
+  assert.equal(disposed, 1);
+  assert.equal(commits, 0);
+});
+
+test('rechecks current target after asynchronous preparation', async () => {
+  const queue = new IncrementalBuildQueue();
+  let resolvePreparation, current = true, disposed = 0, commits = 0;
+  const preparation = new Promise(resolve => { resolvePreparation = resolve; });
+  queue.enqueue({
+    key: 'stale-render-prepared',
+    iterator: { next: () => ({ done: true }), return: () => ({ done: true }) },
+    prepareBeforeCommit: () => preparation,
+    dispose: () => { disposed++; },
+    commit: () => { commits++; },
+  });
+
+  queue.processFrame(1, 1, () => current);
+  current = false;
+  resolvePreparation();
+  await Promise.resolve();
+  assert.equal(queue.processFrame(2, 0, () => current).completed.length, 0);
+  assert.equal(queue.size, 0);
+  assert.equal(disposed, 1);
+  assert.equal(commits, 0);
+});
+
 test('drops stale jobs and releases their staging once', () => {
   const queue = new IncrementalBuildQueue();
   let disposed = 0;
