@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
-import { MARQUEE_SQUARE_FACE_ID, planUrbanPublicAccessPaths, planUrbanPublicSurfaceTiles } from '../src/world/urban-public-surface.mjs';
+import {
+  DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+  NEON_MILE_A13_INTERIOR_PATH_SPACING,
+  DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+  MARQUEE_SQUARE_FACE_ID,
+  planUrbanPublicAccessPaths,
+  planUrbanPublicSurfaceTiles,
+  URBAN_A13_LANDSCAPE_FACE_IDS,
+} from '../src/world/urban-public-surface.mjs';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
@@ -54,6 +62,11 @@ function polygonBounds(polygon) {
     minX: Math.min(...polygon.map(point => point[0])), maxX: Math.max(...polygon.map(point => point[0])),
     minZ: Math.min(...polygon.map(point => point[1])), maxZ: Math.max(...polygon.map(point => point[1])),
   };
+}
+
+function boundsOverlap(first, second) {
+  return first.minX <= second.maxX && first.maxX >= second.minX
+    && first.minZ <= second.maxZ && first.maxZ >= second.minZ;
 }
 
 function pointInPolygon(point, polygon) {
@@ -244,11 +257,99 @@ test('large occupied blocks and public parks get connected, collision-clear pede
         }
       }
     }
+    const pathQuads = plan.quads.map(quad => ({ quad, bounds: polygonBounds(quad) }));
     for (const feature of features) {
       const clearanceFootprint = orientedRect([feature.position.x, feature.position.z],
         feature.width + .85, feature.depth + .85, feature.rotation);
-      for (const pathQuad of plan.quads) assert.equal(polygonsOverlap(clearanceFootprint, pathQuad), false,
-        `${feature.id} must leave the connected pedestrian path clear`);
+      const clearanceBounds = polygonBounds(clearanceFootprint);
+      for (const { quad: pathQuad, bounds } of pathQuads) {
+        if (!boundsOverlap(clearanceBounds, bounds)) continue;
+        assert.equal(polygonsOverlap(clearanceFootprint, pathQuad), false,
+          `${feature.id} must leave the connected pedestrian path clear`);
+      }
+    }
+  }
+});
+
+test('Downtown and Neon Mile A13 faces get connected, collision-clear interior garden paths', () => {
+  const targets = URBAN_A13_LANDSCAPE_FACE_IDS.map(id => faces.find(face => face.id === id));
+  assert.ok(targets.every(Boolean), 'all eight Downtown and Neon Mile review faces remain mapped');
+  for (const face of targets) {
+    const accessPlan = planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS });
+    const preliminaryFeatures = planUrbanBlockFurnishings([face], {
+      parcels: BUILDING_PARCELS,
+      roadEdges: ROAD_EDGES,
+      groundHeightAt: worldElevation,
+      includeOccupiedResiduals: true,
+      maxFeaturesPerFace: 128,
+      pathPlansByFace: new Map([[face.id, accessPlan]]),
+    });
+    const options = {
+      parcels: BUILDING_PARCELS,
+      interiorSpacing: face.regionId === 'neon-mile'
+        ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+      interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+      obstacles: preliminaryFeatures.map(feature => orientedRect([feature.position.x, feature.position.z],
+        feature.width + .85, feature.depth + .85, feature.rotation)),
+    };
+    const plan = planUrbanPublicAccessPaths(face, options);
+    assert.deepEqual(plan, planUrbanPublicAccessPaths(face, options), `${face.id} interior paths remain deterministic`);
+    assert.ok(plan.routes.length >= 2, `${face.id} retains multiple street access routes`);
+    assert.ok(plan.networkSegments.length >= 20,
+      `${face.id} needs an interior network beyond its access-to-hub paths`);
+
+    const key = point => `${point[0].toFixed(2)}:${point[1].toFixed(2)}`;
+    const neighbors = new Map();
+    for (const segment of plan.networkSegments) {
+      const first = key(segment.a), second = key(segment.b);
+      neighbors.set(first, [...(neighbors.get(first) ?? []), second]);
+      neighbors.set(second, [...(neighbors.get(second) ?? []), first]);
+    }
+    const root = key(plan.routes[0].hub), reached = new Set([root]), queue = [root];
+    for (let head = 0; head < queue.length; head += 1) {
+      for (const next of neighbors.get(queue[head]) ?? []) {
+        if (reached.has(next)) continue;
+        reached.add(next);
+        queue.push(next);
+      }
+    }
+    assert.ok(neighbors.has(root), `${face.id} interior network must join the road-access hub`);
+    assert.equal(reached.size, neighbors.size, `${face.id} interior paths must form one connected network`);
+    assert.ok(plan.networkSegments.length >= neighbors.size,
+      `${face.id} paths include loops in addition to a connected tree`);
+
+    const featurePlan = planUrbanBlockFurnishings([face], {
+      parcels: BUILDING_PARCELS,
+      roadEdges: ROAD_EDGES,
+      groundHeightAt: worldElevation,
+      includeOccupiedResiduals: true,
+      maxFeaturesPerFace: 128,
+      pathPlansByFace: new Map([[face.id, plan]]),
+    });
+    const faceBounds = polygonBounds(face.polygon);
+    const parcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
+      .map(parcel => ({ parcel, footprint: parcelFootprint(parcel) }))
+      .filter(({ footprint }) => {
+        const bounds = polygonBounds(footprint);
+        return bounds.minX <= faceBounds.maxX && bounds.maxX >= faceBounds.minX
+          && bounds.minZ <= faceBounds.maxZ && bounds.maxZ >= faceBounds.minZ;
+      });
+    for (const quad of plan.quads) {
+      assert.ok(quad.every(point => point.every(Number.isFinite) && pointInPolygon(point, face.polygon)),
+        `${face.id} interior path quads stay in their road-bounded public face`);
+      for (const { parcel, footprint } of parcels) assert.equal(polygonsOverlap(quad, footprint), false,
+        `${parcel.id} remains clear of ${face.id} interior paths`);
+    }
+    const pathQuads = plan.quads.map(quad => ({ quad, bounds: polygonBounds(quad) }));
+    for (const feature of featurePlan) {
+      const clearanceFootprint = orientedRect([feature.position.x, feature.position.z],
+        feature.width + .85, feature.depth + .85, feature.rotation);
+      const clearanceBounds = polygonBounds(clearanceFootprint);
+      for (const { quad: pathQuad, bounds } of pathQuads) {
+        if (!boundsOverlap(clearanceBounds, bounds)) continue;
+        assert.equal(polygonsOverlap(clearanceFootprint, pathQuad), false,
+          `${feature.id} leaves the interior public path network clear`);
+      }
     }
   }
 });

@@ -77,6 +77,17 @@ const COMPONENTS_BY_KIND = Object.freeze({
         [x * width, y, z * depth], [sx, sy, sz])),
     ];
   },
+  flowerCluster: feature => {
+    const seed = Number.isInteger(feature.seed) ? feature.seed >>> 0 : 0;
+    const flowers = ['flowerPink', 'flowerGold', 'flowerCream'];
+    const offsets = [[-.31, -.18], [-.08, .27], [.16, -.23], [.33, .16], [0, -.02]];
+    return [
+      part('foliage', 'flowerBase', [-.18, .18, .04], [.62, .28, .52]),
+      part('foliage', 'flowerBase', [.17, .2, -.08], [.54, .26, .56]),
+      ...offsets.map(([x, z], index) => part('foliage', flowers[(seed + index * 7) % flowers.length],
+        [x * feature.width, .56 + (index % 2) * .055, z * feature.depth], [.19, .23, .19])),
+    ];
+  },
   tree: feature => {
     const species = Object.hasOwn(TREE_SPECIES_BY_DISTRICT, feature.district)
       ? TREE_SPECIES_BY_DISTRICT[feature.district] : DEFAULT_TREE_SPECIES;

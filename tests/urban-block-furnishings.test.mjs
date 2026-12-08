@@ -3,11 +3,18 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
-import { planUrbanPublicAccessPaths } from '../src/world/urban-public-surface.mjs';
+import {
+  DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+  NEON_MILE_A13_INTERIOR_PATH_SPACING,
+  DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+  MARQUEE_SQUARE_FACE_ID,
+  URBAN_A13_LANDSCAPE_FACE_IDS,
+  planUrbanPublicAccessPaths,
+} from '../src/world/urban-public-surface.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
-import { MARQUEE_SQUARE_FACE_ID } from '../src/world/urban-public-surface.mjs';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
+import { urbanBlockFurnishingParts } from '../src/world/urban-block-furnishing-parts.mjs';
 
 const plannerSource = await readFile(new URL('../src/world/urban-block-furnishings.mjs', import.meta.url), 'utf8');
 const surfaceModuleUrl = new URL('../src/world/urban-public-surface.mjs', import.meta.url).href;
@@ -220,6 +227,26 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
   assert.equal(targets.length, 8);
   const pathPlansByFace = new Map(targets.map(face => [face.id,
     planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
+  const urbanA13Faces = targets.filter(face => URBAN_A13_LANDSCAPE_FACE_IDS.includes(face.id));
+  const preliminaryA13Features = planUrbanBlockFurnishings(urbanA13Faces, {
+    parcels: BUILDING_PARCELS,
+    roadEdges: ROAD_EDGES,
+    groundHeightAt: worldElevation,
+    includeOccupiedResiduals: true,
+    maxFeaturesPerFace: 128,
+    pathPlansByFace,
+  });
+  for (const face of urbanA13Faces) {
+    const features = preliminaryA13Features.filter(feature => feature.id.startsWith(`${face.id}:`));
+    pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
+      parcels: BUILDING_PARCELS,
+      interiorSpacing: face.regionId === 'neon-mile'
+        ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+      interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+      obstacles: features.map(feature => orientedRect([feature.position.x, feature.position.z],
+        feature.width + .85, feature.depth + .85, feature.rotation)),
+    }));
+  }
   const features = planUrbanBlockFurnishings(targets, {
     parcels: BUILDING_PARCELS,
     roadEdges: ROAD_EDGES,
@@ -229,10 +256,21 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     pathPlansByFace,
   });
   const byFace = new Map(targets.map(face => [face.id, features.filter(feature => feature.id.startsWith(`${face.id}:`))]));
+  for (const face of targets) {
+    const clusters = byFace.get(face.id).filter(feature => feature.kind === 'flowerCluster');
+    assert.ok(clusters.length >= 4, `${face.id} adds pollinator planting to its lawn residuals`);
+    assert.ok(clusters.every(feature => feature.blocksMovement === false),
+      `${face.id} ground-level flowers remain walk-through landscaping`);
+    const parts = urbanBlockFurnishingParts(clusters[0]);
+    assert.equal(parts.filter(part => part.material.startsWith('flower')).length, 7,
+      `${face.id} pollinator clusters use layered leaves and distinct blossom colors`);
+  }
   for (const id of ['urban-block-b3987242', 'urban-block-b24cb0db', 'urban-block-7e7b1c8b', 'urban-block-ec33d09d']) {
     const plan = byFace.get(id);
     const face = targets.find(candidate => candidate.id === id);
     assert.ok(plan.length >= 90, `${id} needs a garden-scale treatment across its large Market Avenue residual`);
+    assert.ok(pathPlansByFace.get(id).networkSegments.length >= 20,
+      `${id} needs a connected interior circulation network through the market gardens`);
     assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 24, `${id} needs distributed shade trees`);
     assert.ok(plan.filter(feature => feature.kind === 'landscapeBed').length >= 24, `${id} needs layered planting beds`);
     const plantedBedArea = plan.filter(feature => feature.kind === 'landscapeBed')
@@ -275,6 +313,9 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     'planting and public amenities are distributed across at least 35 separate 12 m cells');
   for (const [id, plan] of byFace) {
     const face = targets.find(candidate => candidate.id === id);
+    const faceParcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
+      .map(parcel => ({ polygon: orientedRect(parcel.center, parcel.width, parcel.depth, parcel.rotation) }))
+      .map(parcel => ({ ...parcel, bounds: polygonBounds(parcel.polygon) }));
     assert.ok(pathPlansByFace.get(id).routes.length >= 2, `${id} paths connect the forecourt to multiple road entries`);
     assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 6, `${id} needs shade trees`);
     assert.ok(plan.filter(feature => ['raisedBed', 'landscapeBed'].includes(feature.kind)).length >= 8,
@@ -284,8 +325,8 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
       const footprintBounds = polygonBounds(feature.footprint);
       assert.ok(feature.footprint.every(point => pointInPolygon(point, face.polygon)),
         `${feature.id} stays within its public-space block`);
-      for (const parcel of BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)) {
-        const parcelPolygon = orientedRect(parcel.center, parcel.width, parcel.depth, parcel.rotation);
+      for (const { polygon: parcelPolygon, bounds } of faceParcels) {
+        if (!boundsOverlap(footprintBounds, bounds)) continue;
         assert.ok(!feature.footprint.some(point => pointInPolygon(point, parcelPolygon))
           && !parcelPolygon.some(point => pointInPolygon(point, feature.footprint))
           && !feature.footprint.some((point, edge) => segmentIntersectsPolygon(point,
@@ -305,9 +346,11 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
       }
       for (const route of pathPlansByFace.get(id).routes) {
         for (let segment = 1; segment < route.points.length; segment += 1) {
+          const a = route.points[segment - 1], b = route.points[segment];
+          if (!boundsOverlap(footprintBounds, polygonBounds([a, b]), route.width / 2 + .35)) continue;
           for (let edge = 0; edge < feature.footprint.length; edge += 1) {
             assert.ok(segmentDistance(feature.footprint[edge], feature.footprint[(edge + 1) % feature.footprint.length],
-              route.points[segment - 1], route.points[segment]) >= route.width / 2 + .35 - 1e-8,
+              a, b) >= route.width / 2 + .35 - 1e-8,
             `${feature.id} clears its connected pedestrian path`);
           }
         }
@@ -443,6 +486,37 @@ test('occupied urban block residuals receive deterministic landscaping outside b
       assert.ok(!segmentIntersectsPolygon(feature.footprint[edge], feature.footprint[(edge + 1) % feature.footprint.length], building),
         `${feature.id} must not cross a building footprint`);
     }
+  }
+});
+
+test('large Downtown and Neon Mile building-block lawns receive layered gardens', () => {
+  const faces = extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  });
+  for (const [id, minimumFlowers, minimumBeds, minimumTrees] of [
+    ['urban-block-cb6773c1', 8, 4, 5],
+    ['urban-block-7664051c', 80, 40, 24],
+  ]) {
+    const face = faces.find(candidate => candidate.id === id);
+    assert.ok(face, `${id} stays in the extracted city block graph`);
+    const pathPlan = planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS });
+    const planned = planUrbanBlockFurnishings([face], {
+      parcels: BUILDING_PARCELS,
+      roadEdges: ROAD_EDGES,
+      groundHeightAt: worldElevation,
+      includeOccupiedResiduals: true,
+      maxFeaturesPerFace: 128,
+      pathPlansByFace: new Map([[face.id, pathPlan]]),
+    });
+    assert.ok(planned.filter(feature => feature.kind === 'flowerCluster').length >= minimumFlowers,
+      `${id} adds distributed low planting in its lawn residual`);
+    assert.ok(planned.filter(feature => feature.kind === 'landscapeBed').length >= minimumBeds,
+      `${id} gains broad layered planting beds`);
+    assert.ok(planned.filter(feature => feature.kind === 'tree').length >= minimumTrees,
+      `${id} gains distributed shade canopy`);
+    assert.ok(planned.filter(feature => feature.kind === 'flowerCluster')
+      .every(feature => feature.blocksMovement === false), `${id} flowers remain walk-through landscaping`);
   }
 });
 

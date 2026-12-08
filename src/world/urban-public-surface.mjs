@@ -2,6 +2,23 @@ const DEFAULT_SIDEWALK_DEPTH = 2.5;
 const EPSILON = 1e-8;
 export const MARQUEE_SQUARE_FACE_ID = 'urban-block-1cbeeaab';
 
+export const DOWNTOWN_A13_LANDSCAPE_FACE_IDS = Object.freeze([
+  'urban-block-b3987242',
+  'urban-block-b24cb0db',
+  'urban-block-7e7b1c8b',
+  'urban-block-ec33d09d',
+]);
+export const URBAN_A13_LANDSCAPE_FACE_IDS = Object.freeze([
+  ...DOWNTOWN_A13_LANDSCAPE_FACE_IDS,
+  'urban-block-233f6db3',
+  'urban-block-04fcbdb0',
+  'urban-block-b2d25adf',
+  'urban-block-0d0eec0c',
+]);
+export const DOWNTOWN_A13_INTERIOR_PATH_SPACING = 12.5;
+export const NEON_MILE_A13_INTERIOR_PATH_SPACING = 12.5;
+export const DOWNTOWN_A13_INTERIOR_PATH_WIDTH = 1.8;
+
 function cross(ax, az, bx, bz) { return ax * bz - az * bx; }
 
 function pointOnSegment(point, a, b) {
@@ -212,10 +229,11 @@ function walkwayRoads(face) {
   })));
 }
 
-function walkwayFootprintIsClear(footprint, containsFacePoint, parcelIndex, roads, clearance) {
+function walkwayFootprintIsClear(footprint, containsFacePoint, parcelIndex, roads, clearance, obstacleIndex) {
   if (!footprint.every(containsFacePoint)) return false;
   const bounds = footprintBounds(footprint);
   if (parcelIndex.query(bounds).some(parcel => footprintsOverlap(footprint, parcel.polygon))) return false;
+  if (obstacleIndex?.query(bounds).some(obstacle => footprintsOverlap(footprint, obstacle.polygon))) return false;
   for (const road of roads) {
     const roadClearance = road.halfWidth + clearance;
     if (bounds.maxX < road.bounds.minX - roadClearance || bounds.minX > road.bounds.maxX + roadClearance
@@ -234,18 +252,33 @@ export function planUrbanPublicAccessPaths(face, {
   gridStep = 2.5,
   pathWidth = 2.4,
   clearance = 0.15,
+  interiorSpacing = null,
+  interiorPathWidth = 1.8,
+  obstacles = [],
+  includeNetworkDiagnostics = false,
 } = {}) {
   if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3
       || !Array.isArray(face.boundarySegments) || face.boundarySegments.length < face.polygon.length
       || !Number.isFinite(gridStep) || gridStep < 1.5 || !Number.isFinite(pathWidth) || pathWidth < 1.5
       || !Number.isFinite(clearance) || clearance < 0 || !Array.isArray(parcels)
+      || !Number.isFinite(interiorPathWidth) || interiorPathWidth < 1.5
+      || (interiorSpacing !== null && (!Number.isFinite(interiorSpacing) || interiorSpacing < gridStep
+        || Math.abs(interiorSpacing / gridStep - Math.round(interiorSpacing / gridStep)) > 1e-6))
+      || typeof includeNetworkDiagnostics !== 'boolean'
+      || !Array.isArray(obstacles) || obstacles.some(polygon => !Array.isArray(polygon) || polygon.length < 3
+        || polygon.some(point => !Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite)))
       || parcels.some(parcel => !parcel || typeof parcel.hub !== 'string'
         || !Array.isArray(parcel.center) || parcel.center.length !== 2 || !parcel.center.every(Number.isFinite)
         || !Number.isFinite(parcel.width) || parcel.width <= 0
         || !Number.isFinite(parcel.depth) || parcel.depth <= 0)) {
     throw new TypeError('Public access paths need an aligned face and bounded layout options');
   }
-  const emptyPlan = () => Object.freeze({ routes: Object.freeze([]), quads: Object.freeze([]) });
+  const emptyPlan = () => Object.freeze({
+    routes: Object.freeze([]),
+    networkSegments: Object.freeze([]),
+    landscapeSites: Object.freeze([]),
+    quads: Object.freeze([]),
+  });
   const openArea = face.area - (face.parcelFootprintAreaM2 ?? 0);
   const occupiedBuildingBlock = face.use === 'building' && face.parcelCount > 0;
   const largePark = face.use === 'park' && openArea >= 6_000;
@@ -258,6 +291,7 @@ export function planUrbanPublicAccessPaths(face, {
   const roads = walkwayRoads(face), faceBounds = footprintBounds(face.polygon);
   const containsFacePoint = createPolygonPointIndex(face.polygon);
   const parcelIndex = regionalParcelFootprintIndex(parcels, face.regionId);
+  const obstacleIndex = parcelFootprintIndex(obstacles.map(polygon => ({ polygon, bounds: footprintBounds(polygon) })));
   const nodeClearance = pathWidth / 2 + .35;
   const nodeSquareSize = pathWidth + .7;
   const gridMinX = Math.ceil(faceBounds.minX / gridStep) * gridStep;
@@ -350,6 +384,177 @@ export function planUrbanPublicAccessPaths(face, {
   const selected = componentPlans[0];
   if (!selected) return emptyPlan();
 
+  // The large Downtown Market faces need interior circulation loops in
+  // addition to the existing approach-to-hub routes. A small face-specific
+  // rotation separates the garden walks from the street grid visually. Each
+  // node and edge still uses the same road, parcel, and face checks.
+  const networkGraphNodes = new Map();
+  const networkGraphNeighbors = new Map();
+  const latticeNodes = new Map();
+  const networkComponentStats = [];
+  const networkComponentSizeByNode = new Map();
+  let networkRoot = null;
+  let networkRootConnector = null;
+  if (interiorSpacing !== null) {
+    const interiorNodeSize = interiorPathWidth + .7;
+    for (let ix = 0; ix < columns; ix += 1) for (let iz = 0; iz < rows; iz += 1) {
+      const point = [gridMinX + ix * gridStep, gridMinZ + iz * gridStep];
+      if (!walkwayFootprintIsClear(walkwayRectangle(point, point, interiorNodeSize),
+        containsFacePoint, parcelIndex, roads, clearance, obstacleIndex)) continue;
+      const id = `${ix}:${iz}`;
+      networkGraphNodes.set(id, { id, ix, iz, point, neighbors: [] });
+      networkGraphNeighbors.set(id, []);
+    }
+    const networkDirections = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+    for (const node of networkGraphNodes.values()) for (const [dx, dz] of networkDirections) {
+      const neighbor = networkGraphNodes.get(`${node.ix + dx}:${node.iz + dz}`);
+      if (!neighbor) continue;
+      // The swept path rectangle below already rejects corner cutting through
+      // buildings, roads, and planted obstacles. Requiring both orthogonal
+      // neighbor nodes here disconnects safe diagonal routes around irregular
+      // parcels and curved block tips.
+      if (!walkwayFootprintIsClear(walkwayRectangle(node.point, neighbor.point, interiorPathWidth + .35),
+        containsFacePoint, parcelIndex, roads, clearance, obstacleIndex)) continue;
+      networkGraphNeighbors.get(node.id).push(neighbor.id);
+      networkGraphNeighbors.get(neighbor.id).push(node.id);
+    }
+    const neighborOrder = new Map([
+      ['-1:-1', 0], ['0:-1', 1], ['1:-1', 2], ['-1:0', 3], ['1:0', 4],
+      ['-1:1', 5], ['0:1', 6], ['1:1', 7],
+    ]);
+    for (const node of networkGraphNodes.values()) node.neighbors.sort((a, b) => {
+      const first = networkGraphNodes.get(a), second = networkGraphNodes.get(b);
+      return neighborOrder.get(`${first.ix - node.ix}:${first.iz - node.iz}`)
+        - neighborOrder.get(`${second.ix - node.ix}:${second.iz}`);
+    });
+    const assignedNetworkNodes = new Set();
+    for (const node of networkGraphNodes.values()) {
+      if (assignedNetworkNodes.has(node.id)) continue;
+      const members = [], queue = [node.id];
+      assignedNetworkNodes.add(node.id);
+      for (let head = 0; head < queue.length; head += 1) {
+        const currentId = queue[head], current = networkGraphNodes.get(currentId);
+        members.push(current);
+        for (const neighborId of networkGraphNeighbors.get(currentId)) {
+          if (assignedNetworkNodes.has(neighborId)) continue;
+          assignedNetworkNodes.add(neighborId);
+          queue.push(neighborId);
+        }
+      }
+      for (const member of members) networkComponentSizeByNode.set(member.id, members.length);
+      const componentAnchors = [];
+      for (const access of accessPoints) {
+        const sections = roads.filter(road => road.id === access.roadId);
+        if (!sections.length) continue;
+        const nearestSection = sections.reduce((best, section) => best.halfWidth > section.halfWidth ? best : section, sections[0]);
+        const minDistance = nearestSection.halfWidth + interiorPathWidth / 2 + clearance;
+        const maxDistance = nearestSection.halfWidth + (nearestSection.sidewalk ? DEFAULT_SIDEWALK_DEPTH : 0)
+          + interiorPathWidth / 2 + gridStep * 2;
+        const candidate = members.map(member => ({
+          member,
+          distanceToAccess: Math.hypot(member.point[0] - access.point[0], member.point[1] - access.point[1]),
+          distanceToRoad: pointRoadDistance(member.point, sections, maxDistance),
+        })).filter(item => item.distanceToRoad >= minDistance - gridStep * .5
+          && item.distanceToRoad <= maxDistance)
+          .sort((a, b) => a.distanceToAccess - b.distanceToAccess || a.member.id.localeCompare(b.member.id))[0];
+        if (candidate && candidate.distanceToAccess <= 45) componentAnchors.push({
+          roadId: access.roadId,
+          nodeId: candidate.member.id,
+          distanceToAccess: candidate.distanceToAccess,
+        });
+      }
+      const points = members.map(member => member.point);
+      networkComponentStats.push({
+        nodeCount: members.length,
+        bounds: footprintBounds(points),
+        anchors: componentAnchors,
+      });
+    }
+    const hubPoint = selected.hub.point;
+    let nearestRoot = null, nearestRootDistance = Infinity, nearestRootComponentSize = -1;
+    for (const node of networkGraphNodes.values()) {
+      const distance = Math.hypot(node.point[0] - hubPoint[0], node.point[1] - hubPoint[1]);
+      if (distance > gridStep * 2.5) continue;
+      if (!walkwayFootprintIsClear(walkwayRectangle(hubPoint, node.point, interiorPathWidth + .35),
+        containsFacePoint, parcelIndex, roads, clearance, obstacleIndex)) continue;
+      const componentSize = networkComponentSizeByNode.get(node.id) ?? 0;
+      if (componentSize < nearestRootComponentSize
+          || (componentSize === nearestRootComponentSize && distance >= nearestRootDistance)) continue;
+      nearestRoot = node;
+      nearestRootDistance = distance;
+      nearestRootComponentSize = componentSize;
+    }
+    networkRoot = nearestRoot?.id ?? null;
+    if (nearestRoot && nearestRoot.id !== selected.hub.id) {
+      networkRootConnector = Object.freeze([Object.freeze([...hubPoint]), Object.freeze([...nearestRoot.point])]);
+    }
+
+    let faceHash = 0;
+    for (const character of face.id) faceHash = (faceHash * 31 + character.charCodeAt(0)) >>> 0;
+    const rotation = ((faceHash % 17) - 8) * Math.PI / 180;
+    const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+    const [originX, originZ] = selected.hub.point;
+    const localPolygon = face.polygon.map(([x, z]) => [
+      cosine * (x - originX) + sine * (z - originZ),
+      -sine * (x - originX) + cosine * (z - originZ),
+    ]);
+    const minU = Math.min(...localPolygon.map(([u]) => u));
+    const maxU = Math.max(...localPolygon.map(([u]) => u));
+    const minV = Math.min(...localPolygon.map(([, v]) => v));
+    const maxV = Math.max(...localPolygon.map(([, v]) => v));
+    const minColumn = Math.floor(minU / interiorSpacing), maxColumn = Math.ceil(maxU / interiorSpacing);
+    const minRow = Math.floor(minV / interiorSpacing), maxRow = Math.ceil(maxV / interiorSpacing);
+    const nearestWalkableNodes = point => {
+      const centerIx = Math.round((point[0] - gridMinX) / gridStep);
+      const centerIz = Math.round((point[1] - gridMinZ) / gridStep);
+      const maxDistance = Math.min(interiorSpacing * .7, gridStep * 3.5);
+      const searchRadius = Math.ceil(maxDistance / gridStep);
+      const candidates = [];
+      for (let ix = centerIx - searchRadius; ix <= centerIx + searchRadius; ix += 1) for (let iz = centerIz - searchRadius; iz <= centerIz + searchRadius; iz += 1) {
+        const node = networkGraphNodes.get(`${ix}:${iz}`);
+        if (!node) continue;
+        const distance = Math.hypot(node.point[0] - point[0], node.point[1] - point[1]);
+        if (distance <= maxDistance) candidates.push({ node, distance });
+      }
+      return candidates.sort((a, b) => a.distance - b.distance || a.node.id.localeCompare(b.node.id));
+    };
+    const latticeTargets = [];
+    for (let column = minColumn; column <= maxColumn; column += 1) {
+      for (let row = minRow; row <= maxRow; row += 1) {
+        const target = column === 0 && row === 0 ? [...selected.hub.point] : [
+          originX + cosine * column * interiorSpacing - sine * row * interiorSpacing,
+          originZ + sine * column * interiorSpacing + cosine * row * interiorSpacing,
+        ];
+        const key = `${column}:${row}`;
+        latticeTargets.push({ key, column, row, candidates: nearestWalkableNodes(target) });
+      }
+    }
+    const rootTarget = latticeTargets.find(target => target.key === '0:0');
+    const usedLatticeGraphNodes = new Set();
+    if (networkRoot && rootTarget && networkGraphNodes.has(networkRoot)) {
+      rootTarget.candidates = [{ node: networkGraphNodes.get(networkRoot), distance: 0 },
+        ...rootTarget.candidates.filter(candidate => candidate.node.id !== networkRoot)];
+      usedLatticeGraphNodes.add(networkRoot);
+      latticeNodes.set('0:0', {
+        key: '0:0', column: 0, row: 0,
+        nodeId: networkRoot, point: networkGraphNodes.get(networkRoot).point,
+      });
+    } else networkRoot = null;
+    for (const target of latticeTargets.filter(target => target.key !== '0:0')
+      .sort((a, b) => a.candidates.length - b.candidates.length || a.key.localeCompare(b.key))) {
+      const candidate = target.candidates.find(item => !usedLatticeGraphNodes.has(item.node.id));
+      if (!candidate) continue;
+      usedLatticeGraphNodes.add(candidate.node.id);
+      latticeNodes.set(target.key, {
+        key: target.key,
+        column: target.column,
+        row: target.row,
+        nodeId: candidate.node.id,
+        point: candidate.node.point,
+      });
+    }
+  }
+
   const routes = [];
   for (const anchor of selected.anchors) {
     const queue = [selected.hub.id], parents = new Map([[selected.hub.id, null]]);
@@ -373,27 +578,253 @@ export function planUrbanPublicAccessPaths(face, {
   }
   if (routes.length < 2) return emptyPlan();
 
+  const networkSegments = [];
+  const landscapeSites = [];
+  const networkRoutes = [];
+  if (networkRoot !== null) {
+    const reachableGraphNodes = new Set([networkRoot]), queue = [networkRoot];
+    for (let head = 0; head < queue.length; head += 1) {
+      for (const neighbor of networkGraphNeighbors.get(queue[head]) ?? []) {
+        if (reachableGraphNodes.has(neighbor)) continue;
+        reachableGraphNodes.add(neighbor);
+        queue.push(neighbor);
+      }
+    }
+    const routeEdges = new Set(), routeByLatticeEdge = new Map();
+    const routeBetween = (startId, endId) => {
+      const startPoint = networkGraphNodes.get(startId).point;
+      const endPoint = networkGraphNodes.get(endId).point;
+      const distance = (first, second) => Math.hypot(first[0] - second[0], first[1] - second[1]);
+      const compare = (first, second) => first.f - second.f || first.g - second.g || first.id.localeCompare(second.id);
+      const open = [];
+      const push = item => {
+        let index = open.push(item) - 1;
+        while (index > 0) {
+          const parent = Math.floor((index - 1) / 2);
+          if (compare(open[parent], item) <= 0) break;
+          open[index] = open[parent];
+          index = parent;
+        }
+        open[index] = item;
+      };
+      const pop = () => {
+        const first = open[0], last = open.pop();
+        if (open.length) {
+          let index = 0;
+          while (true) {
+            const left = index * 2 + 1, right = left + 1;
+            if (left >= open.length) break;
+            const child = right < open.length && compare(open[right], open[left]) < 0 ? right : left;
+            if (compare(last, open[child]) <= 0) break;
+            open[index] = open[child];
+            index = child;
+          }
+          open[index] = last;
+        }
+        return first;
+      };
+      const parents = new Map([[startId, null]]), bestDistance = new Map([[startId, 0]]);
+      push({ id: startId, g: 0, f: distance(startPoint, endPoint) });
+      while (open.length) {
+        const current = pop();
+        if (current.g > bestDistance.get(current.id) + EPSILON) continue;
+        if (current.id === endId) {
+          const ids = [];
+          for (let id = endId; id !== null; id = parents.get(id)) ids.push(id);
+          ids.reverse();
+          return ids;
+        }
+        const currentPoint = networkGraphNodes.get(current.id).point;
+        for (const neighborId of networkGraphNeighbors.get(current.id) ?? []) {
+          const neighborPoint = networkGraphNodes.get(neighborId).point;
+          const candidateDistance = current.g + distance(currentPoint, neighborPoint);
+          if (candidateDistance >= (bestDistance.get(neighborId) ?? Infinity) - EPSILON) continue;
+          bestDistance.set(neighborId, candidateDistance);
+          parents.set(neighborId, current.id);
+          push({ id: neighborId, g: candidateDistance, f: candidateDistance + distance(neighborPoint, endPoint) });
+        }
+      }
+      return null;
+    };
+    const makeRoute = (start, end) => {
+      if (!reachableGraphNodes.has(start.nodeId) || !reachableGraphNodes.has(end.nodeId)) return null;
+      const [first, second] = [start.key, end.key].sort();
+      const latticeEdge = `${first}|${second}`;
+      if (start.nodeId === end.nodeId) {
+        routeEdges.add(latticeEdge);
+        routeByLatticeEdge.set(latticeEdge, { points: [networkGraphNodes.get(start.nodeId).point], nodeIds: [start.nodeId] });
+        return [];
+      }
+      const nodeIds = routeBetween(start.nodeId, end.nodeId);
+      if (!nodeIds) return null;
+      const points = nodeIds.map(id => networkGraphNodes.get(id).point);
+      routeEdges.add(latticeEdge);
+      routeByLatticeEdge.set(latticeEdge, { points, nodeIds });
+      return points;
+    };
+    const waypointNodes = [...latticeNodes.values()].filter(node => reachableGraphNodes.has(node.nodeId));
+    for (const node of waypointNodes) for (const [dc, dr] of [[1, 0], [0, 1]]) {
+      for (let step = 1; step <= 3; step += 1) {
+        const neighbor = latticeNodes.get(`${node.column + dc * step}:${node.row + dr * step}`);
+        if (!neighbor) continue;
+        makeRoute(node, neighbor);
+        break;
+      }
+    }
+    const supplementalRoutes = [];
+    const appendSupplementalRoute = (startId, endId, maximumDistance) => {
+      if (startId === endId) return;
+      const points = routeBetween(startId, endId);
+      if (!points || points.length < 2) return;
+      let routeLength = 0;
+      for (let index = 1; index < points.length; index += 1) {
+        const first = networkGraphNodes.get(points[index - 1]).point;
+        const second = networkGraphNodes.get(points[index]).point;
+        routeLength += Math.hypot(first[0] - second[0], first[1] - second[1]);
+      }
+      if (routeLength <= maximumDistance) supplementalRoutes.push(points);
+    };
+    const perimeterSamples = [];
+    for (const segment of face.boundarySegments) {
+      const dx = segment.b[0] - segment.a[0], dz = segment.b[1] - segment.a[1];
+      const length = Math.hypot(dx, dz);
+      const count = Math.max(1, Math.ceil(length / interiorSpacing));
+      for (let index = 0; index < count; index += 1) {
+        const t = (index + .5) / count;
+        const target = [segment.a[0] + dx * t, segment.a[1] + dz * t];
+        let nearest = null, nearestDistance = interiorSpacing * .55;
+        for (const node of networkGraphNodes.values()) {
+          if (!reachableGraphNodes.has(node.id)) continue;
+          const distance = Math.hypot(node.point[0] - target[0], node.point[1] - target[1]);
+          if (distance < nearestDistance) { nearest = node; nearestDistance = distance; }
+        }
+        if (nearest && perimeterSamples.at(-1)?.nodeId !== nearest.id) {
+          perimeterSamples.push({ nodeId: nearest.id, boundaryPoint: target });
+        }
+      }
+    }
+    if (perimeterSamples.length >= 3) {
+      for (let index = 0; index < perimeterSamples.length; index += 1) {
+        const sample = perimeterSamples[index], next = perimeterSamples[(index + 1) % perimeterSamples.length];
+        const distance = Math.hypot(sample.boundaryPoint[0] - next.boundaryPoint[0],
+          sample.boundaryPoint[1] - next.boundaryPoint[1]);
+        appendSupplementalRoute(sample.nodeId, next.nodeId, distance + interiorSpacing * .9);
+        if (index % 3 === 0 && waypointNodes.length) {
+          const sampleNode = networkGraphNodes.get(sample.nodeId);
+          const nearestLattice = waypointNodes.reduce((best, node) => {
+            const candidateDistance = Math.hypot(node.point[0] - sampleNode.point[0], node.point[1] - sampleNode.point[1]);
+            return !best || candidateDistance < best.distance ? { node, distance: candidateDistance } : best;
+          }, null);
+          if (nearestLattice && nearestLattice.distance <= interiorSpacing * 2) {
+            appendSupplementalRoute(sample.nodeId, nearestLattice.node.nodeId,
+              nearestLattice.distance * 2 + gridStep * 2);
+          }
+        }
+      }
+    }
+    const latticeNeighbors = new Map(waypointNodes.map(node => [node.key, []]));
+    for (const edge of routeEdges) {
+      const [first, second] = edge.split('|');
+      latticeNeighbors.get(first)?.push(second);
+      latticeNeighbors.get(second)?.push(first);
+    }
+    const rootLatticeKey = '0:0';
+    const reachableLattice = new Set(latticeNeighbors.has(rootLatticeKey) ? [rootLatticeKey] : []);
+    const latticeQueue = [...reachableLattice];
+    for (let head = 0; head < latticeQueue.length; head += 1) {
+      for (const neighbor of latticeNeighbors.get(latticeQueue[head]) ?? []) {
+        if (reachableLattice.has(neighbor)) continue;
+        reachableLattice.add(neighbor);
+        latticeQueue.push(neighbor);
+      }
+    }
+    const segmentByKey = new Map();
+    for (const [edge, route] of routeByLatticeEdge) {
+      const [first, second] = edge.split('|');
+      if (!reachableLattice.has(first) || !reachableLattice.has(second)) continue;
+      networkRoutes.push(route.points);
+      for (let index = 1; index < route.points.length; index += 1) {
+        const [firstId, secondId] = [route.nodeIds[index - 1], route.nodeIds[index]].sort();
+        const key = `${firstId}|${secondId}`;
+        if (!segmentByKey.has(key)) segmentByKey.set(key, Object.freeze({
+          a: Object.freeze([...route.points[index - 1]]),
+          b: Object.freeze([...route.points[index]]),
+          width: interiorPathWidth,
+        }));
+      }
+    }
+    for (const route of supplementalRoutes) {
+      networkRoutes.push(route.map(id => networkGraphNodes.get(id).point));
+      for (let index = 1; index < route.length; index += 1) {
+        const [firstId, secondId] = [route[index - 1], route[index]].sort();
+        const key = `${firstId}|${secondId}`;
+        if (!segmentByKey.has(key)) segmentByKey.set(key, Object.freeze({
+          a: Object.freeze([...networkGraphNodes.get(route[index - 1]).point]),
+          b: Object.freeze([...networkGraphNodes.get(route[index]).point]),
+          width: interiorPathWidth,
+        }));
+      }
+    }
+    if (networkRootConnector) {
+      networkRoutes.push(networkRootConnector);
+      networkSegments.push(Object.freeze({
+        a: networkRootConnector[0], b: networkRootConnector[1], width: interiorPathWidth,
+      }));
+    }
+    networkSegments.push(...segmentByKey.values());
+    for (const node of waypointNodes) {
+      const corners = [node, latticeNodes.get(`${node.column + 1}:${node.row}`),
+        latticeNodes.get(`${node.column}:${node.row + 1}`), latticeNodes.get(`${node.column + 1}:${node.row + 1}`)];
+      if (corners.some(corner => !corner || !reachableLattice.has(corner.key))) continue;
+      const edgeKeys = [[0, 1], [0, 2], [1, 3], [2, 3]].map(([a, b]) => {
+        const [first, second] = [corners[a].key, corners[b].key].sort();
+        return `${first}|${second}`;
+      });
+      if (!edgeKeys.every(key => routeEdges.has(key))) continue;
+      const center = [0, 0];
+      for (const corner of corners) {
+        const point = networkGraphNodes.get(corner.nodeId).point;
+        center[0] += point[0] / corners.length;
+        center[1] += point[1] / corners.length;
+      }
+      landscapeSites.push(Object.freeze(center));
+    }
+  }
+
   const quadBySegment = new Map();
-  for (const route of routes) {
+  const addPathGeometry = (points, width) => {
     const junctions = new Map();
-    for (let index = 0; index < route.points.length; index += 1) {
-      const point = route.points[index];
+    for (let index = 0; index < points.length; index += 1) {
+      const point = points[index];
       junctions.set(`${point[0].toFixed(2)}:${point[1].toFixed(2)}`,
-        Object.freeze([[point[0] - pathWidth / 2, point[1] - pathWidth / 2],
-          [point[0] + pathWidth / 2, point[1] - pathWidth / 2],
-          [point[0] + pathWidth / 2, point[1] + pathWidth / 2],
-          [point[0] - pathWidth / 2, point[1] + pathWidth / 2]].map(vertex => Object.freeze(vertex))));
+        Object.freeze([[point[0] - width / 2, point[1] - width / 2],
+          [point[0] + width / 2, point[1] - width / 2],
+          [point[0] + width / 2, point[1] + width / 2],
+          [point[0] - width / 2, point[1] + width / 2]].map(vertex => Object.freeze(vertex))));
       if (index === 0) continue;
-      const previous = route.points[index - 1], [first, second] = [previous, point]
+      const previous = points[index - 1], [first, second] = [previous, point]
         .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       const key = `${first[0].toFixed(2)}:${first[1].toFixed(2)}|${second[0].toFixed(2)}:${second[1].toFixed(2)}`;
-      if (!quadBySegment.has(key)) quadBySegment.set(key, Object.freeze(walkwayRectangle(previous, point, pathWidth)
+      if (!quadBySegment.has(key)) quadBySegment.set(key, Object.freeze(walkwayRectangle(previous, point, width)
         .map(vertex => Object.freeze(vertex))));
     }
     for (const [key, quad] of junctions) quadBySegment.set(`junction:${key}`, quad);
-  }
+  };
+  for (const route of routes) addPathGeometry(route.points, pathWidth);
+  for (const route of networkRoutes) addPathGeometry(route, interiorPathWidth);
   const quads = Object.freeze([...quadBySegment.values()]);
-  return Object.freeze({ routes: Object.freeze(routes), quads });
+  const plan = {
+    routes: Object.freeze(routes),
+    networkSegments: Object.freeze(networkSegments),
+    landscapeSites: Object.freeze(landscapeSites),
+    quads,
+  };
+  if (includeNetworkDiagnostics) plan.networkComponents = Object.freeze(networkComponentStats.map(component => Object.freeze({
+    ...component,
+    bounds: Object.freeze(component.bounds),
+    anchors: Object.freeze(component.anchors.map(anchor => Object.freeze(anchor))),
+  })));
+  return Object.freeze(plan);
 }
 
 /** Plan deterministic paver tiles fully inside a public block and outside every road/sidewalk corridor. */

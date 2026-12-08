@@ -1,7 +1,8 @@
-import { MARQUEE_SQUARE_FACE_ID } from './urban-public-surface.mjs';
+import { DOWNTOWN_A13_LANDSCAPE_FACE_IDS, URBAN_A13_LANDSCAPE_FACE_IDS, MARQUEE_SQUARE_FACE_ID } from './urban-public-surface.mjs';
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 128;
+const DOWNTOWN_A13_FEATURE_LIMIT = 220;
 const MARQUEE_PLANT_SCHEME = Object.freeze(['tree', 'tree', 'raisedBed']);
 const MARQUEE_AMENITY_SCHEME = Object.freeze(['bench', 'lamp', 'bench', 'lamp', 'sculpture']);
 const ROAD_CLEARANCE = .25;
@@ -13,29 +14,15 @@ const LANTERN_FORECOURT_FACE_ID = 'urban-block-0d0eec0c';
 const HARDSCAPE_DETAIL_FACES = new Set(['urban-block-16019e32']);
 // These faces cover the captured Neon Mile views and Downtown's Market Avenue
 // corridor, where large occupied-block residuals still read as vacant lots.
-const DENSE_A13_LANDSCAPE_FACES = new Set([
-  'urban-block-b3987242',
-  'urban-block-b24cb0db',
-  'urban-block-7e7b1c8b',
-  'urban-block-ec33d09d',
-  'urban-block-233f6db3',
-  'urban-block-04fcbdb0',
-  'urban-block-b2d25adf',
-  'urban-block-0d0eec0c',
-]);
-const DOWNTOWN_A13_LANDSCAPE_FACES = new Set([
-  'urban-block-b3987242',
-  'urban-block-b24cb0db',
-  'urban-block-7e7b1c8b',
-  'urban-block-ec33d09d',
-]);
-
+const DOWNTOWN_A13_LANDSCAPE_FACES = new Set(DOWNTOWN_A13_LANDSCAPE_FACE_IDS);
+const DENSE_A13_LANDSCAPE_FACES = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
 const FEATURE_SHAPES = Object.freeze({
   fountain: Object.freeze({ width: 3.2, depth: 3.2, height: .72 }),
   sculpture: Object.freeze({ width: 1.7, depth: 1.7, height: 2.4 }),
   raisedBed: Object.freeze({ width: 3.8, depth: 2.1, height: .65 }),
-  landscapeBed: Object.freeze({ width: 5.4, depth: 3.8, height: .4 }),
+  landscapeBed: Object.freeze({ width: 6.8, depth: 4.8, height: .4 }),
   gardenIsland: Object.freeze({ width: 10.2, depth: 8.2, height: 6.8 }),
+  flowerCluster: Object.freeze({ width: 1.8, depth: 1.8, height: .82 }),
   tree: Object.freeze({ width: 3.2, depth: 3.2, height: 4.2 }),
   bench: Object.freeze({ width: 2.1, depth: .85, height: .58 }),
   lamp: Object.freeze({ width: .65, depth: .65, height: 4.6 }),
@@ -229,6 +216,103 @@ function segmentBounds(a, b) {
   };
 }
 
+function polygonBoundsIndex(polygons, cellSize = 24) {
+  const items = polygons.map(polygon => ({ polygon, bounds: polygonBounds(polygon) }));
+  const cells = new Map();
+  for (const [index, item] of items.entries()) {
+    const minX = Math.floor(item.bounds.minX / cellSize), maxX = Math.floor(item.bounds.maxX / cellSize);
+    const minZ = Math.floor(item.bounds.minZ / cellSize), maxZ = Math.floor(item.bounds.maxZ / cellSize);
+    for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
+      const key = `${x}:${z}`, bucket = cells.get(key) ?? [];
+      bucket.push(index);
+      cells.set(key, bucket);
+    }
+  }
+  return {
+    query(bounds) {
+      const minX = Math.floor(bounds.minX / cellSize), maxX = Math.floor(bounds.maxX / cellSize);
+      const minZ = Math.floor(bounds.minZ / cellSize), maxZ = Math.floor(bounds.maxZ / cellSize);
+      const seen = new Set(), matches = [];
+      for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
+        for (const index of cells.get(`${x}:${z}`) ?? []) {
+          if (seen.has(index) || !boundsOverlap(bounds, items[index].bounds)) continue;
+          seen.add(index);
+          matches.push(items[index]);
+        }
+      }
+      return matches;
+    },
+  };
+}
+
+function createMutablePolygonBoundsIndex(cellSize = 16) {
+  const items = [], cells = new Map();
+  return {
+    add(item) {
+      const index = items.push(item) - 1;
+      const { bounds } = item;
+      const minX = Math.floor(bounds.minX / cellSize), maxX = Math.floor(bounds.maxX / cellSize);
+      const minZ = Math.floor(bounds.minZ / cellSize), maxZ = Math.floor(bounds.maxZ / cellSize);
+      for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
+        const key = `${x}:${z}`, bucket = cells.get(key) ?? [];
+        bucket.push(index);
+        cells.set(key, bucket);
+      }
+    },
+    query(bounds) {
+      const minX = Math.floor(bounds.minX / cellSize), maxX = Math.floor(bounds.maxX / cellSize);
+      const minZ = Math.floor(bounds.minZ / cellSize), maxZ = Math.floor(bounds.maxZ / cellSize);
+      const seen = new Set(), matches = [];
+      for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
+        for (const index of cells.get(`${x}:${z}`) ?? []) {
+          if (seen.has(index) || !boundsOverlap(bounds, items[index].bounds)) continue;
+          seen.add(index);
+          matches.push(items[index]);
+        }
+      }
+      return matches;
+    },
+  };
+}
+
+function pathSegmentBoundsIndex(paths, cellSize = 24) {
+  const indexed = paths.map(path => {
+    const padding = (Number.isFinite(path.width) ? path.width / 2 : ACCESS_HALF_WIDTH) + ACCESS_CLEARANCE;
+    return {
+      path,
+      bounds: {
+        minX: path.bounds.minX - padding, maxX: path.bounds.maxX + padding,
+        minZ: path.bounds.minZ - padding, maxZ: path.bounds.maxZ + padding,
+      },
+    };
+  });
+  const cells = new Map();
+  for (const [index, item] of indexed.entries()) {
+    const minX = Math.floor(item.bounds.minX / cellSize), maxX = Math.floor(item.bounds.maxX / cellSize);
+    const minZ = Math.floor(item.bounds.minZ / cellSize), maxZ = Math.floor(item.bounds.maxZ / cellSize);
+    for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
+      const key = `${x}:${z}`, bucket = cells.get(key) ?? [];
+      bucket.push(index);
+      cells.set(key, bucket);
+    }
+  }
+  return {
+    query(bounds) {
+      const minX = Math.floor(bounds.minX / cellSize), maxX = Math.floor(bounds.maxX / cellSize);
+      const minZ = Math.floor(bounds.minZ / cellSize), maxZ = Math.floor(bounds.maxZ / cellSize);
+      const seen = new Set(), matches = [];
+      for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
+        for (const index of cells.get(`${x}:${z}`) ?? []) {
+          if (seen.has(index) || !boundsOverlap(bounds, indexed[index].bounds)) continue;
+          seen.add(index);
+          matches.push(indexed[index].path);
+        }
+      }
+      return matches;
+    },
+  };
+}
+
 function boundsOverlap(first, second, clearance = 0) {
   return first.minX <= second.maxX + clearance && first.maxX >= second.minX - clearance
     && first.minZ <= second.maxZ + clearance && first.maxZ >= second.minZ - clearance;
@@ -320,7 +404,7 @@ function clearanceRectangle(feature) {
     feature.depth + 2 * (FOOTPRINT_MARGIN + FEATURE_GAP / 2), feature.rotation);
 }
 
-function candidateIsClear(face, polygonIndex, feature, roads, parcels, paths, placedClearanceFootprints) {
+function candidateIsClear(face, polygonIndex, feature, roads, parcels, pathIndex, pathQuadIndex, placedClearanceIndex) {
   const footprint = clearanceRectangle(feature);
   if (!footprintInsidePolygon(footprint, polygonIndex)) return false;
   const footprintBounds = polygonBounds(footprint);
@@ -334,7 +418,7 @@ function candidateIsClear(face, polygonIndex, feature, roads, parcels, paths, pl
   for (const parcel of parcels) {
     if (boundsOverlap(footprintBounds, parcel.bounds) && polygonsOverlap(footprint, parcel.polygon)) return false;
   }
-  for (const path of paths) {
+  for (const path of pathIndex.query(footprintBounds)) {
     const pathClearance = (Number.isFinite(path.width) ? path.width / 2 : ACCESS_HALF_WIDTH) + ACCESS_CLEARANCE;
     if (!boundsOverlap(footprintBounds, path.bounds, pathClearance)) continue;
     if (pointInPolygon(path.a, footprint) || pointInPolygon(path.b, footprint)) return false;
@@ -343,8 +427,9 @@ function candidateIsClear(face, polygonIndex, feature, roads, parcels, paths, pl
           < pathClearance) return false;
     }
   }
-  for (const previous of placedClearanceFootprints) {
-    if (boundsOverlap(footprintBounds, previous.bounds) && polygonsOverlap(footprint, previous.footprint)) return false;
+  if (pathQuadIndex?.query(footprintBounds).some(path => polygonsOverlap(footprint, path.polygon))) return false;
+  for (const previous of placedClearanceIndex.query(footprintBounds)) {
+    if (polygonsOverlap(footprint, previous.footprint)) return false;
   }
   return true;
 }
@@ -444,13 +529,18 @@ export function planUrbanBlockFurnishings(faces, {
     if (!face || !Array.isArray(face.polygon) || face.polygon.length < 3 || !Array.isArray(face.centroid)
         || !Number.isFinite(face.area) || !face.id || !face.regionId) throw new TypeError('Urban furnishing faces need identity, polygon, centroid, and area');
     const hardscapeDetail = HARDSCAPE_DETAIL_FACES.has(face.id) && face.program === 'vacant-land';
+    const residualOpenArea = Math.max(0, face.area - (face.parcelFootprintAreaM2 ?? 0));
     const occupiedResidual = includeOccupiedResiduals && face.parcelCount > 0
       && ['building', 'forecourt'].includes(face.program ?? face.use)
       && face.regionId !== 'port-azure'
-      && face.area - (face.parcelFootprintAreaM2 ?? 0) >= residualAreaPerFeature;
+      && residualOpenArea >= residualAreaPerFeature;
     const marqueeSquare = face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual;
     const neonPublicResidual = occupiedResidual && face.regionId === 'neon-mile' && face.use === 'forecourt';
     const denseA13Landscape = occupiedResidual && DENSE_A13_LANDSCAPE_FACES.has(face.id);
+    const urbanGardenResidual = occupiedResidual && ['downtown', 'neon-mile'].includes(face.regionId)
+      && (face.program ?? face.use) === 'building' && residualOpenArea >= 4_000
+      && !DENSE_A13_LANDSCAPE_FACES.has(face.id);
+    const gardenResidual = denseA13Landscape || urbanGardenResidual;
     if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || (face.parcelCount > 0 && !occupiedResidual)
         || (!hardscapeDetail && !occupiedResidual && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
     const faceBounds = polygonBounds(face.polygon);
@@ -459,30 +549,43 @@ export function planUrbanBlockFurnishings(faces, {
       && polygonsOverlap(parcel.polygon, face.polygon));
     const roads = roadSegmentsNearFace(face, occupiedResidual || marqueeSquare ? sharedSidewalkRoadSegments : sharedRoadSegments,
       occupiedResidual || marqueeSquare ? 2.5 : 0);
-    const plannedPaths = pathPlansByFace.get(face.id)?.routes?.flatMap(route => route.points.slice(1).map((point, index) => ({
-      a: route.points[index],
-      b: point,
-      width: route.width,
-      bounds: segmentBounds(route.points[index], point),
-    }))) ?? [];
+    const pathPlan = pathPlansByFace.get(face.id);
+    const pathQuadIndex = pathPlan?.networkSegments?.length
+      ? polygonBoundsIndex(pathPlan.quads) : null;
+    const plannedPaths = [
+      ...(pathPlan?.routes?.flatMap(route => route.points.slice(1).map((point, index) => ({
+        a: route.points[index],
+        b: point,
+        width: route.width,
+        bounds: segmentBounds(route.points[index], point),
+      }))) ?? []),
+      ...(pathPlan?.networkSegments?.map(segment => ({
+        ...segment,
+        bounds: segmentBounds(segment.a, segment.b),
+      })) ?? []),
+    ];
     const paths = [...publicAccessPaths(face), ...plannedPaths];
+    const pathIndex = pathSegmentBoundsIndex(paths);
     const candidates = featureCandidates(face, polygonIndex, occupiedResidual
-      ? { spacing: denseA13Landscape && (DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id) || face.id === 'urban-block-b2d25adf') ? 3 : denseA13Landscape || neonPublicResidual ? 6 : 9, jitter: 2.25 }
+      ? { spacing: DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id) || face.id === 'urban-block-b2d25adf' ? 3 : gardenResidual ? 4 : neonPublicResidual ? 6 : 9, jitter: gardenResidual && face.regionId === 'neon-mile' ? 1.25 : 2.25 }
       : {});
     if (face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual) {
       candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));
     }
     const minimumCount = marqueeSquare ? 48 : face.program === 'civic-plaza' ? 6 : face.program === 'forecourt' ? 5 : 3;
     const areaPerFeature = marqueeSquare ? 125 : face.program === 'civic-plaza' ? 300 : face.program === 'forecourt' ? 350 : 900;
-    const residualOpenArea = Math.max(0, face.area - (face.parcelFootprintAreaM2 ?? 0));
-    const faceLimit = marqueeSquare || denseA13Landscape ? maxFeaturesPerFace
+    const downtownA13Landscape = denseA13Landscape && DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id);
+    const faceLimit = downtownA13Landscape
+      ? Math.min(DOWNTOWN_A13_FEATURE_LIMIT, Math.max(maxFeaturesPerFace, Math.ceil(residualOpenArea / 125)))
+      : marqueeSquare || gardenResidual ? maxFeaturesPerFace
       : neonPublicResidual ? Math.min(maxFeaturesPerFace, 56) : Math.min(maxFeaturesPerFace, 32);
-    const occupiedAreaPerFeature = denseA13Landscape ? 100 : neonPublicResidual ? 240 : residualAreaPerFeature;
+    const occupiedAreaPerFeature = downtownA13Landscape ? 125
+      : denseA13Landscape ? 100 : urbanGardenResidual ? 200 : neonPublicResidual ? 240 : residualAreaPerFeature;
     const desiredCount = Math.min(faceLimit, hardscapeDetail
       ? 1 : occupiedResidual
         ? Math.max(1, Math.floor(residualOpenArea / occupiedAreaPerFeature))
         : Math.max(minimumCount, Math.floor(face.area / areaPerFeature)));
-    const scheme = hardscapeDetail ? ['lamp'] : denseA13Landscape
+    const scheme = hardscapeDetail ? ['lamp'] : gardenResidual
       ? ['landscapeBed', 'tree', 'landscapeBed', 'bench', 'landscapeBed', 'tree', 'lamp']
       : occupiedResidual
         ? ['tree', 'raisedBed', 'tree', 'bench', 'lamp']
@@ -490,11 +593,13 @@ export function planUrbanBlockFurnishings(faces, {
     const candidateSequence = occupiedResidual
       ? spreadResidualCandidates(candidates, face.centroid, face.id)
       : candidates;
-    const placedClearanceFootprints = [];
+    const placedClearanceIndex = createMutablePolygonBoundsIndex();
     const placeFeature = (candidate, kind) => {
       const shape = kind === 'landscapeBed' && DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
         ? { ...FEATURE_SHAPES[kind], width: 8.4, depth: 5.8 }
-        : FEATURE_SHAPES[kind];
+      : kind === 'landscapeBed' && gardenResidual && face.regionId === 'neon-mile'
+          ? { ...FEATURE_SHAPES[kind], width: 6.8, depth: 4.8 }
+          : FEATURE_SHAPES[kind];
       const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
       const rotation = (seed % 4) * Math.PI / 2;
       const [x, z] = candidate.point;
@@ -502,6 +607,7 @@ export function planUrbanBlockFurnishings(faces, {
         id: `${face.id}:furnishing:${placed.length}:${kind}`,
         seed,
         kind,
+        blocksMovement: kind !== 'flowerCluster',
         district: face.regionId,
         material: `${face.regionId}-${kind}`,
         position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
@@ -511,11 +617,12 @@ export function planUrbanBlockFurnishings(faces, {
         height: shape.height,
         footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
       };
-      if (!candidateIsClear(face, polygonIndex, feature, roads, faceParcels, paths, placedClearanceFootprints)) return false;
+      if (!candidateIsClear(face, polygonIndex, feature, roads, faceParcels,
+        pathIndex, pathQuadIndex, placedClearanceIndex)) return false;
       feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
       placed.push(Object.freeze(feature));
       const clearance = clearanceRectangle(feature);
-      placedClearanceFootprints.push({ footprint: clearance, bounds: polygonBounds(clearance) });
+      placedClearanceIndex.add({ footprint: clearance, bounds: polygonBounds(clearance) });
       return true;
     };
     const placeFromScheme = (candidate, activeScheme, startIndex = 0) => {
@@ -526,7 +633,7 @@ export function planUrbanBlockFurnishings(faces, {
       }
       return false;
     };
-    if (denseA13Landscape) {
+    if (gardenResidual) {
       if (face.id === LANTERN_FORECOURT_FACE_ID) {
         const gardenIslandTarget = 14;
         for (const candidate of candidateSequence) {
@@ -534,27 +641,50 @@ export function planUrbanBlockFurnishings(faces, {
           placeFeature(candidate, 'gardenIsland');
         }
       }
-      const landscapeBedTarget = face.id === LANTERN_FORECOURT_FACE_ID
-        ? Math.min(36, Math.max(16, Math.floor(residualOpenArea / 800)))
+      const landscapeBedTarget = urbanGardenResidual
+        ? Math.min(64, Math.max(10, Math.ceil(residualOpenArea * .07 / (6.8 * 4.8))))
+        : face.id === LANTERN_FORECOURT_FACE_ID
+        ? Math.min(64, Math.max(28, Math.ceil(residualOpenArea * .1 / (6.8 * 4.8))))
         : DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
-          ? Math.min(56, Math.max(12, Math.floor(residualOpenArea / 400)))
-          : Math.min(48, Math.max(8, Math.floor(residualOpenArea / 500)));
-      for (const candidate of candidateSequence) {
+          ? Math.min(DOWNTOWN_A13_FEATURE_LIMIT, Math.max(12, Math.floor(residualOpenArea / 225)))
+          : Math.min(96, Math.max(12, Math.ceil(residualOpenArea * .1 / (6.8 * 4.8))));
+      const landscapeSiteCandidates = denseA13Landscape
+        ? (pathPlan?.landscapeSites ?? []).map((point, index) => ({
+          point,
+          index: `garden-cell-${index}`,
+          rank: hash(`${face.id}:garden-cell:${index}`),
+        }))
+        : [];
+      for (const candidate of [...landscapeSiteCandidates, ...candidateSequence]) {
         if (placed.filter(feature => feature.kind === 'landscapeBed').length >= landscapeBedTarget) break;
         placeFeature(candidate, 'landscapeBed');
       }
-      const treeTarget = face.id === LANTERN_FORECOURT_FACE_ID
+      const treeTarget = urbanGardenResidual
+        ? Math.min(44, Math.max(8, Math.ceil(residualOpenArea / 650)))
+        : face.id === LANTERN_FORECOURT_FACE_ID
         ? Math.min(32, Math.max(10, Math.floor(residualOpenArea / 700)))
         : Math.min(40, Math.max(6, Math.floor(residualOpenArea / 350)));
       for (const candidate of candidateSequence) {
         if (placed.filter(feature => feature.kind === 'tree').length >= treeTarget) break;
         placeFeature(candidate, 'tree');
       }
+      const flowerClusterTarget = urbanGardenResidual
+        ? Math.min(160, Math.ceil(residualOpenArea / 150))
+        : Math.min(900, Math.ceil(residualOpenArea / 18));
+      const fillFlowerClusters = () => {
+        let flowerClusters = 0;
+        for (const candidate of candidateSequence) {
+          if (flowerClusters >= flowerClusterTarget) break;
+          if (placeFeature(candidate, 'flowerCluster')) flowerClusters += 1;
+        }
+      };
+      if (urbanGardenResidual) fillFlowerClusters();
       const amenityScheme = ['bench', 'lamp', 'bench', 'lamp', 'sculpture'];
       for (const candidate of candidateSequence) {
-        if (placed.length >= desiredCount) break;
+        if (placed.filter(feature => feature.kind !== 'flowerCluster').length >= desiredCount) break;
         placeFromScheme(candidate, amenityScheme, placed.length);
       }
+      if (!urbanGardenResidual && pathPlan?.networkSegments?.length) fillFlowerClusters();
     } else if (marqueeSquare) {
       const plantLimit = Math.min(30, desiredCount);
       for (const candidate of candidateSequence) {

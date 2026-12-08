@@ -6,7 +6,23 @@ import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs'
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { legacyToWorld, ROAD_EDGES, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
-import { planUrbanPublicAccessPaths } from '../src/world/urban-public-surface.mjs';
+import {
+  DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+  NEON_MILE_A13_INTERIOR_PATH_SPACING,
+  DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+  URBAN_A13_LANDSCAPE_FACE_IDS,
+  planUrbanPublicAccessPaths,
+} from '../src/world/urban-public-surface.mjs';
+
+function expandedFeatureFootprint(feature, padding = .85) {
+  const width = feature.width + padding, depth = feature.depth + padding;
+  const cosine = Math.cos(feature.rotation), sine = Math.sin(feature.rotation);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
+    const x = sx * width / 2, z = sz * depth / 2;
+    return [feature.position.x + cosine * x + sine * z,
+      feature.position.z - sine * x + cosine * z];
+  });
+}
 
 function pointInPolygon([x, z], polygon) {
   let inside = false;
@@ -34,9 +50,14 @@ const authoredIds = new Set(designedFaces.filter(face => authoredCenters.some(ce
 const pavedUses = new Set(['forecourt', 'ground-hardscape', 'civic', 'service']);
 const publicFaces = designedFaces.filter(face => !authoredIds.has(face.id)
   && (pavedUses.has(face.use) || face.use === 'park' || (face.use === 'building' && face.parcelCount > 0)));
+const totalStartedAt = performance.now();
+const pathPlanningStartedAt = performance.now();
 const pathPlansByFace = new Map(publicFaces.map(face => [face.id,
   planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
-const options = {
+const targetIds = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
+const targetFaces = designedFaces.filter(face => targetIds.has(face.id));
+const preliminaryStartedAt = performance.now();
+const commonOptions = {
   parcels: BUILDING_PARCELS,
   roadEdges: ROAD_EDGES,
   excludedFaceIds: [...authoredIds],
@@ -44,11 +65,32 @@ const options = {
   includeOccupiedResiduals: true,
   maxFeaturesPerFace: 128,
   residualAreaPerFeature: 360,
+};
+const preliminaryFeatures = planUrbanBlockFurnishings(targetFaces, {
+  ...commonOptions,
+  pathPlansByFace,
+});
+const preliminaryFurnishingMs = performance.now() - preliminaryStartedAt;
+for (const face of targetFaces) {
+  const features = preliminaryFeatures.filter(feature => feature.id.startsWith(`${face.id}:`));
+  pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
+    parcels: BUILDING_PARCELS,
+    interiorSpacing: face.regionId === 'neon-mile'
+      ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+    interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+    obstacles: features.filter(feature => feature.blocksMovement !== false)
+      .map(feature => expandedFeatureFootprint(feature)),
+  }));
+}
+const pathPlanningMs = performance.now() - pathPlanningStartedAt;
+const options = {
+  ...commonOptions,
   pathPlansByFace,
 };
 const start = performance.now();
 const plan = planUrbanBlockFurnishings(designedFaces, options);
 const elapsedMs = performance.now() - start;
+const totalMs = performance.now() - totalStartedAt;
 const byKind = {};
 const byRegion = {};
 for (const feature of plan) {
@@ -56,13 +98,33 @@ for (const feature of plan) {
   byRegion[feature.district] = (byRegion[feature.district] ?? 0) + 1;
 }
 const planSha256 = createHash('sha256').update(JSON.stringify(plan)).digest('hex');
-const expectedPlanSha256 = '5fc6e6d5091d73ac15a9996708b4adca15cc902de6de8a9759ebcfad93fe6148';
+const expectedPlanSha256 = '8cdfb629ccef6267f1172321722f7a7c1afae4693e30f34116d1caeea4157bbd';
 const matchesBaseline = planSha256 === expectedPlanSha256;
 console.log(JSON.stringify({
+  totalMs: +totalMs.toFixed(1),
+  pathPlanningMs: +pathPlanningMs.toFixed(1),
+  preliminaryFurnishingMs: +preliminaryFurnishingMs.toFixed(1),
   furnishingPlanningMs: +elapsedMs.toFixed(1),
   designedFaces: designedFaces.length,
   authoredFaceCount: authoredIds.size,
   pathPlanCount: pathPlansByFace.size,
+  plannedInteriorPathSegments: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.networkSegments.length, 0),
+  plannedPathQuads: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.quads.length, 0),
+  a13UrbanReviewFaces: targetFaces.map(face => {
+    const features = plan.filter(feature => feature.id.startsWith(`${face.id}:`));
+    const openArea = face.area - (face.parcelFootprintAreaM2 ?? 0);
+    const bedArea = features.filter(feature => feature.kind === 'landscapeBed')
+      .reduce((sum, feature) => sum + feature.width * feature.depth, 0);
+    return {
+      id: face.id,
+      beds: features.filter(feature => feature.kind === 'landscapeBed').length,
+      bedAreaCoverage: +(bedArea / openArea).toFixed(3),
+      trees: features.filter(feature => feature.kind === 'tree').length,
+      amenities: features.filter(feature => ['bench', 'lamp', 'sculpture'].includes(feature.kind)).length,
+      pathSegments: pathPlansByFace.get(face.id)?.networkSegments.length ?? 0,
+      pathQuads: pathPlansByFace.get(face.id)?.quads.length ?? 0,
+    };
+  }),
   featureCount: plan.length,
   byKind,
   byRegion,
