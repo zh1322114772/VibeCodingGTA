@@ -3,6 +3,8 @@ import { DOWNTOWN_A13_LANDSCAPE_FACE_IDS, URBAN_A13_LANDSCAPE_FACE_IDS, MARQUEE_
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 128;
 const DOWNTOWN_A13_FEATURE_LIMIT = 220;
+const DOWNTOWN_A13_LANDSCAPE_BED = Object.freeze({ width: 8.4, depth: 5.8 });
+const NEON_MILE_A13_LANDSCAPE_BED = Object.freeze({ width: 5.2, depth: 3.8 });
 const MARQUEE_PLANT_SCHEME = Object.freeze(['tree', 'tree', 'raisedBed']);
 const MARQUEE_AMENITY_SCHEME = Object.freeze(['bench', 'lamp', 'bench', 'lamp', 'sculpture']);
 const ROAD_CLEARANCE = .25;
@@ -429,6 +431,11 @@ function candidateIsClear(face, polygonIndex, feature, roads, parcels, pathIndex
   }
   if (pathQuadIndex?.query(footprintBounds).some(path => polygonsOverlap(footprint, path.polygon))) return false;
   for (const previous of placedClearanceIndex.query(footprintBounds)) {
+    const treeInsideBed = feature.kind === 'tree' && previous.kind === 'landscapeBed'
+      && pointInPolygon([feature.position.x, feature.position.z], previous.feature.footprint);
+    const bedAroundTree = feature.kind === 'landscapeBed' && previous.kind === 'tree'
+      && pointInPolygon([previous.feature.position.x, previous.feature.position.z], feature.footprint);
+    if (treeInsideBed || bedAroundTree) continue;
     if (polygonsOverlap(footprint, previous.footprint)) return false;
   }
   return true;
@@ -512,14 +519,20 @@ export function planUrbanBlockFurnishings(faces, {
   residualAreaPerFeature = 360,
   groundHeightAt = () => 0,
   pathPlansByFace = new Map(),
+  featureKinds = null,
+  reservedFeaturesByFace = new Map(),
 } = {}) {
   if (!Array.isArray(faces) || !Array.isArray(parcels) || !Array.isArray(roadEdges) || !Array.isArray(excludedFaceIds)
       || !excludedFaceIds.every(id => typeof id === 'string') || typeof groundHeightAt !== 'function'
       || !Number.isInteger(maxFeaturesPerFace) || maxFeaturesPerFace < 0 || maxFeaturesPerFace > MAX_LIMIT
       || typeof includeOccupiedResiduals !== 'boolean' || !Number.isFinite(residualAreaPerFeature) || residualAreaPerFeature < 1
-      || !(pathPlansByFace instanceof Map)) {
+      || !(pathPlansByFace instanceof Map) || !(reservedFeaturesByFace instanceof Map)
+      || (featureKinds !== null && (!Array.isArray(featureKinds)
+        || featureKinds.some(kind => typeof kind !== 'string' || !Object.hasOwn(FEATURE_SHAPES, kind))))) {
     throw new TypeError('Urban block furnishings need faces, parcel footprints, a height sampler, and a bounded feature limit');
   }
+  const includedFeatureKinds = featureKinds === null ? null : new Set(featureKinds);
+  const isFeatureKindEnabled = kind => includedFeatureKinds === null || includedFeatureKinds.has(kind);
   const excludedFaces = new Set(excludedFaceIds);
   const parcelFootprints = parcels.map(parcelFootprint).filter(Boolean);
   const sharedRoadSegments = drivableRoadSegments(roadEdges);
@@ -536,7 +549,8 @@ export function planUrbanBlockFurnishings(faces, {
       && residualOpenArea >= residualAreaPerFeature;
     const marqueeSquare = face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual;
     const neonPublicResidual = occupiedResidual && face.regionId === 'neon-mile' && face.use === 'forecourt';
-    const denseA13Landscape = occupiedResidual && DENSE_A13_LANDSCAPE_FACES.has(face.id);
+    const denseA13Landscape = DENSE_A13_LANDSCAPE_FACES.has(face.id)
+      && ['downtown', 'neon-mile'].includes(face.regionId) && residualOpenArea >= 1_000;
     const urbanGardenResidual = occupiedResidual && ['downtown', 'neon-mile'].includes(face.regionId)
       && (face.program ?? face.use) === 'building' && residualOpenArea >= 4_000
       && !DENSE_A13_LANDSCAPE_FACES.has(face.id);
@@ -589,16 +603,25 @@ export function planUrbanBlockFurnishings(faces, {
       ? ['landscapeBed', 'tree', 'landscapeBed', 'bench', 'landscapeBed', 'tree', 'lamp']
       : occupiedResidual
         ? ['tree', 'raisedBed', 'tree', 'bench', 'lamp']
-      : featureScheme(face), placed = [];
+      : featureScheme(face), placed = [...(reservedFeaturesByFace.get(face.id) ?? [])];
     const candidateSequence = occupiedResidual
       ? spreadResidualCandidates(candidates, face.centroid, face.id)
       : candidates;
     const placedClearanceIndex = createMutablePolygonBoundsIndex();
+    for (const feature of placed) {
+      if (!feature || !Array.isArray(feature.footprint) || typeof feature.kind !== 'string') {
+        throw new TypeError('Reserved urban furnishings need planned feature geometry');
+      }
+      const clearance = clearanceRectangle(feature);
+      placedClearanceIndex.add({ footprint: clearance, bounds: polygonBounds(clearance),
+        kind: feature.kind, feature });
+    }
     const placeFeature = (candidate, kind) => {
+      if (!isFeatureKindEnabled(kind)) return false;
       const shape = kind === 'landscapeBed' && DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
-        ? { ...FEATURE_SHAPES[kind], width: 8.4, depth: 5.8 }
+        ? { ...FEATURE_SHAPES[kind], ...DOWNTOWN_A13_LANDSCAPE_BED }
       : kind === 'landscapeBed' && gardenResidual && face.regionId === 'neon-mile'
-          ? { ...FEATURE_SHAPES[kind], width: 6.8, depth: 4.8 }
+          ? { ...FEATURE_SHAPES[kind], ...NEON_MILE_A13_LANDSCAPE_BED }
           : FEATURE_SHAPES[kind];
       const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
       const rotation = (seed % 4) * Math.PI / 2;
@@ -622,7 +645,8 @@ export function planUrbanBlockFurnishings(faces, {
       feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
       placed.push(Object.freeze(feature));
       const clearance = clearanceRectangle(feature);
-      placedClearanceIndex.add({ footprint: clearance, bounds: polygonBounds(clearance) });
+      placedClearanceIndex.add({ footprint: clearance, bounds: polygonBounds(clearance),
+        kind: feature.kind, feature });
       return true;
     };
     const placeFromScheme = (candidate, activeScheme, startIndex = 0) => {
@@ -634,14 +658,29 @@ export function planUrbanBlockFurnishings(faces, {
       return false;
     };
     if (gardenResidual) {
-      if (face.id === LANTERN_FORECOURT_FACE_ID) {
+      if (face.id === LANTERN_FORECOURT_FACE_ID
+          && (isFeatureKindEnabled('bench') || isFeatureKindEnabled('lamp'))) {
+        const reservedAmenityTarget = 8;
+        for (const candidate of candidateSequence) {
+          if (placed.filter(feature => ['bench', 'lamp'].includes(feature.kind)).length >= reservedAmenityTarget) break;
+          placeFromScheme(candidate, ['bench', 'lamp'], placed.length);
+        }
+      }
+      if (face.id === LANTERN_FORECOURT_FACE_ID && isFeatureKindEnabled('gardenIsland')) {
         const gardenIslandTarget = 14;
         for (const candidate of candidateSequence) {
           if (placed.filter(feature => feature.kind === 'gardenIsland').length >= gardenIslandTarget) break;
           placeFeature(candidate, 'gardenIsland');
         }
       }
-      const landscapeBedTarget = urbanGardenResidual
+      const denseA13BedArea = DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
+        ? DOWNTOWN_A13_LANDSCAPE_BED.width * DOWNTOWN_A13_LANDSCAPE_BED.depth
+        : NEON_MILE_A13_LANDSCAPE_BED.width * NEON_MILE_A13_LANDSCAPE_BED.depth;
+      const landscapeBedTarget = denseA13Landscape
+        ? DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
+          ? Math.min(DOWNTOWN_A13_FEATURE_LIMIT, Math.max(12, Math.ceil(residualOpenArea * .12 / denseA13BedArea)))
+          : Math.min(64, Math.max(24, Math.ceil(residualOpenArea / 400)))
+        : urbanGardenResidual
         ? Math.min(64, Math.max(10, Math.ceil(residualOpenArea * .07 / (6.8 * 4.8))))
         : face.id === LANTERN_FORECOURT_FACE_ID
         ? Math.min(64, Math.max(28, Math.ceil(residualOpenArea * .1 / (6.8 * 4.8))))
@@ -655,36 +694,38 @@ export function planUrbanBlockFurnishings(faces, {
           rank: hash(`${face.id}:garden-cell:${index}`),
         }))
         : [];
-      for (const candidate of [...landscapeSiteCandidates, ...candidateSequence]) {
+      if (isFeatureKindEnabled('landscapeBed')) for (const candidate of [...landscapeSiteCandidates, ...candidateSequence]) {
         if (placed.filter(feature => feature.kind === 'landscapeBed').length >= landscapeBedTarget) break;
         placeFeature(candidate, 'landscapeBed');
       }
-      const treeTarget = urbanGardenResidual
+      const treeTarget = denseA13Landscape
+        ? Math.min(64, Math.max(8, Math.ceil(residualOpenArea / 260)))
+        : urbanGardenResidual
         ? Math.min(44, Math.max(8, Math.ceil(residualOpenArea / 650)))
         : face.id === LANTERN_FORECOURT_FACE_ID
         ? Math.min(32, Math.max(10, Math.floor(residualOpenArea / 700)))
         : Math.min(40, Math.max(6, Math.floor(residualOpenArea / 350)));
-      for (const candidate of candidateSequence) {
+      if (isFeatureKindEnabled('tree')) for (const candidate of candidateSequence) {
         if (placed.filter(feature => feature.kind === 'tree').length >= treeTarget) break;
         placeFeature(candidate, 'tree');
       }
-      const flowerClusterTarget = urbanGardenResidual
+      const flowerClusterTarget = gardenResidual
         ? Math.min(160, Math.ceil(residualOpenArea / 150))
         : Math.min(900, Math.ceil(residualOpenArea / 18));
-      const fillFlowerClusters = () => {
-        let flowerClusters = 0;
+      const fillFlowerClusters = (target = flowerClusterTarget) => {
+        let flowerClusters = placed.filter(feature => feature.kind === 'flowerCluster').length;
         for (const candidate of candidateSequence) {
-          if (flowerClusters >= flowerClusterTarget) break;
+          if (flowerClusters >= target) break;
           if (placeFeature(candidate, 'flowerCluster')) flowerClusters += 1;
         }
       };
-      if (urbanGardenResidual) fillFlowerClusters();
+      if (isFeatureKindEnabled('flowerCluster') && gardenResidual) fillFlowerClusters(Math.min(flowerClusterTarget, 8));
       const amenityScheme = ['bench', 'lamp', 'bench', 'lamp', 'sculpture'];
-      for (const candidate of candidateSequence) {
+      if (amenityScheme.some(isFeatureKindEnabled)) for (const candidate of candidateSequence) {
         if (placed.filter(feature => feature.kind !== 'flowerCluster').length >= desiredCount) break;
         placeFromScheme(candidate, amenityScheme, placed.length);
       }
-      if (!urbanGardenResidual && pathPlan?.networkSegments?.length) fillFlowerClusters();
+      if (isFeatureKindEnabled('flowerCluster') && (gardenResidual || pathPlan?.networkSegments?.length)) fillFlowerClusters();
     } else if (marqueeSquare) {
       const plantLimit = Math.min(30, desiredCount);
       for (const candidate of candidateSequence) {

@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 288 — 2026-12-08 — Render A13 garden paths and reserve planting sites
+
+- **Implementation:** Corrected world-space path-quad winding for the renderer's reflected Z coordinates, restoring the visible path strips. Added a bed-only reservation pass that routes A13 interior paths around the same bed placements retained by final furnishing plans. Downtown Market beds return to their 8.4×5.8 m footprint; the target now reserves headroom above the 10% coverage gate. Tree planting may share a bed only when the trunk center lies inside that bed. Public amenities get reserved sites before flower-cluster fill.
+- **Evidence:** The High-quality live Downtown capture shows the path loops and planting in the reviewed block. The worker reports 9.3 s layout time, 9 active chunks, 362 reserved A13 beds, and no console errors/warnings. The deterministic benchmark plans 6,754 furnishings with hash `074a639b800ed5f54f02c60fda4b8e4d74dd8e10091e017cdf4fa0c9cfbe2649`; the four Downtown Market bed-area coverage values are 12.0%, 10.0%, 12.2%, and 12.2%.
+- **Validation and limits:** Full `npm.cmd test`, `npm.cmd run build`, the deterministic furnishing benchmark, and `git diff --check` pass. The production build still reports a JavaScript chunk larger than 500 kB. This cycle did not rerun a connected-gap raster audit, and the screenshot still shows broad turf; the 100 m² gate and six-view Downtown/Neon review remain open. No acceptance status advances. A13 remains Partial, weighted traceability remains 48%, and overall implementation estimate remains about 50%. High building/facade quality was not changed. Screenshot: `artifacts/playtests/cycle288/downtown-a13-path-winding-high-1920x1080.jpg`.
+
 ## Cycle 287 — 2026-12-08 — Restore streamed roads and reserve A13 paths before furnishings
 
 - **Road defect/fix:** The live Neon Mile view at legacy `(871.115, -755.529)` had road and sidewalk geometry batches for its nearby chunks, but the incremental scheduler marked road-tile jobs stale until their owning chunk entered the active map. Jobs that ran during asynchronous chunk preparation were discarded. Road-tile jobs now remain valid while their matching chunk is pending or active, and their commit checks the same ownership rule.

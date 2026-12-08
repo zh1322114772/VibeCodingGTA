@@ -15,9 +15,9 @@ export const URBAN_A13_LANDSCAPE_FACE_IDS = Object.freeze([
   'urban-block-b2d25adf',
   'urban-block-0d0eec0c',
 ]);
-export const DOWNTOWN_A13_INTERIOR_PATH_SPACING = 12.5;
-export const NEON_MILE_A13_INTERIOR_PATH_SPACING = 12.5;
-export const DOWNTOWN_A13_INTERIOR_PATH_WIDTH = 1.8;
+export const DOWNTOWN_A13_INTERIOR_PATH_SPACING = 10;
+export const NEON_MILE_A13_INTERIOR_PATH_SPACING = 10;
+export const DOWNTOWN_A13_INTERIOR_PATH_WIDTH = 1.5;
 
 function cross(ax, az, bx, bz) { return ax * bz - az * bx; }
 
@@ -193,6 +193,18 @@ function walkwayRectangle(a, b, width) {
   const normalX = -dz / length * width / 2, normalZ = dx / length * width / 2;
   return [[a[0] + normalX, a[1] + normalZ], [b[0] + normalX, b[1] + normalZ],
     [b[0] - normalX, b[1] - normalZ], [a[0] - normalX, a[1] - normalZ]];
+}
+
+function upwardFacingWorldQuad(quad) {
+  let twiceArea = 0;
+  for (let index = 0; index < quad.length; index += 1) {
+    const current = quad[index], next = quad[(index + 1) % quad.length];
+    twiceArea += current[0] * next[1] - next[0] * current[1];
+  }
+  // The renderer reflects world Z into legacy Z before emitting upward-facing
+  // triangles. That reflection flips winding, so world-space quads must be
+  // counter-clockwise here (the emitted local-space winding is clockwise).
+  return twiceArea > 0 ? quad : [...quad].reverse();
 }
 
 function simplifyGridRoute(nodeIds, nodes) {
@@ -394,7 +406,7 @@ export function planUrbanPublicAccessPaths(face, {
       return first < second || (first === second && node.id.localeCompare(best.id) < 0) ? node : best;
     }, null);
     return { members, anchors, hub };
-  }).filter(component => component.anchors.length >= 2 && component.hub)
+  }).filter(component => component.anchors.length >= 1 && component.hub)
     .sort((a, b) => b.anchors.length - a.anchors.length || b.members.length - a.members.length
       || Math.hypot(a.hub.point[0] - face.centroid[0], a.hub.point[1] - face.centroid[1])
       - Math.hypot(b.hub.point[0] - face.centroid[0], b.hub.point[1] - face.centroid[1]));
@@ -410,6 +422,10 @@ export function planUrbanPublicAccessPaths(face, {
   const latticeNodes = new Map();
   const networkComponentStats = [];
   const networkComponentSizeByNode = new Map();
+  const networkComponentIdByNode = new Map();
+  const secondaryNetworkRootConnections = [];
+  const anchoredNetworkComponents = new Set();
+  const latticeRootComponentByKey = new Map();
   let networkRoot = null;
   let networkRootConnector = null;
   if (interiorSpacing !== null) {
@@ -458,7 +474,11 @@ export function planUrbanPublicAccessPaths(face, {
           queue.push(neighborId);
         }
       }
-      for (const member of members) networkComponentSizeByNode.set(member.id, members.length);
+      const componentId = networkComponentStats.length;
+      for (const member of members) {
+        networkComponentSizeByNode.set(member.id, members.length);
+        networkComponentIdByNode.set(member.id, componentId);
+      }
       const componentAnchors = [];
       for (const access of accessPoints) {
         const sections = roads.filter(road => road.id === access.roadId);
@@ -482,10 +502,14 @@ export function planUrbanPublicAccessPaths(face, {
       }
       const points = members.map(member => member.point);
       networkComponentStats.push({
+        componentId,
         nodeCount: members.length,
         bounds: footprintBounds(points),
         anchors: componentAnchors,
       });
+    }
+    for (const component of networkComponentStats) if (component.anchors.length > 0) {
+      anchoredNetworkComponents.add(component.componentId);
     }
     const hubPoint = selected.hub.point;
     let nearestRoot = null, nearestRootDistance = Infinity, nearestRootComponentSize = -1;
@@ -529,7 +553,7 @@ export function planUrbanPublicAccessPaths(face, {
       const candidates = [];
       for (let ix = centerIx - searchRadius; ix <= centerIx + searchRadius; ix += 1) for (let iz = centerIz - searchRadius; iz <= centerIz + searchRadius; iz += 1) {
         const node = networkGraphNodes.get(`${ix}:${iz}`);
-        if (!node) continue;
+        if (!node || !anchoredNetworkComponents.has(networkComponentIdByNode.get(node.id))) continue;
         const distance = Math.hypot(node.point[0] - point[0], node.point[1] - point[1]);
         if (distance <= maxDistance) candidates.push({ node, distance });
       }
@@ -554,8 +578,10 @@ export function planUrbanPublicAccessPaths(face, {
       usedLatticeGraphNodes.add(networkRoot);
       latticeNodes.set('0:0', {
         key: '0:0', column: 0, row: 0,
+        componentId: networkComponentIdByNode.get(networkRoot),
         nodeId: networkRoot, point: networkGraphNodes.get(networkRoot).point,
       });
+      latticeRootComponentByKey.set('0:0', networkComponentIdByNode.get(networkRoot));
     } else networkRoot = null;
     for (const target of latticeTargets.filter(target => target.key !== '0:0')
       .sort((a, b) => a.candidates.length - b.candidates.length || a.key.localeCompare(b.key))) {
@@ -566,48 +592,62 @@ export function planUrbanPublicAccessPaths(face, {
         key: target.key,
         column: target.column,
         row: target.row,
+        componentId: networkComponentIdByNode.get(candidate.node.id),
         nodeId: candidate.node.id,
         point: candidate.node.point,
+      });
+    }
+    const mainComponentId = networkComponentIdByNode.get(networkRoot);
+    for (const component of networkComponentStats) {
+      if (component.anchors.length === 0 || component.componentId === mainComponentId) continue;
+      const anchor = component.anchors[0], anchorPoint = networkGraphNodes.get(anchor.nodeId)?.point;
+      if (!anchorPoint) continue;
+      const candidate = [...latticeNodes.values()].filter(node => node.componentId === component.componentId)
+        .map(node => ({ node, distance: Math.hypot(node.point[0] - anchorPoint[0], node.point[1] - anchorPoint[1]) }))
+        .sort((a, b) => a.distance - b.distance || a.node.key.localeCompare(b.node.key))[0];
+      if (!candidate || candidate.distance > interiorSpacing * 2.05) continue;
+      latticeRootComponentByKey.set(candidate.node.key, component.componentId);
+      secondaryNetworkRootConnections.push({
+        componentId: component.componentId,
+        anchorNodeId: anchor.nodeId,
+        rootNodeId: candidate.node.nodeId,
       });
     }
   }
 
   const routes = [];
-  for (const anchor of selected.anchors) {
-    const queue = [selected.hub.id], parents = new Map([[selected.hub.id, null]]);
-    for (let head = 0; head < queue.length && !parents.has(anchor.node.id); head += 1) {
-      for (const neighborId of nodes.get(queue[head]).neighbors) {
-        if (parents.has(neighborId)) continue;
-        parents.set(neighborId, queue[head]);
-        queue.push(neighborId);
+  for (const [componentIndex, component] of componentPlans.entries()) {
+    for (const anchor of component.anchors) {
+      const queue = [component.hub.id], parents = new Map([[component.hub.id, null]]);
+      for (let head = 0; head < queue.length && !parents.has(anchor.node.id); head += 1) {
+        for (const neighborId of nodes.get(queue[head]).neighbors) {
+          if (parents.has(neighborId)) continue;
+          parents.set(neighborId, queue[head]);
+          queue.push(neighborId);
+        }
       }
+      if (!parents.has(anchor.node.id)) continue;
+      const ids = [];
+      for (let id = anchor.node.id; id !== null; id = parents.get(id)) ids.push(id);
+      const points = simplifyGridRoute(ids, nodes).map(id => nodes.get(id).point);
+      routes.push(Object.freeze({
+        id: `${face.id}:public-path:${componentIndex}:${anchor.roadId}`,
+        roadId: anchor.roadId,
+        width: pathWidth,
+        hub: Object.freeze([...component.hub.point]),
+        points: Object.freeze(points.map(point => Object.freeze([...point]))),
+      }));
     }
-    if (!parents.has(anchor.node.id)) continue;
-    const ids = [];
-    for (let id = anchor.node.id; id !== null; id = parents.get(id)) ids.push(id);
-    const points = simplifyGridRoute(ids, nodes).map(id => nodes.get(id).point);
-    routes.push(Object.freeze({
-      id: `${face.id}:public-path:${anchor.roadId}`,
-      roadId: anchor.roadId,
-      width: pathWidth,
-      hub: Object.freeze([...selected.hub.point]),
-      points: Object.freeze(points.map(point => Object.freeze([...point]))),
-    }));
   }
   if (routes.length < 2) return emptyPlan();
 
   const networkSegments = [];
   const landscapeSites = [];
+  const landscapeCandidateNodes = [];
   const networkRoutes = [];
   if (networkRoot !== null) {
-    const reachableGraphNodes = new Set([networkRoot]), queue = [networkRoot];
-    for (let head = 0; head < queue.length; head += 1) {
-      for (const neighbor of networkGraphNeighbors.get(queue[head]) ?? []) {
-        if (reachableGraphNodes.has(neighbor)) continue;
-        reachableGraphNodes.add(neighbor);
-        queue.push(neighbor);
-      }
-    }
+    const reachableGraphNodes = new Set([...networkComponentIdByNode]
+      .filter(([, componentId]) => anchoredNetworkComponents.has(componentId)).map(([id]) => id));
     const routeEdges = new Set(), routeByLatticeEdge = new Map();
     const routeBetween = (startId, endId) => {
       const startPoint = networkGraphNodes.get(startId).point;
@@ -680,67 +720,78 @@ export function planUrbanPublicAccessPaths(face, {
       routeByLatticeEdge.set(latticeEdge, { points, nodeIds });
       return points;
     };
-    const waypointNodes = [...latticeNodes.values()].filter(node => reachableGraphNodes.has(node.nodeId));
     const rootLatticeKey = '0:0';
-    const rootWaypoint = latticeNodes.get(rootLatticeKey);
-    const [originX, originZ] = rootWaypoint?.point ?? selected.hub.point;
-    const ringNodes = [];
-    if (rootWaypoint && waypointNodes.length >= 4) {
-      const faceWidth = faceBounds.maxX - faceBounds.minX;
-      const faceDepth = faceBounds.maxZ - faceBounds.minZ;
-      const ringRadius = Math.min(interiorSpacing * 8,
-        Math.max(interiorSpacing * 2.5, Math.min(faceWidth, faceDepth) * .52));
-      let faceHash = 0;
-      for (const character of face.id) faceHash = (faceHash * 31 + character.charCodeAt(0)) >>> 0;
-      const phase = (faceHash % 360) * Math.PI / 180;
-      const usedKeys = new Set([rootLatticeKey]);
+    const rootedNetworkComponents = new Set(latticeRootComponentByKey.values());
+    const waypointNodes = [...latticeNodes.values()].filter(node => reachableGraphNodes.has(node.nodeId)
+      && rootedNetworkComponents.has(node.componentId));
+    const latticeNeighbors = new Map(waypointNodes.map(node => [node.key, []]));
+    const rootWaypoints = [...latticeRootComponentByKey.keys()]
+      .map(key => latticeNodes.get(key)).filter(Boolean);
+    const componentPhase = componentId => {
+      let hash = 0;
+      for (const character of face.id) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+      for (const character of String(componentId)) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+      return hash / 0x100000000 * Math.PI * 2;
+    };
+    const chooseRing = (center, componentId, radiusX, radiusZ, phase, usedKeys) => {
+      const componentNodes = waypointNodes.filter(node => node.componentId === componentId);
+      const selectedRing = [];
       for (let index = 0; index < 8; index += 1) {
         const angle = phase + index * Math.PI / 4;
-        const target = [originX + Math.cos(angle) * ringRadius,
-          originZ + Math.sin(angle) * ringRadius];
-        const candidate = waypointNodes.map(node => ({
+        const target = [center[0] + Math.cos(angle) * radiusX,
+          center[1] + Math.sin(angle) * radiusZ];
+        const candidate = componentNodes.map(node => ({
           node,
           distance: Math.hypot(node.point[0] - target[0], node.point[1] - target[1]),
         })).filter(item => !usedKeys.has(item.node.key))
           .sort((a, b) => a.distance - b.distance || a.node.key.localeCompare(b.node.key))[0];
-        if (!candidate || candidate.distance > interiorSpacing * 1.05) continue;
+        if (!candidate || candidate.distance > interiorSpacing * 2.4) continue;
         usedKeys.add(candidate.node.key);
-        ringNodes.push(candidate.node);
+        selectedRing.push(candidate.node);
       }
-      if (ringNodes.length >= 4) {
-        for (let index = 0; index < ringNodes.length; index += 1) {
-          makeRoute(ringNodes[index], ringNodes[(index + 1) % ringNodes.length]);
-        }
-        makeRoute(rootWaypoint, ringNodes[0]);
-        makeRoute(rootWaypoint, ringNodes[Math.floor(ringNodes.length / 2)]);
-      } else {
-        ringNodes.length = 0;
-        for (const targetAngle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
-          const point = [originX + Math.cos(phase + targetAngle) * ringRadius,
-            originZ + Math.sin(phase + targetAngle) * ringRadius];
-          const candidate = waypointNodes.map(node => ({
-            node,
-            distance: Math.hypot(node.point[0] - point[0], node.point[1] - point[1]),
-          })).filter(item => item.node.key !== rootLatticeKey
-            && !ringNodes.some(selectedNode => selectedNode.key === item.node.key))
-            .sort((a, b) => a.distance - b.distance || a.node.key.localeCompare(b.node.key))[0];
-          if (candidate) ringNodes.push(candidate.node);
-        }
-        if (ringNodes.length >= 3) {
-          for (let index = 0; index < ringNodes.length; index += 1) {
-            makeRoute(ringNodes[index], ringNodes[(index + 1) % ringNodes.length]);
-          }
-          makeRoute(rootWaypoint, ringNodes[0]);
-        }
+      if (selectedRing.length < 4) return [];
+      for (let index = 0; index < selectedRing.length; index += 1) {
+        makeRoute(selectedRing[index], selectedRing[(index + 1) % selectedRing.length]);
       }
+      return selectedRing;
+    };
+    // Use linked promenade loops and a few radial connectors instead of a
+    // rectangular lattice across every block. These garden paths follow the
+    // actual clear walking area around buildings and road edges.
+    for (const root of rootWaypoints) {
+      const component = networkComponentStats.find(item => item.componentId === root.componentId);
+      if (!component) continue;
+      const bounds = component.bounds;
+      const center = root.key === rootLatticeKey ? [...root.point] : [
+        (bounds.minX + bounds.maxX) / 2, (bounds.minZ + bounds.maxZ) / 2,
+      ];
+      const halfWidth = (bounds.maxX - bounds.minX) / 2;
+      const halfDepth = (bounds.maxZ - bounds.minZ) / 2;
+      const outerRadiusX = Math.max(interiorSpacing * 1.6, halfWidth * .76);
+      const outerRadiusZ = Math.max(interiorSpacing * 1.6, halfDepth * .76);
+      const phase = componentPhase(root.componentId);
+      const usedKeys = new Set([root.key]);
+      const innerRing = chooseRing(center, root.componentId,
+        Math.max(interiorSpacing * .8, outerRadiusX * .48),
+        Math.max(interiorSpacing * .8, outerRadiusZ * .48), phase + Math.PI / 8, usedKeys);
+      const outerRing = chooseRing(center, root.componentId, outerRadiusX, outerRadiusZ, phase, usedKeys);
+      for (const [index, node] of innerRing.entries()) if (index % 2 === 0) makeRoute(root, node);
+      if (innerRing.length >= 4 && outerRing.length >= 4) {
+        for (const [index, node] of innerRing.entries()) {
+          const target = outerRing.reduce((best, candidate) => {
+            const distance = Math.hypot(candidate.point[0] - node.point[0], candidate.point[1] - node.point[1]);
+            return !best || distance < best.distance ? { candidate, distance } : best;
+          }, null)?.candidate;
+          if (target) makeRoute(node, target);
+        }
+      } else for (const [index, node] of outerRing.entries()) if (index % 2 === 0) makeRoute(root, node);
     }
-    const latticeNeighbors = new Map(waypointNodes.map(node => [node.key, []]));
     for (const edge of routeEdges) {
       const [first, second] = edge.split('|');
       latticeNeighbors.get(first)?.push(second);
       latticeNeighbors.get(second)?.push(first);
     }
-    const reachableLattice = new Set(latticeNeighbors.has(rootLatticeKey) ? [rootLatticeKey] : []);
+    const reachableLattice = new Set(rootWaypoints.map(node => node.key));
     const latticeQueue = [...reachableLattice];
     for (let head = 0; head < latticeQueue.length; head += 1) {
       for (const neighbor of latticeNeighbors.get(latticeQueue[head]) ?? []) {
@@ -764,6 +815,21 @@ export function planUrbanPublicAccessPaths(face, {
         }));
       }
     }
+    for (const connection of secondaryNetworkRootConnections) {
+      const nodeIds = routeBetween(connection.anchorNodeId, connection.rootNodeId);
+      if (!nodeIds) continue;
+      const points = nodeIds.map(id => networkGraphNodes.get(id).point);
+      networkRoutes.push(points);
+      for (let index = 1; index < nodeIds.length; index += 1) {
+        const [firstId, secondId] = [nodeIds[index - 1], nodeIds[index]].sort();
+        const key = `${firstId}|${secondId}`;
+        if (!segmentByKey.has(key)) segmentByKey.set(key, Object.freeze({
+          a: Object.freeze([...points[index - 1]]),
+          b: Object.freeze([...points[index]]),
+          width: interiorPathWidth,
+        }));
+      }
+    }
     if (networkRootConnector) {
       networkRoutes.push(networkRootConnector);
       networkSegments.push(Object.freeze({
@@ -771,22 +837,41 @@ export function planUrbanPublicAccessPaths(face, {
       }));
     }
     networkSegments.push(...segmentByKey.values());
-    for (const node of waypointNodes) {
-      const corners = [node, latticeNodes.get(`${node.column + 1}:${node.row}`),
-        latticeNodes.get(`${node.column}:${node.row + 1}`), latticeNodes.get(`${node.column + 1}:${node.row + 1}`)];
-      if (corners.some(corner => !corner || !reachableLattice.has(corner.key))) continue;
-      const edgeKeys = [[0, 1], [0, 2], [1, 3], [2, 3]].map(([a, b]) => {
-        const [first, second] = [corners[a].key, corners[b].key].sort();
-        return `${first}|${second}`;
-      });
-      if (!edgeKeys.every(key => routeEdges.has(key))) continue;
-      const center = [0, 0];
-      for (const corner of corners) {
-        const point = networkGraphNodes.get(corner.nodeId).point;
-        center[0] += point[0] / corners.length;
-        center[1] += point[1] / corners.length;
+    for (const node of latticeNodes.values()) if (reachableGraphNodes.has(node.nodeId)
+        && rootedNetworkComponents.has(node.componentId)) landscapeCandidateNodes.push(node);
+  }
+  for (const route of routes) for (let index = 1; index < route.points.length; index += 1) {
+    networkSegments.push(Object.freeze({
+      a: route.points[index - 1], b: route.points[index], width: route.width,
+    }));
+  }
+  if (landscapeCandidateNodes.length) {
+    let faceSiteHash = 2166136261;
+    for (const character of face.id) faceSiteHash = Math.imul(faceSiteHash ^ character.charCodeAt(0), 16777619) >>> 0;
+    const candidates = landscapeCandidateNodes.map(node => {
+      let rank = faceSiteHash;
+      for (const character of node.key) rank = Math.imul(rank ^ character.charCodeAt(0), 16777619) >>> 0;
+      return { point: node.point, rank, key: node.key };
+    }).sort((a, b) => a.rank - b.rank || a.key.localeCompare(b.key));
+    const distanceToSegment = (point, segment) => {
+      const dx = segment.b[0] - segment.a[0], dz = segment.b[1] - segment.a[1];
+      const lengthSquared = dx * dx + dz * dz;
+      const along = lengthSquared > EPSILON
+        ? Math.max(0, Math.min(1, ((point[0] - segment.a[0]) * dx + (point[1] - segment.a[1]) * dz) / lengthSquared)) : 0;
+      return Math.hypot(point[0] - segment.a[0] - dx * along, point[1] - segment.a[1] - dz * along);
+    };
+    const openArea = Math.max(0, face.area - (face.parcelFootprintAreaM2 ?? 0));
+    const targetCount = Math.min(220, Math.max(8, Math.ceil(openArea / 240)));
+    for (const [minimumPathDistance, minimumSiteSpacing] of [[5.2, 15], [4.2, 12.5], [3.2, 10]]) {
+      for (const candidate of candidates) {
+        if (landscapeSites.length >= targetCount) break;
+        if (networkSegments.some(segment => distanceToSegment(candidate.point, segment)
+            < minimumPathDistance + (segment.width ?? interiorPathWidth) / 2)) continue;
+        if (landscapeSites.some(point => Math.hypot(point[0] - candidate.point[0], point[1] - candidate.point[1])
+            < minimumSiteSpacing)) continue;
+        landscapeSites.push(Object.freeze([...candidate.point]));
       }
-      landscapeSites.push(Object.freeze(center));
+      if (landscapeSites.length >= targetCount) break;
     }
   }
 
@@ -796,15 +881,15 @@ export function planUrbanPublicAccessPaths(face, {
     for (let index = 0; index < points.length; index += 1) {
       const point = points[index];
       junctions.set(`${point[0].toFixed(2)}:${point[1].toFixed(2)}`,
-        Object.freeze([[point[0] - width / 2, point[1] - width / 2],
+        Object.freeze(upwardFacingWorldQuad([[point[0] - width / 2, point[1] - width / 2],
           [point[0] + width / 2, point[1] - width / 2],
           [point[0] + width / 2, point[1] + width / 2],
-          [point[0] - width / 2, point[1] + width / 2]].map(vertex => Object.freeze(vertex))));
+          [point[0] - width / 2, point[1] + width / 2]]).map(vertex => Object.freeze(vertex))));
       if (index === 0) continue;
       const previous = points[index - 1], [first, second] = [previous, point]
         .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       const key = `${first[0].toFixed(2)}:${first[1].toFixed(2)}|${second[0].toFixed(2)}:${second[1].toFixed(2)}`;
-      if (!quadBySegment.has(key)) quadBySegment.set(key, Object.freeze(walkwayRectangle(previous, point, width)
+      if (!quadBySegment.has(key)) quadBySegment.set(key, Object.freeze(upwardFacingWorldQuad(walkwayRectangle(previous, point, width))
         .map(vertex => Object.freeze(vertex))));
     }
     for (const [key, quad] of junctions) quadBySegment.set(`junction:${key}`, quad);

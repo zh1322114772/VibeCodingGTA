@@ -5,11 +5,9 @@ import { createDowntownMarketCommonsPlan } from '../src/world/downtown-market-co
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
+import { planUrbanA13AccessPaths } from '../src/world/urban-a13-layout.mjs';
 import { legacyToWorld, ROAD_EDGES, worldElevation, worldToLegacy } from '../src/world/manifest.mjs';
 import {
-  DOWNTOWN_A13_INTERIOR_PATH_SPACING,
-  NEON_MILE_A13_INTERIOR_PATH_SPACING,
-  DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
   URBAN_A13_LANDSCAPE_FACE_IDS,
   planUrbanPublicAccessPaths,
 } from '../src/world/urban-public-surface.mjs';
@@ -46,14 +44,6 @@ const totalStartedAt = performance.now();
 const pathPlanningStartedAt = performance.now();
 const pathPlansByFace = new Map(publicFaces.filter(face => !targetIds.has(face.id)).map(face => [face.id,
   planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
-for (const face of targetFaces) {
-  pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
-    parcels: BUILDING_PARCELS,
-    interiorSpacing: face.regionId === 'neon-mile'
-      ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
-    interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
-  }));
-}
 const commonOptions = {
   parcels: BUILDING_PARCELS,
   roadEdges: ROAD_EDGES,
@@ -63,10 +53,13 @@ const commonOptions = {
   maxFeaturesPerFace: 128,
   residualAreaPerFeature: 360,
 };
+const a13Layout = planUrbanA13AccessPaths(targetFaces, commonOptions);
+for (const [faceId, pathPlan] of a13Layout.pathPlansByFace) pathPlansByFace.set(faceId, pathPlan);
 const pathPlanningMs = performance.now() - pathPlanningStartedAt;
 const options = {
   ...commonOptions,
   pathPlansByFace,
+  reservedFeaturesByFace: a13Layout.reservedFeaturesByFace,
 };
 const start = performance.now();
 const plan = planUrbanBlockFurnishings(designedFaces, options);
@@ -79,7 +72,7 @@ for (const feature of plan) {
   byRegion[feature.district] = (byRegion[feature.district] ?? 0) + 1;
 }
 const planSha256 = createHash('sha256').update(JSON.stringify(plan)).digest('hex');
-const expectedPlanSha256 = '5c84e92d47b771c88c14ed6fe4648614d7be27d3f6c742ffa6c7fd4e81b543ed';
+const expectedPlanSha256 = '074a639b800ed5f54f02c60fda4b8e4d74dd8e10091e017cdf4fa0c9cfbe2649';
 const matchesBaseline = planSha256 === expectedPlanSha256;
 console.log(JSON.stringify({
   totalMs: +totalMs.toFixed(1),
@@ -88,6 +81,8 @@ console.log(JSON.stringify({
   designedFaces: designedFaces.length,
   authoredFaceCount: authoredIds.size,
   pathPlanCount: pathPlansByFace.size,
+  a13ReservedBeds: a13Layout.reservedBedCount,
+  a13BedReservationMs: +a13Layout.bedReservationMs.toFixed(1),
   plannedInteriorPathSegments: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.networkSegments.length, 0),
   plannedPathQuads: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.quads.length, 0),
   a13UrbanReviewFaces: targetFaces.map(face => {

@@ -3,10 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
+import { planUrbanA13AccessPaths } from '../src/world/urban-a13-layout.mjs';
 import {
-  DOWNTOWN_A13_INTERIOR_PATH_SPACING,
-  NEON_MILE_A13_INTERIOR_PATH_SPACING,
-  DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
   MARQUEE_SQUARE_FACE_ID,
   URBAN_A13_LANDSCAPE_FACE_IDS,
   planUrbanPublicAccessPaths,
@@ -225,28 +223,17 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
   }).filter(face => ['urban-block-b3987242', 'urban-block-b24cb0db', 'urban-block-7e7b1c8b', 'urban-block-ec33d09d',
     'urban-block-233f6db3', 'urban-block-04fcbdb0', 'urban-block-b2d25adf', 'urban-block-0d0eec0c'].includes(face.id));
   assert.equal(targets.length, 8);
-  const pathPlansByFace = new Map(targets.map(face => [face.id,
-    planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
   const urbanA13Faces = targets.filter(face => URBAN_A13_LANDSCAPE_FACE_IDS.includes(face.id));
-  const preliminaryA13Features = planUrbanBlockFurnishings(urbanA13Faces, {
+  const pathPlansByFace = new Map(targets.filter(face => !URBAN_A13_LANDSCAPE_FACE_IDS.includes(face.id)).map(face => [face.id,
+    planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
+  const a13Layout = planUrbanA13AccessPaths(urbanA13Faces, {
     parcels: BUILDING_PARCELS,
     roadEdges: ROAD_EDGES,
     groundHeightAt: worldElevation,
-    includeOccupiedResiduals: true,
     maxFeaturesPerFace: 128,
-    pathPlansByFace,
+    residualAreaPerFeature: 360,
   });
-  for (const face of urbanA13Faces) {
-    const features = preliminaryA13Features.filter(feature => feature.id.startsWith(`${face.id}:`));
-    pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
-      parcels: BUILDING_PARCELS,
-      interiorSpacing: face.regionId === 'neon-mile'
-        ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
-      interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
-      obstacles: features.map(feature => orientedRect([feature.position.x, feature.position.z],
-        feature.width + .85, feature.depth + .85, feature.rotation)),
-    }));
-  }
+  for (const [faceId, pathPlan] of a13Layout.pathPlansByFace) pathPlansByFace.set(faceId, pathPlan);
   const features = planUrbanBlockFurnishings(targets, {
     parcels: BUILDING_PARCELS,
     roadEdges: ROAD_EDGES,
@@ -254,6 +241,7 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     includeOccupiedResiduals: true,
     maxFeaturesPerFace: 128,
     pathPlansByFace,
+    reservedFeaturesByFace: a13Layout.reservedFeaturesByFace,
   });
   const byFace = new Map(targets.map(face => [face.id, features.filter(feature => feature.id.startsWith(`${face.id}:`))]));
   for (const face of targets) {
@@ -545,5 +533,7 @@ test('planner validates its bounded inputs', () => {
   assert.throws(() => planUrbanBlockFurnishings([], { maxFeaturesPerFace: 129 }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { excludedFaceIds: [null] }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([], { roadEdges: null }), TypeError);
+  assert.throws(() => planUrbanBlockFurnishings([], { featureKinds: ['unsupported'] }), TypeError);
+  assert.throws(() => planUrbanBlockFurnishings([], { reservedFeaturesByFace: null }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([{}]), TypeError);
 });

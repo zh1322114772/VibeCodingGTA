@@ -216,10 +216,9 @@ test('large occupied blocks and public parks get connected, collision-clear pede
     assert.ok(new Set(plan.routes.map(route => route.roadId)).size >= 2,
       `${face.id} paths must connect distinct sidewalk approaches`);
     assert.ok(plan.quads.length > 0, `${face.id} needs visible path geometry`);
-    const hub = plan.routes[0].hub;
     for (const route of plan.routes) {
-      assert.ok(route.points.length >= 2, `${route.id} needs a connected path to the plaza`);
-      assert.deepEqual(route.points.at(-1), hub, `${route.id} must meet the shared plaza hub`);
+      assert.ok(route.points.length >= 1, `${route.id} needs a clear link to an accessible plaza hub`);
+      assert.deepEqual(route.points.at(-1), route.hub, `${route.id} must meet its accessible plaza hub`);
       const access = face.plan.accessPoints.find(candidate => candidate.roadId === route.roadId);
       assert.ok(access, `${route.id} must begin at a known street approach`);
       assert.ok(Math.min(...route.points.map(point => Math.hypot(point[0] - access.point[0], point[1] - access.point[1]))) <= 45,
@@ -286,8 +285,10 @@ test('Downtown and Neon Mile A13 faces get connected, collision-clear interior g
     assert.ok(plan.routes.length >= 2, `${face.id} retains multiple street access routes`);
     assert.ok(plan.networkSegments.length >= 10,
       `${face.id} needs a compact connected interior loop beyond its access-to-hub paths`);
-    assert.ok(plan.quads.length <= 500,
-      `${face.id} garden paths must stay compact instead of paving a full-block lattice`);
+    assert.ok(plan.landscapeSites.length >= 8,
+      `${face.id} needs connected path cells for planted garden infill`);
+    assert.ok(plan.quads.length <= 1_800,
+      `${face.id} garden circulation must remain within the chunk-batched mesh budget`);
 
     const key = point => `${point[0].toFixed(2)}:${point[1].toFixed(2)}`;
     const neighbors = new Map();
@@ -296,18 +297,23 @@ test('Downtown and Neon Mile A13 faces get connected, collision-clear interior g
       neighbors.set(first, [...(neighbors.get(first) ?? []), second]);
       neighbors.set(second, [...(neighbors.get(second) ?? []), first]);
     }
-    const root = key(plan.routes[0].hub), reached = new Set([root]), queue = [root];
-    for (let head = 0; head < queue.length; head += 1) {
-      for (const next of neighbors.get(queue[head]) ?? []) {
-        if (reached.has(next)) continue;
-        reached.add(next);
-        queue.push(next);
+    const unvisited = new Set(neighbors.keys()), accessHubs = new Set(plan.routes.map(route => key(route.hub)));
+    while (unvisited.size) {
+      const root = unvisited.values().next().value, component = new Set([root]), queue = [root];
+      unvisited.delete(root);
+      for (let head = 0; head < queue.length; head += 1) {
+        for (const next of neighbors.get(queue[head]) ?? []) {
+          if (component.has(next)) continue;
+          component.add(next);
+          unvisited.delete(next);
+          queue.push(next);
+        }
       }
+      assert.ok([...accessHubs].some(hub => component.has(hub)),
+        `${face.id} every separate garden network connects to a sidewalk hub`);
     }
-    assert.ok(neighbors.has(root), `${face.id} interior network must join the road-access hub`);
-    assert.equal(reached.size, neighbors.size, `${face.id} interior paths must form one connected network`);
     assert.ok(plan.networkSegments.length >= neighbors.size,
-      `${face.id} paths include loops in addition to a connected tree`);
+      `${face.id} path networks include loops in addition to connected street spurs`);
 
     const featurePlan = planUrbanBlockFurnishings([face], {
       parcels: BUILDING_PARCELS,
@@ -317,6 +323,11 @@ test('Downtown and Neon Mile A13 faces get connected, collision-clear interior g
       maxFeaturesPerFace: 128,
       pathPlansByFace: new Map([[face.id, plan]]),
     });
+    const landscapeCounts = ['landscapeBed', 'tree', 'flowerCluster']
+      .map(kind => featurePlan.filter(feature => feature.kind === kind).length);
+    assert.ok(landscapeCounts.reduce((sum, count) => sum + count, 0) >= 8
+        && landscapeCounts.filter(count => count > 0).length >= 2,
+    `${face.id} needs layered planting across its accessible garden spaces`);
     const faceBounds = polygonBounds(face.polygon);
     const parcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
       .map(parcel => ({ parcel, footprint: parcelFootprint(parcel) }))
@@ -326,6 +337,12 @@ test('Downtown and Neon Mile A13 faces get connected, collision-clear interior g
           && bounds.minZ <= faceBounds.maxZ && bounds.maxZ >= faceBounds.minZ;
       });
     for (const quad of plan.quads) {
+      const winding = quad.reduce((area, [x, z], index) => {
+        const [nextX, nextZ] = quad[(index + 1) % quad.length];
+        return area + x * nextZ - nextX * z;
+      }, 0);
+      assert.ok(winding > 0,
+        `${face.id} path geometry keeps upward-facing winding after world-to-legacy Z reflection`);
       assert.ok(quad.every(point => point.every(Number.isFinite) && pointInPolygon(point, face.polygon)),
         `${face.id} interior path quads stay in their road-bounded public face`);
       for (const { parcel, footprint } of parcels) assert.equal(polygonsOverlap(quad, footprint), false,

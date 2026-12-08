@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 288 — A13 path visibility and planting reservations
+
+- **Review:** One live High-quality Downtown view at 1920×1080. Connected paver strips are now visible after correcting reflected-coordinate winding; landscape beds and shade trees render around them. The view still contains broad green turf, so this is not an A13 visual pass.
+- **Runtime:** The A13 layout worker completed in 9.3 s with 9 active chunks. Browser console errors/warnings were 0/0 after the fresh load. High quality was active.
+- **Coverage:** The deterministic production-shaped benchmark reports planted-bed area of 12.0%, 10.0%, 12.2%, and 12.2% on the four Downtown Market faces. These numbers do not measure largest connected open patches. A fresh raster audit against the 100 m² limit and the six-view Downtown/Neon survey are still required.
+- **Validation:** Full `npm.cmd test`, `npm.cmd run build`, deterministic furnishing benchmark, and `git diff --check` pass. Building/facade detail was not reduced.
+- **Screenshot:** `artifacts/playtests/cycle288/downtown-a13-path-winding-high-1920x1080.jpg`.
+
 ## Cycle 287 — Streamed road-tile recovery and Neon Mile A13 path planning
 
 - **Change:** Kept road-tile incremental jobs valid while their exact owning chunk is pending activation or active. Added a regression for pending-chunk ownership. For the A13 faces, planned connected interior paths before furniture placement so planting obstacles cannot disconnect those corridors.

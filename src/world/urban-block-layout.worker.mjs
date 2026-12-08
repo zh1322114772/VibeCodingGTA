@@ -1,13 +1,11 @@
 import { extractUrbanBlockFaces, selectFurnishedEmptyBlockFaces } from './urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
+import { planUrbanA13AccessPaths } from './urban-a13-layout.mjs';
 import { BUILDING_PARCELS } from './buildings.mjs';
 import { ROAD_EDGES, worldElevation } from './manifest.mjs';
 import { planPortYardDetails } from './port-yard-details.mjs';
 import {
   URBAN_A13_LANDSCAPE_FACE_IDS,
-  DOWNTOWN_A13_INTERIOR_PATH_SPACING,
-  NEON_MILE_A13_INTERIOR_PATH_SPACING,
-  DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
   planUrbanPublicAccessPaths,
   planUrbanPublicSurfaceTiles,
 } from './urban-public-surface.mjs';
@@ -44,14 +42,14 @@ self.addEventListener('message', ({ data }) => {
     const pathPlansByFace = new Map(publicFaceCandidates.filter(face => !urbanA13Faces.has(face.id)).map(face => [face.id,
       planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
     const urbanA13FacesForLayout = designedFaces.filter(face => urbanA13Faces.has(face.id));
-    for (const face of urbanA13FacesForLayout) {
-      pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
-        parcels: BUILDING_PARCELS,
-        interiorSpacing: face.regionId === 'neon-mile'
-          ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
-        interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
-      }));
-    }
+    const a13Layout = planUrbanA13AccessPaths(urbanA13FacesForLayout, {
+      parcels: BUILDING_PARCELS,
+      roadEdges: ROAD_EDGES,
+      groundHeightAt: worldElevation,
+      maxFeaturesPerFace: 128,
+      residualAreaPerFeature: 360,
+    });
+    for (const [faceId, pathPlan] of a13Layout.pathPlansByFace) pathPlansByFace.set(faceId, pathPlan);
     const pathPlanningMs = performance.now() - pathPlanningStartedAt;
     const furnishingStartedAt = performance.now();
     const urbanBlockFurnishingPlan = planUrbanBlockFurnishings(designedFaces, {
@@ -63,6 +61,7 @@ self.addEventListener('message', ({ data }) => {
       maxFeaturesPerFace: 128,
       residualAreaPerFeature: 360,
       pathPlansByFace,
+      reservedFeaturesByFace: a13Layout.reservedFeaturesByFace,
     });
     const furnishingPlanningMs = performance.now() - furnishingStartedAt;
     const urbanBlockFaces = selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, urbanBlockFurnishingPlan);
@@ -90,6 +89,8 @@ self.addEventListener('message', ({ data }) => {
       classificationMs,
       pathPlanningMs,
       pathCandidateFaces: publicFaceCandidates.length,
+      a13ReservedBeds: a13Layout.reservedBedCount,
+      a13BedReservationMs: a13Layout.bedReservationMs,
       plannedPathRoutes: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.routes.length, 0),
       plannedInteriorPathSegments: [...pathPlansByFace.values()]
         .reduce((sum, plan) => sum + plan.networkSegments.length, 0),

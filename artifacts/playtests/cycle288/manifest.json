@@ -1,0 +1,47 @@
+{
+  "cycle": 288,
+  "date": "2026-12-08",
+  "scenario": "Downtown A13 path visibility and bed reservations",
+  "screenshot": "downtown-a13-path-winding-high-1920x1080.jpg",
+  "view": {
+    "district": "Downtown",
+    "legacyCoordinates": [-300, 100],
+    "quality": "high",
+    "viewport": [1920, 1080],
+    "activeChunks": 9
+  },
+  "browser": {
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "runtimeLayoutWorker": {
+    "totalMs": 9308.4,
+    "pathPlanningMs": 3343.3,
+    "bedReservationMs": 566.6,
+    "reservedA13Beds": 362,
+    "plannedInteriorPathSegments": 2695,
+    "plannedPathQuads": 5555
+  },
+  "furnishingBenchmark": {
+    "totalMs": 9207.2,
+    "featureCount": 6754,
+    "planSha256": "074a639b800ed5f54f02c60fda4b8e4d74dd8e10091e017cdf4fa0c9cfbe2649",
+    "matchesBaseline": true,
+    "downtownMarketBedAreaCoverage": {
+      "urban-block-7e7b1c8b": 0.12,
+      "urban-block-b24cb0db": 0.10,
+      "urban-block-b3987242": 0.122,
+      "urban-block-ec33d09d": 0.122
+    }
+  },
+  "validation": {
+    "fullTestSuite": "pass",
+    "productionBuild": "pass",
+    "crlfAwareDiffCheck": "pass",
+    "buildNote": "Vite reports a JavaScript chunk larger than 500 kB."
+  },
+  "acceptance": {
+    "a13": "partial",
+    "reason": "The visible path fix and bed-area coverage do not prove the 100 m2 connected-open-area limit; the screenshot still shows broad turf."
+  }
+}
