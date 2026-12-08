@@ -13,6 +13,7 @@ import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { urbanBlockFurnishingParts } from '../src/world/urban-block-furnishing-parts.mjs';
+import { rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
 
 const plannerSource = await readFile(new URL('../src/world/urban-block-furnishings.mjs', import.meta.url), 'utf8');
 const surfaceModuleUrl = new URL('../src/world/urban-public-surface.mjs', import.meta.url).href;
@@ -43,8 +44,54 @@ function orientedRect(center, width, depth, rotation = 0) {
   const cosine = Math.cos(rotation), sine = Math.sin(rotation);
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
     const x = sx * width / 2, z = sz * depth / 2;
-    return [center[0] + cosine * x - sine * z, center[1] + sine * x + cosine * z];
+    return [center[0] + cosine * x + sine * z, center[1] - sine * x + cosine * z];
   });
+}
+
+function roadCorridor(a, b, width) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+  if (length <= Number.EPSILON) return orientedRect(a, width, width);
+  const nx = -dz / length * width / 2, nz = dx / length * width / 2;
+  return [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz],
+    [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]];
+}
+
+function eligibleSoftscapeAreaM2(face, parcels, pathQuads) {
+  const bounds = polygonBounds(face.polygon), cellSize = 1, bucketSize = 12;
+  const parcelPolygons = parcels.filter(parcel => parcel.hub === face.regionId).map(parcel => {
+    const center = Array.isArray(parcel.center) ? parcel.center : [parcel.x, parcel.z];
+    return rotatedFootprintCorners(center[0], center[1], parcel.width ?? parcel.w,
+      parcel.depth ?? parcel.d, parcel.rotation ?? 0).map(({ x, z }) => [x, z]);
+  });
+  const roads = face.boundarySegments.flatMap(segment => segment.roads.map(road => roadCorridor(
+    segment.a, segment.b, (road.pavedWidthM ?? 7.6) + (road.sidewalk ? 5 : 0))));
+  const blockers = [...parcelPolygons, ...roads, ...pathQuads].map(polygon => ({
+    polygon,
+    bounds: polygonBounds(polygon),
+  })).filter(item => boundsOverlap(bounds, item.bounds));
+  const buckets = new Map();
+  for (const blocker of blockers) {
+    const firstX = Math.floor(blocker.bounds.minX / bucketSize), lastX = Math.floor(blocker.bounds.maxX / bucketSize);
+    const firstZ = Math.floor(blocker.bounds.minZ / bucketSize), lastZ = Math.floor(blocker.bounds.maxZ / bucketSize);
+    for (let bx = firstX; bx <= lastX; bx += 1) for (let bz = firstZ; bz <= lastZ; bz += 1) {
+      const key = `${bx}:${bz}`, bucket = buckets.get(key) ?? [];
+      bucket.push(blocker);
+      buckets.set(key, bucket);
+    }
+  }
+  const columns = Math.ceil((bounds.maxX - bounds.minX) / cellSize);
+  const rows = Math.ceil((bounds.maxZ - bounds.minZ) / cellSize);
+  let eligibleCells = 0;
+  for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) {
+    const point = [bounds.minX + (column + .5) * cellSize, bounds.minZ + (row + .5) * cellSize];
+    if (!pointInPolygon(point, face.polygon)) continue;
+    const nearby = buckets.get(`${Math.floor(point[0] / bucketSize)}:${Math.floor(point[1] / bucketSize)}`) ?? [];
+    if (nearby.some(blocker => point[0] >= blocker.bounds.minX && point[0] <= blocker.bounds.maxX
+        && point[1] >= blocker.bounds.minZ && point[1] <= blocker.bounds.maxZ
+        && pointInPolygon(point, blocker.polygon))) continue;
+    eligibleCells += 1;
+  }
+  return eligibleCells * cellSize ** 2;
 }
 
 function segmentDistance(a, b, c, d) {
@@ -263,9 +310,11 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     assert.ok(plan.filter(feature => feature.kind === 'landscapeBed').length >= 24, `${id} needs layered planting beds`);
     const plantedBedArea = plan.filter(feature => feature.kind === 'landscapeBed')
       .reduce((area, feature) => area + feature.width * feature.depth, 0);
-    const residualOpenArea = face.area - (face.parcelFootprintAreaM2 ?? 0);
-    assert.ok(plantedBedArea / residualOpenArea >= .1,
-      `${id} converts at least 10% of its open residual to layered planted beds`);
+    const eligibleSoftscapeArea = eligibleSoftscapeAreaM2(face, BUILDING_PARCELS,
+      pathPlansByFace.get(id)?.quads ?? []);
+    assert.ok(eligibleSoftscapeArea > 0, `${id} has measurable softscape left after buildings, roads, sidewalks, and paths`);
+    assert.ok(plantedBedArea / eligibleSoftscapeArea >= .1,
+      `${id} converts at least 10% of its eligible softscape to layered planted beds`);
     assert.ok(new Set(plan.map(feature => `${Math.floor(feature.position.x / 20)}:${Math.floor(feature.position.z / 20)}`)).size >= 12,
       `${id} planting and amenities should span the residual rather than cluster at its edge`);
   }

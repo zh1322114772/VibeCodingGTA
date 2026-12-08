@@ -785,6 +785,40 @@ export function planUrbanPublicAccessPaths(face, {
           if (target) makeRoute(node, target);
         }
       } else for (const [index, node] of outerRing.entries()) if (index % 2 === 0) makeRoute(root, node);
+
+      // Add four small, offset garden loops through broad accessible pockets.
+      // Each loop joins the existing promenade through one checked graph route,
+      // giving large blocks more useful walks without drawing a rectangular grid.
+      const componentWidth = bounds.maxX - bounds.minX;
+      const componentDepth = bounds.maxZ - bounds.minZ;
+      const componentAspectRatio = Math.max(componentWidth, componentDepth)
+        / Math.max(1, Math.min(componentWidth, componentDepth));
+      if (!(face.regionId === 'neon-mile' && componentAspectRatio > 1.7)) {
+        const pocketColumns = componentWidth >= componentDepth ? 2 : 1;
+        const pocketRows = componentDepth > componentWidth ? 2 : 1;
+        const cellWidth = componentWidth / pocketColumns;
+        const cellDepth = componentDepth / pocketRows;
+        for (let row = 0; row < pocketRows; row += 1) for (let column = 0; column < pocketColumns; column += 1) {
+          const jitterX = Math.sin(phase + column * 1.7 + row * .83) * Math.min(4, cellWidth * .08);
+          const jitterZ = Math.cos(phase * 1.13 + row * 1.9 + column * .67) * Math.min(4, cellDepth * .08);
+          const pocketCenter = [bounds.minX + cellWidth * (column + .5) + jitterX,
+            bounds.minZ + cellDepth * (row + .5) + jitterZ];
+          const pocketRadiusX = Math.min(interiorSpacing * 1.65, cellWidth * .29);
+          const pocketRadiusZ = Math.min(interiorSpacing * 1.65, cellDepth * .29);
+          if (Math.min(pocketRadiusX, pocketRadiusZ) < interiorSpacing * .8) continue;
+          const pocket = chooseRing(pocketCenter, root.componentId, pocketRadiusX, pocketRadiusZ,
+            phase + (row * 2 + column) * Math.PI / 7, new Set([root.key]));
+          if (pocket.length < 4) continue;
+          for (let index = 0; index < pocket.length; index += 1) {
+            makeRoute(pocket[index], pocket[(index + 1) % pocket.length]);
+          }
+          const promenadeJoin = pocket.reduce((nearest, node) => {
+            const distance = Math.hypot(node.point[0] - root.point[0], node.point[1] - root.point[1]);
+            return !nearest || distance < nearest.distance ? { node, distance } : nearest;
+          }, null)?.node;
+          if (promenadeJoin) makeRoute(root, promenadeJoin);
+        }
+      }
     }
     for (const edge of routeEdges) {
       const [first, second] = edge.split('|');
@@ -880,11 +914,11 @@ export function planUrbanPublicAccessPaths(face, {
     const junctions = new Map();
     for (let index = 0; index < points.length; index += 1) {
       const point = points[index];
+      const junctionFootprint = walkwayRectangle(point, point, width);
+      if (!walkwayFootprintIsClear(junctionFootprint, containsFacePoint,
+        parcelIndex, roads, clearance, obstacleIndex)) continue;
       junctions.set(`${point[0].toFixed(2)}:${point[1].toFixed(2)}`,
-        Object.freeze(upwardFacingWorldQuad([[point[0] - width / 2, point[1] - width / 2],
-          [point[0] + width / 2, point[1] - width / 2],
-          [point[0] + width / 2, point[1] + width / 2],
-          [point[0] - width / 2, point[1] + width / 2]]).map(vertex => Object.freeze(vertex))));
+        Object.freeze(upwardFacingWorldQuad(junctionFootprint).map(vertex => Object.freeze(vertex))));
       if (index === 0) continue;
       const previous = points[index - 1], [first, second] = [previous, point]
         .sort((a, b) => a[0] - b[0] || a[1] - b[1]);

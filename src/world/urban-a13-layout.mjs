@@ -1,4 +1,5 @@
 import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
+import { rotatedFootprintCorners } from './map-geometry.mjs';
 import {
   DOWNTOWN_A13_INTERIOR_PATH_SPACING,
   NEON_MILE_A13_INTERIOR_PATH_SPACING,
@@ -11,12 +12,8 @@ const A13_FACE_IDS = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
 
 function furnishingObstacle(feature) {
   const width = feature.width + .85, depth = feature.depth + .85;
-  const cosine = Math.cos(feature.rotation), sine = Math.sin(feature.rotation);
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([signX, signZ]) => {
-    const x = signX * width / 2, z = signZ * depth / 2;
-    return [feature.position.x + cosine * x - sine * z,
-      feature.position.z + sine * x + cosine * z];
-  });
+  return rotatedFootprintCorners(feature.position.x, feature.position.z, width, depth, feature.rotation)
+    .map(({ x, z }) => [x, z]);
 }
 
 /** Plan A13 paths around a lightweight bed reservation pass, matching runtime and benchmark behavior. */

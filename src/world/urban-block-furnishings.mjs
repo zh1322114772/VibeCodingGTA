@@ -145,7 +145,7 @@ function rectangleAt(x, z, width, depth, rotation) {
   const cosine = Math.cos(rotation), sine = Math.sin(rotation);
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
     const localX = sx * width / 2, localZ = sz * depth / 2;
-    return [x + cosine * localX - sine * localZ, z + sine * localX + cosine * localZ];
+    return [x + cosine * localX + sine * localZ, z - sine * localX + cosine * localZ];
   });
 }
 
@@ -421,7 +421,10 @@ function candidateIsClear(face, polygonIndex, feature, roads, parcels, pathIndex
     if (boundsOverlap(footprintBounds, parcel.bounds) && polygonsOverlap(footprint, parcel.polygon)) return false;
   }
   for (const path of pathIndex.query(footprintBounds)) {
-    const pathClearance = (Number.isFinite(path.width) ? path.width / 2 : ACCESS_HALF_WIDTH) + ACCESS_CLEARANCE;
+    const pathWidth = Number.isFinite(path.width) ? path.width : ACCESS_HALF_WIDTH * 2;
+    const plantedBedMargin = DENSE_A13_LANDSCAPE_FACES.has(face.id)
+      && feature.kind === 'landscapeBed' && pathWidth <= 1.5 ? 0 : ACCESS_CLEARANCE;
+    const pathClearance = pathWidth / 2 + plantedBedMargin;
     if (!boundsOverlap(footprintBounds, path.bounds, pathClearance)) continue;
     if (pointInPolygon(path.a, footprint) || pointInPolygon(path.b, footprint)) return false;
     for (let edge = 0; edge < footprint.length; edge += 1) {
@@ -492,11 +495,11 @@ function spreadAcrossPublicFace(candidates, origin) {
   return distributed;
 }
 
-function spreadResidualCandidates(candidates, origin, faceId) {
+function spreadResidualCandidates(candidates, origin, faceId, alignToWorldGrid = false) {
   const cellSize = 12, cells = new Map();
   for (const candidate of candidates) {
-    const cellX = Math.floor((candidate.point[0] - origin[0]) / cellSize);
-    const cellZ = Math.floor((candidate.point[1] - origin[1]) / cellSize);
+    const cellX = Math.floor((candidate.point[0] - (alignToWorldGrid ? 0 : origin[0])) / cellSize);
+    const cellZ = Math.floor((candidate.point[1] - (alignToWorldGrid ? 0 : origin[1])) / cellSize);
     const key = `${cellX}:${cellZ}`;
     let cell = cells.get(key);
     if (!cell) {
@@ -604,8 +607,11 @@ export function planUrbanBlockFurnishings(faces, {
       : occupiedResidual
         ? ['tree', 'raisedBed', 'tree', 'bench', 'lamp']
       : featureScheme(face), placed = [...(reservedFeaturesByFace.get(face.id) ?? [])];
+    const spatialAspectRatio = Math.max(faceBounds.maxX - faceBounds.minX, faceBounds.maxZ - faceBounds.minZ)
+      / Math.max(1, Math.min(faceBounds.maxX - faceBounds.minX, faceBounds.maxZ - faceBounds.minZ));
     const candidateSequence = occupiedResidual
-      ? spreadResidualCandidates(candidates, face.centroid, face.id)
+      ? spreadResidualCandidates(candidates, face.centroid, face.id,
+        denseA13Landscape && spatialAspectRatio > 2.5)
       : candidates;
     const placedClearanceIndex = createMutablePolygonBoundsIndex();
     for (const feature of placed) {
@@ -618,36 +624,51 @@ export function planUrbanBlockFurnishings(faces, {
     }
     const placeFeature = (candidate, kind) => {
       if (!isFeatureKindEnabled(kind)) return false;
-      const shape = kind === 'landscapeBed' && DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
+      const baseShape = kind === 'landscapeBed' && DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
         ? { ...FEATURE_SHAPES[kind], ...DOWNTOWN_A13_LANDSCAPE_BED }
       : kind === 'landscapeBed' && gardenResidual && face.regionId === 'neon-mile'
           ? { ...FEATURE_SHAPES[kind], ...NEON_MILE_A13_LANDSCAPE_BED }
           : FEATURE_SHAPES[kind];
       const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
-      const rotation = (seed % 4) * Math.PI / 2;
+      const bedShapeVariant = [
+        [1, 1], [1.18, 1], [1, 1.28], [1.55, 1.2],
+      ][seed % 4];
+      const variedA13Bed = kind === 'landscapeBed' && denseA13Landscape
+        && face.id !== LANTERN_FORECOURT_FACE_ID;
+      const shape = variedA13Bed
+        ? { ...baseShape, width: baseShape.width * bedShapeVariant[0], depth: baseShape.depth * bedShapeVariant[1] }
+        : baseShape;
+      const pathAlignedRotation = kind === 'landscapeBed' && denseA13Landscape
+        ? -(pathPlan?.landscapeRotation ?? 0) : 0;
+      const rotation = (seed % 4) * Math.PI / 2 + pathAlignedRotation;
       const [x, z] = candidate.point;
-      const feature = {
-        id: `${face.id}:furnishing:${placed.length}:${kind}`,
-        seed,
-        kind,
-        blocksMovement: kind !== 'flowerCluster',
-        district: face.regionId,
-        material: `${face.regionId}-${kind}`,
-        position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
-        rotation,
-        width: shape.width,
-        depth: shape.depth,
-        height: shape.height,
-        footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
-      };
-      if (!candidateIsClear(face, polygonIndex, feature, roads, faceParcels,
-        pathIndex, pathQuadIndex, placedClearanceIndex)) return false;
-      feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
-      placed.push(Object.freeze(feature));
-      const clearance = clearanceRectangle(feature);
-      placedClearanceIndex.add({ footprint: clearance, bounds: polygonBounds(clearance),
-        kind: feature.kind, feature });
-      return true;
+      const shapes = shape.width === baseShape.width && shape.depth === baseShape.depth
+        ? [shape] : [shape, baseShape];
+      for (const candidateShape of shapes) {
+        const feature = {
+          id: `${face.id}:furnishing:${placed.length}:${kind}`,
+          seed,
+          kind,
+          blocksMovement: kind !== 'flowerCluster',
+          district: face.regionId,
+          material: `${face.regionId}-${kind}`,
+          position: Object.freeze({ x, y: groundHeightAt(x, z), z }),
+          rotation,
+          width: candidateShape.width,
+          depth: candidateShape.depth,
+          height: candidateShape.height,
+          footprint: rectangleAt(x, z, candidateShape.width, candidateShape.depth, rotation),
+        };
+        if (!candidateIsClear(face, polygonIndex, feature, roads, faceParcels,
+          pathIndex, pathQuadIndex, placedClearanceIndex)) continue;
+        feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
+        placed.push(Object.freeze(feature));
+        const clearance = clearanceRectangle(feature);
+        placedClearanceIndex.add({ footprint: clearance, bounds: polygonBounds(clearance),
+          kind: feature.kind, feature });
+        return true;
+      }
+      return false;
     };
     const placeFromScheme = (candidate, activeScheme, startIndex = 0) => {
       const firstKindIndex = startIndex % activeScheme.length;

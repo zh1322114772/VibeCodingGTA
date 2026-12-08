@@ -31,6 +31,14 @@ function rectangle(center, width, depth, rotation = 0) {
     .map(({ x, z }) => [x, z]);
 }
 
+function roadCorridor(a, b, width) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+  if (length <= Number.EPSILON) return rectangle(a, width, width);
+  const nx = -dz / length * width / 2, nz = dx / length * width / 2;
+  return [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz],
+    [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]];
+}
+
 function polygonBounds(polygon) {
   const xs = polygon.map(point => point[0]), zs = polygon.map(point => point[1]);
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
@@ -78,6 +86,7 @@ function gridMask(face, blockingLayers, includeAscii = false) {
     }
   }
   let largestGapCells = 0, componentCount = 0, largestGapBounds = null, unprogrammedCells = 0;
+  const largeGapComponents = [];
   for (const value of open) if (value) unprogrammedCells += 1;
   let ascii = null;
   if (includeAscii) {
@@ -122,14 +131,19 @@ function gridMask(face, blockingLayers, includeAscii = false) {
         queue[tail++] = next;
       }
     }
-    if (tail > largestGapCells) {
-      largestGapCells = tail;
-      largestGapBounds = {
+    const gapBounds = {
         minX: +(bounds.minX + minColumn * CELL_SIZE_M).toFixed(1),
         maxX: +(bounds.minX + (maxColumn + 1) * CELL_SIZE_M).toFixed(1),
         minZ: +(bounds.minZ + minRow * CELL_SIZE_M).toFixed(1),
         maxZ: +(bounds.minZ + (maxRow + 1) * CELL_SIZE_M).toFixed(1),
-      };
+    };
+    if (tail * CELL_SIZE_M ** 2 > 100) largeGapComponents.push({
+      areaM2: +(tail * CELL_SIZE_M ** 2).toFixed(1),
+      bounds: gapBounds,
+    });
+    if (tail > largestGapCells) {
+      largestGapCells = tail;
+      largestGapBounds = gapBounds;
     }
   }
   return {
@@ -137,6 +151,8 @@ function gridMask(face, blockingLayers, includeAscii = false) {
     unprogrammedTurfAreaM2: +(unprogrammedCells * CELL_SIZE_M ** 2).toFixed(1),
     largestUnprogrammedGapM2: +(largestGapCells * CELL_SIZE_M ** 2).toFixed(1),
     largestGapBounds,
+    largeGapCount: largeGapComponents.length,
+    largeGapComponents: largeGapComponents.sort((a, b) => b.areaM2 - a.areaM2).slice(0, 12),
     connectedGapCount: componentCount,
     ...(includeAscii ? { ascii } : {}),
   };
@@ -171,6 +187,8 @@ const results = targetFaces.map(face => {
   const plantedSurfaces = faceFeatures.filter(feature => ['landscapeBed', 'raisedBed', 'gardenIsland'].includes(feature.kind))
     .map(feature => feature.footprint);
   const pathSurfaces = a13.pathPlansByFace.get(face.id)?.quads ?? [];
+  const roadSurfaces = face.boundarySegments.flatMap(segment => segment.roads.map(road => roadCorridor(
+    segment.a, segment.b, (road.pavedWidthM ?? 7.6) + (road.sidewalk ? 5 : 0))));
   const networkDiagnosticPlan = planUrbanPublicAccessPaths(face, {
     parcels: BUILDING_PARCELS,
     interiorSpacing: face.regionId === 'neon-mile'
@@ -202,7 +220,7 @@ const results = targetFaces.map(face => {
     pathBounds: pathSurfaces.length ? polygonBounds(pathSurfaces.flat()) : null,
     pathOnlyLargestGapM2: pathOnly.largestUnprogrammedGapM2,
     pathOnlyAscii: pathOnly.ascii,
-    ...gridMask(face, [parcels, pathSurfaces, plantedSurfaces], process.argv[3] === 'ascii'),
+    ...gridMask(face, [parcels, pathSurfaces, plantedSurfaces, roadSurfaces], process.argv[3] === 'ascii'),
   };
 });
 
