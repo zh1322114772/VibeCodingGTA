@@ -5,7 +5,7 @@ import { urbanBlockFurnishingParts } from '../src/world/urban-block-furnishing-p
 const feature = (kind, width = 3.2, depth = 3.2, height = 4.6) => ({ kind, width, depth, height });
 
 test('all authored furnishing component transforms retain their detailed multi-part shapes', () => {
-  const expectedCounts = { fountain: 3, sculpture: 2, raisedBed: 9, landscapeBed: 13, tree: 3, bench: 4, lamp: 2 };
+  const expectedCounts = { fountain: 3, sculpture: 2, raisedBed: 9, landscapeBed: 13, gardenIsland: 15, tree: 3, bench: 4, lamp: 2 };
   for (const [kind, count] of Object.entries(expectedCounts)) {
     const parts = urbanBlockFurnishingParts(feature(kind));
     assert.equal(parts.length, count, `${kind} keeps all authored pieces`);
@@ -14,6 +14,27 @@ test('all authored furnishing component transforms retain their detailed multi-p
     assert.ok(parts.every(part => part.position.length === 3 && part.position.every(Number.isFinite)));
     assert.ok(parts.every(part => part.scale.length === 3 && part.scale.every(value => Number.isFinite(value) && value > 0)));
     assert.ok(Object.isFrozen(parts) && parts.every(part => Object.isFrozen(part.position) && Object.isFrozen(part.scale)));
+  }
+});
+
+test('garden islands contain mature canopy and layered planting within the raised edge', () => {
+  const width = 10.2, depth = 8.2;
+  const parts = urbanBlockFurnishingParts(feature('gardenIsland', width, depth, 6.8));
+  const canopy = parts.filter(part => part.geometry === 'foliage');
+  const trunk = parts.find(part => part.geometry === 'cylinder');
+  assert.equal(canopy.length, 9, 'each island combines a tree canopy with a planted understory');
+  assert.ok(trunk, 'each island has a visible tree trunk');
+  assert.ok(Math.max(...canopy.map(part => part.position[1] + part.scale[1])) >= 6.6,
+    'the canopy rises above the low planting so the island reads at street distance');
+  assert.ok(new Set(canopy.map(part => part.material)).size > 1,
+    'the tree and understory use varied foliage tones');
+  for (const part of parts) {
+    const extentX = part.geometry === 'foliage' ? part.scale[0] : part.scale[0] / 2;
+    const extentZ = part.geometry === 'foliage' ? part.scale[2] : part.scale[2] / 2;
+    assert.ok(Math.abs(part.position[0]) + extentX <= width / 2,
+      'the canopy, planting, and edging fit the island width');
+    assert.ok(Math.abs(part.position[2]) + extentZ <= depth / 2,
+      'the canopy, planting, and edging fit the island depth');
   }
 });
 

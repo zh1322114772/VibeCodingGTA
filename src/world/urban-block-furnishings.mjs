@@ -9,12 +9,15 @@ const ACCESS_HALF_WIDTH = .8;
 const ACCESS_CLEARANCE = .35;
 const FOOTPRINT_MARGIN = .2;
 const FEATURE_GAP = .45;
+const LANTERN_FORECOURT_FACE_ID = 'urban-block-0d0eec0c';
 const HARDSCAPE_DETAIL_FACES = new Set(['urban-block-16019e32']);
-// These three faces intersect the six captured Neon Mile A13 street views.
+// These faces cover the six captured Neon Mile A13 street views and the adjacent
+// large forecourt whose residual still reads as an unprogrammed green expanse.
 const DENSE_A13_LANDSCAPE_FACES = new Set([
   'urban-block-233f6db3',
   'urban-block-04fcbdb0',
   'urban-block-b2d25adf',
+  'urban-block-0d0eec0c',
 ]);
 
 const FEATURE_SHAPES = Object.freeze({
@@ -22,6 +25,7 @@ const FEATURE_SHAPES = Object.freeze({
   sculpture: Object.freeze({ width: 1.7, depth: 1.7, height: 2.4 }),
   raisedBed: Object.freeze({ width: 3.8, depth: 2.1, height: .65 }),
   landscapeBed: Object.freeze({ width: 5.4, depth: 3.8, height: .4 }),
+  gardenIsland: Object.freeze({ width: 10.2, depth: 8.2, height: 6.8 }),
   tree: Object.freeze({ width: 3.2, depth: 3.2, height: 4.2 }),
   bench: Object.freeze({ width: 2.1, depth: .85, height: .58 }),
   lamp: Object.freeze({ width: .65, depth: .65, height: 4.6 }),
@@ -250,6 +254,7 @@ function candidateIsClear(face, feature, roads, parcels, paths, placedClearanceF
   const footprintBounds = polygonBounds(footprint);
   for (const road of roads) {
     if (!boundsOverlap(footprintBounds, road.bounds, road.minimumDistance)) continue;
+    if (pointInPolygon(road.a, footprint) || pointInPolygon(road.b, footprint)) return false;
     for (let edge = 0; edge < footprint.length; edge += 1) {
       if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], road.a, road.b) < road.minimumDistance) return false;
     }
@@ -260,6 +265,7 @@ function candidateIsClear(face, feature, roads, parcels, paths, placedClearanceF
   for (const path of paths) {
     const pathClearance = (Number.isFinite(path.width) ? path.width / 2 : ACCESS_HALF_WIDTH) + ACCESS_CLEARANCE;
     if (!boundsOverlap(footprintBounds, path.bounds, pathClearance)) continue;
+    if (pointInPolygon(path.a, footprint) || pointInPolygon(path.b, footprint)) return false;
     for (let edge = 0; edge < footprint.length; edge += 1) {
       if (segmentDistance(footprint[edge], footprint[(edge + 1) % footprint.length], path.a, path.b)
           < pathClearance) return false;
@@ -446,12 +452,23 @@ export function planUrbanBlockFurnishings(faces, {
       return false;
     };
     if (denseA13Landscape) {
-      const landscapeBedTarget = Math.min(48, Math.max(8, Math.floor(residualOpenArea / 500)));
+      if (face.id === LANTERN_FORECOURT_FACE_ID) {
+        const gardenIslandTarget = 14;
+        for (const candidate of candidateSequence) {
+          if (placed.filter(feature => feature.kind === 'gardenIsland').length >= gardenIslandTarget) break;
+          placeFeature(candidate, 'gardenIsland');
+        }
+      }
+      const landscapeBedTarget = face.id === LANTERN_FORECOURT_FACE_ID
+        ? Math.min(36, Math.max(16, Math.floor(residualOpenArea / 800)))
+        : Math.min(48, Math.max(8, Math.floor(residualOpenArea / 500)));
       for (const candidate of candidateSequence) {
         if (placed.filter(feature => feature.kind === 'landscapeBed').length >= landscapeBedTarget) break;
         placeFeature(candidate, 'landscapeBed');
       }
-      const treeTarget = Math.min(40, Math.max(6, Math.floor(residualOpenArea / 350)));
+      const treeTarget = face.id === LANTERN_FORECOURT_FACE_ID
+        ? Math.min(32, Math.max(10, Math.floor(residualOpenArea / 700)))
+        : Math.min(40, Math.max(6, Math.floor(residualOpenArea / 350)));
       for (const candidate of candidateSequence) {
         if (placed.filter(feature => feature.kind === 'tree').length >= treeTarget) break;
         placeFeature(candidate, 'tree');

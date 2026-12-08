@@ -46,6 +46,29 @@ const COMPONENTS_BY_KIND = Object.freeze({
         [x * feature.width, y, z * feature.depth], [sx * feature.width, sy, sz * feature.depth])),
     ];
   },
+  gardenIsland: feature => {
+    const edge = .14, width = feature.width, depth = feature.depth;
+    return [
+      part('box', 'mulch', [0, .07, 0], [width - edge * 2, .14, depth - edge * 2]),
+      part('box', 'stone', [0, .12, -depth / 2 + edge / 2], [width, .24, edge]),
+      part('box', 'stone', [0, .12, depth / 2 - edge / 2], [width, .24, edge]),
+      part('box', 'stone', [-width / 2 + edge / 2, .12, 0], [edge, .24, depth - edge * 2]),
+      part('box', 'stone', [width / 2 - edge / 2, .12, 0], [edge, .24, depth - edge * 2]),
+      part('cylinder', 'bronze', [0, 2.05, 0], [.42, 3.9, .42]),
+      part('foliage', 'foliage', [0, 4.45, 0], [2.15, 2.2, 2.15]),
+      part('foliage', 'foliageLight', [-1.15, 4.05, .48], [1.6, 1.7, 1.6]),
+      part('foliage', 'foliage', [1.18, 3.95, -.52], [1.55, 1.65, 1.55]),
+      ...[
+        [-.34, -.34, .54, 1.15, .72, 1.05, 'foliage'],
+        [.34, -.34, .55, 1.1, .78, 1.08, 'foliageLight'],
+        [-.38, 0, .48, 1, .72, .95, 'foliageLight'],
+        [.38, 0, .51, 1.05, .77, 1, 'foliage'],
+        [-.31, .34, .53, 1.1, .74, 1, 'foliageLight'],
+        [.31, .34, .5, 1.05, .72, .95, 'foliage'],
+      ].map(([x, z, y, sx, sy, sz, material]) => part('foliage', material,
+        [x * width, y, z * depth], [sx, sy, sz])),
+    ];
+  },
   tree: () => [
     part('cylinder', 'bronze', [0, 1.15, 0], [.28, 2.3, .28]),
     part('foliage', 'foliage', [0, 3.05, 0], [1.18, 1.28, 1.18]),

@@ -215,8 +215,8 @@ test('large Neon Mile occupied forecourts get denser layered planting and public
   const targets = extractUrbanBlockFaces(ROAD_EDGES, {
     parcels: BUILDING_PARCELS,
     designAccessibleEmptyFaces: true,
-  }).filter(face => ['urban-block-233f6db3', 'urban-block-04fcbdb0', 'urban-block-b2d25adf'].includes(face.id));
-  assert.equal(targets.length, 3);
+  }).filter(face => ['urban-block-233f6db3', 'urban-block-04fcbdb0', 'urban-block-b2d25adf', 'urban-block-0d0eec0c'].includes(face.id));
+  assert.equal(targets.length, 4);
   const pathPlansByFace = new Map(targets.map(face => [face.id,
     planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
   const features = planUrbanBlockFurnishings(targets, {
@@ -234,6 +234,18 @@ test('large Neon Mile occupied forecourts get denser layered planting and public
     'the 6,800 m² residual needs enough planting and amenities to read as a designed frontage');
   assert.ok(byFace.get('urban-block-b2d25adf').length >= 115,
     'the long, narrow view 06 residual must use its available collision-clear sites');
+  const lanternForecourt = byFace.get('urban-block-0d0eec0c');
+  assert.ok(lanternForecourt.length >= 110,
+    'the 27,400 m² Lantern forecourt residual needs a park-scale treatment across its interior');
+  assert.ok(lanternForecourt.filter(feature => feature.kind === 'tree').length >= 24,
+    'the Lantern forecourt needs a distributed shade canopy');
+  assert.equal(lanternForecourt.filter(feature => feature.kind === 'gardenIsland').length, 14,
+    'all fourteen planned planted tree islands should be placed without crossing road or path clearances');
+  assert.ok(lanternForecourt.filter(feature => feature.kind === 'landscapeBed').length >= 28,
+    'the Lantern forecourt needs broad layered planting beds');
+  assert.ok(new Set(lanternForecourt.map(feature =>
+    `${Math.floor(feature.position.x / 20)}:${Math.floor(feature.position.z / 20)}`)).size >= 25,
+  'planting and amenities must reach across the forecourt instead of clustering at its edges');
   const view06 = byFace.get('urban-block-b2d25adf');
   const view06Beds = view06.filter(feature => feature.kind === 'landscapeBed');
   const view06ProgrammedCells = new Set(view06.map(feature =>
@@ -260,6 +272,7 @@ test('large Neon Mile occupied forecourts get denser layered planting and public
       for (const parcel of BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)) {
         const parcelPolygon = orientedRect(parcel.center, parcel.width, parcel.depth, parcel.rotation);
         assert.ok(!feature.footprint.some(point => pointInPolygon(point, parcelPolygon))
+          && !parcelPolygon.some(point => pointInPolygon(point, feature.footprint))
           && !feature.footprint.some((point, edge) => segmentIntersectsPolygon(point,
             feature.footprint[(edge + 1) % feature.footprint.length], parcelPolygon)),
         `${feature.id} stays clear of occupied building parcels`);
@@ -284,6 +297,36 @@ test('large Neon Mile occupied forecourts get denser layered planting and public
           }
         }
       }
+    }
+  }
+});
+
+test('a road or access path contained inside a feature footprint rejects the placement', () => {
+  const face = {
+    id: 'synthetic-contained-corridor-park',
+    regionId: 'downtown',
+    program: 'civic-plaza',
+    use: 'civic',
+    area: 10_000,
+    parcelCount: 0,
+    centroid: [50, 50],
+    polygon: [[0, 0], [100, 0], [100, 100], [0, 100]],
+    boundarySegments: [],
+    plan: { accessPoints: [] },
+  };
+  const road = { id: 'contained-road', pavedWidthM: .8, points: [[49.9, 50], [50.1, 50]] };
+  const pathPlansByFace = new Map([[face.id, { routes: [{ width: .1, points: [[50, 49.9], [50, 50.1]] }] }]]);
+  const features = planUrbanBlockFurnishings([face], {
+    roadEdges: [road],
+    pathPlansByFace,
+    maxFeaturesPerFace: 1,
+  });
+
+  assert.ok(features.length > 0, 'the planner should find a later safe candidate');
+  for (const feature of features) {
+    for (const [label, points] of [['road', road.points], ['path', pathPlansByFace.get(face.id).routes[0].points]]) {
+      assert.ok(points.every(point => !pointInPolygon(point, feature.footprint)),
+        `${feature.id} must not enclose a ${label} segment`);
     }
   }
 });
