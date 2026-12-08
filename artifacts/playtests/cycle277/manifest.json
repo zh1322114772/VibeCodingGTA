@@ -71,6 +71,7 @@
     "featureCommit": "d4dc9c5102afd622b8e4bca8c451f63b6c164c18",
     "featurePushVerified": true,
     "remoteHeadAtFeatureVerification": "d4dc9c5102afd622b8e4bca8c451f63b6c164c18",
-    "documentationPushVerified": false
+    "documentationCommit": "9afbeea40fa614231ca77923e1c8d0326fecaa6b",
+    "documentationPushVerified": true
   }
 }

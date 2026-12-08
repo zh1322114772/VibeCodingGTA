@@ -1,0 +1,97 @@
+{
+  "cycle": 278,
+  "date": "2026-12-07",
+  "baseSha": "9afbeea40fa614231ca77923e1c8d0326fecaa6b",
+  "codeSha": "58962066e3565ac63bea65ca6b2a878a360cbbd2",
+  "evidence": {
+    "url": "http://127.0.0.1:4177/?debug=1",
+    "viewport": "1920x1080",
+    "quality": "high",
+    "shadows": true,
+    "pixelRatio": 1.25,
+    "seed": 1313034049,
+    "camera": "first-person on foot",
+    "legacyPosition": [24, 18],
+    "weather": "clear midday",
+    "captures": [
+      {
+        "screenshot": "downtown/street-level.png",
+        "notes": "Baseline Palm Avenue / Civic Circle Garden view, yaw 0; detailed building frontage but a large open paved court."
+      },
+      {
+        "screenshot": "downtown/civic-garden-after.png",
+        "notes": "Outward street-level view after planting changes; open pale paving remains visible."
+      },
+      {
+        "screenshot": "downtown/civic-garden-inward-after.png",
+        "cameraYaw": -2.2143,
+        "cameraPitch": 0.19,
+        "notes": "Inward view shows additional beds, trees, and shrubs; planting is denser but still stylized, with broad open pavement."
+      }
+    ],
+    "browserConsole": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "browserTabsClosed": true
+  },
+  "runtime": {
+    "streaming": {
+      "firstFrameMs": 5700,
+      "layoutReadyMs": 20200,
+      "activeFullDetailChunks": 8,
+      "emptyChunks": 1,
+      "mainThreadInstallWorkMs": 72.2,
+      "mainThreadMaxSliceMs": 6.3,
+      "installYields": 11
+    },
+    "publicAccessPaths": {
+      "candidateFaces": 64,
+      "routes": 97,
+      "quads": 5100,
+      "pathPlanningMs": 6140
+    },
+    "urbanFurnishings": {
+      "worldFeatureCount": 1732,
+      "worldBatches": 732,
+      "worldInstances": 7576
+    },
+    "workerPlanningMs": 15190,
+    "bridgeSurfaceSpotCheck": {
+      "groundAlignedRoad": "real W input moved about 5.7 m; no bridge deck selected",
+      "bridgeAlignedRoad": "real W input moved about 2.2 m; bridge deck remained selected",
+      "completeBridgeCrossing": false
+    }
+  },
+  "validation": {
+    "fullTestSuite": "passed; npm.cmd test exit 0",
+    "focusedSuites": {
+      "roadBridgeRamp": "14/14",
+      "urbanCourtyardPark": "8/8",
+      "urbanPublicSurface": "6/6",
+      "urbanFurnishings": "12/12"
+    },
+    "productionBuild": "passed; 140 modules; 1,279.88 kB JS; 374.92 kB gzip; existing large-chunk advisory",
+    "syntaxChecks": "passed",
+    "diffCheck": "passed; git -c core.whitespace=cr-at-eol diff --check"
+  },
+  "acceptance": {
+    "A13": "partial",
+    "weightedTraceability": "48%",
+    "statusChanged": false,
+    "limits": [
+      "Only one representative Downtown garden location was reviewed; the six-view Downtown and Neon Mile survey remains incomplete.",
+      "Broad open paving and angular vegetation remain visible in the garden.",
+      "The contiguous 100 m2 city gap audit was not completed.",
+      "Bridge checks covered local surface selection only, not an end-to-end crossing.",
+      "Layout readiness was 20.20 s in this single sample; no controlled loading-speed or moving-drive smoothness improvement is claimed."
+    ],
+    "buildingVisualQualityChanged": false
+  },
+  "git": {
+    "featureCommit": "58962066e3565ac63bea65ca6b2a878a360cbbd2",
+    "featurePushVerified": true,
+    "remoteHeadAtFeatureVerification": "58962066e3565ac63bea65ca6b2a878a360cbbd2",
+    "documentationPushVerified": false
+  }
+}

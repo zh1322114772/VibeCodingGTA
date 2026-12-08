@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 278 — 2026-12-07 — Repair bridge road selection and fill public city faces
+
+- **Base SHA:** `9afbeea40fa614231ca77923e1c8d0326fecaa6b` (`master`, `origin/master`).
+- **Goal and requirements:** Resolve the reported case where a car drops from a bridge onto a crossing ground road; add usable paths through large residual spaces inside built blocks; improve planting in the Downtown civic garden without changing building quality.
+- **Changes:** The bridge surface sampler now checks direction-aligned at-grade candidates before acquiring an unlatched deck while preserving an already selected bridge. The public access path planner admits large parks and occupied building faces, retaining open-area, access, and parcel/road clearance checks; the integrated worker emits these routes without paving the building face. The authored Civic Circle Garden gains 16 beds and 16 trees. Playing HUD text and controls get subtle contrast backing.
+- **Validation:** Full `npm.cmd test` passes, including bridge surface (14/14), courtyard park (8/8), public access paths (6/6), and furnishings (12/12); `npm.cmd run build` passes (140 modules; 1,279.88 kB JS / 374.92 kB gzip; existing large-chunk advisory). Syntax checks and CRLF-aware `git diff --check` pass.
+- **Live review:** Isolated Playwright at 1920×1080, High, shadows on, seed `1313034049`, clear midday, first-person Downtown Civic Circle Garden near legacy `(24,18)`. The inward garden screenshot shows more layered planting but broad pale paving and angular foliage remain. In Port Azure, real W input on the ground loop moved about 5.7 m while unlatched; bridge-aligned W moved about 2.2 m while the overpass remained latched. This is a local surface-selection check, not a full bridge crossing. Console errors/warnings: 0/0.
+- **Performance:** First frame 5.7 s; 64 path candidates produced 97 routes / 5,100 quads. Worker planning took 15.19 s, path planning 6.14 s, and layout readiness 20.20 s. Main-thread installation used 72.2 ms over 11 yields with a 6.3 ms maximum slice. These are single-run observations, not a controlled comparison or loading-speed improvement.
+- **Limits/status:** The reviewed garden still has too much open paving; there was only one representative Downtown view, no six-view Downtown/Neon survey, no contiguous 100 m² gap audit, and no end-to-end bridge route. A13 remains Partial and weighted traceability remains 48%; no acceptance gate advances. Building shells, facade detail, shadows, and LOD are unchanged.
+- **Evidence:** `artifacts/playtests/cycle278/downtown/street-level.png`, `civic-garden-after.png`, `civic-garden-inward-after.png`, and `artifacts/playtests/cycle278/manifest.json`.
+- **Git:** Feature/test/evidence checkpoint `58962066e3565ac63bea65ca6b2a878a360cbbd2` pushed and verified on `origin/master`; documentation follows separately.
+
 ## Cycle 277 — 2026-12-07 — Program the Neon Mile Lantern forecourt
 
 - **Base SHA:** `25684c7d3b474c47ce757a397952ec751d3a03e3` (`master`, `origin/master`).
