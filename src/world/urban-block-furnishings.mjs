@@ -23,6 +23,12 @@ const DENSE_A13_LANDSCAPE_FACES = new Set([
   'urban-block-b2d25adf',
   'urban-block-0d0eec0c',
 ]);
+const DOWNTOWN_A13_LANDSCAPE_FACES = new Set([
+  'urban-block-b3987242',
+  'urban-block-b24cb0db',
+  'urban-block-7e7b1c8b',
+  'urban-block-ec33d09d',
+]);
 
 const FEATURE_SHAPES = Object.freeze({
   fountain: Object.freeze({ width: 3.2, depth: 3.2, height: .72 }),
@@ -461,7 +467,7 @@ export function planUrbanBlockFurnishings(faces, {
     }))) ?? [];
     const paths = [...publicAccessPaths(face), ...plannedPaths];
     const candidates = featureCandidates(face, polygonIndex, occupiedResidual
-      ? { spacing: denseA13Landscape && face.id === 'urban-block-b2d25adf' ? 3 : denseA13Landscape || neonPublicResidual ? 6 : 9, jitter: 2.25 }
+      ? { spacing: denseA13Landscape && (DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id) || face.id === 'urban-block-b2d25adf') ? 3 : denseA13Landscape || neonPublicResidual ? 6 : 9, jitter: 2.25 }
       : {});
     if (face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual) {
       candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));
@@ -486,7 +492,9 @@ export function planUrbanBlockFurnishings(faces, {
       : candidates;
     const placedClearanceFootprints = [];
     const placeFeature = (candidate, kind) => {
-      const shape = FEATURE_SHAPES[kind];
+      const shape = kind === 'landscapeBed' && DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
+        ? { ...FEATURE_SHAPES[kind], width: 8.4, depth: 5.8 }
+        : FEATURE_SHAPES[kind];
       const seed = hash(`${face.id}:${kind}:${placed.length}:${candidate.index}`);
       const rotation = (seed % 4) * Math.PI / 2;
       const [x, z] = candidate.point;
@@ -528,7 +536,9 @@ export function planUrbanBlockFurnishings(faces, {
       }
       const landscapeBedTarget = face.id === LANTERN_FORECOURT_FACE_ID
         ? Math.min(36, Math.max(16, Math.floor(residualOpenArea / 800)))
-        : Math.min(48, Math.max(8, Math.floor(residualOpenArea / 500)));
+        : DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
+          ? Math.min(56, Math.max(12, Math.floor(residualOpenArea / 400)))
+          : Math.min(48, Math.max(8, Math.floor(residualOpenArea / 500)));
       for (const candidate of candidateSequence) {
         if (placed.filter(feature => feature.kind === 'landscapeBed').length >= landscapeBedTarget) break;
         placeFeature(candidate, 'landscapeBed');

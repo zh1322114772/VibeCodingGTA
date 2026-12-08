@@ -231,9 +231,15 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
   const byFace = new Map(targets.map(face => [face.id, features.filter(feature => feature.id.startsWith(`${face.id}:`))]));
   for (const id of ['urban-block-b3987242', 'urban-block-b24cb0db', 'urban-block-7e7b1c8b', 'urban-block-ec33d09d']) {
     const plan = byFace.get(id);
+    const face = targets.find(candidate => candidate.id === id);
     assert.ok(plan.length >= 90, `${id} needs a garden-scale treatment across its large Market Avenue residual`);
     assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 24, `${id} needs distributed shade trees`);
     assert.ok(plan.filter(feature => feature.kind === 'landscapeBed').length >= 24, `${id} needs layered planting beds`);
+    const plantedBedArea = plan.filter(feature => feature.kind === 'landscapeBed')
+      .reduce((area, feature) => area + feature.width * feature.depth, 0);
+    const residualOpenArea = face.area - (face.parcelFootprintAreaM2 ?? 0);
+    assert.ok(plantedBedArea / residualOpenArea >= .1,
+      `${id} converts at least 10% of its open residual to layered planted beds`);
     assert.ok(new Set(plan.map(feature => `${Math.floor(feature.position.x / 20)}:${Math.floor(feature.position.z / 20)}`)).size >= 12,
       `${id} planting and amenities should span the residual rather than cluster at its edge`);
   }

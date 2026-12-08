@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 285 — 2026-12-07 — Increase planting coverage on Downtown Market Avenue
+
+- **Base SHA:** `f0acd69` (`master`).
+- **Finding and change:** The Cycle 284 first-person view showed broad turf despite the existing distributed furnishings. On the four targeted Downtown Market Avenue faces, planted beds now scale to 8.4×5.8 m and target one bed per 400 m² of open residual, up to 56 beds. Their candidate grid is 3 m. Existing road, parcel, path, and feature-clearance tests remain active. No building geometry, facade detail, shadows, or quality settings changed.
+- **Coverage and plan:** Deterministic bed-area coverage reaches 10.0–11.9% across the four faces. The production-shaped 2,116-feature planner benchmark completes in 2,102.9 ms and matches SHA-256 `5fc6e6d5091d73ac15a9996708b4adca15cc902de6de8a9759ebcfad93fe6148`.
+- **Validation:** Full `npm.cmd test` and `npm.cmd run build` pass. Focused urban furnishing tests pass 12/12; the deterministic benchmark matches baseline.
+- **Runtime validation:** Isolated 1920×1080 CSS, High-quality first-person view at legacy `(-263.716, 317.433)` settles at 9 full-detail chunks with 0 pending chunk, LOD, or incremental work. Browser console errors/warnings: 0/0. Screenshot: `artifacts/playtests/cycle285/downtown-market-beds-high-1920x1080.png`.
+- **Limits/status:** The image shows larger, more frequent beds and retained broad open turf. Planting footprint share alone does not satisfy the contiguous 100 m² gap limit; the six-view Downtown/Neon survey and explicit gap audit remain open. A13 remains Partial and weighted traceability remains 48%. The worker planner sample is about 0.6 s slower than Cycle 283, so no loading-speed improvement is claimed.
+
 ## Cycle 284 — 2026-12-07 — Correct region labels against shared map regions
 
 - **Base SHA:** `608f8a4` (`master`).

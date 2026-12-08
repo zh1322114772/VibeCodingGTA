@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 285 — Downtown Market Avenue planting coverage
+
+- **Change:** Increase Downtown-targeted landscape-bed footprints to 8.4×5.8 m, target up to 56 beds at one per 400 m² of open residual, and use a 3 m planning grid. Placement still checks roads, paths, parcels, and other features; High-quality shells and facades are unchanged.
+- **Planner:** The four reviewed faces reach 10.0–11.9% planted-bed footprint coverage. The production-shaped 2,116-feature plan takes 2,102.9 ms and matches SHA-256 `5fc6e6d5091d73ac15a9996708b4adca15cc902de6de8a9759ebcfad93fe6148`.
+- **Runtime:** High-quality first-person, 1920×1080 CSS capture at legacy `(-263.716, 317.433)`, Downtown. Nine chunks settle at full detail with zero pending chunk, LOD, or incremental jobs. Console errors/warnings: 0/0. Screenshot: `artifacts/playtests/cycle285/downtown-market-beds-high-1920x1080.png`.
+- **Validation/limits:** Full tests, production build, and deterministic benchmark pass. The screenshot shows more/larger beds but a broad turf gap remains. No A13 gate advances; six-view and 100 m² gap audits remain outstanding, A13 is Partial, and weighted traceability is 48%. Planner timing rose from Cycle 283's 1,458.2 ms to 2,102.9 ms; no loading-speed claim is made.
+
 ## Cycle 284 — Downtown region-label correction
 
 - **Change:** Replace legacy local-coordinate district cutoffs with nearest shared world-region center lookup. The Cycle 283 Downtown Market Avenue review point had been incorrectly labeled Port Azure.
