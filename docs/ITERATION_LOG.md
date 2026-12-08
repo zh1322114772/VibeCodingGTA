@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 279 — 2026-12-07 — Index public-path planning without visual changes
+
+- **Base SHA:** `59353de78ba306285a8f37669d3b4111cf011b46` (`master`, `origin/master`).
+- **Goal and requirements:** Reduce the repeated geometric work in public path planning while preserving its exact output and all approved visual quality (P06, A13).
+- **Changes:** Bucket face polygon edges into 16 m Z bands for exact point containment queries, and cache parcel footprint indexes for immutable regional parcel data. Road and parcel clearance predicates remain exact; building shells, facades, shadows, and LOD are unchanged. Add `scripts/benchmark-public-path-planning.mjs` as a deterministic performance regression benchmark.
+- **Evidence:** The 64-face baseline took 6.22 s and the optimized plan 2.09 s, with the same 97 routes, 5,100 quads, and SHA-256 `22b4c5be082fa7d928e2975ef8c6ac4be2cd0524bd15ddceed10e0e15172bb04`. A fresh local runtime reports path planning 3.88 s inside a 39.06 s worker response and 5.20 s incremental installation (71.1 ms maximum slice); that capture still had 8 active chunks and 26 pending incremental jobs, so it is not a settled visual sample.
+- **Tests:** Full `npm.cmd test` and `npm.cmd run build` pass; public-surface tests 6/6 and furnishing tests 12/12 pass. The build retains the existing Vite large-chunk advisory.
+- **Alignment and limits:** The screenshot shows a broad plain lawn at Civic Circle Garden, but unresolved chunk work makes the view diagnostic only. Do not advance A13 or weighted traceability (48%). The six-view / 100 m² city-space survey, live A/D checks at four headings, complete bridge and hill drives, and moving-drive / soak checks remain open. No specification threshold changed.
+
 ## Cycle 278 — 2026-12-07 — Repair bridge road selection and fill public city faces
 
 - **Base SHA:** `9afbeea40fa614231ca77923e1c8d0326fecaa6b` (`master`, `origin/master`).

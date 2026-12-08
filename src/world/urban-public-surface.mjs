@@ -22,6 +22,32 @@ function pointInPolygon(point, polygon) {
   return inside;
 }
 
+function createPolygonPointIndex(polygon, bandSize = 16) {
+  const bounds = footprintBounds(polygon), bands = new Map(), tolerance = 1e-5;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const a = polygon[previous], b = polygon[index];
+    const minBand = Math.floor((Math.min(a[1], b[1]) - tolerance) / bandSize);
+    const maxBand = Math.floor((Math.max(a[1], b[1]) + tolerance) / bandSize);
+    for (let band = minBand; band <= maxBand; band += 1) {
+      const edges = bands.get(band) ?? [];
+      edges.push([a, b]);
+      bands.set(band, edges);
+    }
+  }
+  return point => {
+    const [x, z] = point;
+    if (x < bounds.minX - tolerance || x > bounds.maxX + tolerance
+        || z < bounds.minZ - tolerance || z > bounds.maxZ + tolerance) return false;
+    let inside = false;
+    for (const [a, b] of bands.get(Math.floor(z / bandSize)) ?? []) {
+      if (pointOnSegment(point, a, b)) return true;
+      if ((a[1] > z) !== (b[1] > z)
+          && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  };
+}
+
 function orientation(a, b, c) { return cross(b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1]); }
 
 function segmentsCross(a, b, c, d) {
@@ -120,6 +146,26 @@ function parcelFootprintIndex(parcels, cellSize = 24) {
   };
 }
 
+const regionalParcelIndexCache = new WeakMap();
+const uncacheableParcelArrays = new WeakSet();
+
+function regionalParcelFootprintIndex(parcels, regionId) {
+  let byRegion = regionalParcelIndexCache.get(parcels);
+  if (!byRegion && !uncacheableParcelArrays.has(parcels)) {
+    if (Object.isFrozen(parcels) && parcels.every(Object.isFrozen)) {
+      byRegion = new Map();
+      regionalParcelIndexCache.set(parcels, byRegion);
+    } else {
+      uncacheableParcelArrays.add(parcels);
+    }
+  }
+  if (byRegion?.has(regionId)) return byRegion.get(regionId);
+  const footprints = parcels.filter(parcel => parcel.hub === regionId).map(parcelFootprint);
+  const index = parcelFootprintIndex(footprints);
+  byRegion?.set(regionId, index);
+  return index;
+}
+
 function walkwayRectangle(a, b, width) {
   const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
   if (length < EPSILON) {
@@ -166,8 +212,8 @@ function walkwayRoads(face) {
   })));
 }
 
-function walkwayFootprintIsClear(footprint, face, parcelIndex, roads, clearance) {
-  if (!footprint.every(point => pointInPolygon(point, face.polygon))) return false;
+function walkwayFootprintIsClear(footprint, containsFacePoint, parcelIndex, roads, clearance) {
+  if (!footprint.every(containsFacePoint)) return false;
   const bounds = footprintBounds(footprint);
   if (parcelIndex.query(bounds).some(parcel => footprintsOverlap(footprint, parcel.polygon))) return false;
   for (const road of roads) {
@@ -210,9 +256,8 @@ export function planUrbanPublicAccessPaths(face, {
       || openArea < 6_000 || !Array.isArray(face.plan?.accessPoints) || face.plan.accessPoints.length < 2) return emptyPlan();
 
   const roads = walkwayRoads(face), faceBounds = footprintBounds(face.polygon);
-  const faceParcels = parcels.filter(parcel => parcel.hub === face.regionId).map(parcelFootprint)
-    .filter(parcel => boundsOverlap(faceBounds, parcel.bounds));
-  const parcelIndex = parcelFootprintIndex(faceParcels);
+  const containsFacePoint = createPolygonPointIndex(face.polygon);
+  const parcelIndex = regionalParcelFootprintIndex(parcels, face.regionId);
   const nodeClearance = pathWidth / 2 + .35;
   const nodeSquareSize = pathWidth + .7;
   const gridMinX = Math.ceil(faceBounds.minX / gridStep) * gridStep;
@@ -223,7 +268,7 @@ export function planUrbanPublicAccessPaths(face, {
   for (let ix = 0; ix < columns; ix += 1) for (let iz = 0; iz < rows; iz += 1) {
     const point = [gridMinX + ix * gridStep, gridMinZ + iz * gridStep];
     const square = walkwayRectangle(point, point, nodeSquareSize);
-    if (walkwayFootprintIsClear(square, face, parcelIndex, roads, clearance)) {
+    if (walkwayFootprintIsClear(square, containsFacePoint, parcelIndex, roads, clearance)) {
       const id = `${ix}:${iz}`;
       nodes.set(id, { id, ix, iz, point, neighbors: [] });
     }
@@ -235,7 +280,7 @@ export function planUrbanPublicAccessPaths(face, {
     if (!neighbor) continue;
     if (dx && dz && (!nodes.has(`${node.ix + dx}:${node.iz}`) || !nodes.has(`${node.ix}:${node.iz + dz}`))) continue;
     if (!walkwayFootprintIsClear(walkwayRectangle(node.point, neighbor.point, pathWidth + .35),
-      face, parcelIndex, roads, clearance)) continue;
+      containsFacePoint, parcelIndex, roads, clearance)) continue;
     node.neighbors.push(neighbor.id);
     neighbor.neighbors.push(node.id);
   }
@@ -384,9 +429,7 @@ export function planUrbanPublicSurfaceTiles(face, {
     minimumDistance: (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8)
       + (road.sidewalk ? sidewalkDepth : 0) + clearance,
   })));
-  const faceBounds = footprintBounds(face.polygon);
-  const faceParcels = parcels.filter(parcel => parcel.hub === face.regionId).map(parcelFootprint)
-    .filter(parcel => boundsOverlap(faceBounds, parcel.bounds));
+  const parcelIndex = regionalParcelFootprintIndex(parcels, face.regionId);
   const half = tileSize / 2, tiles = [];
   for (let u = Math.floor(minU / tileSize) * tileSize + half; u <= maxU - half; u += tileSize) {
     for (let v = Math.floor(minV / tileSize) * tileSize + half; v <= maxV - half; v += tileSize) {
@@ -397,8 +440,7 @@ export function planUrbanPublicSurfaceTiles(face, {
       ]);
       if (!footprint.every(point => pointInPolygon(point, face.polygon))) continue;
       const tileBounds = footprintBounds(footprint);
-      if (faceParcels.some(parcel => boundsOverlap(tileBounds, parcel.bounds)
-          && footprintsOverlap(footprint, parcel.polygon))) continue;
+      if (parcelIndex.query(tileBounds).some(parcel => footprintsOverlap(footprint, parcel.polygon))) continue;
       let clear = true;
       for (const road of roads) {
         for (let edge = 0; edge < footprint.length; edge += 1) {

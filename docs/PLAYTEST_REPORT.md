@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 279 — Public path planner spatial indexing
+
+- **Change:** Index face polygon edges by 16 m bands and reuse cached parcel-footprint indexes for immutable regional parcel data. Keep exact containment, parcel overlap, road clearance, and generated public-path geometry unchanged; building meshes, facade detail, shadows, and LOD are untouched.
+- **Validation:** The deterministic 64-face benchmark fell from 6.22 s to 2.09 s (66% faster), with the same 97 routes, 5,100 quads, and plan SHA-256 `22b4c5be082fa7d928e2975ef8c6ac4be2cd0524bd15ddceed10e0e15172bb04`. The full `npm.cmd test` suite, production build, and focused public-surface (6/6) and furnishing (12/12) suites pass; the build retains the existing Vite large-chunk advisory.
+- **Runtime sample:** Isolated 1920×1080 High-quality diagnostic at Civic Circle Garden, legacy `(24,18)`, sunny 13:00. The worker reports 3.88 s path planning, 39.06 s response time, and 5.20 s incremental installation with a 71.1 ms largest slice. At capture, 8 chunks were active and 26 incremental jobs remained pending; the 0/0 browser console result and screenshot are not a settled-stream acceptance result.
+- **Limits/status:** The diagnostic image still shows a broad plain lawn, but pending chunk work prevents treating it as a settled A13 view. No six-view Downtown/Neon survey or 100 m² gap audit was completed. A13 remains Partial, weighted traceability remains 48%, and no acceptance gate advances. Live four-heading steering, bridge, hill, and drive/soak checks also remain open.
+
 ## Cycle 278 — Bridge surface selection and Downtown Civic Circle planting
 
 - **Scene:** Isolated Playwright at `http://127.0.0.1:4177/?debug=1`, 1920×1080, High quality, shadows enabled, seed `1313034049`, clear midday, first-person on foot near legacy `(24,18)`. Baseline and after images are under `artifacts/playtests/cycle278/downtown/`; the inward after view uses yaw `-2.2143` and pitch `0.19`.
