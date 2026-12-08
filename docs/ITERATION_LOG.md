@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 281 — 2026-12-07 — Speed up furnishing planning and prevent streamed detail starvation
+
+- **Base SHA:** `7148590` (`master`).
+- **Goal and requirements:** Reduce repeated polygon work in urban furnishing planning while preserving exact scene output, and ensure queued detail work eventually progresses under sustained frame pressure (E01, E02, A13).
+- **Changes:** Add a per-face Z-band index for polygon containment and boundary queries in furnishing planning; retain the same exact geometric predicates and stable candidate order. Add a deterministic production-shaped furnishing benchmark with an output-hash regression. When incremental details are pending but measured rendering has no spare 60 Hz headroom, provide a 1 ms progress slice on the existing 100 ms LOD scan cadence. No building geometry, facade detail, shadows, LOD, or visual-quality setting changed.
+- **Performance evidence:** The benchmark fell from 7,909.8 ms to 1,222.1 ms (about 85% faster) for 67 designed faces, 64 public path plans, and 1,732 features. All feature counts and canonical SHA-256 `8f7ce8474ceff0eb71cfc8ef2e8d59311ab306580bc35f7b27c4bc8e03c641e4` match the baseline. The separate 64-face path benchmark remains about 2.05 s with 97 routes, 5,100 quads, and unchanged hash.
+- **Runtime validation:** A fresh isolated High-quality browser at local `(24,18)` had 8 active chunks and 26 queued incremental jobs immediately after neighborhood setup; all jobs drained within one second. The final sample was 7.4 ms/frame after warmup; cold shader compilation reached 341 ms and chunk activation reached 153 ms, so this is not a smooth-driving or startup pass. Console errors/warnings: 0/0. The 1 ms no-headroom branch is covered by the focused policy test; the runtime sample had 5 ms of measured headroom at settlement.
+- **Tests:** Full `npm.cmd test` and production build pass. Focused streaming-policy coverage passes 8/8. The production build remains 140 modules with an approximately 1,280 kB JS bundle and the existing Vite large-chunk advisory.
+- **Alignment and limits:** The Civic Circle view still has broad pale paving and angular planting. No acceptance gate advances; A13 remains Partial and weighted traceability remains 48%. Six-view city sampling, the contiguous 100 m² gap audit, moving-drive frame profiling, complete bridge/hill routes, and exact user-reported map/barrier sites remain open.
+
 ## Cycle 280 — 2026-12-07 — Move Civic Plaza landmark clear of the garden
 
 - **Base SHA:** `8adb3ec3d800c499b3d07dee9bda46223059f325` (`master`, `origin/master`).

@@ -920,7 +920,7 @@ const regionalStorefrontSignMaterial=new THREE.MeshStandardMaterial({color:'#fff
       };
     }
     function processRegionalChunkBuilds(){
-      const workBudget=chooseIncrementalStreamingBudget(lastMeasuredFrameWorkMs,{previousStreamingWorkMs:lastIncrementalBuildBatchMs}),startedAt=performance.now(),result=regionalChunkBuildQueue.processFrame(animationFrameId,workBudget.maxSteps,job=>{
+      const workBudget=chooseIncrementalStreamingBudget(lastMeasuredFrameWorkMs,{previousStreamingWorkMs:lastIncrementalBuildBatchMs,hasPendingWork:regionalChunkBuildQueue.size>0}),startedAt=performance.now(),result=regionalChunkBuildQueue.processFrame(animationFrameId,workBudget.maxSteps,job=>{
         if(!job.prepareBeforeCommit)job.prepareBeforeCommit=prepareRendererProgramsBeforeChunkCommit(job);
         if(job.kind==='terrain-activation')return pendingTerrainChunks.get(job.chunkKey)===job.group;
         if(activeTerrainChunks.get(job.chunkKey||job.key)!==job.group)return false;

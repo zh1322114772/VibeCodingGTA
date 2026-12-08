@@ -61,6 +61,68 @@ function pointInPolygon(point, polygon) {
   return inside;
 }
 
+function createPolygonSpatialIndex(polygon, bandSize = 16) {
+  const bounds = polygonBounds(polygon), edgeBands = new Map(), vertexBands = new Map();
+  let maximumEdgeLength = 0;
+  const edges = polygon.map((a, index) => {
+    const b = polygon[(index + 1) % polygon.length];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    maximumEdgeLength = Math.max(maximumEdgeLength, length);
+    const edge = { index, a, b, bounds: segmentBounds(a, b) };
+    const tolerance = Math.max(1e-7, length * 1e-7 + 1e-7);
+    const minBand = Math.floor((Math.min(a[1], b[1]) - tolerance) / bandSize);
+    const maxBand = Math.floor((Math.max(a[1], b[1]) + tolerance) / bandSize);
+    for (let band = minBand; band <= maxBand; band += 1) {
+      const entries = edgeBands.get(band) ?? [];
+      entries.push(edge);
+      edgeBands.set(band, entries);
+    }
+    return edge;
+  });
+  polygon.forEach((point, index) => {
+    const band = Math.floor(point[1] / bandSize), entries = vertexBands.get(band) ?? [];
+    entries.push({ point, index });
+    vertexBands.set(band, entries);
+  });
+  const boundaryTolerance = Math.max(1e-7, maximumEdgeLength * 1e-7 + 1e-7);
+  return {
+    contains(point) {
+      const [x, z] = point;
+      if (x < bounds.minX - boundaryTolerance || x > bounds.maxX + boundaryTolerance
+          || z < bounds.minZ - boundaryTolerance || z > bounds.maxZ + boundaryTolerance) return false;
+      let inside = false;
+      for (const edge of edgeBands.get(Math.floor(z / bandSize)) ?? []) {
+        if (pointOnSegment(point, edge.a, edge.b)) return true;
+        if ((edge.a[1] > z) !== (edge.b[1] > z)
+            && x < (edge.b[0] - edge.a[0]) * (z - edge.a[1]) / (edge.b[1] - edge.a[1]) + edge.a[0]) inside = !inside;
+      }
+      return inside;
+    },
+    edgesInBounds(queryBounds) {
+      const minBand = Math.floor((queryBounds.minZ - boundaryTolerance) / bandSize);
+      const maxBand = Math.floor((queryBounds.maxZ + boundaryTolerance) / bandSize);
+      const found = new Set();
+      for (let band = minBand; band <= maxBand; band += 1) {
+        for (const edge of edgeBands.get(band) ?? []) {
+          if (!found.has(edge.index) && boundsOverlap(edge.bounds, queryBounds, boundaryTolerance)) found.add(edge.index);
+        }
+      }
+      return [...found].sort((a, b) => a - b).map(index => edges[index]);
+    },
+    verticesInBounds(queryBounds) {
+      const minBand = Math.floor(queryBounds.minZ / bandSize), maxBand = Math.floor(queryBounds.maxZ / bandSize);
+      const found = [];
+      for (let band = minBand; band <= maxBand; band += 1) {
+        for (const vertex of vertexBands.get(band) ?? []) {
+          if (vertex.point[0] >= queryBounds.minX && vertex.point[0] <= queryBounds.maxX
+              && vertex.point[1] >= queryBounds.minZ && vertex.point[1] <= queryBounds.maxZ) found.push(vertex);
+        }
+      }
+      return found.sort((a, b) => a.index - b.index).map(vertex => vertex.point);
+    },
+  };
+}
+
 function orientation(a, b, c) { return cross(b[0] - a[0], b[1] - a[1], c[0] - a[0], c[1] - a[1]); }
 
 function segmentsIntersect(a, b, c, d) {
@@ -88,19 +150,19 @@ function rectangleAt(x, z, width, depth, rotation) {
   });
 }
 
-function footprintInsidePolygon(footprint, polygon) {
-  if (!footprint.every(point => pointInPolygon(point, polygon))) return false;
+function footprintInsidePolygon(footprint, polygonIndex) {
+  if (!footprint.every(point => polygonIndex.contains(point))) return false;
   for (let edge = 0; edge < footprint.length; edge += 1) {
     const a = footprint[edge], b = footprint[(edge + 1) % footprint.length];
     const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .5));
     for (let step = 1; step < steps; step += 1) {
       const t = step / steps;
-      if (!pointInPolygon([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], polygon)) return false;
+      if (!polygonIndex.contains([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])) return false;
     }
   }
-  for (let edge = 0; edge < polygon.length; edge += 1) {
-    if (pointInRectangle(polygon[edge], footprint)) return false;
-    const a = polygon[edge], b = polygon[(edge + 1) % polygon.length];
+  const footprintBounds = polygonBounds(footprint);
+  if (polygonIndex.verticesInBounds(footprintBounds).some(point => pointInRectangle(point, footprint))) return false;
+  for (const { a, b } of polygonIndex.edgesInBounds(footprintBounds)) {
     for (let corner = 0; corner < footprint.length; corner += 1) {
       if (segmentsIntersect(a, b, footprint[corner], footprint[(corner + 1) % footprint.length])) return false;
     }
@@ -248,9 +310,9 @@ function clearanceRectangle(feature) {
     feature.depth + 2 * (FOOTPRINT_MARGIN + FEATURE_GAP / 2), feature.rotation);
 }
 
-function candidateIsClear(face, feature, roads, parcels, paths, placedClearanceFootprints) {
+function candidateIsClear(face, polygonIndex, feature, roads, parcels, paths, placedClearanceFootprints) {
   const footprint = clearanceRectangle(feature);
-  if (!footprintInsidePolygon(footprint, face.polygon)) return false;
+  if (!footprintInsidePolygon(footprint, polygonIndex)) return false;
   const footprintBounds = polygonBounds(footprint);
   for (const road of roads) {
     if (!boundsOverlap(footprintBounds, road.bounds, road.minimumDistance)) continue;
@@ -277,7 +339,7 @@ function candidateIsClear(face, feature, roads, parcels, paths, placedClearanceF
   return true;
 }
 
-function featureCandidates(face, { spacing = 3, jitter = 0 } = {}) {
+function featureCandidates(face, polygonIndex, { spacing = 3, jitter = 0 } = {}) {
   const xs = face.polygon.map(point => point[0]), zs = face.polygon.map(point => point[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
   // The former 6 m grid could miss narrow residual faces between curved
@@ -294,7 +356,7 @@ function featureCandidates(face, { spacing = 3, jitter = 0 } = {}) {
     const jitterX = jitter ? (((rank & 0xffff) / 0xffff) * 2 - 1) * jitter : 0;
     const jitterZ = jitter ? ((((rank >>> 16) & 0xffff) / 0xffff) * 2 - 1) * jitter : 0;
     const point = [x + jitterX, z + jitterZ];
-    if (pointInPolygon(point, face.polygon)) candidates.push({ point, index, rank });
+    if (polygonIndex.contains(point)) candidates.push({ point, index, rank });
   }
   return candidates.map(candidate => {
     const [x, z] = candidate.point;
@@ -382,6 +444,7 @@ export function planUrbanBlockFurnishings(faces, {
     if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || (face.parcelCount > 0 && !occupiedResidual)
         || (!hardscapeDetail && !occupiedResidual && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
     const faceBounds = polygonBounds(face.polygon);
+    const polygonIndex = createPolygonSpatialIndex(face.polygon);
     const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
       && polygonsOverlap(parcel.polygon, face.polygon));
     const roads = roadSegmentsNearFace(face, occupiedResidual || marqueeSquare ? sharedSidewalkRoadSegments : sharedRoadSegments,
@@ -393,7 +456,7 @@ export function planUrbanBlockFurnishings(faces, {
       bounds: segmentBounds(route.points[index], point),
     }))) ?? [];
     const paths = [...publicAccessPaths(face), ...plannedPaths];
-    const candidates = featureCandidates(face, occupiedResidual
+    const candidates = featureCandidates(face, polygonIndex, occupiedResidual
       ? { spacing: denseA13Landscape && face.id === 'urban-block-b2d25adf' ? 3 : neonPublicResidual ? 6 : 9, jitter: 2.25 }
       : {});
     if (face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual) {
@@ -436,7 +499,7 @@ export function planUrbanBlockFurnishings(faces, {
         height: shape.height,
         footprint: rectangleAt(x, z, shape.width, shape.depth, rotation),
       };
-      if (!candidateIsClear(face, feature, roads, faceParcels, paths, placedClearanceFootprints)) return false;
+      if (!candidateIsClear(face, polygonIndex, feature, roads, faceParcels, paths, placedClearanceFootprints)) return false;
       feature.footprint = Object.freeze(feature.footprint.map(point => Object.freeze(point)));
       placed.push(Object.freeze(feature));
       const clearance = clearanceRectangle(feature);

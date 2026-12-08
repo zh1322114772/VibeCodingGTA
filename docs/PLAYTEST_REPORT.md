@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 281 — Furnishing planner performance and incremental queue progress
+
+- **Change:** Indexed per-face furnishing polygon queries while keeping exact containment/clearance behavior and stable output. Added an output-hash benchmark. Pending incremental detail work now receives a bounded 1 ms heartbeat on the existing 100 ms LOD scan cadence when the frame budget is exhausted. Building geometry, facades, shadows, LOD, and visual-quality settings are unchanged.
+- **Planner parity:** Production-shaped benchmark across 67 designed faces and 64 public path plans now takes 1,222.1 ms, down from 7,909.8 ms (about 85% faster). It still plans 1,732 features with identical per-kind/per-region counts and SHA-256 `8f7ce8474ceff0eb71cfc8ef2e8d59311ab306580bc35f7b27c4bc8e03c641e4`. Public-path planning remains about 2.05 s with 97 routes / 5,100 quads and its prior hash.
+- **Runtime:** Fresh isolated High-quality review at local `(24,18)` produced 8 active chunks, 0 pending terrain chunks, and drained 26 incremental detail jobs within one second after setup. Final observed frame work was 7.4 ms after warmup; shader compilation reached 341 ms and terrain activation reached 153 ms. Browser console errors/warnings were 0/0. This is a settled static neighborhood sample, not a moving-drive performance acceptance test; the fallback branch itself is verified by the streaming-policy regression, while this run had normal measured headroom.
+- **Tests/build:** Full `npm.cmd test`, focused streaming-policy tests (8/8), deterministic furnishing benchmark, and `npm.cmd run build` pass. Build remains 140 modules with the existing Vite large-chunk advisory.
+- **Limits/status:** The garden still shows broad pale paving and angular planting. A13 remains Partial, traceability remains 48%, and no acceptance gate advances. Startup shader hitches, smooth driving, six-view Downtown/Neon review, 100 m² gap audit, and map/collision/barrier reports remain open.
+
 ## Cycle 280 — Keep the Civic Plaza landmark clear of Civic Circle Garden
 
 - **Finding and change:** A four-heading foot-input probe at legacy `(24,18)` initially reported no movement because the generated Civic Plaza landmark occupied the player's position: its 42×38 m footprint overlapped the authored garden. Landmark placement now reserves the garden boundary plus the landmark half-diagonal and 5 m. The tower stays full size and moves outside the public garden; no building quality setting or mesh detail changed. A regression enforces this clearance and is part of `npm.cmd test`.

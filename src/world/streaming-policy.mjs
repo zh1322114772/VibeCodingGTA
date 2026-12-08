@@ -104,7 +104,7 @@ export function limitTitleScreenChunkActivation(
 }
 
 /** Spend measured 60 Hz frame headroom on resumable chunk work, without stealing queued steps. */
-export function chooseIncrementalStreamingBudget(previousFrameWorkMs, { previousStreamingWorkMs = 0 } = {}) {
+export function chooseIncrementalStreamingBudget(previousFrameWorkMs, { previousStreamingWorkMs = 0, hasPendingWork = false } = {}) {
   if (!Number.isFinite(previousFrameWorkMs)) {
     return { maxSteps: MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME, budgetMs: 4 };
   }
@@ -112,10 +112,15 @@ export function chooseIncrementalStreamingBudget(previousFrameWorkMs, { previous
   const remainingFrameBudget = Math.max(0,
     STREAMING_FRAME_TARGET_MS - STREAMING_FRAME_RESERVE_MS
       - Math.max(0, previousFrameWorkMs - streamingWorkMs));
-  const budgetMs = Math.floor(Math.min(5, remainingFrameBudget) * 2) / 2;
+  const headroomBudgetMs = Math.floor(Math.min(5, remainingFrameBudget) * 2) / 2;
+  // The regional queue is serviced by the 100 ms LOD scan. Keep a tiny
+  // heartbeat when a scene has no measured frame headroom so detail work
+  // cannot starve forever at a sustained sub-60 FPS frame time.
+  const budgetMs = headroomBudgetMs > 0 ? headroomBudgetMs : hasPendingWork ? 1 : 0;
   return {
     // Iterator steps are atomic and cannot be interrupted once started. Leave
-    // queued work untouched when the measured frame has no remaining headroom.
+    // empty queues at zero work; pending queues use only the small heartbeat
+    // when the measured frame has no remaining headroom.
     maxSteps: budgetMs > 0 ? MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME : 0,
     budgetMs,
   };
