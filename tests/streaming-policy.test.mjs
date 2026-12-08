@@ -89,7 +89,7 @@ test('spends measured non-streaming frame headroom and preserves bounded progres
   assert.deepEqual(chooseIncrementalStreamingBudget(14.49), { maxSteps: 512, budgetMs: 1 });
   assert.deepEqual(chooseIncrementalStreamingBudget(14.5), { maxSteps: 512, budgetMs: 1 });
   assert.deepEqual(chooseIncrementalStreamingBudget(20), { maxSteps: 0, budgetMs: 0 });
-  assert.deepEqual(chooseIncrementalStreamingBudget(20, { hasPendingWork: true }), { maxSteps: 512, budgetMs: 1 });
+  assert.deepEqual(chooseIncrementalStreamingBudget(20, { previousStreamingWorkMs: 0 }), { maxSteps: 0, budgetMs: 0 });
   assert.deepEqual(chooseIncrementalStreamingBudget(20, { previousStreamingWorkMs: 5 }), { maxSteps: 512, budgetMs: 0.5 });
   assert.deepEqual(chooseIncrementalStreamingBudget(20, { previousStreamingWorkMs: 20 }), { maxSteps: 512, budgetMs: 5 });
   assert.deepEqual(chooseIncrementalStreamingBudget(Infinity), { maxSteps: 512, budgetMs: 4 });

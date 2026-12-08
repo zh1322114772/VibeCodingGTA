@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 282 — Streaming headroom correction and startup warm-up check
+
+- **Change:** Restored zero scheduled iterator steps when measured frame headroom is exhausted, as required by the spec; removed Cycle 281's 1 ms fallback. Added asynchronous compilation of currently reachable scene shader programs before the animation loop. High-quality geometry, materials, shadows, LOD, and quality settings are unchanged.
+- **Runtime:** A fresh High-quality session prepared 21 shader programs before animation. The first scene render still reached 203 ms and initial terrain-chunk activation reached 133.8 ms. Real W input in the car for 2.2 seconds moved it about 23.5 m; no additional slow-frame sample appeared in that brief drive. This is not a controlled before/after comparison or the required five-minute drive benchmark.
+- **Validation:** `npm.cmd test`, `npm.cmd run build`, `node --check src/main.js`, and CRLF-aware `git diff --check` pass. Console errors/warnings were 0/0. The temporary isolated browser tab was closed; the existing blank tab was left alone.
+- **Status:** No acceptance gate advances. The startup warm-up has not demonstrated removal of frame spikes. A13 remains Partial; weighted requirement traceability remains 48%.
+
 ## Cycle 281 — Furnishing planner performance and incremental queue progress
 
 - **Change:** Indexed per-face furnishing polygon queries while keeping exact containment/clearance behavior and stable output. Added an output-hash benchmark. Pending incremental detail work now receives a bounded 1 ms heartbeat on the existing 100 ms LOD scan cadence when the frame budget is exhausted. Building geometry, facades, shadows, LOD, and visual-quality settings are unchanged.

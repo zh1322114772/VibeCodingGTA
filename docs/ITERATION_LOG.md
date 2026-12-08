@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 282 — 2026-12-07 — Restore strict streaming headroom and assess startup shader warm-up
+
+- **Base SHA:** `f5cb542` (`master`).
+- **Goal and requirements:** Follow the spec's adaptive streaming rule: preserve queued work and schedule zero iterator steps when no frame headroom remains (E01/E02). Keep High visual quality intact while checking a framework-only startup optimization.
+- **Changes:** Remove Cycle 281's 1 ms no-headroom fallback and its pending-work parameter; update the streaming-policy regression. Add `renderer.compileAsync(scene, camera)` before the first animation frame and expose warm-up stats in the development probe. No geometry, materials, shadows, LOD, or quality preset changed.
+- **Runtime validation:** On a fresh High-quality browser session, 21 programs were compiled before animation. The initial scene render still reached 203 ms; first terrain-chunk activation reached 133.8 ms, so this trial does not establish hitch-free streaming. After entering the car, real W input for 2.2 s moved it from `(867.126, -755.239)` to `(865.426, -778.643)` (about 23.5 m). The short drive produced no additional slow-frame sample. This does not meet the spec's five-minute drive benchmark. Console warnings/errors: 0/0. The isolated observation tab was closed afterward; the pre-existing blank tab was left open.
+- **Validation:** Full `npm.cmd test`, `npm.cmd run build`, `node --check src/main.js`, and CRLF-aware `git diff --check` pass. Vite retains the existing >500 kB bundle advisory.
+- **Limits/status:** No acceptance status advances. The startup warm-up remains experimental, the longer performance benchmark is outstanding, A13 is Partial, and weighted traceability remains 48%. No screenshot artifact was retained for this short drive.
+
 ## Cycle 281 — 2026-12-07 — Speed up furnishing planning and prevent streamed detail starvation
 
 - **Base SHA:** `7148590` (`master`).
