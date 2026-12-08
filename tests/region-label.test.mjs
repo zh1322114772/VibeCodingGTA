@@ -3,9 +3,14 @@ import test from 'node:test';
 import { worldToLegacy } from '../src/world/manifest.mjs';
 import { getRegionLabelAtLegacyPosition } from '../src/world/region-label.mjs';
 
-test('legacy core and bay keep their authored area labels', () => {
-  assert.equal(getRegionLabelAtLegacyPosition(0, 0), 'PALM AVENUE');
-  assert.equal(getRegionLabelAtLegacyPosition(180, -600), 'STARFISH KEY');
+test('legacy coordinates use the shared mapped region rather than obsolete local cutoffs', () => {
+  assert.equal(getRegionLabelAtLegacyPosition(0, 0), 'DOWNTOWN');
+  assert.equal(getRegionLabelAtLegacyPosition(180, -600), 'DOWNTOWN');
+});
+
+test('the center of a mapped Downtown Market Avenue block is labeled Downtown', () => {
+  const downtownBlock = worldToLegacy(736.2844576116789, 982.5674980964769);
+  assert.equal(getRegionLabelAtLegacyPosition(downtownBlock.x, downtownBlock.z), 'DOWNTOWN');
 });
 
 test('positions outside legacy ground and bay bounds use the nearest mapped world region', () => {

@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 284 — 2026-12-07 — Correct region labels against shared map regions
+
+- **Base SHA:** `608f8a4` (`master`).
+- **Issue and change:** The Downtown Market Avenue block selected for Cycle 283 is at legacy `(-263.716, 317.433)`, but a legacy-coordinate cutoff labeled it Port Azure. Region labels now use the same transformed coordinates and shared `REGIONS` centers as the world map. Added a regression for this exact block and updated legacy-coordinate expectations.
+- **Automated validation:** Full `npm.cmd test` and `npm.cmd run build` pass; focused region-label tests pass 4/4, `node --check src/world/region-label.mjs` passes, and CRLF-aware `git diff --check` is clean.
+- **Runtime validation:** Isolated 1920×1080 CSS, High-quality first-person view at `(-263.7, 317.4)` now displays DOWNTOWN. Nine nearby chunks settle to full detail with no pending chunk, LOD, or incremental work. Browser console errors/warnings: 0/0. Screenshot: `artifacts/playtests/cycle284/downtown-market-avenue-high-1920x1080.png`.
+- **Limits/status:** The captured block still has a broad turf opening. This one corrected Downtown view does not meet A13's six-view Downtown/Neon survey or contiguous 100 m² gap audit. No acceptance status advances; A13 remains Partial and weighted traceability remains 48%.
+
 ## Cycle 283 — 2026-12-07 — Extend Downtown landscape treatment and reuse high-detail tree assets
 
 - **Base SHA:** `015f911` (`master`).

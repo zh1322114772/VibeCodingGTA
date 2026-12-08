@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 284 — Downtown region-label correction
+
+- **Change:** Replace legacy local-coordinate district cutoffs with nearest shared world-region center lookup. The Cycle 283 Downtown Market Avenue review point had been incorrectly labeled Port Azure.
+- **Runtime:** Isolated 1920×1080 CSS, High-quality first-person view at legacy `(-263.716, 317.433)` now displays DOWNTOWN. Streaming settles at 9 full-detail chunks with 0 pending chunks, LOD transitions, or incremental jobs. Browser console errors/warnings: 0/0. Screenshot: `artifacts/playtests/cycle284/downtown-market-avenue-high-1920x1080.png`.
+- **Validation:** Full `npm.cmd test` and `npm.cmd run build` pass; focused region-label tests pass 4/4; source syntax and CRLF-aware diff checks pass.
+- **Limits/status:** This view still has broad open turf and does not complete the six-view Downtown/Neon survey or 100 m² gap audit. No acceptance gate advances; A13 remains Partial and weighted traceability remains 48%.
+
 ## Cycle 283 — Downtown furnishing extension and existing high-detail tree models
 
 - **Changes:** Expanded A13's dense layered planting plan to four large Downtown Market Avenue occupied-block residuals. Urban-block trees now instance the existing region-aware species geometries and reuse their tapered trunks, canopy/branch construction, seeded size variation, wind shader and LOD assets. Building shells, facade detail, shadows and quality settings are unchanged.
