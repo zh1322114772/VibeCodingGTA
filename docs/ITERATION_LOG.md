@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 276 — 2026-12-08 — Stabilize streetlight shader variants and prepare streamed chunks
+
+- **Base SHA:** `5f8a27cd326e177c20eecaa1a79103cb9cb4693` (`master`, `origin/master`).
+- **Goal and requirements:** Remove the repeatable driving render hitch while preserving High-quality city visuals; continue the P01/V02 collision review.
+- **Changes:** Keep all four pooled streetlight slots present in the shader light count, assigning zero intensity to unused or inactive lamps. Add optional asynchronous `prepareBeforeCommit` handling to the incremental build queue; streamed stages compile their materials before attachment, then recheck that the target is current. Cancellation during preparation defers resource disposal until the preparation settles. Slow-frame diagnostics now include shader-program counts and renderer/streaming workload; expose precommit warmup timing and failure counts.
+- **Validation:** Full `npm.cmd test` exits 0. `npm.cmd run build` passes (140 modules; 1,277.30 kB JS / 374.21 kB gzip; existing Vite large-chunk advisory). `node --check` passes for the main source, queue, and queue tests; CRLF-aware staged diff check passes.
+- **Live evidence:** At High, 1920×1080, a settled 3.63 s real-W sample starts at `(867.126,-755.239)` and ends at `(865.426,-778.644)`. It peaks at 39.2 ms total frame work and 10.3 ms scene render, with no frames at or above 50 ms. Nine full-detail chunks are active with zero pending work. Fourteen staged shader warmups completed; maximum preparation time was 140.3 ms, total program delta was 9, and failures were 0. The captured view is `artifacts/playtests/cycle276/neon-drive-after.png`; the building/facade presentation remains intact and a large open green area is still visible.
+- **Limits:** The sample is short and starts after world streaming has settled; it does not establish cold-start performance. A separate Medium cold-load sample peaked at 622.8 ms. During the drive the vehicle stops after roughly 24 m and its condition reaches 58%; this is not a completed route and the road/collision repro remains open. The full drive, four-side barrier probes, bridge crossings, and map/building parity checks remain undone. A13 stays Partial, P01/V02 stay Partial, weighted traceability remains 48%, and no acceptance status advances.
+- **Git:** Feature/test/evidence commit `54f895a0900182f40184e4a6cb938c5756c332ca` (`Warm streamed shaders before rendering`) was pushed to `origin/master`; the push advanced remote master from `5f8a27c` to `54f895a`.
+
 ## Cycle 275 — 2026-12-07 — Densify one Neon Mile face and attribute frame hitches
 
 - **Base SHA:** `c6f86007365af35456d272ccf4de4da391ebcd4a` (`master`, `origin/master`).

@@ -1,0 +1,74 @@
+{
+  "cycle": 276,
+  "date": "2026-12-08",
+  "baseSha": "5f8a27cd326e177c20eecaa1a79103cb9cb4693",
+  "codeSha": "54f895a0900182f40184e4a6cb938c5756c332ca",
+  "evidence": {
+    "url": "http://127.0.0.1:4177/?debug=1",
+    "viewport": "1920x1080",
+    "quality": "high",
+    "shadows": true,
+    "pixelRatio": 1,
+    "camera": "third-person chase",
+    "vehicleYaw": 0.0725,
+    "captures": [
+      {
+        "screenshot": "neon-drive-after.png",
+        "legacyPosition": [865.426, -778.645],
+        "notes": "High-quality settled drive view after the car stops; facade detail remains, while a broad open green area and the unresolved route stop are visible."
+      }
+    ],
+    "browserConsole": { "errors": 0, "warnings": 0 }
+  },
+  "runtime": {
+    "streaming": {
+      "activeChunks": 9,
+      "fullDetailChunks": 9,
+      "pendingChunks": 0,
+      "pendingLodTransitions": 0,
+      "cameraFarMeters": 496.8,
+      "fogFarMeters": 476.8
+    },
+    "rendererPrecommit": {
+      "warmupCount": 14,
+      "maxWarmupMs": 140.3,
+      "totalProgramDelta": 9,
+      "failures": 0
+    },
+    "driveSample": {
+      "durationMs": 3634.8,
+      "startLegacyPosition": [867.126, -755.239],
+      "endLegacyPosition": [865.426, -778.644],
+      "maxFrameMs": 39.2,
+      "maxSceneRenderMs": 10.3,
+      "framesAtOrAbove50Ms": 0,
+      "endSpeedMps": 0,
+      "vehicleConditionAfter": 58,
+      "completedRoute": false
+    }
+  },
+  "validation": {
+    "fullTestSuite": "passed; npm.cmd test exit 0",
+    "productionBuild": "passed; 140 modules; 1,277.30 kB JS; 374.21 kB gzip; existing large-chunk advisory",
+    "syntaxCheck": "passed; node --check src/main.js, src/world/incremental-build-queue.mjs, tests/incremental-build-queue.test.mjs",
+    "diffCheck": "passed; git -c core.whitespace=cr-at-eol diff --check"
+  },
+  "acceptance": {
+    "A13": "partial",
+    "P01": "partial",
+    "V02": "partial",
+    "weightedTraceability": "48%",
+    "statusChanged": false,
+    "limits": [
+      "The settled drive sample is short and does not establish cold-start performance.",
+      "The vehicle stops after about 24 m; this is not a completed driving route.",
+      "A13's six-view Downtown/Neon Mile survey and contiguous 100 m2 gap audit remain outstanding.",
+      "No building/map parity, four-side barrier, bridge-crossing, or citywide road-clearance gate was completed."
+    ]
+  },
+  "git": {
+    "featureCommit": "54f895a0900182f40184e4a6cb938c5756c332ca",
+    "featurePushVerified": true,
+    "remoteHeadAtVerification": "54f895a0900182f40184e4a6cb938c5756c332ca"
+  }
+}
