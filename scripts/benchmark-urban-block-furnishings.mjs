@@ -98,7 +98,7 @@ for (const feature of plan) {
   byRegion[feature.district] = (byRegion[feature.district] ?? 0) + 1;
 }
 const planSha256 = createHash('sha256').update(JSON.stringify(plan)).digest('hex');
-const expectedPlanSha256 = '8cdfb629ccef6267f1172321722f7a7c1afae4693e30f34116d1caeea4157bbd';
+const expectedPlanSha256 = 'f03a2655b24117e85eb734accc829e4c76975a561d6d683d1ded45fa5d1098d8';
 const matchesBaseline = planSha256 === expectedPlanSha256;
 console.log(JSON.stringify({
   totalMs: +totalMs.toFixed(1),

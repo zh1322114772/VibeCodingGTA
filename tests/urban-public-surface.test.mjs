@@ -295,8 +295,10 @@ test('Downtown and Neon Mile A13 faces get connected, collision-clear interior g
     const plan = planUrbanPublicAccessPaths(face, options);
     assert.deepEqual(plan, planUrbanPublicAccessPaths(face, options), `${face.id} interior paths remain deterministic`);
     assert.ok(plan.routes.length >= 2, `${face.id} retains multiple street access routes`);
-    assert.ok(plan.networkSegments.length >= 20,
-      `${face.id} needs an interior network beyond its access-to-hub paths`);
+    assert.ok(plan.networkSegments.length >= 10,
+      `${face.id} needs a compact connected interior loop beyond its access-to-hub paths`);
+    assert.ok(plan.quads.length <= 500,
+      `${face.id} garden paths must stay compact instead of paving a full-block lattice`);
 
     const key = point => `${point[0].toFixed(2)}:${point[1].toFixed(2)}`;
     const neighbors = new Map();
