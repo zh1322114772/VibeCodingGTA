@@ -11,9 +11,13 @@ const FOOTPRINT_MARGIN = .2;
 const FEATURE_GAP = .45;
 const LANTERN_FORECOURT_FACE_ID = 'urban-block-0d0eec0c';
 const HARDSCAPE_DETAIL_FACES = new Set(['urban-block-16019e32']);
-// These faces cover the six captured Neon Mile A13 street views and the adjacent
-// large forecourt whose residual still reads as an unprogrammed green expanse.
+// These faces cover the captured Neon Mile views and Downtown's Market Avenue
+// corridor, where large occupied-block residuals still read as vacant lots.
 const DENSE_A13_LANDSCAPE_FACES = new Set([
+  'urban-block-b3987242',
+  'urban-block-b24cb0db',
+  'urban-block-7e7b1c8b',
+  'urban-block-ec33d09d',
   'urban-block-233f6db3',
   'urban-block-04fcbdb0',
   'urban-block-b2d25adf',
@@ -440,7 +444,7 @@ export function planUrbanBlockFurnishings(faces, {
       && face.area - (face.parcelFootprintAreaM2 ?? 0) >= residualAreaPerFeature;
     const marqueeSquare = face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual;
     const neonPublicResidual = occupiedResidual && face.regionId === 'neon-mile' && face.use === 'forecourt';
-    const denseA13Landscape = neonPublicResidual && DENSE_A13_LANDSCAPE_FACES.has(face.id);
+    const denseA13Landscape = occupiedResidual && DENSE_A13_LANDSCAPE_FACES.has(face.id);
     if (maxFeaturesPerFace === 0 || excludedFaces.has(face.id) || (face.parcelCount > 0 && !occupiedResidual)
         || (!hardscapeDetail && !occupiedResidual && !['park', 'civic-plaza', 'forecourt'].includes(face.program ?? face.use))) continue;
     const faceBounds = polygonBounds(face.polygon);
@@ -457,7 +461,7 @@ export function planUrbanBlockFurnishings(faces, {
     }))) ?? [];
     const paths = [...publicAccessPaths(face), ...plannedPaths];
     const candidates = featureCandidates(face, polygonIndex, occupiedResidual
-      ? { spacing: denseA13Landscape && face.id === 'urban-block-b2d25adf' ? 3 : neonPublicResidual ? 6 : 9, jitter: 2.25 }
+      ? { spacing: denseA13Landscape && face.id === 'urban-block-b2d25adf' ? 3 : denseA13Landscape || neonPublicResidual ? 6 : 9, jitter: 2.25 }
       : {});
     if (face.id === MARQUEE_SQUARE_FACE_ID && !occupiedResidual) {
       candidates.splice(0, candidates.length, ...spreadAcrossPublicFace(candidates, face.centroid));

@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 283 — 2026-12-07 — Extend Downtown landscape treatment and reuse high-detail tree assets
+
+- **Base SHA:** `015f911` (`master`).
+- **Goal and requirements:** Move A13 toward its Downtown/Neon requirement for connected paths, layered planting and amenities in large occupied-block residuals, while preserving the specified High building/facade quality. Replace the urban-furnishing tree's low-detail sphere-on-cylinder representation with the existing instanced regional tree path.
+- **Changes:** Add four large Downtown Market Avenue occupied-block faces to the dense landscape target. Urban furnishing trees now select deterministic district species and size variants, then instance the same tapered-trunk, branch/canopy, wind and LOD geometries used by regional vegetation. Trunk collision dimensions follow the visible trunk profile, and tree batches skip shadow receiving as the existing high-detail tree batches do. Building shells, facades, shadows and quality settings are unchanged.
+- **Automated validation:** Full `npm.cmd test` passes. Focused furnishing and component suites pass 12/12 and 6/6. The production-shaped furnishing benchmark plans 2,116 features in 1,458.2 ms and matches plan SHA-256 `075a176f830315f5c6d20ebe2f9504c4ffadc9db7e866d26ad9a3795278ba80`. `npm.cmd run build` passes (140 modules; 1,280.84 kB JS / 375.28 kB gzip; existing Vite large-chunk advisory). `node --check` and CRLF-aware `git diff --check` pass.
+- **Runtime validation:** Isolated 1920×1080 CSS, High-quality first-person smoke view at `(-263.7, 317.4)` settles at 9 full-detail chunks with no pending chunk or LOD work, 912 render calls and 2,372,090 triangles. Browser console reports 0 errors and 0 warnings. Screenshot: `artifacts/playtests/cycle284/market-commons-trees-high-1920x1080.png`. HUD labels this position Port Azure; it is not counted as a Downtown/Neon A13 view.
+- **Limits/status:** The capture shows planting and trees but leaves broad open turf, and does not establish the six required Downtown/Neon views or the contiguous 100 m² gap limit. No loading or driving speedup is claimed. No acceptance status advances; A13 remains Partial and weighted traceability remains 48%. User-reported map/collision and vehicle defects plus the longer drive benchmark remain open.
+
 ## Cycle 282 — 2026-12-07 — Restore strict streaming headroom and assess startup shader warm-up
 
 - **Base SHA:** `f5cb542` (`master`).

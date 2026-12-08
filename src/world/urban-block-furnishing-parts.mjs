@@ -1,3 +1,11 @@
+const TREE_SPECIES_BY_DISTRICT = Object.freeze({
+  downtown: Object.freeze(['oak', 'flowering-tree', 'broadleaf-shade', 'cypress']),
+  'neon-mile': Object.freeze(['ornamental-palm', 'flowering-tree', 'fan-palm', 'broadleaf-shade']),
+});
+const DEFAULT_TREE_SPECIES = Object.freeze(['broadleaf-shade', 'oak', 'flowering-tree', 'cypress']);
+const TREE_VARIANT_SCALE = Object.freeze([0.9, 0.96, 1.04, 1.1]);
+const TREE_VARIANT_HEIGHT = Object.freeze([0.9, 0.98, 1.06, 1.14]);
+
 const COMPONENTS_BY_KIND = Object.freeze({
   fountain: feature => [
     part('cylinder', 'stone', [0, .2, 0], [feature.width, .4, feature.depth]),
@@ -69,11 +77,17 @@ const COMPONENTS_BY_KIND = Object.freeze({
         [x * width, y, z * depth], [sx, sy, sz])),
     ];
   },
-  tree: () => [
-    part('cylinder', 'bronze', [0, 1.15, 0], [.28, 2.3, .28]),
-    part('foliage', 'foliage', [0, 3.05, 0], [1.18, 1.28, 1.18]),
-    part('foliage', 'foliageLight', [.43, 2.82, .18], [.72, .82, .72]),
-  ],
+  tree: feature => {
+    const species = Object.hasOwn(TREE_SPECIES_BY_DISTRICT, feature.district)
+      ? TREE_SPECIES_BY_DISTRICT[feature.district] : DEFAULT_TREE_SPECIES;
+    const seed = Number.isInteger(feature.seed) ? feature.seed >>> 0 : 0;
+    const variant = Math.floor(seed / species.length) % 4;
+    const scale = TREE_VARIANT_SCALE[variant];
+    const heightScale = TREE_VARIANT_HEIGHT[variant];
+    const radius = feature.height * 0.56 * scale;
+    return [part(`tree:${species[seed % species.length]}`, 'tree', [0, 0, 0],
+      [radius, feature.height * heightScale, radius])];
+  },
   bench: feature => [
     part('box', 'metal', [0, .28, 0], [feature.width, .12, feature.depth]),
     part('box', 'lightStone', [0, .62, -feature.depth * .36], [feature.width, .55, .12]),

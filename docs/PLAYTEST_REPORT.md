@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 283 — Downtown furnishing extension and existing high-detail tree models
+
+- **Changes:** Expanded A13's dense layered planting plan to four large Downtown Market Avenue occupied-block residuals. Urban-block trees now instance the existing region-aware species geometries and reuse their tapered trunks, canopy/branch construction, seeded size variation, wind shader and LOD assets. Building shells, facade detail, shadows and quality settings are unchanged.
+- **Planner/runtime:** The deterministic plan contains 2,116 furnishings (596 trees) in 880 batches / 8,869 component instances; its SHA-256 is `075a176f830315f5c6d20ebe2ef9504c4ffadc9db7e866d26ad9a3795278ba80`. Planner benchmark time was 1,458.2 ms. A 1920×1080 CSS, High-quality first-person smoke view at `(-263.7, 317.4)` is labeled Port Azure. The settled view reports 9 full-detail chunks, no pending terrain/chunk/LOD work, 912 render calls and 2,372,090 triangles; browser errors/warnings are 0/0. Screenshot: `artifacts/playtests/cycle284/market-commons-trees-high-1920x1080.png`.
+- **Validation:** Full `npm.cmd test` passes, including furnishing plan and tree selection suites (12/12 and 6/6); the deterministic furnishing benchmark matches the updated 2,116-feature hash. `npm.cmd run build` passes (140 modules; 1,280.84 kB JS / 375.28 kB gzip; existing Vite large-chunk advisory). `node --check` and CRLF-aware `git diff --check` pass.
+- **Limits/status:** The rendered sample is Port Azure, not an A13 Downtown/Neon review. It shows planted islands and species trees but retains broad open turf; no contiguous 100 m² gap audit or six-view survey was completed. The planner benchmark does not prove smoother loading or driving. A13 stays Partial, weighted traceability stays 48%, and no acceptance gate advances.
+
 ## Cycle 282 — Streaming headroom correction and startup warm-up check
 
 - **Change:** Restored zero scheduled iterator steps when measured frame headroom is exhausted, as required by the spec; removed Cycle 281's 1 ms fallback. Added asynchronous compilation of currently reachable scene shader programs before the animation loop. High-quality geometry, materials, shadows, LOD, and quality settings are unchanged.

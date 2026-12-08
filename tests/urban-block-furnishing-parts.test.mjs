@@ -5,16 +5,45 @@ import { urbanBlockFurnishingParts } from '../src/world/urban-block-furnishing-p
 const feature = (kind, width = 3.2, depth = 3.2, height = 4.6) => ({ kind, width, depth, height });
 
 test('all authored furnishing component transforms retain their detailed multi-part shapes', () => {
-  const expectedCounts = { fountain: 3, sculpture: 2, raisedBed: 9, landscapeBed: 13, gardenIsland: 15, tree: 3, bench: 4, lamp: 2 };
+  const expectedCounts = { fountain: 3, sculpture: 2, raisedBed: 9, landscapeBed: 13, gardenIsland: 15, tree: 1, bench: 4, lamp: 2 };
   for (const [kind, count] of Object.entries(expectedCounts)) {
     const parts = urbanBlockFurnishingParts(feature(kind));
     assert.equal(parts.length, count, `${kind} keeps all authored pieces`);
-    assert.ok(parts.every(part => ['box', 'cylinder', 'foliage'].includes(part.geometry)));
+    assert.ok(parts.every(part => ['box', 'cylinder', 'foliage'].includes(part.geometry)
+      || part.geometry.startsWith('tree:')));
     assert.ok(parts.every(part => typeof part.material === 'string'));
     assert.ok(parts.every(part => part.position.length === 3 && part.position.every(Number.isFinite)));
     assert.ok(parts.every(part => part.scale.length === 3 && part.scale.every(value => Number.isFinite(value) && value > 0)));
     assert.ok(Object.isFrozen(parts) && parts.every(part => Object.isFrozen(part.position) && Object.isFrozen(part.scale)));
   }
+});
+
+test('urban furnishing trees use the streamed species models with deterministic district variety', () => {
+  const downtown = Array.from({ length: 16 }, (_, seed) => urbanBlockFurnishingParts({
+    ...feature('tree'), district: 'downtown', seed,
+  })[0]);
+  const neon = Array.from({ length: 16 }, (_, seed) => urbanBlockFurnishingParts({
+    ...feature('tree'), district: 'neon-mile', seed,
+  })[0]);
+  const geometryIds = [...downtown, ...neon].map(part => part.geometry.slice('tree:'.length));
+  const supportedSpecies = new Set([
+    'oak', 'flowering-tree', 'broadleaf-shade', 'cypress', 'ornamental-palm', 'fan-palm',
+  ]);
+
+  assert.ok(downtown.every(part => supportedSpecies.has(part.geometry.slice('tree:'.length))));
+  assert.ok(neon.every(part => supportedSpecies.has(part.geometry.slice('tree:'.length))));
+  assert.equal(new Set(downtown.map(part => part.geometry)).size, 4,
+    'Downtown uses four supported tree species');
+  assert.equal(new Set(neon.map(part => part.geometry)).size, 4,
+    'Neon Mile uses four supported tree species');
+  assert.ok(new Set(geometryIds).size >= 6, 'the two districts retain distinct planting character');
+  assert.ok(new Set(downtown.map(part => part.scale[1])).size >= 4,
+    'tree height varies deterministically across planted sites');
+  assert.equal(
+    JSON.stringify(urbanBlockFurnishingParts({ ...feature('tree'), district: 'downtown', seed: 19 })),
+    JSON.stringify(urbanBlockFurnishingParts({ ...feature('tree'), district: 'downtown', seed: 19 })),
+    'the same planted tree seed produces the same model and dimensions',
+  );
 });
 
 test('garden islands contain mature canopy and layered planting within the raised edge', () => {

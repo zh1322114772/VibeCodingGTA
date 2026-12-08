@@ -211,12 +211,13 @@ test('Marquee Square fills its safe plaza with tree-rich landscaping and clears 
   }
 });
 
-test('large Neon Mile occupied forecourts get denser layered planting and public amenities', () => {
+test('large Downtown and Neon Mile occupied blocks get dense layered planting and public amenities', () => {
   const targets = extractUrbanBlockFaces(ROAD_EDGES, {
     parcels: BUILDING_PARCELS,
     designAccessibleEmptyFaces: true,
-  }).filter(face => ['urban-block-233f6db3', 'urban-block-04fcbdb0', 'urban-block-b2d25adf', 'urban-block-0d0eec0c'].includes(face.id));
-  assert.equal(targets.length, 4);
+  }).filter(face => ['urban-block-b3987242', 'urban-block-b24cb0db', 'urban-block-7e7b1c8b', 'urban-block-ec33d09d',
+    'urban-block-233f6db3', 'urban-block-04fcbdb0', 'urban-block-b2d25adf', 'urban-block-0d0eec0c'].includes(face.id));
+  assert.equal(targets.length, 8);
   const pathPlansByFace = new Map(targets.map(face => [face.id,
     planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
   const features = planUrbanBlockFurnishings(targets, {
@@ -228,6 +229,14 @@ test('large Neon Mile occupied forecourts get denser layered planting and public
     pathPlansByFace,
   });
   const byFace = new Map(targets.map(face => [face.id, features.filter(feature => feature.id.startsWith(`${face.id}:`))]));
+  for (const id of ['urban-block-b3987242', 'urban-block-b24cb0db', 'urban-block-7e7b1c8b', 'urban-block-ec33d09d']) {
+    const plan = byFace.get(id);
+    assert.ok(plan.length >= 90, `${id} needs a garden-scale treatment across its large Market Avenue residual`);
+    assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 24, `${id} needs distributed shade trees`);
+    assert.ok(plan.filter(feature => feature.kind === 'landscapeBed').length >= 24, `${id} needs layered planting beds`);
+    assert.ok(new Set(plan.map(feature => `${Math.floor(feature.position.x / 20)}:${Math.floor(feature.position.z / 20)}`)).size >= 12,
+      `${id} planting and amenities should span the residual rather than cluster at its edge`);
+  }
   assert.ok(byFace.get('urban-block-233f6db3').length >= 100,
     'the 22,600 m² residual needs a broad landscape and amenity treatment');
   assert.ok(byFace.get('urban-block-04fcbdb0').length >= 45,
