@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 286 — Coarse Downtown turf-gap audit
+
+- **Method:** Sampled four Downtown Market Avenue faces on a 5 m grid, removing parcel footprints, planned furnishing footprints, and authored path corridors before measuring connected open cells.
+- **Estimate:** Largest open turf components are approximately 19,475, 10,525, 12,200, and 19,150 m². The result is coarse and omits some hardscape classification, so it is diagnostic rather than a final A13 acceptance measurement. The visual and numeric evidence both show a large gap remains.
+- **Cause/next step:** The ground-cover generator explicitly excludes `legacyCore`, and current face paths only connect the access points to a central hub. Plan an interior path and planting network with clearances; A13 remains Partial and traceability remains 48%.
+
 ## Cycle 285 — Downtown Market Avenue planting coverage
 
 - **Change:** Increase Downtown-targeted landscape-bed footprints to 8.4×5.8 m, target up to 56 beds at one per 400 m² of open residual, and use a 3 m planning grid. Placement still checks roads, paths, parcels, and other features; High-quality shells and facades are unchanged.

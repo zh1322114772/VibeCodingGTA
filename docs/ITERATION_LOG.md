@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 286 — 2026-12-07 — Quantify the remaining Downtown turf gaps
+
+- **Audit:** A 5 m raster over the four Cycle 285 Downtown Market Avenue faces excluded parcel footprints, planned furnishing footprints, and authored pedestrian paths. Estimated largest connected uncovered areas were 19,475 m² (`urban-block-7e7b1c8b`), 10,525 m² (`urban-block-b24cb0db`), 12,200 m² (`urban-block-b3987242`), and 19,150 m² (`urban-block-ec33d09d`). This coarse raster is a diagnostic estimate, not the final geometry-level acceptance audit; it still shows each open patch exceeds the 100 m² target by orders of magnitude.
+- **Cause:** `src/world/ground-cover-generation.mjs` rejects every point within `legacyCore()`, so the regional shrub/flower scatter never fills these urban residuals. `planUrbanPublicAccessPaths` creates access-to-hub routes but no connected interior network that breaks up the large lawn area.
+- **Next action/status:** Design and test connected paths plus layered planting through the open residuals; preserve roads, parcel access, and High building quality. Do not claim A13 completion from bed-area coverage. Six eye-level views and a precise gap audit remain open; A13 is Partial and weighted traceability remains 48%.
+
 ## Cycle 285 — 2026-12-07 — Increase planting coverage on Downtown Market Avenue
 
 - **Base SHA:** `f0acd69` (`master`).
