@@ -9,6 +9,7 @@
 - **Runtime validation:** A fresh isolated High-quality browser at local `(24,18)` had 8 active chunks and 26 queued incremental jobs immediately after neighborhood setup; all jobs drained within one second. The final sample was 7.4 ms/frame after warmup; cold shader compilation reached 341 ms and chunk activation reached 153 ms, so this is not a smooth-driving or startup pass. Console errors/warnings: 0/0. The 1 ms no-headroom branch is covered by the focused policy test; the runtime sample had 5 ms of measured headroom at settlement.
 - **Tests:** Full `npm.cmd test` and production build pass. Focused streaming-policy coverage passes 8/8. The production build remains 140 modules with an approximately 1,280 kB JS bundle and the existing Vite large-chunk advisory.
 - **Alignment and limits:** The Civic Circle view still has broad pale paving and angular planting. No acceptance gate advances; A13 remains Partial and weighted traceability remains 48%. Six-view city sampling, the contiguous 100 m² gap audit, moving-drive frame profiling, complete bridge/hill routes, and exact user-reported map/barrier sites remain open.
+- **Git:** Feature/test/benchmark checkpoint `0143f26fbee8910179ae5667a3e7922f8c6b60d0` is pushed and verified as `origin/master`; this documentation follow-up records the verified remote state.
 
 ## Cycle 280 — 2026-12-07 — Move Civic Plaza landmark clear of the garden
 
