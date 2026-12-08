@@ -201,8 +201,12 @@ export function planUrbanPublicAccessPaths(face, {
   }
   const emptyPlan = () => Object.freeze({ routes: Object.freeze([]), quads: Object.freeze([]) });
   const openArea = face.area - (face.parcelFootprintAreaM2 ?? 0);
+  const occupiedBuildingBlock = face.use === 'building' && face.parcelCount > 0;
+  const largePark = face.use === 'park' && openArea >= 6_000;
+  const eligiblePublicUse = ['forecourt', 'ground-hardscape', 'civic'].includes(face.use)
+    || occupiedBuildingBlock || largePark;
   if (!['downtown', 'neon-mile'].includes(face.regionId)
-      || !['forecourt', 'ground-hardscape', 'civic'].includes(face.use)
+      || !eligiblePublicUse
       || openArea < 6_000 || !Array.isArray(face.plan?.accessPoints) || face.plan.accessPoints.length < 2) return emptyPlan();
 
   const roads = walkwayRoads(face), faceBounds = footprintBounds(face.polygon);

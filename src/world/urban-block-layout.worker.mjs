@@ -28,7 +28,9 @@ self.addEventListener('message', ({ data }) => {
       pointInPolygon(center, face.polygon))).map(face => face.id);
     const authoredFaceSet = new Set(authoredCourtyardFaceIds);
     const pavedUses = new Set(['forecourt', 'ground-hardscape', 'civic', 'service']);
-    const publicFaceCandidates = designedFaces.filter(face => !authoredFaceSet.has(face.id) && pavedUses.has(face.use));
+    const publicFaceCandidates = designedFaces.filter(face => !authoredFaceSet.has(face.id)
+      && (pavedUses.has(face.use) || face.use === 'park'
+        || (face.use === 'building' && face.parcelCount > 0)));
     const classificationMs = performance.now() - classificationStartedAt;
     const pathPlanningStartedAt = performance.now();
     const pathPlansByFace = new Map(publicFaceCandidates.map(face => [face.id,
@@ -49,11 +51,12 @@ self.addEventListener('message', ({ data }) => {
     const urbanBlockFaces = selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, urbanBlockFurnishingPlan);
     const surfacePlanningStartedAt = performance.now();
     const urbanPublicSurfacePlans = urbanBlockFaces
-      .filter(face => !authoredFaceSet.has(face.id) && pavedUses.has(face.use))
+      .filter(face => !authoredFaceSet.has(face.id)
+        && (pavedUses.has(face.use) || (pathPlansByFace.get(face.id)?.routes?.length ?? 0) > 0))
       .map(face => ({
         faceId: face.id,
         use: face.use,
-        tiles: planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS }),
+        tiles: pavedUses.has(face.use) ? planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS }) : [],
         pathRoutes: pathPlansByFace.get(face.id)?.routes ?? [],
         pathQuads: pathPlansByFace.get(face.id)?.quads ?? [],
       }));

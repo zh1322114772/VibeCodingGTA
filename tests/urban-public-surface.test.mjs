@@ -157,10 +157,43 @@ test('authored plaza access points already begin beyond the sidewalk and road co
   }
 });
 
-test('large Neon Mile forecourts get connected, collision-clear pedestrian paths', () => {
-  const targets = ['urban-block-1cbeeaab', 'urban-block-233f6db3', 'urban-block-04fcbdb0']
+test('large occupied blocks and public parks get connected, collision-clear pedestrian paths', () => {
+  const targets = ['urban-block-1cbeeaab', 'urban-block-233f6db3', 'urban-block-04fcbdb0',
+    'urban-block-5d560900', 'urban-block-0cc5127a']
     .map(id => faces.find(face => face.id === id));
   assert.ok(targets.every(Boolean));
+  const downtownBuilding = targets.find(face => face.id === 'urban-block-5d560900');
+  assert.equal(downtownBuilding.use, 'building');
+  assert.ok(downtownBuilding.parcelCount > 0);
+  assert.ok(downtownBuilding.area - downtownBuilding.parcelFootprintAreaM2 >= 6_000);
+  assert.ok(downtownBuilding.plan.accessPoints.length >= 2);
+  const downtownPark = targets.find(face => face.id === 'urban-block-0cc5127a');
+  assert.equal(downtownPark.use, 'park');
+  assert.ok(downtownPark.area - downtownPark.parcelFootprintAreaM2 >= 6_000);
+  assert.ok(downtownPark.plan.accessPoints.length >= 2);
+
+  assert.equal(planUrbanPublicAccessPaths({ ...downtownBuilding, parcelCount: 0 }, { parcels: BUILDING_PARCELS }).routes.length, 0,
+    'an unoccupied face tagged as a building must not receive occupied-block paths');
+  assert.equal(planUrbanPublicAccessPaths({
+    ...downtownBuilding,
+    area: downtownBuilding.parcelFootprintAreaM2 + 5_999,
+  }, { parcels: BUILDING_PARCELS }).routes.length, 0,
+  'small building residuals remain unchanged');
+  assert.equal(planUrbanPublicAccessPaths({
+    ...downtownBuilding,
+    plan: { ...downtownBuilding.plan, accessPoints: [] },
+  }, { parcels: BUILDING_PARCELS }).routes.length, 0,
+  'building residuals without multiple sidewalk approaches remain unchanged');
+  assert.equal(planUrbanPublicAccessPaths({
+    ...downtownPark,
+    area: 5_999,
+  }, { parcels: BUILDING_PARCELS }).routes.length, 0,
+  'small parks remain unchanged');
+  assert.equal(planUrbanPublicAccessPaths({
+    ...downtownPark,
+    plan: { ...downtownPark.plan, accessPoints: [] },
+  }, { parcels: BUILDING_PARCELS }).routes.length, 0,
+  'parks without multiple sidewalk approaches remain unchanged');
 
   for (const face of targets) {
     const options = { parcels: BUILDING_PARCELS };

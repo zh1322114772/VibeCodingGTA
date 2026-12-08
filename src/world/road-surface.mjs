@@ -182,11 +182,15 @@ function sampleBridgePathHeight(path, x, z) {
 }
 
 /** Precompute bridge station data for fast, allocation-light vehicle height sampling. */
-export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, { directionAlignment = 0.5 } = {}) {
+export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, {
+  directionAlignment = 0.5,
+  groundRoads = [],
+} = {}) {
   if (!Array.isArray(bridges) || typeof endpointHeightAt !== 'function') {
     throw new TypeError('Bridge surface sampler needs roads and an endpoint elevation sampler');
   }
-  if (!Number.isFinite(directionAlignment) || directionAlignment < 0 || directionAlignment > 1) {
+  if (!Number.isFinite(directionAlignment) || directionAlignment < 0 || directionAlignment > 1
+      || !Array.isArray(groundRoads)) {
     throw new RangeError('Bridge direction alignment must be between zero and one');
   }
   const paths = [];
@@ -208,11 +212,34 @@ export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, { dire
     }
   }
 
+  const groundPaths = [];
+  for (const edge of groundRoads) {
+    if (!edge || edge.bridge || !Array.isArray(edge.points) || edge.points.length < 2) continue;
+    const segments = [];
+    let totalLength = 0, minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+    for (let index = 1; index < edge.points.length; index += 1) {
+      const [ax, az] = edge.points[index - 1], [bx, bz] = edge.points[index];
+      const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+      if (!length) continue;
+      segments.push({
+        ax, az, dx, dz, length,
+        minX: Math.min(ax, bx), minZ: Math.min(az, bz),
+        maxX: Math.max(ax, bx), maxZ: Math.max(az, bz),
+      });
+      totalLength += length;
+      minX = Math.min(minX, ax, bx);
+      minZ = Math.min(minZ, az, bz);
+      maxX = Math.max(maxX, ax, bx);
+      maxZ = Math.max(maxZ, az, bz);
+    }
+    if (totalLength) groundPaths.push({ edge, segments, halfWidth: roadHalfWidth(edge), minX, minZ, maxX, maxZ });
+  }
+
   const sampleBridgeDeck = function sampleBridgeDeck(x, z, travelDirection = null, tolerance = 1.5, preferredEdgeId = null) {
     if (![x, z, tolerance].every(Number.isFinite) || tolerance < 0
         || (travelDirection && (![travelDirection.x, travelDirection.z].every(Number.isFinite)
           || Math.hypot(travelDirection.x, travelDirection.z) < 1e-8))) return null;
-    let selected = null, preferred = null;
+    let selected = null, preferred = null, bestBridgeForHeading = null;
     for (const path of paths) {
       let nearestDistance = Infinity, nearestStation = 0, nearestSegment = null;
       for (const segment of path.segments) {
@@ -243,7 +270,51 @@ export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, { dire
       // heading. This prevents the vehicle from snapping to the terrain below.
       const candidate = { y, edgeId: edge.id, distance: nearestDistance, alignment };
       if (edge.id === preferredEdgeId) preferred = candidate;
+      if (travelDirection && (!bestBridgeForHeading
+          || alignment > bestBridgeForHeading.alignment
+          || (alignment === bestBridgeForHeading.alignment && nearestDistance < bestBridgeForHeading.distance))) {
+        bestBridgeForHeading = candidate;
+      }
       if (!selected || y > selected.y) selected = candidate;
+    }
+    if (preferred) return preferred;
+
+    if (travelDirection && groundPaths.length) {
+      let bestGroundForHeading = null;
+      const directionLength = Math.hypot(travelDirection.x, travelDirection.z);
+      for (const path of groundPaths) {
+        const searchRadius = path.halfWidth + tolerance;
+        if (x < path.minX - searchRadius || x > path.maxX + searchRadius
+            || z < path.minZ - searchRadius || z > path.maxZ + searchRadius) continue;
+        let nearestDistance = Infinity, nearestSegment = null;
+        for (const segment of path.segments) {
+          if (x < segment.minX - searchRadius || x > segment.maxX + searchRadius
+              || z < segment.minZ - searchRadius || z > segment.maxZ + searchRadius) continue;
+          const t = Math.max(0, Math.min(1,
+            ((x - segment.ax) * segment.dx + (z - segment.az) * segment.dz) / (segment.length * segment.length)));
+          const offsetX = x - segment.ax - segment.dx * t;
+          const offsetZ = z - segment.az - segment.dz * t;
+          const distance = Math.hypot(offsetX, offsetZ);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestSegment = segment;
+          }
+        }
+        if (!nearestSegment || nearestDistance > path.halfWidth + tolerance) continue;
+        const alignment = Math.abs((nearestSegment.dx * travelDirection.x + nearestSegment.dz * travelDirection.z)
+          / (nearestSegment.length * directionLength));
+        if (alignment < directionAlignment) continue;
+        if (!bestGroundForHeading || alignment > bestGroundForHeading.alignment
+            || (alignment === bestGroundForHeading.alignment && nearestDistance < bestGroundForHeading.distance)) {
+          bestGroundForHeading = { edgeId: path.edge.id, distance: nearestDistance, alignment };
+        }
+      }
+
+      // When acquiring a surface without a latched bridge ID, prefer a clearly
+      // better-aligned at-grade route. A previously selected bridge remains
+      // preferred above, so an overpass does not lose support at a crossing.
+      if (bestGroundForHeading && (!bestBridgeForHeading
+          || bestGroundForHeading.alignment > bestBridgeForHeading.alignment + .05)) return null;
     }
     return preferred ?? selected;
   };

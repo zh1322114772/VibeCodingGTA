@@ -5,6 +5,8 @@ import { LANDMARKS } from '../src/world/landmarks.mjs';
 import { legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
 import { worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { roadHalfWidth } from '../src/world/road-surface.mjs';
+import { streetTreeHeight } from '../src/world/street-trees.mjs';
+import { TREE_ARCHETYPES } from '../src/world/vegetation.mjs';
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
 import {
   DOWNTOWN_CIVIC_CENTER,
@@ -266,6 +268,49 @@ test('Civic Circle Garden paths and building setbacks keep the central space wal
       + (lot.roadAnchor[1] - DOWNTOWN_CIVIC_CENTER[1]) * lot.offsetNormal[1];
     assert.ok(outwardDot > 0 && Math.hypot(lot.x - DOWNTOWN_CIVIC_CENTER[0], lot.z - DOWNTOWN_CIVIC_CENTER[1]) > DOWNTOWN_CIVIC_ROUNDABOUT_RADIUS,
       `${lot.source} faces the outside of the civic island`);
+  }
+});
+
+test('Civic Circle Garden has deterministic layered planting between its existing walk rings', () => {
+  const park = createDowntownCivicPlazaPlan();
+  assert.deepEqual(park, createDowntownCivicPlazaPlan());
+  assert.equal(park.beds.length, 24, 'sixteen added layered beds occupy the inner and middle garden bands');
+  assert.equal(park.trees.length, 32, 'sixteen added shade trees fill the inner side of the existing tree ring');
+  assert.ok(park.beds.reduce((count, bed) => count + bed.shrubs.length, 0) >= 192);
+  assert.ok(park.beds.reduce((count, bed) => count + bed.flowers.length, 0) >= 96);
+
+  const bedRadii = park.beds.map(bed => Math.hypot(bed.x, bed.z));
+  assert.equal(bedRadii.filter(radius => Math.abs(radius - 12) < .001).length, 8);
+  assert.equal(bedRadii.filter(radius => Math.abs(radius - 22) < .001).length, 8);
+  assert.equal(bedRadii.filter(radius => Math.abs(radius - 27) < .001).length, 8);
+  const addedTrees = park.trees.filter(tree => Math.hypot(tree.x, tree.z) < 34);
+  assert.equal(addedTrees.length, 16);
+  assert.ok(addedTrees.every(tree => Math.abs(Math.hypot(tree.x, tree.z) - 29.2) < .001),
+    'the added shade ring stays just inside the 34 m public walk ring');
+
+  const archetypes = new Map(TREE_ARCHETYPES.map(archetype => [archetype.id, archetype]));
+  const crownRatios = { palm: .64, round: .56, conifer: .42, desert: .55 };
+  for (const tree of addedTrees) {
+    const archetype = archetypes.get(tree.species);
+    const radius = streetTreeHeight(archetype.height, park.regionId, tree.variant)
+      * crownRatios[archetype.shape] * .52;
+    assert.ok(Math.hypot(tree.x, tree.z) + radius < DOWNTOWN_CIVIC_BOUNDARY_RADIUS,
+      `${tree.species} canopy remains inside the civic garden boundary`);
+    for (const path of park.paths) {
+      const segmentCount = path.role === 'loop' ? path.points.length : path.points.length - 1;
+      let clearance = Infinity;
+      for (let index = 0; index < segmentCount; index += 1) {
+        const start = path.points[index], end = path.points[(index + 1) % path.points.length];
+        clearance = Math.min(clearance, distanceToSegment(tree.x, tree.z, ...start, ...end));
+      }
+      assert.ok(clearance >= radius + path.width / 2 + .2,
+        `${tree.species} canopy clears ${path.id} by at least 0.2 m`);
+    }
+    const scene = parkPoint(park, tree.x, tree.z), world = legacyToWorld(scene.x, scene.z);
+    for (const road of ROAD_EDGES) {
+      assert.ok(distanceToRoadCenterline(world.x, world.z, road) >= roadHalfWidth(road) + radius + .5,
+        `${tree.species} canopy clears ${road.id}`);
+    }
   }
 });
 

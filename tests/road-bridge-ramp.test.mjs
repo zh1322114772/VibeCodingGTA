@@ -171,6 +171,37 @@ test('four tire samples retain the selected deck at a grade-separated bridge cro
   }
 });
 
+test('initial surface acquisition follows an aligned at-grade road under an overpass', () => {
+  const bridge = ROAD_EDGES.find(edge => edge.id === 'port-azure-terminal-expressway-overpass');
+  const groundRoad = ROAD_EDGES.find(edge => edge.id === 'local-port-azure-container-terminal-loop');
+  assert.ok(bridge && groundRoad, 'the Port Azure overpass and terminal loop remain in the shared road graph');
+
+  // The loop segment crosses the overpass near x=-455, z=3246 at an angle. Its
+  // heading is sufficiently aligned to the bridge that bridge-only sampling
+  // incorrectly returns the elevated deck for a car actually on the loop.
+  const [groundA, groundB] = [groundRoad.points[24], groundRoad.points[25]];
+  const [bridgeA, bridgeB] = [bridge.points[1], bridge.points[2]];
+  const [x, z] = groundB;
+  const directionAlong = ([a, b]) => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return { x: (b[0] - a[0]) / length, z: (b[1] - a[1]) / length };
+  };
+  const groundDirection = directionAlong([groundA, groundB]);
+  const bridgeDirection = directionAlong([bridgeA, bridgeB]);
+  const bridges = ROAD_EDGES.filter(edge => edge.bridge);
+  const sampler = createBridgeDeckSurfaceSampler(bridges, worldElevation, {
+    directionAlignment: .25,
+    groundRoads: ROAD_EDGES.filter(edge => !edge.bridge),
+  });
+
+  assert.equal(sampler(x, z, groundDirection, .8), null,
+    'ground-aligned travel must keep terrain support instead of snapping to the overpass');
+  assert.equal(sampler(x, z, bridgeDirection, .8)?.edgeId, bridge.id,
+    'bridge-aligned travel still acquires the elevated deck at the same location');
+  assert.equal(sampler(x, z, groundDirection, .8, bridge.id)?.edgeId, bridge.id,
+    'a previously latched bridge remains selected through the at-grade crossing');
+});
+
 test('continuous sedan travel keeps its pose on a raised bridge in both directions', () => {
   const edge = ROAD_EDGES.find(candidate => candidate.id === 'westbrook-south-suburban-interchange-overpass');
   assert.ok(edge, 'the representative raised bridge is present in the shared road graph');

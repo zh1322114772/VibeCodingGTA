@@ -117,7 +117,8 @@ export function createDowntownCivicPlazaPlan() {
     point: Object.freeze(sceneOffset(...downtownCivicRoundaboutPoint(roundaboutIndex))),
   })));
   const boundarySegments = createBoundarySegments(gates);
-  const beds = Object.freeze(Array.from({ length: 8 }, (_, index) => {
+  const beds = Object.freeze([
+    ...Array.from({ length: 8 }, (_, index) => {
       const angle = Math.PI * 2 * (index + 0.5) / 8;
       return createBed(
         `civic-bed-${index + 1}`,
@@ -127,7 +128,30 @@ export function createDowntownCivicPlazaPlan() {
         index % 2 ? 4.4 : 4.8,
         index % 4,
       );
-    }));
+    }),
+    ...Array.from({ length: 8 }, (_, index) => {
+      const angle = Math.PI * 2 * (index + 0.5) / 8;
+      return createBed(
+        `civic-bed-inner-${index + 1}`,
+        Math.cos(angle) * 12,
+        Math.sin(angle) * 12,
+        5.2,
+        3.8,
+        (index + 2) % 4,
+      );
+    }),
+    ...Array.from({ length: 8 }, (_, index) => {
+      const angle = Math.PI * 2 * index / 8;
+      return createBed(
+        `civic-bed-middle-${index + 1}`,
+        Math.cos(angle) * 27,
+        Math.sin(angle) * 27,
+        4.4,
+        3.2,
+        (index + 1) % 4,
+      );
+    }),
+  ]);
   const paths = Object.freeze([
     Object.freeze({ id: 'civic-walk-ring', width: 3.2, role: 'loop', points: circlePoints(34, 48) }),
     Object.freeze({ id: 'civic-verge-walk', width: 3.2, role: 'loop', points: circlePoints(57, 64) }),
@@ -141,15 +165,26 @@ export function createDowntownCivicPlazaPlan() {
       ]),
     })),
   ]);
-  const trees = Object.freeze(Array.from({ length: 16 }, (_, index) => {
-    const angle = Math.PI * 2 * (index + 0.5) / 16;
-    return Object.freeze({
-      x: Math.cos(angle) * 44,
-      z: Math.sin(angle) * 44,
-      species: ['flowering-tree', 'fan-palm', 'broadleaf-shade', 'ornamental-palm'][index % 4],
-      variant: index % 4,
-    });
-  }));
+  const trees = Object.freeze([
+    ...Array.from({ length: 16 }, (_, index) => {
+      const angle = Math.PI * 2 * (index + 0.5) / 16;
+      return Object.freeze({
+        x: Math.cos(angle) * 44,
+        z: Math.sin(angle) * 44,
+        species: ['flowering-tree', 'fan-palm', 'broadleaf-shade', 'ornamental-palm'][index % 4],
+        variant: index % 4,
+      });
+    }),
+    ...Array.from({ length: 16 }, (_, index) => {
+      const angle = Math.PI * 2 * index / 16 + Math.PI / 16;
+      return Object.freeze({
+        x: Math.cos(angle) * 29.2,
+        z: Math.sin(angle) * 29.2,
+        species: index % 2 ? 'ornamental-palm' : 'flowering-tree',
+        variant: index % 4,
+      });
+    }),
+  ]);
   const benches = Object.freeze(Array.from({ length: 8 }, (_, index) => {
     const angle = Math.PI * 2 * index / 8 + Math.PI / 8;
     return Object.freeze({
