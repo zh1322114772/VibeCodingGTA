@@ -8,7 +8,7 @@
 - **Geometry/acceptance:** Recursive comparison after removing timing fields confirms identical audit structure and placement output: 8 faces, 10 routes, 76 route quads, 161 route cells, 1,307 residual beds, and largest gaps `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m². The 1 m audit exits 1 because all eight gaps remain above the ≤100 m² gate. A13 remains Partial and no acceptance score advances.
 - **Runtime/visual evidence:** A clean High-quality Neon Mile reload reports layout ready, with worker planning at 20,196 ms and response at 24,882 ms in this single uncontrolled sample; console errors/warnings are 0/0. The before/after worst-gap screenshots show the same detailed courtyard presentation. This is one view only; the six-view visual gate, controlled loading comparison, and moving-drive/soak gate remain open.
 - **Validation:** `node tests/urban-a13-residual-gardens.test.mjs` passes 11/11; full `npm.cmd test` exits 0; `npm.cmd run build` passes at 1,291.55 kB JavaScript / 378.59 kB gzip with Vite's existing >500 kB advisory; `git -c core.whitespace=cr-at-eol diff --check` passes. The current 1 m audit and after profile are in `artifacts/playtests/cycle-298/`; the baseline audit/profile are in Cycle 297. Overall estimate remains 50%, weighted traceability 48%.
-- **Git:** `origin/master` was verified at the base SHA before this checkpoint; publication is pending.
+- **Git:** Implementation/evidence commit `c5433eb8a2fb0a670640c46eea5a2e80b71d98e6` was pushed to `origin/master`; `git ls-remote` verified the exact remote SHA. This documentation follow-up records the publication.
 
 ## Cycle 297 — 2026-12-09 — Remove repeated polygon sampling from route mask
 
