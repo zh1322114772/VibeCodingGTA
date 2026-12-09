@@ -1,0 +1,61 @@
+{
+  "cycle": 300,
+  "date": "2026-12-09",
+  "baseSha": "c2a4fb9b7b465cd2e238f8eff84ae2c67b19b1df",
+  "branch": "master",
+  "scope": [
+    "Short-circuit A13 footprint samples using the spatial cover index before the optional detailed face-polygon test",
+    "Compare exact planner output and paired CPU profiles",
+    "Preserve geometry and High visual quality"
+  ],
+  "sourceChanged": true,
+  "renderingChanged": false,
+  "implementation": {
+    "file": "src/world/urban-a13-residual-gardens.mjs",
+    "function": "fullFootprintInsideMask",
+    "change": "Check coverIndex.containsPoint(point) before pointInPolygon(point, facePolygon), so points rejected by the spatial cover skip the detailed polygon test."
+  },
+  "auditComparison": {
+    "before": "urban-a13-audit-before.json",
+    "after": "urban-a13-audit-after.json",
+    "timingFieldsExcludedFromEqualityComparison": true,
+    "nonTimingOutputIdentical": true,
+    "nonTimingJsonBytes": 31584,
+    "faces": 8,
+    "routes": 10,
+    "routeQuads": 76,
+    "routeCells": 161,
+    "residualBeds": 1307,
+    "cellSizeMeters": 1,
+    "largestGapsSquareMeters": [825, 998, 734, 2100, 253, 2871, 1939, 864],
+    "meets100SquareMeterLimit": false,
+    "status": "Partial"
+  },
+  "pairedCpuProfile": {
+    "method": "node --cpu-prof scripts/audit-urban-a13-gaps.mjs 1",
+    "beforeProfile": "profiles/CPU.20261209.034451.14252.0.001.cpuprofile",
+    "afterProfile": "profiles/CPU.20261209.034551.16644.0.001.cpuprofile",
+    "totalAuditCpuMs": { "before": 22131.6, "after": 22523.3, "changePercent": 1.8 },
+    "residualPlannerInclusiveMs": { "before": 5822.6, "after": 5566.4, "changePercent": -4.4 },
+    "fullFootprintInsideMaskInclusiveMs": { "before": 2323.2, "after": 1971.9, "changePercent": -15.1 },
+    "limitations": "One profile pair; targeted planner work improved, total audit CPU was mixed/slightly higher. This is not a gameplay frame-time or streaming-load benchmark."
+  },
+  "validation": {
+    "focusedResidualGardenTests": "11/11 passed",
+    "fullTestSuite": "npm.cmd test passed",
+    "productionBuild": "npm.cmd run build passed",
+    "buildOutput": "1291.55 kB JS / 378.59 kB gzip",
+    "existingLargeChunkAdvisory": true,
+    "crlfAwareDiffCheck": "passed",
+    "browserReview": "Not needed: rendered output did not change."
+  },
+  "progress": {
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48,
+    "next": [
+      "Reduce actual open A13 gaps while retaining High building and facade detail",
+      "Perform four-cardinal live minimap and building-alignment checks",
+      "Exercise reported collision barriers and complete moving-drive/soak checks"
+    ]
+  }
+}

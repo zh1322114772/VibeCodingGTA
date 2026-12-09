@@ -476,7 +476,7 @@ function fullFootprintInsideMask(footprint, coverIndex, facePolygon = null, samp
   const bounds = polygonBounds(footprint);
   const stepsX = Math.max(1, Math.ceil((bounds.maxX - bounds.minX) / sampleSpacing));
   const stepsZ = Math.max(1, Math.ceil((bounds.maxZ - bounds.minZ) / sampleSpacing));
-  const pointInCover = point => (!facePolygon || pointInPolygon(point, facePolygon)) && coverIndex.containsPoint(point);
+  const pointInCover = point => coverIndex.containsPoint(point) && (!facePolygon || pointInPolygon(point, facePolygon));
   const corners = footprint;
   if (!corners.every(pointInCover)) return false;
   for (let ix = 0; ix <= stepsX; ix += 1) for (let iz = 0; iz <= stepsZ; iz += 1) {

@@ -2,6 +2,10 @@
 
 Overall implementation estimate remains about 50%. The separate weighted requirement traceability measure remains 48% (8 Pass, 44 Partial, 10 Not run, 1 Fail).
 
+Cycle 300 reorders the A13 residual-footprint sample checks so the spatial cover index can reject points before the detailed face-polygon test. Full `npm.cmd test` and production build pass. A paired CPU-profile sample shows the targeted residual planner step falling 4.4% and `fullFootprintInsideMask` falling 15.1%, while total audit CPU rises 1.8%; treat this as a small targeted improvement with mixed overall timing. The audit output is exactly unchanged: 10 routes, 76 quads, 161 route cells, 1,307 beds, and gaps `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m². A13 remains Partial; no visual or acceptance gate advances. High rendering quality and geometry are unchanged. Evidence: `artifacts/playtests/cycle-300/`.
+
+Cycle 300 raises no completion estimate: overall/weighted progress remains 50%/48%.
+
 Cycle 299 records six first-person 1920×1080 High-quality views across Downtown and Neon Mile, plus a live A/D direction spot-check and a regional-atlas location check. The views show detailed commercial frontage and planted plazas with paths, trees, and amenities; some plazas still have broad paving, angular repeated beds, and close foreground obstructions. The latest 1 m A13 audit remains unchanged at `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m², so A13 remains Partial despite the completed visual sample set. D/A at camera yaw 0.5 moved along camera-right/left in the isolated High-quality runtime; the atlas placed the player in Downtown, but this is not a full map-arrow or building-pixel alignment pass. No source changed in this review. Overall/weighted progress remains 50%/48%. Evidence is in `artifacts/playtests/cycle-299/`.
 
 Cycle 299 review/evidence commit `f6af35ddcb2dee0f91da7b76795a33f64fda3830` is pushed to `origin/master`; `git ls-remote` verified the exact remote SHA.
