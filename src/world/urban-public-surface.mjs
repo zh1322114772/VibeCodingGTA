@@ -791,11 +791,9 @@ export function planUrbanPublicAccessPaths(face, {
       // giving large blocks more useful walks without drawing a rectangular grid.
       const componentWidth = bounds.maxX - bounds.minX;
       const componentDepth = bounds.maxZ - bounds.minZ;
-      const componentAspectRatio = Math.max(componentWidth, componentDepth)
-        / Math.max(1, Math.min(componentWidth, componentDepth));
-      if (!(face.regionId === 'neon-mile' && componentAspectRatio > 1.7)) {
-        const pocketColumns = componentWidth >= componentDepth ? 2 : 1;
-        const pocketRows = componentDepth > componentWidth ? 2 : 1;
+      if (componentWidth > interiorSpacing * 2 && componentDepth > interiorSpacing * 2) {
+        const pocketColumns = componentWidth >= componentDepth ? (componentWidth > 150 ? 3 : 2) : 1;
+        const pocketRows = componentDepth > componentWidth ? (componentDepth > 150 ? 3 : 2) : 1;
         const cellWidth = componentWidth / pocketColumns;
         const cellDepth = componentDepth / pocketRows;
         for (let row = 0; row < pocketRows; row += 1) for (let column = 0; column < pocketColumns; column += 1) {
@@ -818,6 +816,20 @@ export function planUrbanPublicAccessPaths(face, {
           }, null)?.node;
           if (promenadeJoin) makeRoute(root, promenadeJoin);
         }
+      }
+
+      // Reach opposing outer ends of the accessible courts with two continuous
+      // promenade branches along the component's shorter axis. This divides
+      // broad residuals without laying a repeated street grid over the garden.
+      const componentWaypoints = waypointNodes.filter(node => node.componentId === root.componentId);
+      const branchDirections = componentWidth <= componentDepth
+        ? [[1, 0], [-1, 0]] : [[0, 1], [0, -1]];
+      for (const [directionX, directionZ] of branchDirections) {
+        const branch = componentWaypoints.map(node => ({
+          node,
+          projection: (node.point[0] - center[0]) * directionX + (node.point[1] - center[1]) * directionZ,
+        })).sort((a, b) => b.projection - a.projection || a.node.key.localeCompare(b.node.key))[0]?.node;
+        if (branch && branch.key !== root.key) makeRoute(root, branch);
       }
     }
     for (const edge of routeEdges) {
@@ -896,7 +908,7 @@ export function planUrbanPublicAccessPaths(face, {
     };
     const openArea = Math.max(0, face.area - (face.parcelFootprintAreaM2 ?? 0));
     const targetCount = Math.min(220, Math.max(8, Math.ceil(openArea / 240)));
-    for (const [minimumPathDistance, minimumSiteSpacing] of [[5.2, 15], [4.2, 12.5], [3.2, 10]]) {
+    for (const [minimumPathDistance, minimumSiteSpacing] of [[5.2, 15], [4.2, 12.5], [3.2, 10], [2.4, 7.5]]) {
       for (const candidate of candidates) {
         if (landscapeSites.length >= targetCount) break;
         if (networkSegments.some(segment => distanceToSegment(candidate.point, segment)
