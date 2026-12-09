@@ -11,7 +11,7 @@
 - **Validation:** `node tests/collision-probe.test.mjs` passes 9/9. Parallel source audit ran the map geometry and renderer parity modules directly: 34 tests pass; `node --test` cannot create workers in this environment (`spawn EPERM`). Browser errors: 0. One Canvas2D `getImageData` warning was produced by the arrow-pixel diagnostic itself. No build/test suite rerun was needed because source did not change.
 - **Evidence:** `artifacts/playtests/cycle-303/manifest.json`, `live-minimap-walk-review.png`, and `live-minimap-spawn-crop-device.png`.
 - **Progress:** No acceptance status advances; local minimap parity and the reported barrier remain open. Overall/weighted estimate stays 50%/48%. Continue under the user-directed stop date of December 15, 2026, 23:59 America/New_York.
-- **Git:** Evidence/docs checkpoint publication and exact remote SHA verification will be recorded in a documentation follow-up.
+- **Git:** Evidence/docs checkpoint `ae19a9d7d7062471b7c6a5e8aa9b5b3581b036ab` was pushed to `origin/master`; `git ls-remote` verified the exact remote SHA.
 
 ## Cycle 302 — 2026-12-09 — Drive the Westbrook overpass in both directions
 
