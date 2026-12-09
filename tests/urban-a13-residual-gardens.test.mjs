@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planUrbanA13ResidualGardenBeds } from '../src/world/urban-a13-residual-gardens.mjs';
+import {
+  planUrbanA13ResidualGardenBeds,
+  planUrbanA13ResidualGardenPlan,
+} from '../src/world/urban-a13-residual-gardens.mjs';
+import { analyzeUrbanA13GapComponents } from '../src/world/urban-a13-gap-dividers.mjs';
+import { buildUrbanA13AuditMask } from '../src/world/urban-a13-audit-mask.mjs';
 
 const square = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const mask = (x0, z0, x1, z1) => [{ points: square(x0, z0, x1, z1), areaM2: (x1 - x0) * (z1 - z0) }];
@@ -175,7 +180,116 @@ test('bed and obstacle bounds reject malformed, oversized, and nonphysical input
   assert.throws(() => planUrbanA13ResidualGardenBeds('bad', safeMask, { maxBeds: 10_001 }), TypeError);
   assert.throws(() => planUrbanA13ResidualGardenBeds('bad', safeMask, { maxOpenAreaM2: .5 }), TypeError);
   assert.throws(() => planUrbanA13ResidualGardenBeds('bad', safeMask, { pathObstacles: [{}] }), TypeError);
+  assert.throws(() => planUrbanA13ResidualGardenPlan('bad', safeMask, {
+    pathNetworkSegments: [{ a: [0, 0], b: [1, 1], width: 0 }],
+  }), TypeError);
 });
+
+test('connected residual plan joins both supplied paths and verifies exact mask reduction', () => {
+  const facePolygon = square(0, 0, 50, 50);
+  const pathObstacles = [square(8, 0, 15, 2), square(35, 48, 42, 50)];
+  const pathNetworkSegments = [
+    { a: [8, 1], b: [15, 1], width: 2 },
+    { a: [35, 49], b: [42, 49], width: 2 },
+  ];
+  const plan = planUrbanA13ResidualGardenPlan('connector-face', [{ points: facePolygon, areaM2: 2_500 }], {
+    facePolygon,
+    pathObstacles,
+    pathNetworkSegments,
+    additionalObstacles: [{ footprint: square(23, 23, 27, 27) }],
+    maxBeds: 0,
+    maxOpenAreaM2: 100,
+    cellSize: 1,
+    seed: 'connector-face',
+  });
+  assert.equal(plan.beds.length, 0, 'a zero bed budget remains honored independently from connector planning');
+  assert.ok(plan.connectorRoutes.length > 0, `expected a path connector, diagnostics: ${JSON.stringify(plan.diagnostics)}`);
+  assert.ok(plan.connectorQuads.length > 0 && plan.connectorSegments.length > 0);
+  assert.equal(plan.diagnostics.connectorRoutesAccepted, plan.connectorRoutes.length);
+  assert.ok(plan.diagnostics.connectorRouteLargestAfterM2 < plan.diagnostics.connectorRouteLargestBeforeM2);
+  const rootedPathSurfaces = [...pathObstacles];
+  for (const route of plan.connectorRoutes) {
+    const startCap = square(route.points[0][0] - 1.2, route.points[0][1] - 1.2,
+      route.points[0][0] + 1.2, route.points[0][1] + 1.2);
+    const endPoint = route.points.at(-1);
+    const endCap = square(endPoint[0] - 1.2, endPoint[1] - 1.2, endPoint[0] + 1.2, endPoint[1] + 1.2);
+    assert.ok(rootedPathSurfaces.some(path => polygonsOverlapArea(startCap, path)), 'route start overlaps the rooted path network');
+    assert.ok(rootedPathSurfaces.some(path => polygonsOverlapArea(endCap, path)), 'route end overlaps the rooted path network');
+    for (const point of route.points) rootedPathSurfaces.push(square(point[0] - 1.2, point[1] - 1.2,
+      point[0] + 1.2, point[1] + 1.2));
+    for (let index = 1; index < route.points.length; index += 1) {
+      const start = route.points[index - 1], end = route.points[index];
+      const dx = end[0] - start[0], dz = end[1] - start[1], length = Math.hypot(dx, dz);
+      const nx = -dz / length * route.width / 2, nz = dx / length * route.width / 2;
+      rootedPathSurfaces.push([
+        [start[0] + nx, start[1] + nz], [end[0] + nx, end[1] + nz],
+        [end[0] - nx, end[1] - nz], [start[0] - nx, start[1] - nz],
+      ]);
+    }
+  }
+  for (const quad of plan.connectorQuads) {
+    assert.ok(quad.every(point => pointInPolygon(point, facePolygon)), 'full corridor remains inside the face');
+    assert.ok(!polygonsOverlapArea(quad, square(23, 23, 27, 27)),
+      'connector quads avoid the synthetic central building blocker');
+    assert.ok(polygonDistance(quad, square(23, 23, 27, 27)) >= .2 - 1e-7,
+      'corridors retain the requested building clearance');
+  }
+
+  const raster = buildUrbanA13AuditMask({ polygon: facePolygon }, {
+    blockingLayers: [
+      [square(23, 23, 27, 27)],
+      pathObstacles,
+      plan.connectorQuads,
+    ],
+  });
+  const measured = analyzeUrbanA13GapComponents(raster.open, raster)[0]?.areaM2 ?? 0;
+  assert.equal(measured, plan.diagnostics.connectorRouteLargestAfterM2,
+    'diagnostic improvement matches the authoritative cell-center audit mask');
+  assert.ok(Object.isFrozen(plan) && Object.isFrozen(plan.connectorRoutes)
+    && Object.isFrozen(plan.connectorQuads) && Object.isFrozen(plan.diagnostics));
+});
+
+test('unsafe path corridors are rejected and the beds-only API stays backward compatible', () => {
+  const facePolygon = square(0, 0, 40, 40);
+  const pathObstacles = [square(3, 0, 8, 2), square(32, 38, 37, 40)];
+  const pathNetworkSegments = [
+    { a: [3, 1], b: [8, 1], width: 2 },
+    { a: [32, 39], b: [37, 39], width: 2 },
+  ];
+  const blockedFace = planUrbanA13ResidualGardenPlan('blocked-connector-face', [{
+    points: facePolygon, areaM2: 1_600,
+  }], {
+    facePolygon,
+    pathObstacles,
+    pathNetworkSegments,
+    additionalObstacles: [{ footprint: square(0, 18, 40, 22) }],
+    maxBeds: 0,
+    maxOpenAreaM2: 100,
+    cellSize: 1,
+  });
+  assert.equal(blockedFace.connectorRoutes.length, 0, 'a full-width building blocker prevents an unsafe connection');
+  assert.equal(blockedFace.diagnostics.connectorRoutesAccepted, 0);
+
+  const safeMask = mask(-20, -20, 40, 40);
+  const oldApi = planUrbanA13ResidualGardenBeds('legacy-face', safeMask, { seed: 'legacy' });
+  const newPlan = planUrbanA13ResidualGardenPlan('legacy-face', safeMask, { seed: 'legacy' });
+  assert.ok(Array.isArray(oldApi) && Object.isFrozen(oldApi));
+  assert.deepEqual(oldApi, newPlan.beds);
+  assert.equal(oldApi.length, newPlan.beds.length);
+});
+
+function polygonsOverlapArea(first, second) {
+  const axes = polygon => polygon.map((point, index) => {
+    const next = polygon[(index + 1) % polygon.length];
+    return [-(next[1] - point[1]), next[0] - point[0]];
+  });
+  for (const axis of [...axes(first), ...axes(second)]) {
+    const a = first.map(point => point[0] * axis[0] + point[1] * axis[1]);
+    const b = second.map(point => point[0] * axis[0] + point[1] * axis[1]);
+    if (Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b)) <= 1e-7) return false;
+  }
+  return true;
+}
 
 function polygonsOverlap(first, second) {
   const axes = polygon => polygon.map((point, index) => {

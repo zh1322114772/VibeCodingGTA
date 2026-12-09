@@ -1,5 +1,7 @@
 import { analyzeUrbanA13GapComponents, planUrbanA13GapDividerCandidates } from './urban-a13-gap-dividers.mjs';
 import { blockUrbanA13AuditMaskPolygon, buildUrbanA13AuditMask } from './urban-a13-audit-mask.mjs';
+import { planUrbanA13MaskRouteCandidates } from './urban-a13-mask-routes.mjs';
+import { buildUrbanA13RouteGeometry } from './urban-a13-route-geometry.mjs';
 
 const EPSILON = 1e-7;
 const MAX_QUADS = 20_000;
@@ -15,6 +17,19 @@ const BED_BAND_WIDTH = 2.5;
 const BED_JUNCTION_SIZE = 4;
 const MAX_GRID_CANDIDATES = 120_000;
 const MAX_GAP_DIVIDER_ITERATIONS = 48;
+const MAX_CONNECTOR_ROUTE_ITERATIONS = 4;
+const MAX_CONNECTOR_ANCHOR_SEGMENTS = 512;
+const MAX_CONNECTOR_ANCHOR_CELLS = 32;
+const MAX_CONNECTOR_ENDPOINT_CELL_PROBES = 100_000;
+const MAX_CONNECTOR_ROUTE_CANDIDATES = 48;
+const MAX_CONNECTOR_ROUTE_CELLS = 512;
+const MAX_CONNECTOR_ROUTE_QUADS_PER_ITERATION = 8_192;
+const CONNECTOR_ROUTE_WIDTH_M = 2.4;
+const CONNECTOR_MIN_ROUTE_CELLS = 8;
+const CONNECTOR_MIN_ENDPOINT_SEPARATION_M = 8;
+const CONNECTOR_MAX_ROUTE_EXPANSIONS = 50_000;
+const CONNECTOR_MAX_ROUTE_PAIR_PROBES = 256;
+const CONNECTOR_MAX_STORED_ROUTE_CELLS = 4_096;
 
 function validPolygon(polygon) {
   return Array.isArray(polygon) && polygon.length >= 3 && polygon.length <= 256
@@ -484,6 +499,20 @@ function fullFootprintInsideMask(footprint, coverIndex, facePolygon = null, samp
   return true;
 }
 
+function fullFootprintInsideFace(footprint, facePolygon, sampleSpacing = .75) {
+  if (!facePolygon) return true;
+  const bounds = polygonBounds(footprint);
+  const stepsX = Math.max(1, Math.ceil((bounds.maxX - bounds.minX) / sampleSpacing));
+  const stepsZ = Math.max(1, Math.ceil((bounds.maxZ - bounds.minZ) / sampleSpacing));
+  if (!footprint.every(point => pointInPolygon(point, facePolygon))) return false;
+  for (let ix = 0; ix <= stepsX; ix += 1) for (let iz = 0; iz <= stepsZ; iz += 1) {
+    const point = [bounds.minX + (bounds.maxX - bounds.minX) * ix / stepsX,
+      bounds.minZ + (bounds.maxZ - bounds.minZ) * iz / stepsZ];
+    if (pointInPolygon(point, footprint) && !pointInPolygon(point, facePolygon)) return false;
+  }
+  return true;
+}
+
 function createResidualGapMask(coverPolygons, coverIndex, facePolygon, blockingLayers = null) {
   if (facePolygon && blockingLayers) {
     const raster = buildUrbanA13AuditMask({ polygon: facePolygon }, { cellSizeM: 1, blockingLayers });
@@ -516,6 +545,161 @@ function blockResidualGapCells(mask, columns, rows, origin, footprint) {
   }, footprint);
 }
 
+function pointSegmentDistance(point, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], lengthSquared = dx * dx + dz * dz;
+  const along = lengthSquared > EPSILON
+    ? Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / lengthSquared)) : 0;
+  return Math.hypot(point[0] - a[0] - dx * along, point[1] - a[1] - dz * along);
+}
+
+function connectorRouteAnchors(mask, columns, rows, origin, pathNetworkSegments, pathSurfaceIndex) {
+  if (!mask || !pathNetworkSegments.length || !pathSurfaceIndex) return { anchors: [], probes: 0, segmentsSampled: 0 };
+  const selectedSegments = Math.min(MAX_CONNECTOR_ANCHOR_SEGMENTS, pathNetworkSegments.length);
+  const anchorByCell = new Map();
+  let probes = 0, segmentsSampled = 0;
+  for (let sample = 0; sample < selectedSegments && probes < MAX_CONNECTOR_ENDPOINT_CELL_PROBES; sample += 1) {
+    const segmentIndex = selectedSegments === 1 ? 0
+      : Math.floor(sample * (pathNetworkSegments.length - 1) / (selectedSegments - 1));
+    const segment = pathNetworkSegments[segmentIndex];
+    const { a, b, width } = segment;
+    const reach = (width + CONNECTOR_ROUTE_WIDTH_M) / 2 + .9;
+    const minColumn = Math.max(0, Math.floor((Math.min(a[0], b[0]) - reach - origin[0]) - .5));
+    const maxColumn = Math.min(columns - 1, Math.ceil((Math.max(a[0], b[0]) + reach - origin[0]) - .5));
+    const minRow = Math.max(0, Math.floor((Math.min(a[1], b[1]) - reach - origin[1]) - .5));
+    const maxRow = Math.min(rows - 1, Math.ceil((Math.max(a[1], b[1]) + reach - origin[1]) - .5));
+    const nearby = [];
+    for (let row = minRow; row <= maxRow && probes < MAX_CONNECTOR_ENDPOINT_CELL_PROBES; row += 1) {
+      for (let column = minColumn; column <= maxColumn && probes < MAX_CONNECTOR_ENDPOINT_CELL_PROBES; column += 1) {
+        probes += 1;
+        const cell = row * columns + column;
+        if (!mask[cell]) continue;
+        const point = [origin[0] + column + .5, origin[1] + row + .5];
+        const distance = pointSegmentDistance(point, a, b);
+        if (distance > reach) continue;
+        const cap = corridorPolygon(point, point, CONNECTOR_ROUTE_WIDTH_M / 2);
+        const capBounds = polygonBounds(cap);
+        if (!pathSurfaceIndex.some(capBounds, ({ polygon }) => polygonsOverlapArea(cap, polygon))) continue;
+        nearby.push({ cell, distance, segmentIndex });
+      }
+    }
+    if (probes >= MAX_CONNECTOR_ENDPOINT_CELL_PROBES) break;
+    segmentsSampled += 1;
+    nearby.sort((first, second) => first.distance - second.distance || first.cell - second.cell);
+    for (const candidate of nearby.slice(0, 8)) {
+      const previous = anchorByCell.get(candidate.cell);
+      if (!previous || candidate.distance < previous.distance
+          || (candidate.distance === previous.distance && candidate.segmentIndex < previous.segmentIndex)) {
+        anchorByCell.set(candidate.cell, candidate);
+      }
+    }
+  }
+
+  const remaining = [...anchorByCell.values()].sort((a, b) => a.cell - b.cell);
+  if (!remaining.length) return { anchors: [], probes, segmentsSampled };
+  const anchors = [remaining.shift()];
+  while (remaining.length && anchors.length < MAX_CONNECTOR_ANCHOR_CELLS) {
+    let bestIndex = -1, bestDistance = -1;
+    for (let index = 0; index < remaining.length; index += 1) {
+      const candidate = remaining[index], row = Math.floor(candidate.cell / columns), column = candidate.cell - row * columns;
+      const nearestSquared = anchors.reduce((minimum, anchor) => {
+        const anchorRow = Math.floor(anchor.cell / columns), anchorColumn = anchor.cell - anchorRow * columns;
+        return Math.min(minimum, (column - anchorColumn) ** 2 + (row - anchorRow) ** 2);
+      }, Infinity);
+      if (nearestSquared > bestDistance || (nearestSquared === bestDistance
+          && (bestIndex < 0 || candidate.cell < remaining[bestIndex].cell))) {
+        bestDistance = nearestSquared;
+        bestIndex = index;
+      }
+    }
+    if (bestIndex < 0 || bestDistance < CONNECTOR_MIN_ENDPOINT_SEPARATION_M ** 2) break;
+    anchors.push(remaining.splice(bestIndex, 1)[0]);
+  }
+  return { anchors, probes, segmentsSampled };
+}
+
+function connectorRouteClearanceMask(mask, columns, rows, origin, {
+  facePolygon,
+  hardObstacleIndex,
+  plantedObstacleIndex,
+  embeddedFeatureIndex,
+  width,
+  clearance,
+}) {
+  const safe = Uint8Array.from(mask);
+  for (let cell = 0; cell < safe.length; cell += 1) {
+    if (!safe[cell]) continue;
+    const row = Math.floor(cell / columns), column = cell - row * columns;
+    const center = [origin[0] + column + .5, origin[1] + row + .5];
+    const footprint = corridorPolygon(center, center, width / 2);
+    if (!fullFootprintInsideFace(footprint, facePolygon)) { safe[cell] = 0; continue; }
+    const bounds = polygonBounds(footprint);
+    const clearanceBounds = {
+      minX: bounds.minX - clearance,
+      maxX: bounds.maxX + clearance,
+      minZ: bounds.minZ - clearance,
+      maxZ: bounds.maxZ + clearance,
+    };
+    if (hardObstacleIndex.some(clearanceBounds,
+      ({ polygon }) => polygonDistance(footprint, polygon) < clearance - EPSILON)
+        || plantedObstacleIndex.some(bounds, ({ polygon }) => polygonsOverlapArea(footprint, polygon))
+        || embeddedFeatureIndex.some(clearanceBounds,
+          ({ polygon }) => polygonDistance(footprint, polygon) < clearance - EPSILON)) safe[cell] = 0;
+  }
+  return safe;
+}
+
+function splitConnectorAnchors(anchors, columns) {
+  if (anchors.length < 2) return { startCells: [], endCells: [] };
+  const first = anchors[0], second = anchors[1];
+  const firstRow = Math.floor(first.cell / columns), firstColumn = first.cell - firstRow * columns;
+  const secondRow = Math.floor(second.cell / columns), secondColumn = second.cell - secondRow * columns;
+  const starts = [], ends = [];
+  for (const anchor of anchors) {
+    const row = Math.floor(anchor.cell / columns), column = anchor.cell - row * columns;
+    const firstDistance = (column - firstColumn) ** 2 + (row - firstRow) ** 2;
+    const secondDistance = (column - secondColumn) ** 2 + (row - secondRow) ** 2;
+    (firstDistance <= secondDistance ? starts : ends).push(anchor.cell);
+  }
+  return {
+    startCells: starts.length ? starts : [first.cell],
+    endCells: ends.length ? ends : [second.cell],
+  };
+}
+
+function connectorAnchorGroups(mask, columns, rows, anchors) {
+  if (mask.length > 100_000 || !anchors.length) return [];
+  const anchorByCell = new Map(anchors.map(anchor => [anchor.cell, anchor]));
+  const visited = new Uint8Array(mask.length), queue = new Int32Array(mask.length), groups = [];
+  for (let start = 0; start < mask.length; start += 1) {
+    if (!mask[start] || visited[start]) continue;
+    let head = 0, tail = 0;
+    queue[tail++] = start;
+    visited[start] = 1;
+    const groupAnchors = [];
+    while (head < tail) {
+      const cell = queue[head++], row = Math.floor(cell / columns), column = cell - row * columns;
+      const anchor = anchorByCell.get(cell);
+      if (anchor) groupAnchors.push(anchor);
+      const visit = next => {
+        if (mask[next] && !visited[next]) { visited[next] = 1; queue[tail++] = next; }
+      };
+      if (row > 0) visit(cell - columns);
+      if (column > 0) visit(cell - 1);
+      if (column + 1 < columns) visit(cell + 1);
+      if (row + 1 < rows) visit(cell + columns);
+    }
+    if (groupAnchors.length >= 2) groups.push({ area: tail, anchors: groupAnchors });
+  }
+  return groups.sort((a, b) => b.anchors.length - a.anchors.length || b.area - a.area
+    || a.anchors[0].cell - b.anchors[0].cell);
+}
+
+function routeEndpointOverlapsPath(routeGeometry, endpoint, pathSurfaceIndex) {
+  const point = endpoint === 'start' ? routeGeometry.points[0] : routeGeometry.points.at(-1);
+  const cap = corridorPolygon(point, point, CONNECTOR_ROUTE_WIDTH_M / 2);
+  return pathSurfaceIndex.some(polygonBounds(cap), ({ polygon }) => polygonsOverlapArea(cap, polygon));
+}
+
 function gapDividerBedCandidate(segment) {
   const bounds = polygonBounds(segment);
   const width = bounds.maxX - bounds.minX, depth = bounds.maxZ - bounds.minZ;
@@ -536,9 +720,16 @@ function gapDividerBedCandidate(segment) {
  * meadow mask. Rotated bands use 4 m center beds and bounded 4–12 m segments;
  * staggered room spacing leaves connected open rooms below the A13 area target.
  */
-export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
+/**
+ * Plan residual planting plus bounded path connectors for large exact 1 m gaps.
+ * `pathNetworkSegments` must be the already sidewalk-rooted network represented
+ * by `pathObstacles`; connector endpoints are accepted only when their 2.4 m
+ * caps overlap those rendered surfaces.
+ */
+export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
   existingFeatures = [],
   pathObstacles = [],
+  pathNetworkSegments = [],
   additionalObstacles = [],
   roadEdges = [],
   facePolygon = null,
@@ -553,10 +744,16 @@ export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
       || meadowQuads.some(quad => !quad || !validPolygon(quad.points))
       || !Array.isArray(existingFeatures) || existingFeatures.length > MAX_OBSTACLES
       || !Array.isArray(pathObstacles) || pathObstacles.length > MAX_OBSTACLES
+      || !Array.isArray(pathNetworkSegments) || pathNetworkSegments.length > MAX_OBSTACLES
       || !Array.isArray(additionalObstacles) || additionalObstacles.length > MAX_OBSTACLES
       || !Array.isArray(roadEdges) || roadEdges.length > MAX_OBSTACLES
       || existingFeatures.length + pathObstacles.length + additionalObstacles.length > MAX_OBSTACLES
       || [...existingFeatures, ...pathObstacles, ...additionalObstacles].some(item => !validPolygon(featurePolygon(item)))
+      || pathNetworkSegments.some(segment => !segment || !Array.isArray(segment.a) || segment.a.length !== 2
+        || !segment.a.every(Number.isFinite) || !Array.isArray(segment.b) || segment.b.length !== 2
+        || !segment.b.every(Number.isFinite) || !Number.isFinite(segment.width)
+        || segment.width < 1.5 || segment.width > 12
+        || Math.hypot(segment.b[0] - segment.a[0], segment.b[1] - segment.a[1]) > 500)
       || roadEdges.some(edge => !Array.isArray(edge?.points) || edge.points.length < 2
         || edge.points.some(point => !Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite))
         || (edge.pavedWidthM !== undefined && (!Number.isFinite(edge.pavedWidthM) || edge.pavedWidthM <= 0))
@@ -570,7 +767,14 @@ export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
       || (typeof seed !== 'string' && !Number.isFinite(seed))) {
     throw new TypeError('A13 residual gardens need bounded meadow, obstacle, and bed inputs');
   }
-  if (maxBeds === 0 || meadowQuads.length === 0) return Object.freeze([]);
+  const emptyPlan = diagnostics => Object.freeze({
+    beds: Object.freeze([]),
+    connectorRoutes: Object.freeze([]),
+    connectorQuads: Object.freeze([]),
+    connectorSegments: Object.freeze([]),
+    diagnostics: Object.freeze({ faceId, ...diagnostics }),
+  });
+  if (meadowQuads.length === 0) return emptyPlan({});
 
   const coverPolygons = meadowQuads.map(quad => quad.points);
   const roadObstacles = roadObstaclePolygons(roadEdges);
@@ -597,7 +801,7 @@ export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
       const next = quad.points[(index + 1) % quad.points.length];
       return area + point[0] * next[1] - next[0] * point[1];
     }, 0)) / 2), 0);
-  if (totalArea <= maxOpenAreaM2) return Object.freeze([]);
+  if (totalArea <= maxOpenAreaM2) return emptyPlan({ eligibleMaskAreaM2: +totalArea.toFixed(1) });
 
   const spacingLimit = Math.min(12.2, Math.sqrt(maxOpenAreaM2) + BED_BAND_WIDTH - .8);
   const centerU = bandCenters(bounds.minU, bounds.maxU, seed, 'u', spacingLimit);
@@ -621,11 +825,18 @@ export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
   }
 
   const beds = [];
+  const connectorRoutes = [], connectorQuads = [], connectorSegments = [];
   const placedIndex = createPolygonIndex([]);
   const stats = { faceId, eligibleMaskAreaM2: +totalArea.toFixed(1), ...ribbonCandidates.componentDiagnostics,
     candidates: 0, maskRejected: 0,
     obstacleRejected: 0, overlapRejected: 0, accepted: 0, rejectedPhysical: 0,
-    gapDividerIterations: 0, gapDividerBeds: 0, gapDividerRejected: 0, gapDividerRejectReasons: {} };
+    gapDividerIterations: 0, gapDividerBeds: 0, gapDividerRejected: 0, gapDividerRejectReasons: {},
+    connectorRouteIterations: 0, connectorRouteCandidates: 0, connectorRouteGeometryQuads: 0,
+    connectorRouteAnchorProbes: 0, connectorRoutesAccepted: 0, connectorRouteCellsAccepted: 0,
+    connectorRouteClearCells: 0, connectorRouteAnchorCells: 0,
+    connectorRouteQuadsAccepted: 0, connectorRouteMaskCellsBlocked: 0,
+    connectorRouteLargestBeforeM2: 0, connectorRouteLargestAfterM2: 0,
+    connectorRouteRejectReasons: {} };
   const recordBed = (candidate, footprint, candidateAngle) => {
     const bedAngle = candidateAngle + (candidate.axis === 'v' ? Math.PI / 2 : 0);
     const item = { center: transformLocal(candidate.centerU, candidate.centerV, Math.cos(candidateAngle), Math.sin(candidateAngle)), footprint };
@@ -680,6 +891,178 @@ export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
     return recordBed(candidate, footprint, candidateAngle);
   };
 
+  const plantedGapObstacles = existingFeatures
+    .filter(feature => ['landscapeBed', 'raisedBed', 'gardenIsland', 'flowerCluster'].includes(feature.kind))
+    .map(featurePolygon).filter(validPolygon);
+  const exactBlockingLayers = [
+    additionalObstacles.map(featurePolygon).filter(validPolygon),
+    pathObstacles.map(featurePolygon).filter(validPolygon),
+    plantedGapObstacles,
+    roadObstacles,
+  ];
+  const gapMask = createResidualGapMask(coverPolygons, coverIndex, facePolygon, exactBlockingLayers);
+  if (gapMask) {
+    for (const bed of beds) blockResidualGapCells(gapMask.mask, gapMask.columns, gapMask.rows, gapMask.origin, bed.footprint);
+    stats.connectorRouteLargestBeforeM2 = analyzeUrbanA13GapComponents(gapMask.mask, gapMask)[0]?.areaM2 ?? 0;
+    stats.connectorRouteLargestAfterM2 = stats.connectorRouteLargestBeforeM2;
+    if (facePolygon && pathNetworkSegments.length && pathObstacles.length) {
+      const initialPathPolygons = pathObstacles.map(featurePolygon).filter(validPolygon);
+      const connectorPathSurfaceIndex = createPolygonIndex(initialPathPolygons);
+      const embeddedFeatureKinds = new Set(['tree', 'lamp']);
+      const connectorHardObstacleIndex = createPolygonIndex([
+        ...existingFeatures.filter(feature => !['tree', 'lamp', 'landscapeBed', 'raisedBed', 'gardenIsland', 'flowerCluster']
+          .includes(feature.kind)).map(featurePolygon),
+        ...additionalObstacles.map(featurePolygon),
+        ...roadObstacles,
+      ].filter(validPolygon));
+      const connectorPlantedObstacleIndex = createPolygonIndex(plantedGapObstacles);
+      const connectorEmbeddedFeatureIndex = createPolygonIndex(existingFeatures
+        .filter(feature => embeddedFeatureKinds.has(feature.kind)).map(featurePolygon).filter(validPolygon));
+      const rootedNetworkSegments = [...pathNetworkSegments];
+      for (let iteration = 0; iteration < MAX_CONNECTOR_ROUTE_ITERATIONS; iteration += 1) {
+        const largest = analyzeUrbanA13GapComponents(gapMask.mask, gapMask)[0];
+        if (!largest || largest.areaM2 <= maxOpenAreaM2) break;
+        const { minColumn, maxColumn, minRow, maxRow } = largest.bounds;
+        const cropColumns = maxColumn - minColumn + 1, cropRows = maxRow - minRow + 1;
+        const cropMask = new Uint8Array(cropColumns * cropRows);
+        for (let row = 0; row < cropRows; row += 1) {
+          const sourceStart = (minRow + row) * gapMask.columns + minColumn;
+          cropMask.set(gapMask.mask.subarray(sourceStart, sourceStart + cropColumns), row * cropColumns);
+        }
+        const cropOrigin = [gapMask.origin[0] + minColumn, gapMask.origin[1] + minRow];
+        const routeMask = connectorRouteClearanceMask(cropMask, cropColumns, cropRows, cropOrigin, {
+          facePolygon,
+          hardObstacleIndex: connectorHardObstacleIndex,
+          plantedObstacleIndex: connectorPlantedObstacleIndex,
+          embeddedFeatureIndex: connectorEmbeddedFeatureIndex,
+          width: CONNECTOR_ROUTE_WIDTH_M,
+          clearance: obstacleClearance,
+        });
+        stats.connectorRouteClearCells += routeMask.reduce((sum, value) => sum + value, 0);
+        const anchorPlan = connectorRouteAnchors(routeMask, cropColumns, cropRows, cropOrigin,
+          rootedNetworkSegments, connectorPathSurfaceIndex);
+        stats.connectorRouteAnchorCells += anchorPlan.anchors.length;
+        stats.connectorRouteAnchorProbes += anchorPlan.probes;
+        if (anchorPlan.anchors.length < 2) break;
+        const anchorGroups = connectorAnchorGroups(routeMask, cropColumns, cropRows, anchorPlan.anchors);
+        if (!anchorGroups.length) break;
+        const endpoints = splitConnectorAnchors(anchorGroups[0].anchors, cropColumns);
+        if (!endpoints.startCells.length || !endpoints.endCells.length) break;
+        stats.connectorRouteIterations += 1;
+        const routeCandidates = planUrbanA13MaskRouteCandidates(routeMask, {
+          columns: cropColumns,
+          rows: cropRows,
+          startCells: endpoints.startCells,
+          endCells: endpoints.endCells,
+          maxCandidates: MAX_CONNECTOR_ROUTE_CANDIDATES,
+          maxExpandedCells: CONNECTOR_MAX_ROUTE_EXPANSIONS,
+          maxRouteCells: MAX_CONNECTOR_ROUTE_CELLS,
+          maxRoutePairProbes: CONNECTOR_MAX_ROUTE_PAIR_PROBES,
+          maxCandidateRouteCells: CONNECTOR_MAX_STORED_ROUTE_CELLS,
+        });
+        stats.connectorRouteCandidates += routeCandidates.length;
+        let bestRoutePlan = null, geometryQuadsThisIteration = 0;
+        for (const route of routeCandidates) {
+          if (route.cells.length < CONNECTOR_MIN_ROUTE_CELLS) {
+            stats.connectorRouteRejectReasons['short-route'] = (stats.connectorRouteRejectReasons['short-route'] ?? 0) + 1;
+            continue;
+          }
+          const geometry = buildUrbanA13RouteGeometry(route, {
+            columns: cropColumns,
+            rows: cropRows,
+            origin: cropOrigin,
+            cellSizeM: gapMask.cellSize,
+            width: CONNECTOR_ROUTE_WIDTH_M,
+          });
+          geometryQuadsThisIteration += geometry.quads.length;
+          stats.connectorRouteGeometryQuads += geometry.quads.length;
+          if (geometryQuadsThisIteration > MAX_CONNECTOR_ROUTE_QUADS_PER_ITERATION) {
+            stats.connectorRouteRejectReasons['geometry-budget'] = (stats.connectorRouteRejectReasons['geometry-budget'] ?? 0) + 1;
+            break;
+          }
+          if (!routeEndpointOverlapsPath(geometry, 'start', connectorPathSurfaceIndex)
+              || !routeEndpointOverlapsPath(geometry, 'end', connectorPathSurfaceIndex)) {
+            stats.connectorRouteRejectReasons['path-connection'] = (stats.connectorRouteRejectReasons['path-connection'] ?? 0) + 1;
+            continue;
+          }
+          let rejectReason = null;
+          for (const quad of geometry.quads) {
+            if (!fullFootprintInsideFace(quad, facePolygon)) {
+              rejectReason = 'face-boundary'; break;
+            }
+            const quadBounds = polygonBounds(quad);
+            const clearanceBounds = {
+              minX: quadBounds.minX - obstacleClearance,
+              maxX: quadBounds.maxX + obstacleClearance,
+              minZ: quadBounds.minZ - obstacleClearance,
+              maxZ: quadBounds.maxZ + obstacleClearance,
+            };
+            if (connectorHardObstacleIndex.some(clearanceBounds,
+              ({ polygon }) => polygonDistance(quad, polygon) < obstacleClearance - EPSILON)) {
+              rejectReason = 'hard-obstacle-clearance'; break;
+            }
+            if (connectorPlantedObstacleIndex.some(quadBounds,
+              ({ polygon }) => polygonsOverlapArea(quad, polygon))
+                || placedIndex.some(quadBounds, ({ polygon }) => polygonsOverlapArea(quad, polygon))) {
+              rejectReason = 'planted-bed-clearance'; break;
+            }
+            if (connectorEmbeddedFeatureIndex.some(clearanceBounds,
+              ({ polygon }) => polygonDistance(quad, polygon) < obstacleClearance - EPSILON)) {
+              rejectReason = 'tree-or-lamp-clearance'; break;
+            }
+          }
+          if (rejectReason) {
+            stats.connectorRouteRejectReasons[rejectReason] = (stats.connectorRouteRejectReasons[rejectReason] ?? 0) + 1;
+            continue;
+          }
+          const simulatedMask = Uint8Array.from(gapMask.mask);
+          let cellsBlocked = 0;
+          for (const quad of geometry.quads) {
+            cellsBlocked += blockResidualGapCells(simulatedMask, gapMask.columns, gapMask.rows, gapMask.origin, quad);
+          }
+          const simulatedLargest = cellsBlocked > 0
+            ? analyzeUrbanA13GapComponents(simulatedMask, gapMask)[0]?.areaM2 ?? 0 : largest.areaM2;
+          if (cellsBlocked === 0 || simulatedLargest >= largest.areaM2) {
+            stats.connectorRouteRejectReasons['no-improvement'] = (stats.connectorRouteRejectReasons['no-improvement'] ?? 0) + 1;
+            continue;
+          }
+          const isBetter = !bestRoutePlan || simulatedLargest < bestRoutePlan.afterAreaM2
+            || (simulatedLargest === bestRoutePlan.afterAreaM2 && route.cells.length < bestRoutePlan.route.cells.length)
+            || (simulatedLargest === bestRoutePlan.afterAreaM2 && route.cells.length === bestRoutePlan.route.cells.length
+              && (route.startCell < bestRoutePlan.route.startCell
+                || (route.startCell === bestRoutePlan.route.startCell && route.endCell < bestRoutePlan.route.endCell)));
+          if (isBetter) bestRoutePlan = { route, geometry, simulatedMask, cellsBlocked, afterAreaM2: simulatedLargest };
+        }
+        if (!bestRoutePlan) break;
+        const globalCells = bestRoutePlan.route.cells.map(cell => {
+          const row = Math.floor(cell / cropColumns), column = cell - row * cropColumns;
+          return (minRow + row) * gapMask.columns + minColumn + column;
+        });
+        connectorRoutes.push(Object.freeze({
+          startCell: globalCells[0],
+          endCell: globalCells.at(-1),
+          cells: Object.freeze(globalCells),
+          width: CONNECTOR_ROUTE_WIDTH_M,
+          points: bestRoutePlan.geometry.points,
+        }));
+        gapMask.mask.set(bestRoutePlan.simulatedMask);
+        for (const quad of bestRoutePlan.geometry.quads) {
+          connectorQuads.push(quad);
+          connectorPathSurfaceIndex.add(quad);
+          obstacleIndex.add(quad);
+          dividerHardObstacleIndex.add(quad);
+        }
+        connectorSegments.push(...bestRoutePlan.geometry.networkSegments);
+        rootedNetworkSegments.push(...bestRoutePlan.geometry.networkSegments);
+        stats.connectorRoutesAccepted += 1;
+        stats.connectorRouteCellsAccepted += bestRoutePlan.route.cells.length;
+        stats.connectorRouteQuadsAccepted += bestRoutePlan.geometry.quads.length;
+        stats.connectorRouteMaskCellsBlocked += bestRoutePlan.cellsBlocked;
+        stats.connectorRouteLargestAfterM2 = bestRoutePlan.afterAreaM2;
+      }
+    }
+  }
+
   // Crossings are planted first; band segments terminate exactly at these beds,
   // creating irregular, walkable garden rooms without overlapping the shells.
   for (const candidate of localCandidates) if (candidate.role === 'junction') accept(candidate);
@@ -696,16 +1079,6 @@ export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
     }
   }
 
-  const plantedGapObstacles = existingFeatures
-    .filter(feature => ['landscapeBed', 'raisedBed', 'gardenIsland', 'flowerCluster'].includes(feature.kind))
-    .map(featurePolygon).filter(validPolygon);
-  const exactBlockingLayers = [
-    additionalObstacles.map(featurePolygon).filter(validPolygon),
-    pathObstacles.map(featurePolygon).filter(validPolygon),
-    plantedGapObstacles,
-    roadObstacles,
-  ];
-  const gapMask = createResidualGapMask(coverPolygons, coverIndex, facePolygon, exactBlockingLayers);
   if (gapMask) {
     for (const bed of beds) blockResidualGapCells(gapMask.mask, gapMask.columns, gapMask.rows, gapMask.origin, bed.footprint);
     for (let iteration = 0; iteration < MAX_GAP_DIVIDER_ITERATIONS && beds.length < maxBeds; iteration += 1) {
@@ -818,5 +1191,20 @@ export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, {
     }
     console.error(JSON.stringify(stats));
   }
-  return Object.freeze(beds);
+  return Object.freeze({
+    beds: Object.freeze(beds),
+    connectorRoutes: Object.freeze(connectorRoutes),
+    connectorQuads: Object.freeze(connectorQuads),
+    connectorSegments: Object.freeze(connectorSegments),
+    diagnostics: Object.freeze({
+      ...stats,
+      gapDividerRejectReasons: Object.freeze({ ...stats.gapDividerRejectReasons }),
+      connectorRouteRejectReasons: Object.freeze({ ...stats.connectorRouteRejectReasons }),
+    }),
+  });
+}
+
+/** Backwards-compatible beds-only interface for existing world planners. */
+export function planUrbanA13ResidualGardenBeds(faceId, meadowQuads, options = {}) {
+  return planUrbanA13ResidualGardenPlan(faceId, meadowQuads, options).beds;
 }

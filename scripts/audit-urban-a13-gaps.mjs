@@ -7,7 +7,7 @@ import { planUrbanA13GroundcoverClusters } from '../src/world/urban-a13-groundco
 import {
   A13_RESIDUAL_GARDEN_CELL_SIZE,
   A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
-  planUrbanA13ResidualGardenBeds,
+  planUrbanA13ResidualGardenPlan,
 } from '../src/world/urban-a13-residual-gardens.mjs';
 import { ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
 import {
@@ -183,6 +183,9 @@ const meadowCoverPlanningStartedAt = performance.now();
 const meadowCoverByFace = new Map();
 let residualGardenPlanningMs = 0;
 let residualGardenBedsCount = 0;
+let residualConnectorRouteCount = 0;
+let residualConnectorQuadCount = 0;
+let residualConnectorCellCount = 0;
 for (const face of targetFaces) {
   const pathPlan = a13.pathPlansByFace.get(face.id);
   const existingFaceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
@@ -199,9 +202,10 @@ for (const face of targetFaces) {
     safetyMode: 'center-sampled',
   });
   const gardenStartedAt = performance.now();
-  const residualBeds = planUrbanA13ResidualGardenBeds(face.id, initialLandscapeQuads, {
+  const residualPlan = planUrbanA13ResidualGardenPlan(face.id, initialLandscapeQuads, {
     existingFeatures: existingFaceFeatures,
     pathObstacles: pathPlan?.quads ?? [],
+    pathNetworkSegments: pathPlan?.networkSegments ?? [],
     additionalObstacles: BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId).map(parcelFootprint),
     roadEdges: ROAD_EDGES,
     facePolygon: face.polygon,
@@ -212,6 +216,21 @@ for (const face of targetFaces) {
     height: .4,
     seed: face.id,
   });
+  const residualBeds = residualPlan.beds;
+  const connectorRoutes = residualPlan.connectorRoutes.map((route, index) => Object.freeze({
+    id: `${face.id}:residual-path:${index}`,
+    width: route.width,
+    hub: face.regionId,
+    kind: 'a13-residual-connector',
+    points: route.points,
+  }));
+  const connectedPathPlan = Object.freeze({
+    ...pathPlan,
+    connectorRoutes: Object.freeze([...(pathPlan?.connectorRoutes ?? []), ...connectorRoutes]),
+    networkSegments: Object.freeze([...(pathPlan?.networkSegments ?? []), ...residualPlan.connectorSegments]),
+    quads: Object.freeze([...(pathPlan?.quads ?? []), ...residualPlan.connectorQuads]),
+  });
+  a13.pathPlansByFace.set(face.id, connectedPathPlan);
   const residualFeatures = residualBeds.map(bed => ({
     ...bed,
     id: `${face.id}:furnishing:${bed.id.slice(face.id.length + 1)}:landscapeBed`,
@@ -222,10 +241,13 @@ for (const face of targetFaces) {
   }));
   features = [...features, ...residualFeatures];
   residualGardenBedsCount += residualFeatures.length;
+  residualConnectorRouteCount += connectorRoutes.length;
+  residualConnectorQuadCount += residualPlan.connectorQuads.length;
+  residualConnectorCellCount += residualPlan.connectorRoutes.reduce((sum, route) => sum + route.cells.length, 0);
   residualGardenPlanningMs += performance.now() - gardenStartedAt;
   meadowCoverByFace.set(face.id, planUrbanA13MeadowCover(face, {
     parcels: BUILDING_PARCELS,
-    pathQuads: pathPlan?.quads ?? [],
+    pathQuads: connectedPathPlan.quads,
     plantedSurfaces: [...plantedSurfaces, ...residualFeatures.map(feature => feature.footprint)],
     roadEdges: ROAD_EDGES,
     cellSize: 2,
@@ -332,7 +354,8 @@ const results = targetFaces.map(face => {
     publicAmenitiesByKind,
     pathSupport: {
       accessPointCount: face.plan?.accessPoints?.length ?? 0,
-      routeCount: pathPlan?.routes?.length ?? 0,
+      routeCount: (pathPlan?.routes?.length ?? 0) + (pathPlan?.connectorRoutes?.length ?? 0),
+      connectorRouteCount: pathPlan?.connectorRoutes?.length ?? 0,
       routeRoadIds,
       networkSegmentCount: pathSegments.length,
       networkComponentCount: componentDiagnostic.length,
@@ -396,6 +419,9 @@ console.log(JSON.stringify({
   a13GroundcoverPlanningMs: +groundcoverPlanningMs.toFixed(1),
   plannedA13ResidualGardenBeds: residualGardenBedsCount,
   a13ResidualGardenPlanningMs: +residualGardenPlanningMs.toFixed(1),
+  plannedA13ResidualConnectorRoutes: residualConnectorRouteCount,
+  plannedA13ResidualConnectorQuads: residualConnectorQuadCount,
+  plannedA13ResidualConnectorCells: residualConnectorCellCount,
   plannedMeadowCoverQuads: [...meadowCoverByFace.values()].reduce((sum, quads) => sum + quads.length, 0),
   results,
   meets100m2GapLimit,

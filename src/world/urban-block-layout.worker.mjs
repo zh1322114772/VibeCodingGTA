@@ -6,7 +6,7 @@ import { planUrbanA13GroundcoverClusters } from './urban-a13-groundcover-cluster
 import {
   A13_RESIDUAL_GARDEN_CELL_SIZE,
   A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
-  planUrbanA13ResidualGardenBeds,
+  planUrbanA13ResidualGardenPlan,
 } from './urban-a13-residual-gardens.mjs';
 import { BUILDING_PARCELS } from './buildings.mjs';
 import { ROAD_EDGES, worldElevation } from './manifest.mjs';
@@ -116,6 +116,9 @@ self.addEventListener('message', ({ data }) => {
     let a13MeadowCoverPlanningMs = 0;
     let a13ResidualGardenPlanningMs = 0;
     let a13ResidualGardenBeds = 0;
+    let a13ResidualConnectorRoutes = 0;
+    let a13ResidualConnectorQuads = 0;
+    let a13ResidualConnectorCells = 0;
     let a13GroundcoverPlanningMs = 0;
     let a13GroundcoverClusters = 0;
     for (const face of urbanA13FacesForLayout) {
@@ -137,9 +140,10 @@ self.addEventListener('message', ({ data }) => {
       a13MeadowCoverPlanningMs += performance.now() - meadowStartedAt;
       const gardenStartedAt = performance.now();
       const existingFaceFeatures = urbanBlockFurnishingPlan.filter(feature => feature.id.startsWith(`${face.id}:`));
-      const residualBeds = planUrbanA13ResidualGardenBeds(face.id, initialLandscapeQuads, {
+      const residualPlan = planUrbanA13ResidualGardenPlan(face.id, initialLandscapeQuads, {
         existingFeatures: existingFaceFeatures,
         pathObstacles: pathPlan?.quads ?? [],
+        pathNetworkSegments: pathPlan?.networkSegments ?? [],
         additionalObstacles: BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId),
         roadEdges: ROAD_EDGES,
         facePolygon: face.polygon,
@@ -150,15 +154,33 @@ self.addEventListener('message', ({ data }) => {
         height: .4,
         seed: face.id,
       });
+      const residualBeds = residualPlan.beds;
+      const connectorRoutes = residualPlan.connectorRoutes.map((route, index) => Object.freeze({
+        id: `${face.id}:residual-path:${index}`,
+        width: route.width,
+        hub: face.regionId,
+        kind: 'a13-residual-connector',
+        points: route.points,
+      }));
+      const connectedPathPlan = Object.freeze({
+        ...pathPlan,
+        connectorRoutes: Object.freeze([...(pathPlan?.connectorRoutes ?? []), ...connectorRoutes]),
+        networkSegments: Object.freeze([...(pathPlan?.networkSegments ?? []), ...residualPlan.connectorSegments]),
+        quads: Object.freeze([...(pathPlan?.quads ?? []), ...residualPlan.connectorQuads]),
+      });
+      pathPlansByFace.set(face.id, connectedPathPlan);
       const residualFeatures = residualBeds.map(bed => residualGardenFeature(face, bed));
       urbanBlockFurnishingPlan.push(...residualFeatures);
       a13ResidualGardenBeds += residualFeatures.length;
+      a13ResidualConnectorRoutes += connectorRoutes.length;
+      a13ResidualConnectorQuads += residualPlan.connectorQuads.length;
+      a13ResidualConnectorCells += residualPlan.connectorRoutes.reduce((sum, route) => sum + route.cells.length, 0);
       a13ResidualGardenPlanningMs += performance.now() - gardenStartedAt;
       const finalPlantedSurfaces = [...plantedSurfaces, ...residualFeatures.map(feature => feature.footprint)];
       const finalMeadowStartedAt = performance.now();
       const landscapeQuads = planUrbanA13MeadowCover(face, {
         parcels: BUILDING_PARCELS,
-        pathQuads: pathPlan?.quads ?? [],
+        pathQuads: connectedPathPlan.quads,
         plantedSurfaces: finalPlantedSurfaces,
         roadEdges: ROAD_EDGES,
         cellSize: 2,
@@ -167,7 +189,7 @@ self.addEventListener('message', ({ data }) => {
       const groundcoverStartedAt = performance.now();
       const allFaceFeatures = urbanBlockFurnishingPlan.filter(feature => feature.id.startsWith(`${face.id}:`));
       const groundcoverSites = planUrbanA13GroundcoverClusters(face.id, landscapeQuads, {
-        existingFeatures: [...allFaceFeatures, ...(pathPlan?.quads ?? [])],
+        existingFeatures: [...allFaceFeatures, ...connectedPathPlan.quads],
         maxSites: 400,
         targetAreaPerSite: 80,
         seed: face.id,
@@ -176,18 +198,23 @@ self.addEventListener('message', ({ data }) => {
       urbanBlockFurnishingPlan.push(...groundcoverFeatures);
       a13GroundcoverClusters += groundcoverFeatures.length;
       a13GroundcoverPlanningMs += performance.now() - groundcoverStartedAt;
-      pathPlansByFace.set(face.id, Object.freeze({ ...pathPlan, landscapeQuads }));
+      pathPlansByFace.set(face.id, Object.freeze({ ...connectedPathPlan, landscapeQuads }));
     }
     const urbanBlockFaces = selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, urbanBlockFurnishingPlan);
     const surfacePlanningStartedAt = performance.now();
     const urbanPublicSurfacePlans = urbanBlockFaces
       .filter(face => !authoredFaceSet.has(face.id)
-        && (pavedUses.has(face.use) || (pathPlansByFace.get(face.id)?.routes?.length ?? 0) > 0))
+        && (pavedUses.has(face.use)
+          || (pathPlansByFace.get(face.id)?.routes?.length ?? 0) > 0
+          || (pathPlansByFace.get(face.id)?.connectorRoutes?.length ?? 0) > 0))
       .map(face => ({
         faceId: face.id,
         use: face.use,
         tiles: pavedUses.has(face.use) ? planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS }) : [],
-        pathRoutes: pathPlansByFace.get(face.id)?.routes ?? [],
+        pathRoutes: [
+          ...(pathPlansByFace.get(face.id)?.routes ?? []),
+          ...(pathPlansByFace.get(face.id)?.connectorRoutes ?? []),
+        ],
         pathQuads: pathPlansByFace.get(face.id)?.quads ?? [],
         landscapeQuads: pathPlansByFace.get(face.id)?.landscapeQuads ?? [],
       }));
@@ -206,7 +233,8 @@ self.addEventListener('message', ({ data }) => {
       pathCandidateFaces: publicFaceCandidates.length,
       a13ReservedBeds: a13Layout.reservedBedCount,
       a13BedReservationMs: a13Layout.bedReservationMs,
-      plannedPathRoutes: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.routes.length, 0),
+      plannedPathRoutes: [...pathPlansByFace.values()].reduce((sum, plan) =>
+        sum + plan.routes.length + (plan.connectorRoutes?.length ?? 0), 0),
       plannedInteriorPathSegments: [...pathPlansByFace.values()]
         .reduce((sum, plan) => sum + plan.networkSegments.length, 0),
       plannedPathQuads: [...pathPlansByFace.values()].reduce((sum, plan) => sum + plan.quads.length, 0),
@@ -216,6 +244,9 @@ self.addEventListener('message', ({ data }) => {
       a13MeadowCoverPlanningMs,
       a13ResidualGardenBeds,
       a13ResidualGardenPlanningMs,
+      a13ResidualConnectorRoutes,
+      a13ResidualConnectorQuads,
+      a13ResidualConnectorCells,
       a13GroundcoverClusters,
       a13GroundcoverPlanningMs,
       furnishingPlanningMs,

@@ -1,0 +1,76 @@
+{
+  "cycle": 296,
+  "date": "2026-12-09",
+  "baseSha": "ab54eaf6caf65ea2f7f31f686f9b8d054f99acc3",
+  "branch": "master",
+  "scope": [
+    "Connect residual A13 public-space gaps to the existing path network",
+    "Bound building-normal generation work without reducing scene quality"
+  ],
+  "qualityPreserved": {
+    "runtimeQuality": "high",
+    "buildingGeometryReduced": false,
+    "facadeDetailReduced": false,
+    "materialsOrShadowsReduced": false
+  },
+  "a13Audit": {
+    "command": "node scripts/audit-urban-a13-gaps.mjs",
+    "exitCode": 1,
+    "cellSizeMeters": 1,
+    "faces": 8,
+    "largestGapsSquareMeters": [825, 998, 734, 2100, 253, 2871, 1939, 864],
+    "cycle295LargestGapsSquareMeters": [894, 998, 1435, 2100, 410, 2871, 1982, 425],
+    "plannedConnectorRoutes": 10,
+    "plannedConnectorQuads": 76,
+    "plannedConnectorCells": 161,
+    "facesWithConnectors": 6,
+    "largestGapSumReductionSquareMeters": 531,
+    "meets100SquareMeterLimit": false,
+    "visualSixViewAcceptance": "not assessed"
+  },
+  "runtime": {
+    "url": "http://127.0.0.1:4177/",
+    "position": { "x": 871, "z": -756 },
+    "quality": "high",
+    "activeChunks": 9,
+    "pendingChunks": 0,
+    "drawCalls": 733,
+    "triangles": 2970792,
+    "currentFrameWorkMs": 8.5,
+    "sampledMaximumFrameWorkMs": 49.5,
+    "consoleErrors": 0,
+    "layoutWorkerPlanningMs": 28262.2,
+    "layoutReadyMs": 32574.1,
+    "slowActivationSamplesAfterReset": 0,
+    "driveSoakCompleted": false,
+    "controlledBeforeAfterComparison": false
+  },
+  "validation": {
+    "fullTests": { "command": "npm.cmd test", "passed": true, "exitCode": 0 },
+    "build": {
+      "command": "npm.cmd run build",
+      "passed": true,
+      "exitCode": 0,
+      "javascriptKilobytes": 1291.55,
+      "javascriptGzipKilobytes": 378.59,
+      "viteChunkAdvisory": true
+    },
+    "diffCheck": { "command": "git -c core.whitespace=cr-at-eol diff --check", "passed": true }
+  },
+  "evidence": [
+    "neon-mile-871-756-high.png",
+    "neon-mile-ground-high.png",
+    "urban-a13-audit.json",
+    "urban-a13-planner-diagnostics.jsonl"
+  ],
+  "progress": {
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48,
+    "a13Status": "Partial",
+    "next": [
+      "Reduce remaining A13 gaps below 100 square meters and complete the six-view visual review",
+      "Profile the 28.3 second layout worker and improve startup without lowering High quality",
+      "Complete the five-minute city drive and fifteen-minute mixed soak"
+    ]
+  }
+}
