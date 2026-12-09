@@ -1,0 +1,81 @@
+{
+  "cycle": 301,
+  "date": "2026-12-09",
+  "baseSha": "c98fa1d805704a66a68ebe6c40e77e8258e9b767",
+  "branch": "master",
+  "scope": [
+    "Fix on-foot support height on elevated bridge decks",
+    "Retain deck support during walking and avoid snapping up from below an overpass",
+    "Preserve High visual quality and record the car bridge spot-check separately"
+  ],
+  "implementation": {
+    "files": [
+      "src/gameplay/on-foot-surface-pose.mjs",
+      "src/main.js",
+      "tests/on-foot-surface-pose.test.mjs",
+      "package.json"
+    ],
+    "behavior": "Sample bridge deck support after the player moves along a road-aligned direction, latch the selected bridge edge, use the support elevation for grounded gravity, obstacle height and the player shadow, and snap a grounded actor upward when the support rises. New bridge acquisition is limited to a 0.75 m step; a latched deck remains selected. Debug teleport can specify a bridge edge for elevated-surface reproduction.",
+    "renderQualityChanged": false,
+    "buildingGeometryOrFacadeChanged": false
+  },
+  "runtime": {
+    "url": "http://127.0.0.1:4177/",
+    "isolatedContext": "cycle-301-bridge-support",
+    "viewportCssPixels": [1920, 1080],
+    "quality": "High",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "playerBridgeRampApproach": {
+      "setup": "Debug teleport to the Westbrook overpass endpoint without a bridge ID; then actual W input for 3 seconds.",
+      "startLegacyPosition": [-2703.769172164856, 363.8579521014498],
+      "endLegacyPosition": [-2713.8591851771594, 370.06915730113985],
+      "endActorY": 17.33525837377533,
+      "sampledDeckY": 17.33525837377533,
+      "latchedBridge": "westbrook-south-suburban-interchange-overpass",
+      "result": "Actor rose with the ramp and settled at the sampled deck height."
+    },
+    "underpassNegativeCheck": {
+      "setup": "Teleport below the Westbrook elevated deck without a bridge ID, face perpendicular to the overpass, then actual W input for 1 second.",
+      "startActorY": 15.647011151723262,
+      "endActorY": 15.628217444634963,
+      "bridgeId": null,
+      "result": "Actor remained at terrain height and did not acquire the overhead deck."
+    },
+    "carBridgeSpotCheck": {
+      "bridgesSampled": 8,
+      "input": "Actual W input for 850 ms at each bridge midpoint after setup teleport.",
+      "deckSupportRetained": 8,
+      "scopeLimit": "The reported car fall-through was not reproduced in these short midpoint samples; this does not close the specific field defect. One Redstone sample advanced very little and may have met a collision."
+    },
+    "screenshot": {
+      "file": "westbrook-bridge-foot-support-high.png",
+      "width": 1920,
+      "height": 1080,
+      "sha256": "0989f3fdae93a93f8d0274ecc1405bedf500bff415220b7bdfcde63af706cf49",
+      "visualReview": "Character stands on the high-quality Westbrook bridge ramp. Existing building shells, facade detail, road materials, and render settings are unchanged."
+    },
+    "temporaryTabClosed": true,
+    "onlyDefaultTabLeftOpen": true
+  },
+  "validation": {
+    "focusedTests": "node tests/on-foot-surface-pose.test.mjs: 8/8 passed",
+    "fullTestSuite": "npm.cmd test passed, including the new on-foot surface tests",
+    "syntaxCheck": "node --check src/main.js passed",
+    "productionBuild": "npm.cmd run build passed",
+    "buildOutput": "1,292.38 kB JS / 378.93 kB gzip",
+    "largeChunkAdvisory": true,
+    "crlfAwareDiffCheck": "passed"
+  },
+  "acceptance": {
+    "A13": "Partial; no geometry changed and no new gap audit was run.",
+    "carBridgeFallThrough": "Still open; the sampled short drives did not reproduce the user-reported defect.",
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48
+  },
+  "next": [
+    "Reproduce the reported car bridge drop at its exact route and inspect the transition at both bridge ramps",
+    "Run live local-map canvas alignment checks at four cardinal headings and representative road/building sites",
+    "Reduce measured A13 open gaps while keeping High-quality building and facade detail"
+  ]
+}

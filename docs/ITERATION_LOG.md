@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 301 — 2026-12-09 — Keep on-foot actors on bridge decks
+
+- **Base SHA:** `c98fa1d805704a66a68ebe6c40e77e8258e9b767` (`master`, `origin/master`).
+- **Finding:** The on-foot floor used terrain height at all times, while bridge roads are elevated surfaces. Gravity only adjusted the avatar when it was above the floor, so it could not rise with an increasing deck. Obstacle vertical checks and the actor shadow also used terrain height. Before the fix, a stationary player at the Westbrook overpass midpoint remained at Y=15.647 m while the bridge deck was Y=19.778 m.
+- **Changes:** Add the pure `resolveOnFootSurfacePose` helper with a 0.75 m initial step-up limit and per-edge latching. The game samples the shared bridge deck along the player's world travel direction, uses the selected support for grounded height, collision actor height, and shadow placement, and snaps grounded actors to rising surfaces without changing jump behavior. Debug teleport accepts an optional bridge edge ID for deterministic elevated-surface reproduction. Add eight focused tests and register them in `npm test`.
+- **Runtime check:** Isolated Playwright context, 1920×1080, High. With actual W input for three seconds from the Westbrook bridge endpoint and no preset edge ID, the player moved from `(-2703.769,363.858)` to `(-2713.859,370.069)` in legacy coordinates, latched `westbrook-south-suburban-interchange-overpass`, and reached Y=17.335258 m, matching the offline deck sample exactly. A second actual W check perpendicular to the bridge beneath its midpoint remained at terrain height with no bridge ID. The center-deck idle and W checks remained at Y=19.7775 m after setup teleport. Console errors/warnings: 0/0. Screenshot: `artifacts/playtests/cycle-301/westbrook-bridge-foot-support-high.png` (1920×1080, High).
+- **Car bridge limitation:** Eight short, actual-input midpoint samples retained their selected bridge surface, but the user's reported car fall-through was not reproduced at its exact route. This cycle does not close the car defect or claim a full bridge drive pass.
+- **Visual quality/acceptance:** Building shells, facade detail, materials, shadows, render distances and visual tier are unchanged; only the player shadow now follows the support surface. No A13 geometry changed and no fresh gap audit was needed. A13 remains Partial; no requirement gate advances. Overall/weighted completion remains 50%/48%.
+- **Validation:** `node tests/on-foot-surface-pose.test.mjs` passes 8/8; full `npm.cmd test`, `node --check src/main.js`, production build and CRLF-aware diff check pass. Build output is 1,292.38 kB JS / 378.93 kB gzip with Vite's existing >500 kB advisory. The isolated Playwright tab was closed; only the default tab remained open. Evidence and manifest: `artifacts/playtests/cycle-301/`.
+- **Git:** Implementation/evidence checkpoint publication and exact remote SHA verification will be recorded in the documentation follow-up.
+
 ## Cycle 300 — 2026-12-09 — Short-circuit A13 footprint sampling
 
 - **Base SHA:** `c2a4fb9b7b465cd2e238f8eff84ae2c67b19b1df` (`master`, `origin/master`).
