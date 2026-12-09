@@ -8,7 +8,7 @@
 - **Paired profile:** One `node --cpu-prof scripts/audit-urban-a13-gaps.mjs 1` pair gives total audit CPU 22,131.6 → 22,523.3 ms (+1.8%), residual planner inclusive time 5,822.6 → 5,566.4 ms (-4.4%), and `fullFootprintInsideMask` 2,323.2 → 1,971.9 ms (-15.1%). The overall audit result is mixed and this single profile pair is not a gameplay frame-time or loading benchmark.
 - **Validation:** `node tests/urban-a13-residual-gardens.test.mjs` passes 11/11; full `npm.cmd test` passes; `npm.cmd run build` passes (1,291.55 kB JS / 378.59 kB gzip, with Vite's existing >500 kB advisory); CRLF-aware `git diff --check` passes. No browser review was needed because rendered output did not change.
 - **Acceptance/progress:** No acceptance gate advances. A13 remains Partial and overall/weighted progress remains 50%/48%. Evidence and paired CPU profiles: `artifacts/playtests/cycle-300/`.
-- **Git:** Source, audit comparison, CPU profiles, manifest, and progress records are committed and pushed in the follow-up publication; verify the recorded remote SHA after publishing.
+- **Git:** Implementation/evidence checkpoint `fbd16490660360094b2bc7b06e915bacff6eff5e` is pushed to `origin/master`; `git ls-remote` verified the exact remote SHA. This documentation follow-up records the publication.
 
 ## Cycle 299 — 2026-12-09 — Review six A13 street and plaza views
 
