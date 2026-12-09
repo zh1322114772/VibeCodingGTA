@@ -9,7 +9,7 @@
 - **Input/map spot-check:** One D press moved about 0.0156 m along the camera-right vector `(-0.8776,+0.4794)` and A returned the actor to its prior position. The press duration is too short to assess movement speed. The atlas screenshot places the marker in Downtown for `(-260,300)`; this is not a four-cardinal arrow or exact building-pixel parity pass. Browser console errors were 0.
 - **Acceptance:** The last 1 m audit (Cycle 298; no geometry changed since) remains over the ≤100 m² limit on all eight faces at `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m². A13 remains Partial. Road barriers, four-cardinal minimap alignment, live drive/soak, and a broader collision walk remain open.
 - **Validation:** Six screenshots are visually reviewed at 1920×1080 High. No source changed, so no tests or build were rerun. Existing Cycle 298 validation remains full `npm.cmd test`, successful production build, and CRLF-aware diff check. Evidence: `artifacts/playtests/cycle-299/`.
-- **Git:** Review/evidence publication is pending.
+- **Git:** Review/evidence commit `f6af35ddcb2dee0f91da7b76795a33f64fda3830` was pushed to `origin/master`; `git ls-remote` verified the exact remote SHA. This documentation follow-up records the publication.
 
 ## Cycle 298 — 2026-12-09 — Bound point-to-edge checks in A13 planning
 
