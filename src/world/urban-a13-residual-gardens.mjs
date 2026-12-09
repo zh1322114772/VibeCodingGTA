@@ -626,13 +626,18 @@ function connectorRouteClearanceMask(mask, columns, rows, origin, {
   clearance,
 }) {
   const safe = Uint8Array.from(mask);
+  const faceBounds = facePolygon ? polygonBounds(facePolygon) : null;
   for (let cell = 0; cell < safe.length; cell += 1) {
     if (!safe[cell]) continue;
     const row = Math.floor(cell / columns), column = cell - row * columns;
     const center = [origin[0] + column + .5, origin[1] + row + .5];
     const footprint = corridorPolygon(center, center, width / 2);
-    if (!fullFootprintInsideFace(footprint, facePolygon)) { safe[cell] = 0; continue; }
     const bounds = polygonBounds(footprint);
+    if (faceBounds && (bounds.minX < faceBounds.minX - EPSILON || bounds.maxX > faceBounds.maxX + EPSILON
+        || bounds.minZ < faceBounds.minZ - EPSILON || bounds.maxZ > faceBounds.maxZ + EPSILON)) {
+      safe[cell] = 0;
+      continue;
+    }
     const clearanceBounds = {
       minX: bounds.minX - clearance,
       maxX: bounds.maxX + clearance,

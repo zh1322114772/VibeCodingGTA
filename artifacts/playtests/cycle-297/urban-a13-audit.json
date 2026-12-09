@@ -1,0 +1,2249 @@
+{
+  "cellSizeM": 1,
+  "rasterResolution": {
+    "cellSizeM": 1,
+    "cellAreaM2": 1,
+    "classification": "acceptance-resolution (default 1 m)",
+    "sampling": "cell-center point-in-polygon; quantized area and edge-position uncertainty are on the order of one cell",
+    "twoMeterRunIsDiagnosticOnly": false
+  },
+  "visualAcceptance": "not assessed; requires the six Downtown and Neon Mile 1920x1080 High-quality eye-level views",
+  "connectivity": "4-neighbor; edge-connected open area",
+  "faceCount": 8,
+  "plannerMs": 3346,
+  "bedReservationMs": 1559.7,
+  "meadowCoverPlanningMs": 11487.5,
+  "plannedA13GroundcoverClusters": 0,
+  "a13GroundcoverPlanningMs": 108.6,
+  "plannedA13ResidualGardenBeds": 1307,
+  "a13ResidualGardenPlanningMs": 8571.6,
+  "plannedA13ResidualConnectorRoutes": 10,
+  "plannedA13ResidualConnectorQuads": 76,
+  "plannedA13ResidualConnectorCells": 161,
+  "plannedMeadowCoverQuads": 868,
+  "results": [
+    {
+      "id": "urban-block-7e7b1c8b",
+      "region": "downtown",
+      "program": "building",
+      "residualAreaM2": 25959,
+      "plantedBeds": 270,
+      "residualGardenBedCount": 195,
+      "groundcoverClusters": 160,
+      "planting": {
+        "featureCounts": {
+          "tree": 64,
+          "landscapeBed": 270,
+          "raisedBed": 0,
+          "gardenIsland": 0,
+          "flowerCluster": 160
+        },
+        "groundSurfaceFootprintAreaM2": 5659.3,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 64,
+          "occupied20mCells": 39,
+          "spreadBounds": {
+            "minX": 555.8,
+            "maxX": 811.4,
+            "minZ": 1156.4,
+            "maxZ": 1275.9
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.4,
+            "median": 6.1,
+            "max": 19.9
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 13,
+          "occupied20mCells": 12,
+          "spreadBounds": {
+            "minX": 556.1,
+            "maxX": 745.4,
+            "minZ": 1173,
+            "maxZ": 1262.5
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.9,
+            "median": 4.5,
+            "max": 10.6
+          }
+        },
+        "lamp": {
+          "count": 40,
+          "occupied20mCells": 31,
+          "spreadBounds": {
+            "minX": 569.6,
+            "maxX": 805.2,
+            "minZ": 1146.7,
+            "maxZ": 1274.2
+          },
+          "nearestPathCenterlineM": {
+            "min": 2,
+            "median": 3.8,
+            "max": 11.7
+          }
+        },
+        "sculpture": {
+          "count": 5,
+          "occupied20mCells": 5,
+          "spreadBounds": {
+            "minX": 633.8,
+            "maxX": 782,
+            "minZ": 1161.8,
+            "maxZ": 1264.2
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.3,
+            "median": 3.8,
+            "max": 6.3
+          }
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 4,
+        "routeCount": 9,
+        "connectorRouteCount": 2,
+        "routeRoadIds": [
+          "local-downtown-bayview-market-link",
+          "local-downtown-city-hall-crescent",
+          "local-downtown-market-avenue",
+          "local-downtown-palm-market-connector"
+        ],
+        "networkSegmentCount": 540,
+        "networkComponentCount": 9,
+        "anchoredNetworkComponentCount": 2,
+        "networkAnchorRoadIds": [
+          "local-downtown-bayview-market-link",
+          "local-downtown-city-hall-crescent",
+          "local-downtown-market-avenue",
+          "local-downtown-palm-market-connector"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 2038,
+            "bounds": {
+              "minX": 535,
+              "maxX": 817.5,
+              "minZ": 1145,
+              "maxZ": 1285
+            },
+            "anchorRoadIds": [
+              "local-downtown-bayview-market-link",
+              "local-downtown-city-hall-crescent",
+              "local-downtown-market-avenue",
+              "local-downtown-palm-market-connector"
+            ]
+          },
+          {
+            "nodes": 8,
+            "bounds": {
+              "minX": 617.5,
+              "maxX": 635,
+              "minZ": 1190,
+              "maxZ": 1200
+            },
+            "anchorRoadIds": [
+              "local-downtown-bayview-market-link"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 9,
+      "anchoredNetworkComponents": 2,
+      "networkComponentsOver1000m2": 1,
+      "publicSurfaceContext": {
+        "explicitUse": "building",
+        "paverTileCount": 0,
+        "paverAreaM2": 0,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 140,
+      "meadowCoverAreaM2": 1224,
+      "pathQuads": 940,
+      "faceBounds": {
+        "minX": 517.01,
+        "maxX": 827.56,
+        "minZ": 1139.14,
+        "maxZ": 1293.28
+      },
+      "pathBounds": {
+        "minX": 561.75,
+        "maxX": 815.75,
+        "minZ": 1144.25,
+        "maxZ": 1285.75
+      },
+      "pathOnlyLargestGapM2": 15073,
+      "rasterFaceAreaM2": 29225,
+      "unprogrammedTurfAreaM2": 8355,
+      "largestUnprogrammedGapM2": 825,
+      "largestGapBounds": {
+        "minX": 686,
+        "maxX": 753,
+        "minZ": 1147.1,
+        "maxZ": 1214.1
+      },
+      "largeGapCount": 20,
+      "largeGapComponents": [
+        {
+          "cellCount": 825,
+          "areaM2": 825,
+          "bounds": {
+            "minX": 686,
+            "maxX": 753,
+            "minZ": 1147.1,
+            "maxZ": 1214.1
+          }
+        },
+        {
+          "cellCount": 777,
+          "areaM2": 777,
+          "bounds": {
+            "minX": 751,
+            "maxX": 810,
+            "minZ": 1151.1,
+            "maxZ": 1217.1
+          }
+        },
+        {
+          "cellCount": 646,
+          "areaM2": 646,
+          "bounds": {
+            "minX": 733,
+            "maxX": 788,
+            "minZ": 1248.1,
+            "maxZ": 1277.1
+          }
+        },
+        {
+          "cellCount": 486,
+          "areaM2": 486,
+          "bounds": {
+            "minX": 628,
+            "maxX": 672,
+            "minZ": 1245.1,
+            "maxZ": 1268.1
+          }
+        },
+        {
+          "cellCount": 433,
+          "areaM2": 433,
+          "bounds": {
+            "minX": 783,
+            "maxX": 818,
+            "minZ": 1251.1,
+            "maxZ": 1282.1
+          }
+        },
+        {
+          "cellCount": 406,
+          "areaM2": 406,
+          "bounds": {
+            "minX": 576,
+            "maxX": 628,
+            "minZ": 1244.1,
+            "maxZ": 1264.1
+          }
+        },
+        {
+          "cellCount": 397,
+          "areaM2": 397,
+          "bounds": {
+            "minX": 688,
+            "maxX": 732,
+            "minZ": 1248.1,
+            "maxZ": 1273.1
+          }
+        },
+        {
+          "cellCount": 383,
+          "areaM2": 383,
+          "bounds": {
+            "minX": 726,
+            "maxX": 762,
+            "minZ": 1188.1,
+            "maxZ": 1222.1
+          }
+        },
+        {
+          "cellCount": 349,
+          "areaM2": 349,
+          "bounds": {
+            "minX": 723,
+            "maxX": 769,
+            "minZ": 1223.1,
+            "maxZ": 1238.1
+          }
+        },
+        {
+          "cellCount": 329,
+          "areaM2": 329,
+          "bounds": {
+            "minX": 596,
+            "maxX": 659,
+            "minZ": 1185.1,
+            "maxZ": 1229.1
+          }
+        },
+        {
+          "cellCount": 287,
+          "areaM2": 287,
+          "bounds": {
+            "minX": 768,
+            "maxX": 809,
+            "minZ": 1219.1,
+            "maxZ": 1240.1
+          }
+        },
+        {
+          "cellCount": 256,
+          "areaM2": 256,
+          "bounds": {
+            "minX": 540,
+            "maxX": 582,
+            "minZ": 1243.1,
+            "maxZ": 1259.1
+          }
+        }
+      ],
+      "connectedGapCount": 134
+    },
+    {
+      "id": "urban-block-b24cb0db",
+      "region": "downtown",
+      "program": "building",
+      "residualAreaM2": 13590,
+      "plantedBeds": 113,
+      "residualGardenBedCount": 87,
+      "groundcoverClusters": 91,
+      "planting": {
+        "featureCounts": {
+          "tree": 47,
+          "landscapeBed": 113,
+          "raisedBed": 0,
+          "gardenIsland": 0,
+          "flowerCluster": 91
+        },
+        "groundSurfaceFootprintAreaM2": 2206.3,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 47,
+          "occupied20mCells": 18,
+          "spreadBounds": {
+            "minX": 524.6,
+            "maxX": 670.3,
+            "minZ": 968.3,
+            "maxZ": 1116.2
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.4,
+            "median": 6.7,
+            "max": 23.7
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 4,
+          "occupied20mCells": 3,
+          "spreadBounds": {
+            "minX": 609.9,
+            "maxX": 679.1,
+            "minZ": 1055.4,
+            "maxZ": 1095.5
+          },
+          "nearestPathCenterlineM": {
+            "min": 8.3,
+            "median": 8.6,
+            "max": 11.1
+          }
+        },
+        "lamp": {
+          "count": 18,
+          "occupied20mCells": 15,
+          "spreadBounds": {
+            "minX": 517.5,
+            "maxX": 690.6,
+            "minZ": 975,
+            "maxZ": 1117.5
+          },
+          "nearestPathCenterlineM": {
+            "min": 1.9,
+            "median": 2.7,
+            "max": 11.3
+          }
+        },
+        "sculpture": {
+          "count": 2,
+          "occupied20mCells": 2,
+          "spreadBounds": {
+            "minX": 595,
+            "maxX": 664.5,
+            "minZ": 1069,
+            "maxZ": 1095.8
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.5,
+            "median": 2.5,
+            "max": 10
+          }
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 3,
+        "routeCount": 25,
+        "connectorRouteCount": 0,
+        "routeRoadIds": [
+          "local-downtown-garden-quarter-road",
+          "local-downtown-market-avenue",
+          "local-downtown-old-market-lane"
+        ],
+        "networkSegmentCount": 483,
+        "networkComponentCount": 21,
+        "anchoredNetworkComponentCount": 6,
+        "networkAnchorRoadIds": [
+          "local-downtown-garden-quarter-road",
+          "local-downtown-market-avenue",
+          "local-downtown-old-market-lane"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 536,
+            "bounds": {
+              "minX": 552.5,
+              "maxX": 697.5,
+              "minZ": 950,
+              "maxZ": 1125
+            },
+            "anchorRoadIds": [
+              "local-downtown-garden-quarter-road",
+              "local-downtown-market-avenue",
+              "local-downtown-old-market-lane"
+            ]
+          },
+          {
+            "nodes": 61,
+            "bounds": {
+              "minX": 525,
+              "maxX": 615,
+              "minZ": 1015,
+              "maxZ": 1100
+            },
+            "anchorRoadIds": [
+              "local-downtown-garden-quarter-road"
+            ]
+          },
+          {
+            "nodes": 36,
+            "bounds": {
+              "minX": 652.5,
+              "maxX": 707.5,
+              "minZ": 1067.5,
+              "maxZ": 1110
+            },
+            "anchorRoadIds": [
+              "local-downtown-market-avenue"
+            ]
+          },
+          {
+            "nodes": 24,
+            "bounds": {
+              "minX": 512.5,
+              "maxX": 527.5,
+              "minZ": 1105,
+              "maxZ": 1117.5
+            },
+            "anchorRoadIds": [
+              "local-downtown-old-market-lane"
+            ]
+          },
+          {
+            "nodes": 9,
+            "bounds": {
+              "minX": 632.5,
+              "maxX": 637.5,
+              "minZ": 967.5,
+              "maxZ": 977.5
+            },
+            "anchorRoadIds": [
+              "local-downtown-garden-quarter-road"
+            ]
+          },
+          {
+            "nodes": 8,
+            "bounds": {
+              "minX": 535,
+              "maxX": 545,
+              "minZ": 1115,
+              "maxZ": 1120
+            },
+            "anchorRoadIds": [
+              "local-downtown-old-market-lane"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 21,
+      "anchoredNetworkComponents": 6,
+      "networkComponentsOver1000m2": 3,
+      "publicSurfaceContext": {
+        "explicitUse": "building",
+        "paverTileCount": 0,
+        "paverAreaM2": 0,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 57,
+      "meadowCoverAreaM2": 424,
+      "pathQuads": 813,
+      "faceBounds": {
+        "minX": 500,
+        "maxX": 720,
+        "minZ": 920,
+        "maxZ": 1131.69
+      },
+      "pathBounds": {
+        "minX": 511.75,
+        "maxX": 708.25,
+        "minZ": 949.25,
+        "maxZ": 1126.2
+      },
+      "pathOnlyLargestGapM2": 15230,
+      "rasterFaceAreaM2": 18705,
+      "unprogrammedTurfAreaM2": 4199,
+      "largestUnprogrammedGapM2": 998,
+      "largestGapBounds": {
+        "minX": 576,
+        "maxX": 661,
+        "minZ": 1057,
+        "maxZ": 1124
+      },
+      "largeGapCount": 8,
+      "largeGapComponents": [
+        {
+          "cellCount": 998,
+          "areaM2": 998,
+          "bounds": {
+            "minX": 576,
+            "maxX": 661,
+            "minZ": 1057,
+            "maxZ": 1124
+          }
+        },
+        {
+          "cellCount": 647,
+          "areaM2": 647,
+          "bounds": {
+            "minX": 645,
+            "maxX": 704,
+            "minZ": 1034,
+            "maxZ": 1089
+          }
+        },
+        {
+          "cellCount": 357,
+          "areaM2": 357,
+          "bounds": {
+            "minX": 636,
+            "maxX": 669,
+            "minZ": 998,
+            "maxZ": 1042
+          }
+        },
+        {
+          "cellCount": 272,
+          "areaM2": 272,
+          "bounds": {
+            "minX": 514,
+            "maxX": 559,
+            "minZ": 1081,
+            "maxZ": 1118
+          }
+        },
+        {
+          "cellCount": 249,
+          "areaM2": 249,
+          "bounds": {
+            "minX": 572,
+            "maxX": 609,
+            "minZ": 1039,
+            "maxZ": 1085
+          }
+        },
+        {
+          "cellCount": 215,
+          "areaM2": 215,
+          "bounds": {
+            "minX": 603,
+            "maxX": 634,
+            "minZ": 1006,
+            "maxZ": 1046
+          }
+        },
+        {
+          "cellCount": 124,
+          "areaM2": 124,
+          "bounds": {
+            "minX": 636,
+            "maxX": 654,
+            "minZ": 963,
+            "maxZ": 986
+          }
+        },
+        {
+          "cellCount": 104,
+          "areaM2": 104,
+          "bounds": {
+            "minX": 645,
+            "maxX": 674,
+            "minZ": 1083,
+            "maxZ": 1102
+          }
+        }
+      ],
+      "connectedGapCount": 153
+    },
+    {
+      "id": "urban-block-b3987242",
+      "region": "downtown",
+      "program": "building",
+      "residualAreaM2": 17134,
+      "plantedBeds": 169,
+      "residualGardenBedCount": 126,
+      "groundcoverClusters": 115,
+      "planting": {
+        "featureCounts": {
+          "tree": 64,
+          "landscapeBed": 169,
+          "raisedBed": 0,
+          "gardenIsland": 0,
+          "flowerCluster": 115
+        },
+        "groundSurfaceFootprintAreaM2": 3458.6,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 64,
+          "occupied20mCells": 25,
+          "spreadBounds": {
+            "minX": 666.6,
+            "maxX": 784,
+            "minZ": 929.2,
+            "maxZ": 1057.6
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.2,
+            "median": 6.1,
+            "max": 21
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 9,
+          "occupied20mCells": 8,
+          "spreadBounds": {
+            "minX": 694.8,
+            "maxX": 797.2,
+            "minZ": 949.3,
+            "maxZ": 1061
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.7,
+            "median": 6.4,
+            "max": 11
+          }
+        },
+        "lamp": {
+          "count": 26,
+          "occupied20mCells": 20,
+          "spreadBounds": {
+            "minX": 674.4,
+            "maxX": 796.3,
+            "minZ": 917.4,
+            "maxZ": 1065
+          },
+          "nearestPathCenterlineM": {
+            "min": 2,
+            "median": 3.1,
+            "max": 9.7
+          }
+        },
+        "sculpture": {
+          "count": 4,
+          "occupied20mCells": 4,
+          "spreadBounds": {
+            "minX": 700,
+            "maxX": 778.5,
+            "minZ": 954.8,
+            "maxZ": 1018.6
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.7,
+            "median": 3.8,
+            "max": 11.5
+          }
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 4,
+        "routeCount": 21,
+        "connectorRouteCount": 2,
+        "routeRoadIds": [
+          "local-downtown-city-hall-crescent",
+          "local-downtown-civic-square-link",
+          "local-downtown-market-avenue",
+          "local-downtown-old-market-lane"
+        ],
+        "networkSegmentCount": 485,
+        "networkComponentCount": 7,
+        "anchoredNetworkComponentCount": 1,
+        "networkAnchorRoadIds": [
+          "local-downtown-city-hall-crescent",
+          "local-downtown-civic-square-link",
+          "local-downtown-market-avenue",
+          "local-downtown-old-market-lane"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 967,
+            "bounds": {
+              "minX": 660,
+              "maxX": 817.5,
+              "minZ": 890,
+              "maxZ": 1070
+            },
+            "anchorRoadIds": [
+              "local-downtown-city-hall-crescent",
+              "local-downtown-civic-square-link",
+              "local-downtown-market-avenue",
+              "local-downtown-old-market-lane"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 7,
+      "anchoredNetworkComponents": 1,
+      "networkComponentsOver1000m2": 1,
+      "publicSurfaceContext": {
+        "explicitUse": "building",
+        "paverTileCount": 0,
+        "paverAreaM2": 0,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 86,
+      "meadowCoverAreaM2": 704,
+      "pathQuads": 850,
+      "faceBounds": {
+        "minX": 649.97,
+        "maxX": 830,
+        "minZ": 877.89,
+        "maxZ": 1080
+      },
+      "pathBounds": {
+        "minX": 658.8,
+        "maxX": 818.25,
+        "minZ": 889.25,
+        "maxZ": 1070.75
+      },
+      "pathOnlyLargestGapM2": 11041,
+      "rasterFaceAreaM2": 22719,
+      "unprogrammedTurfAreaM2": 5801,
+      "largestUnprogrammedGapM2": 734,
+      "largestGapBounds": {
+        "minX": 686,
+        "maxX": 769,
+        "minZ": 998.9,
+        "maxZ": 1061.9
+      },
+      "largeGapCount": 15,
+      "largeGapComponents": [
+        {
+          "cellCount": 734,
+          "areaM2": 734,
+          "bounds": {
+            "minX": 686,
+            "maxX": 769,
+            "minZ": 998.9,
+            "maxZ": 1061.9
+          }
+        },
+        {
+          "cellCount": 721,
+          "areaM2": 721,
+          "bounds": {
+            "minX": 749,
+            "maxX": 786,
+            "minZ": 950.9,
+            "maxZ": 1021.9
+          }
+        },
+        {
+          "cellCount": 640,
+          "areaM2": 640,
+          "bounds": {
+            "minX": 679,
+            "maxX": 722,
+            "minZ": 942.9,
+            "maxZ": 1013.9
+          }
+        },
+        {
+          "cellCount": 442,
+          "areaM2": 442,
+          "bounds": {
+            "minX": 718,
+            "maxX": 757,
+            "minZ": 938.9,
+            "maxZ": 981.9
+          }
+        },
+        {
+          "cellCount": 349,
+          "areaM2": 349,
+          "bounds": {
+            "minX": 704,
+            "maxX": 774,
+            "minZ": 914.9,
+            "maxZ": 946.9
+          }
+        },
+        {
+          "cellCount": 213,
+          "areaM2": 213,
+          "bounds": {
+            "minX": 741,
+            "maxX": 762,
+            "minZ": 1002.9,
+            "maxZ": 1031.9
+          }
+        },
+        {
+          "cellCount": 181,
+          "areaM2": 181,
+          "bounds": {
+            "minX": 661,
+            "maxX": 699,
+            "minZ": 894.9,
+            "maxZ": 925.9
+          }
+        },
+        {
+          "cellCount": 178,
+          "areaM2": 178,
+          "bounds": {
+            "minX": 781,
+            "maxX": 804,
+            "minZ": 970.9,
+            "maxZ": 999.9
+          }
+        },
+        {
+          "cellCount": 178,
+          "areaM2": 178,
+          "bounds": {
+            "minX": 773,
+            "maxX": 799,
+            "minZ": 1025.9,
+            "maxZ": 1048.9
+          }
+        },
+        {
+          "cellCount": 170,
+          "areaM2": 170,
+          "bounds": {
+            "minX": 759,
+            "maxX": 794,
+            "minZ": 1047.9,
+            "maxZ": 1065.9
+          }
+        },
+        {
+          "cellCount": 162,
+          "areaM2": 162,
+          "bounds": {
+            "minX": 663,
+            "maxX": 685,
+            "minZ": 925.9,
+            "maxZ": 943.9
+          }
+        },
+        {
+          "cellCount": 162,
+          "areaM2": 162,
+          "bounds": {
+            "minX": 774,
+            "maxX": 809,
+            "minZ": 939.9,
+            "maxZ": 964.9
+          }
+        }
+      ],
+      "connectedGapCount": 152
+    },
+    {
+      "id": "urban-block-ec33d09d",
+      "region": "downtown",
+      "program": "building",
+      "residualAreaM2": 23629,
+      "plantedBeds": 267,
+      "residualGardenBedCount": 209,
+      "groundcoverClusters": 158,
+      "planting": {
+        "featureCounts": {
+          "tree": 64,
+          "landscapeBed": 267,
+          "raisedBed": 0,
+          "gardenIsland": 0,
+          "flowerCluster": 158
+        },
+        "groundSurfaceFootprintAreaM2": 4972.5,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 64,
+          "occupied20mCells": 33,
+          "spreadBounds": {
+            "minX": 562.9,
+            "maxX": 796.2,
+            "minZ": 1283.2,
+            "maxZ": 1390.9
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.1,
+            "median": 5.5,
+            "max": 23.3
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 14,
+          "occupied20mCells": 12,
+          "spreadBounds": {
+            "minX": 530,
+            "maxX": 810.8,
+            "minZ": 1281.3,
+            "maxZ": 1382.4
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.7,
+            "median": 3.4,
+            "max": 7.4
+          }
+        },
+        "lamp": {
+          "count": 35,
+          "occupied20mCells": 24,
+          "spreadBounds": {
+            "minX": 525.6,
+            "maxX": 805,
+            "minZ": 1279.2,
+            "maxZ": 1416.3
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.2,
+            "median": 3.4,
+            "max": 10.7
+          }
+        },
+        "sculpture": {
+          "count": 4,
+          "occupied20mCells": 4,
+          "spreadBounds": {
+            "minX": 620.9,
+            "maxX": 798,
+            "minZ": 1286.3,
+            "maxZ": 1392.9
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.4,
+            "median": 3.8,
+            "max": 8.4
+          }
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 5,
+        "routeCount": 22,
+        "connectorRouteCount": 2,
+        "routeRoadIds": [
+          "local-downtown-bayview-market-link",
+          "local-downtown-city-hall-crescent",
+          "local-downtown-garden-quarter-road",
+          "local-downtown-harbor-market-avenue",
+          "local-downtown-palm-market-connector"
+        ],
+        "networkSegmentCount": 597,
+        "networkComponentCount": 13,
+        "anchoredNetworkComponentCount": 1,
+        "networkAnchorRoadIds": [
+          "local-downtown-bayview-market-link",
+          "local-downtown-city-hall-crescent",
+          "local-downtown-garden-quarter-road",
+          "local-downtown-harbor-market-avenue",
+          "local-downtown-palm-market-connector"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 1591,
+            "bounds": {
+              "minX": 520,
+              "maxX": 822.5,
+              "minZ": 1272.5,
+              "maxZ": 1425
+            },
+            "anchorRoadIds": [
+              "local-downtown-bayview-market-link",
+              "local-downtown-city-hall-crescent",
+              "local-downtown-garden-quarter-road",
+              "local-downtown-harbor-market-avenue",
+              "local-downtown-palm-market-connector"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 13,
+      "anchoredNetworkComponents": 1,
+      "networkComponentsOver1000m2": 1,
+      "publicSurfaceContext": {
+        "explicitUse": "building",
+        "paverTileCount": 0,
+        "paverAreaM2": 0,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 157,
+      "meadowCoverAreaM2": 1352,
+      "pathQuads": 1009,
+      "faceBounds": {
+        "minX": 510,
+        "maxX": 831.24,
+        "minZ": 1264.81,
+        "maxZ": 1435
+      },
+      "pathBounds": {
+        "minX": 521.3,
+        "maxX": 823.7,
+        "minZ": 1271.3,
+        "maxZ": 1425.75
+      },
+      "pathOnlyLargestGapM2": 14374,
+      "rasterFaceAreaM2": 32357,
+      "unprogrammedTurfAreaM2": 8863,
+      "largestUnprogrammedGapM2": 2100,
+      "largestGapBounds": {
+        "minX": 673,
+        "maxX": 809,
+        "minZ": 1333.8,
+        "maxZ": 1411.8
+      },
+      "largeGapCount": 21,
+      "largeGapComponents": [
+        {
+          "cellCount": 2100,
+          "areaM2": 2100,
+          "bounds": {
+            "minX": 673,
+            "maxX": 809,
+            "minZ": 1333.8,
+            "maxZ": 1411.8
+          }
+        },
+        {
+          "cellCount": 1360,
+          "areaM2": 1360,
+          "bounds": {
+            "minX": 564,
+            "maxX": 672,
+            "minZ": 1298.8,
+            "maxZ": 1363.8
+          }
+        },
+        {
+          "cellCount": 342,
+          "areaM2": 342,
+          "bounds": {
+            "minX": 671,
+            "maxX": 707,
+            "minZ": 1286.8,
+            "maxZ": 1326.8
+          }
+        },
+        {
+          "cellCount": 236,
+          "areaM2": 236,
+          "bounds": {
+            "minX": 774,
+            "maxX": 804,
+            "minZ": 1381.8,
+            "maxZ": 1418.8
+          }
+        },
+        {
+          "cellCount": 216,
+          "areaM2": 216,
+          "bounds": {
+            "minX": 681,
+            "maxX": 711,
+            "minZ": 1338.8,
+            "maxZ": 1358.8
+          }
+        },
+        {
+          "cellCount": 205,
+          "areaM2": 205,
+          "bounds": {
+            "minX": 610,
+            "maxX": 649,
+            "minZ": 1305.8,
+            "maxZ": 1319.8
+          }
+        },
+        {
+          "cellCount": 202,
+          "areaM2": 202,
+          "bounds": {
+            "minX": 617,
+            "maxX": 648,
+            "minZ": 1280.8,
+            "maxZ": 1303.8
+          }
+        },
+        {
+          "cellCount": 201,
+          "areaM2": 201,
+          "bounds": {
+            "minX": 669,
+            "maxX": 699,
+            "minZ": 1350.8,
+            "maxZ": 1373.8
+          }
+        },
+        {
+          "cellCount": 198,
+          "areaM2": 198,
+          "bounds": {
+            "minX": 773,
+            "maxX": 820,
+            "minZ": 1296.8,
+            "maxZ": 1320.8
+          }
+        },
+        {
+          "cellCount": 165,
+          "areaM2": 165,
+          "bounds": {
+            "minX": 707,
+            "maxX": 731,
+            "minZ": 1313.8,
+            "maxZ": 1333.8
+          }
+        },
+        {
+          "cellCount": 145,
+          "areaM2": 145,
+          "bounds": {
+            "minX": 549,
+            "maxX": 571,
+            "minZ": 1279.8,
+            "maxZ": 1298.8
+          }
+        },
+        {
+          "cellCount": 141,
+          "areaM2": 141,
+          "bounds": {
+            "minX": 672,
+            "maxX": 697,
+            "minZ": 1312.8,
+            "maxZ": 1334.8
+          }
+        }
+      ],
+      "connectedGapCount": 172
+    },
+    {
+      "id": "urban-block-04fcbdb0",
+      "region": "neon-mile",
+      "program": "forecourt",
+      "residualAreaM2": 6836,
+      "plantedBeds": 43,
+      "residualGardenBedCount": 26,
+      "groundcoverClusters": 46,
+      "planting": {
+        "featureCounts": {
+          "tree": 18,
+          "landscapeBed": 43,
+          "raisedBed": 0,
+          "gardenIsland": 0,
+          "flowerCluster": 46
+        },
+        "groundSurfaceFootprintAreaM2": 636.6,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 18,
+          "occupied20mCells": 11,
+          "spreadBounds": {
+            "minX": 1733.5,
+            "maxX": 1850.7,
+            "minZ": 1879.1,
+            "maxZ": 1926.7
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.5,
+            "median": 4.3,
+            "max": 6.4
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 1,
+          "occupied20mCells": 1,
+          "spreadBounds": {
+            "minX": 1779.1,
+            "maxX": 1779.1,
+            "minZ": 1883.4,
+            "maxZ": 1883.4
+          },
+          "nearestPathCenterlineM": {
+            "min": 8.5,
+            "median": 8.5,
+            "max": 8.5
+          }
+        },
+        "lamp": {
+          "count": 6,
+          "occupied20mCells": 6,
+          "spreadBounds": {
+            "minX": 1778,
+            "maxX": 1854.1,
+            "minZ": 1886.1,
+            "maxZ": 1934
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.5,
+            "median": 3.2,
+            "max": 6.4
+          }
+        },
+        "sculpture": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 3,
+        "routeCount": 8,
+        "connectorRouteCount": 1,
+        "routeRoadIds": [
+          "local-neon-mile-lantern-cross-street",
+          "local-neon-mile-lantern-row",
+          "local-neon-mile-theatre-boulevard"
+        ],
+        "networkSegmentCount": 220,
+        "networkComponentCount": 4,
+        "anchoredNetworkComponentCount": 3,
+        "networkAnchorRoadIds": [
+          "local-neon-mile-lantern-cross-street",
+          "local-neon-mile-lantern-row",
+          "local-neon-mile-theatre-boulevard"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 177,
+            "bounds": {
+              "minX": 1787.5,
+              "maxX": 1860,
+              "minZ": 1882.5,
+              "maxZ": 1932.5
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-lantern-row"
+            ]
+          },
+          {
+            "nodes": 161,
+            "bounds": {
+              "minX": 1725,
+              "maxX": 1787.5,
+              "minZ": 1875,
+              "maxZ": 1942.5
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-lantern-cross-street",
+              "local-neon-mile-theatre-boulevard"
+            ]
+          },
+          {
+            "nodes": 22,
+            "bounds": {
+              "minX": 1817.5,
+              "maxX": 1840,
+              "minZ": 1940,
+              "maxZ": 1957.5
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-lantern-row"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 4,
+      "anchoredNetworkComponents": 3,
+      "networkComponentsOver1000m2": 2,
+      "publicSurfaceContext": {
+        "explicitUse": "forecourt",
+        "paverTileCount": 59,
+        "paverAreaM2": 1475,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 22,
+      "meadowCoverAreaM2": 164,
+      "pathQuads": 364,
+      "faceBounds": {
+        "minX": 1712.37,
+        "maxX": 1870,
+        "minZ": 1864.84,
+        "maxZ": 1970
+      },
+      "pathBounds": {
+        "minX": 1723.8,
+        "maxX": 1855.75,
+        "minZ": 1874.25,
+        "maxZ": 1955.75
+      },
+      "pathOnlyLargestGapM2": 6342,
+      "rasterFaceAreaM2": 8102,
+      "unprogrammedTurfAreaM2": 1610,
+      "largestUnprogrammedGapM2": 253,
+      "largestGapBounds": {
+        "minX": 1795.4,
+        "maxX": 1844.4,
+        "minZ": 1883.8,
+        "maxZ": 1913.8
+      },
+      "largeGapCount": 5,
+      "largeGapComponents": [
+        {
+          "cellCount": 253,
+          "areaM2": 253,
+          "bounds": {
+            "minX": 1795.4,
+            "maxX": 1844.4,
+            "minZ": 1883.8,
+            "maxZ": 1913.8
+          }
+        },
+        {
+          "cellCount": 237,
+          "areaM2": 237,
+          "bounds": {
+            "minX": 1750.4,
+            "maxX": 1794.4,
+            "minZ": 1875.8,
+            "maxZ": 1898.8
+          }
+        },
+        {
+          "cellCount": 157,
+          "areaM2": 157,
+          "bounds": {
+            "minX": 1810.4,
+            "maxX": 1831.4,
+            "minZ": 1920.8,
+            "maxZ": 1948.8
+          }
+        },
+        {
+          "cellCount": 141,
+          "areaM2": 141,
+          "bounds": {
+            "minX": 1735.4,
+            "maxX": 1757.4,
+            "minZ": 1887.8,
+            "maxZ": 1913.8
+          }
+        },
+        {
+          "cellCount": 126,
+          "areaM2": 126,
+          "bounds": {
+            "minX": 1843.4,
+            "maxX": 1854.4,
+            "minZ": 1902.8,
+            "maxZ": 1931.8
+          }
+        }
+      ],
+      "connectedGapCount": 98
+    },
+    {
+      "id": "urban-block-0d0eec0c",
+      "region": "neon-mile",
+      "program": "forecourt",
+      "residualAreaM2": 27472,
+      "plantedBeds": 525,
+      "residualGardenBedCount": 383,
+      "groundcoverClusters": 160,
+      "planting": {
+        "featureCounts": {
+          "tree": 64,
+          "landscapeBed": 511,
+          "raisedBed": 0,
+          "gardenIsland": 14,
+          "flowerCluster": 160
+        },
+        "groundSurfaceFootprintAreaM2": 6449.5,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 64,
+          "occupied20mCells": 42,
+          "spreadBounds": {
+            "minX": 1724.5,
+            "maxX": 1828.1,
+            "minZ": 1916.2,
+            "maxZ": 2168.2
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.2,
+            "median": 5.1,
+            "max": 36.6
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 16,
+          "occupied20mCells": 16,
+          "spreadBounds": {
+            "minX": 1726.7,
+            "maxX": 1845,
+            "minZ": 1961,
+            "maxZ": 2132.4
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.6,
+            "median": 3.3,
+            "max": 9.9
+          }
+        },
+        "lamp": {
+          "count": 36,
+          "occupied20mCells": 29,
+          "spreadBounds": {
+            "minX": 1701.4,
+            "maxX": 1855.2,
+            "minZ": 1964,
+            "maxZ": 2155.1
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.1,
+            "median": 3.3,
+            "max": 11.9
+          }
+        },
+        "sculpture": {
+          "count": 10,
+          "occupied20mCells": 10,
+          "spreadBounds": {
+            "minX": 1739.4,
+            "maxX": 1806.7,
+            "minZ": 1973.1,
+            "maxZ": 2136.3
+          },
+          "nearestPathCenterlineM": {
+            "min": 3,
+            "median": 3.4,
+            "max": 9.6
+          }
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 5,
+        "routeCount": 30,
+        "connectorRouteCount": 0,
+        "routeRoadIds": [
+          "local-neon-mile-lantern-cross-street",
+          "local-neon-mile-lantern-row",
+          "local-neon-mile-midtown-connector",
+          "local-neon-mile-theatre-boulevard",
+          "local-neon-mile-theatre-market-link"
+        ],
+        "networkSegmentCount": 584,
+        "networkComponentCount": 16,
+        "anchoredNetworkComponentCount": 1,
+        "networkAnchorRoadIds": [
+          "local-neon-mile-lantern-cross-street",
+          "local-neon-mile-lantern-row",
+          "local-neon-mile-midtown-connector",
+          "local-neon-mile-theatre-boulevard",
+          "local-neon-mile-theatre-market-link"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 1805,
+            "bounds": {
+              "minX": 1697.5,
+              "maxX": 1857.5,
+              "minZ": 1922.5,
+              "maxZ": 2175
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-lantern-cross-street",
+              "local-neon-mile-lantern-row",
+              "local-neon-mile-midtown-connector",
+              "local-neon-mile-theatre-boulevard",
+              "local-neon-mile-theatre-market-link"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 16,
+      "anchoredNetworkComponents": 1,
+      "networkComponentsOver1000m2": 2,
+      "publicSurfaceContext": {
+        "explicitUse": "forecourt",
+        "paverTileCount": 704,
+        "paverAreaM2": 17600,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 220,
+      "meadowCoverAreaM2": 1656,
+      "pathQuads": 1049,
+      "faceBounds": {
+        "minX": 1689.65,
+        "maxX": 1865,
+        "minZ": 1900,
+        "maxZ": 2181.35
+      },
+      "pathBounds": {
+        "minX": 1696.3,
+        "maxX": 1858.7,
+        "minZ": 1936.75,
+        "maxZ": 2168.25
+      },
+      "pathOnlyLargestGapM2": 25649,
+      "rasterFaceAreaM2": 34197,
+      "unprogrammedTurfAreaM2": 12327,
+      "largestUnprogrammedGapM2": 2871,
+      "largestGapBounds": {
+        "minX": 1713.7,
+        "maxX": 1834.7,
+        "minZ": 1907,
+        "maxZ": 2026
+      },
+      "largeGapCount": 20,
+      "largeGapComponents": [
+        {
+          "cellCount": 2871,
+          "areaM2": 2871,
+          "bounds": {
+            "minX": 1713.7,
+            "maxX": 1834.7,
+            "minZ": 1907,
+            "maxZ": 2026
+          }
+        },
+        {
+          "cellCount": 2622,
+          "areaM2": 2622,
+          "bounds": {
+            "minX": 1759.7,
+            "maxX": 1847.7,
+            "minZ": 2051,
+            "maxZ": 2162
+          }
+        },
+        {
+          "cellCount": 711,
+          "areaM2": 711,
+          "bounds": {
+            "minX": 1768.7,
+            "maxX": 1841.7,
+            "minZ": 1991,
+            "maxZ": 2044
+          }
+        },
+        {
+          "cellCount": 546,
+          "areaM2": 546,
+          "bounds": {
+            "minX": 1713.7,
+            "maxX": 1776.7,
+            "minZ": 2101,
+            "maxZ": 2146
+          }
+        },
+        {
+          "cellCount": 478,
+          "areaM2": 478,
+          "bounds": {
+            "minX": 1825.7,
+            "maxX": 1858.7,
+            "minZ": 2021,
+            "maxZ": 2095
+          }
+        },
+        {
+          "cellCount": 408,
+          "areaM2": 408,
+          "bounds": {
+            "minX": 1712.7,
+            "maxX": 1745.7,
+            "minZ": 2040,
+            "maxZ": 2084
+          }
+        },
+        {
+          "cellCount": 308,
+          "areaM2": 308,
+          "bounds": {
+            "minX": 1699.7,
+            "maxX": 1729.7,
+            "minZ": 2061,
+            "maxZ": 2102
+          }
+        },
+        {
+          "cellCount": 263,
+          "areaM2": 263,
+          "bounds": {
+            "minX": 1708.7,
+            "maxX": 1741.7,
+            "minZ": 2014,
+            "maxZ": 2046
+          }
+        },
+        {
+          "cellCount": 262,
+          "areaM2": 262,
+          "bounds": {
+            "minX": 1818.7,
+            "maxX": 1841.7,
+            "minZ": 2128,
+            "maxZ": 2159
+          }
+        },
+        {
+          "cellCount": 251,
+          "areaM2": 251,
+          "bounds": {
+            "minX": 1788.7,
+            "maxX": 1817.7,
+            "minZ": 2025,
+            "maxZ": 2049
+          }
+        },
+        {
+          "cellCount": 220,
+          "areaM2": 220,
+          "bounds": {
+            "minX": 1740.7,
+            "maxX": 1769.7,
+            "minZ": 2031,
+            "maxZ": 2052
+          }
+        },
+        {
+          "cellCount": 210,
+          "areaM2": 210,
+          "bounds": {
+            "minX": 1730.7,
+            "maxX": 1761.7,
+            "minZ": 2083,
+            "maxZ": 2099
+          }
+        }
+      ],
+      "connectedGapCount": 208
+    },
+    {
+      "id": "urban-block-233f6db3",
+      "region": "neon-mile",
+      "program": "forecourt",
+      "residualAreaM2": 22687,
+      "plantedBeds": 361,
+      "residualGardenBedCount": 246,
+      "groundcoverClusters": 152,
+      "planting": {
+        "featureCounts": {
+          "tree": 64,
+          "landscapeBed": 361,
+          "raisedBed": 0,
+          "gardenIsland": 0,
+          "flowerCluster": 152
+        },
+        "groundSurfaceFootprintAreaM2": 4585,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 64,
+          "occupied20mCells": 35,
+          "spreadBounds": {
+            "minX": 1813.1,
+            "maxX": 1936.6,
+            "minZ": 1690.8,
+            "maxZ": 1867.4
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.2,
+            "median": 5.9,
+            "max": 28.5
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 11,
+          "occupied20mCells": 11,
+          "spreadBounds": {
+            "minX": 1813.3,
+            "maxX": 1928.8,
+            "minZ": 1689.3,
+            "maxZ": 1865
+          },
+          "nearestPathCenterlineM": {
+            "min": 3,
+            "median": 8.8,
+            "max": 11.6
+          }
+        },
+        "lamp": {
+          "count": 32,
+          "occupied20mCells": 21,
+          "spreadBounds": {
+            "minX": 1810.1,
+            "maxX": 1930.5,
+            "minZ": 1695.9,
+            "maxZ": 1873.1
+          },
+          "nearestPathCenterlineM": {
+            "min": 2,
+            "median": 3.8,
+            "max": 11.4
+          }
+        },
+        "sculpture": {
+          "count": 4,
+          "occupied20mCells": 4,
+          "spreadBounds": {
+            "minX": 1826.7,
+            "maxX": 1925,
+            "minZ": 1741.7,
+            "maxZ": 1871.7
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.9,
+            "median": 3.3,
+            "max": 6.7
+          }
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 3,
+        "routeCount": 6,
+        "connectorRouteCount": 1,
+        "routeRoadIds": [
+          "local-neon-mile-arts-market-esplanade",
+          "local-neon-mile-studio-row",
+          "local-neon-mile-theatre-boulevard"
+        ],
+        "networkSegmentCount": 431,
+        "networkComponentCount": 22,
+        "anchoredNetworkComponentCount": 2,
+        "networkAnchorRoadIds": [
+          "local-neon-mile-arts-market-esplanade",
+          "local-neon-mile-studio-row",
+          "local-neon-mile-theatre-boulevard"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 1441,
+            "bounds": {
+              "minX": 1807.5,
+              "maxX": 1940,
+              "minZ": 1685,
+              "maxZ": 1877.5
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-arts-market-esplanade",
+              "local-neon-mile-studio-row",
+              "local-neon-mile-theatre-boulevard"
+            ]
+          },
+          {
+            "nodes": 6,
+            "bounds": {
+              "minX": 1937.5,
+              "maxX": 1940,
+              "minZ": 1687.5,
+              "maxZ": 1692.5
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-arts-market-esplanade"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 22,
+      "anchoredNetworkComponents": 2,
+      "networkComponentsOver1000m2": 1,
+      "publicSurfaceContext": {
+        "explicitUse": "forecourt",
+        "paverTileCount": 538,
+        "paverAreaM2": 13450,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 146,
+      "meadowCoverAreaM2": 1080,
+      "pathQuads": 780,
+      "faceBounds": {
+        "minX": 1799.63,
+        "maxX": 1950,
+        "minZ": 1674.81,
+        "maxZ": 1890
+      },
+      "pathBounds": {
+        "minX": 1806.3,
+        "maxX": 1941.2,
+        "minZ": 1684.25,
+        "maxZ": 1878.7
+      },
+      "pathOnlyLargestGapM2": 19954,
+      "rasterFaceAreaM2": 26907,
+      "unprogrammedTurfAreaM2": 7078,
+      "largestUnprogrammedGapM2": 1939,
+      "largestGapBounds": {
+        "minX": 1825.6,
+        "maxX": 1940.6,
+        "minZ": 1682.8,
+        "maxZ": 1756.8
+      },
+      "largeGapCount": 12,
+      "largeGapComponents": [
+        {
+          "cellCount": 1939,
+          "areaM2": 1939,
+          "bounds": {
+            "minX": 1825.6,
+            "maxX": 1940.6,
+            "minZ": 1682.8,
+            "maxZ": 1756.8
+          }
+        },
+        {
+          "cellCount": 1098,
+          "areaM2": 1098,
+          "bounds": {
+            "minX": 1873.6,
+            "maxX": 1936.6,
+            "minZ": 1719.8,
+            "maxZ": 1818.8
+          }
+        },
+        {
+          "cellCount": 728,
+          "areaM2": 728,
+          "bounds": {
+            "minX": 1812.6,
+            "maxX": 1867.6,
+            "minZ": 1825.8,
+            "maxZ": 1878.8
+          }
+        },
+        {
+          "cellCount": 650,
+          "areaM2": 650,
+          "bounds": {
+            "minX": 1808.6,
+            "maxX": 1851.6,
+            "minZ": 1747.8,
+            "maxZ": 1825.8
+          }
+        },
+        {
+          "cellCount": 307,
+          "areaM2": 307,
+          "bounds": {
+            "minX": 1838.6,
+            "maxX": 1868.6,
+            "minZ": 1798.8,
+            "maxZ": 1834.8
+          }
+        },
+        {
+          "cellCount": 255,
+          "areaM2": 255,
+          "bounds": {
+            "minX": 1850.6,
+            "maxX": 1871.6,
+            "minZ": 1812.8,
+            "maxZ": 1848.8
+          }
+        },
+        {
+          "cellCount": 228,
+          "areaM2": 228,
+          "bounds": {
+            "minX": 1900.6,
+            "maxX": 1926.6,
+            "minZ": 1792.8,
+            "maxZ": 1831.8
+          }
+        },
+        {
+          "cellCount": 184,
+          "areaM2": 184,
+          "bounds": {
+            "minX": 1807.6,
+            "maxX": 1822.6,
+            "minZ": 1720.8,
+            "maxZ": 1752.8
+          }
+        },
+        {
+          "cellCount": 174,
+          "areaM2": 174,
+          "bounds": {
+            "minX": 1868.6,
+            "maxX": 1900.6,
+            "minZ": 1857.8,
+            "maxZ": 1879.8
+          }
+        },
+        {
+          "cellCount": 147,
+          "areaM2": 147,
+          "bounds": {
+            "minX": 1870.6,
+            "maxX": 1888.6,
+            "minZ": 1827.8,
+            "maxZ": 1856.8
+          }
+        },
+        {
+          "cellCount": 109,
+          "areaM2": 109,
+          "bounds": {
+            "minX": 1922.6,
+            "maxX": 1939.6,
+            "minZ": 1716.8,
+            "maxZ": 1746.8
+          }
+        },
+        {
+          "cellCount": 106,
+          "areaM2": 106,
+          "bounds": {
+            "minX": 1808.6,
+            "maxX": 1829.6,
+            "minZ": 1783.8,
+            "maxZ": 1810.8
+          }
+        }
+      ],
+      "connectedGapCount": 136
+    },
+    {
+      "id": "urban-block-b2d25adf",
+      "region": "neon-mile",
+      "program": "forecourt",
+      "residualAreaM2": 12396,
+      "plantedBeds": 63,
+      "residualGardenBedCount": 35,
+      "groundcoverClusters": 83,
+      "planting": {
+        "featureCounts": {
+          "tree": 35,
+          "landscapeBed": 63,
+          "raisedBed": 0,
+          "gardenIsland": 0,
+          "flowerCluster": 83
+        },
+        "groundSurfaceFootprintAreaM2": 1125.5,
+        "note": "Gross footprint sum; tree canopy and overlapping features are not counted as gap blockers.",
+        "treeSpread": {
+          "count": 35,
+          "occupied20mCells": 15,
+          "spreadBounds": {
+            "minX": 1698.7,
+            "maxX": 1789.8,
+            "minZ": 1659.7,
+            "maxZ": 1864.5
+          },
+          "nearestPathCenterlineM": {
+            "min": 3.1,
+            "median": 5.2,
+            "max": 16.1
+          }
+        }
+      },
+      "publicAmenitiesByKind": {
+        "bench": {
+          "count": 3,
+          "occupied20mCells": 3,
+          "spreadBounds": {
+            "minX": 1716.3,
+            "maxX": 1770,
+            "minZ": 1667.7,
+            "maxZ": 1856.1
+          },
+          "nearestPathCenterlineM": {
+            "min": 2.3,
+            "median": 7.3,
+            "max": 11.8
+          }
+        },
+        "lamp": {
+          "count": 10,
+          "occupied20mCells": 9,
+          "spreadBounds": {
+            "minX": 1688.8,
+            "maxX": 1780.7,
+            "minZ": 1617.5,
+            "maxZ": 1856.9
+          },
+          "nearestPathCenterlineM": {
+            "min": 1.9,
+            "median": 2.7,
+            "max": 11.6
+          }
+        },
+        "sculpture": {
+          "count": 1,
+          "occupied20mCells": 1,
+          "spreadBounds": {
+            "minX": 1773.3,
+            "maxX": 1773.3,
+            "minZ": 1848,
+            "maxZ": 1848
+          },
+          "nearestPathCenterlineM": {
+            "min": 9.5,
+            "median": 9.5,
+            "max": 9.5
+          }
+        },
+        "fountain": {
+          "count": 0,
+          "occupied20mCells": 0,
+          "spreadBounds": null,
+          "nearestPathCenterlineM": null
+        }
+      },
+      "pathSupport": {
+        "accessPointCount": 5,
+        "routeCount": 14,
+        "connectorRouteCount": 2,
+        "routeRoadIds": [
+          "local-neon-mile-lantern-cross-street",
+          "local-neon-mile-midtown-connector",
+          "local-neon-mile-midtown-market-avenue",
+          "local-neon-mile-theatre-boulevard",
+          "local-neon-mile-west-market-street"
+        ],
+        "networkSegmentCount": 434,
+        "networkComponentCount": 10,
+        "anchoredNetworkComponentCount": 4,
+        "networkAnchorRoadIds": [
+          "local-neon-mile-lantern-cross-street",
+          "local-neon-mile-midtown-connector",
+          "local-neon-mile-midtown-market-avenue",
+          "local-neon-mile-theatre-boulevard",
+          "local-neon-mile-west-market-street"
+        ],
+        "largestAnchoredComponents": [
+          {
+            "nodes": 254,
+            "bounds": {
+              "minX": 1672.5,
+              "maxX": 1727.5,
+              "minZ": 1577.5,
+              "maxZ": 1702.5
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-west-market-street"
+            ]
+          },
+          {
+            "nodes": 167,
+            "bounds": {
+              "minX": 1735,
+              "maxX": 1792.5,
+              "minZ": 1772.5,
+              "maxZ": 1855
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-midtown-market-avenue"
+            ]
+          },
+          {
+            "nodes": 139,
+            "bounds": {
+              "minX": 1700,
+              "maxX": 1732.5,
+              "minZ": 1835,
+              "maxZ": 1957.5
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-lantern-cross-street",
+              "local-neon-mile-midtown-connector",
+              "local-neon-mile-theatre-boulevard"
+            ]
+          },
+          {
+            "nodes": 6,
+            "bounds": {
+              "minX": 1792.5,
+              "maxX": 1797.5,
+              "minZ": 1857.5,
+              "maxZ": 1865
+            },
+            "anchorRoadIds": [
+              "local-neon-mile-midtown-market-avenue"
+            ]
+          }
+        ],
+        "componentListTruncated": false
+      },
+      "networkComponentCount": 10,
+      "anchoredNetworkComponents": 4,
+      "networkComponentsOver1000m2": 3,
+      "publicSurfaceContext": {
+        "explicitUse": "forecourt",
+        "paverTileCount": 89,
+        "paverAreaM2": 2225,
+        "affectsUnprogrammedGapMask": false,
+        "interpretation": "Classified design context only; pavers alone never reduce or pass the gap gate."
+      },
+      "meadowCoverQuadCount": 40,
+      "meadowCoverAreaM2": 308,
+      "pathQuads": 613,
+      "faceBounds": {
+        "minX": 1660,
+        "maxX": 1810,
+        "minZ": 1540,
+        "maxZ": 1970
+      },
+      "pathBounds": {
+        "minX": 1671.3,
+        "maxX": 1798.25,
+        "minZ": 1576.75,
+        "maxZ": 1955.848528137424
+      },
+      "pathOnlyLargestGapM2": 11565,
+      "rasterFaceAreaM2": 14243,
+      "unprogrammedTurfAreaM2": 2551,
+      "largestUnprogrammedGapM2": 864,
+      "largestGapBounds": {
+        "minX": 1725,
+        "maxX": 1794,
+        "minZ": 1814,
+        "maxZ": 1865
+      },
+      "largeGapCount": 4,
+      "largeGapComponents": [
+        {
+          "cellCount": 864,
+          "areaM2": 864,
+          "bounds": {
+            "minX": 1725,
+            "maxX": 1794,
+            "minZ": 1814,
+            "maxZ": 1865
+          }
+        },
+        {
+          "cellCount": 373,
+          "areaM2": 373,
+          "bounds": {
+            "minX": 1691,
+            "maxX": 1727,
+            "minZ": 1643,
+            "maxZ": 1692
+          }
+        },
+        {
+          "cellCount": 226,
+          "areaM2": 226,
+          "bounds": {
+            "minX": 1743,
+            "maxX": 1779,
+            "minZ": 1791,
+            "maxZ": 1831
+          }
+        },
+        {
+          "cellCount": 190,
+          "areaM2": 190,
+          "bounds": {
+            "minX": 1711,
+            "maxX": 1737,
+            "minZ": 1687,
+            "maxZ": 1709
+          }
+        }
+      ],
+      "connectedGapCount": 104
+    }
+  ],
+  "meets100m2GapLimit": false
+}

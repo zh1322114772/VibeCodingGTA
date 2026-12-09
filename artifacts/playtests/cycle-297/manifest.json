@@ -1,0 +1,68 @@
+{
+  "cycle": 297,
+  "date": "2026-12-09",
+  "baseSha": "8c706809ef22998dd37fd27a80ca1d652fb594fe",
+  "branch": "master",
+  "scope": [
+    "Reduce A13 residual connector planner CPU time without reducing High visual quality",
+    "Preserve exact face containment validation for accepted route geometry"
+  ],
+  "change": {
+    "file": "src/world/urban-a13-residual-gardens.mjs",
+    "description": "Cache face polygon bounds and use an AABB check for candidate-cell mask rejection; retain detailed full-footprint polygon validation for each accepted route quad.",
+    "buildingGeometryReduced": false,
+    "facadeDetailReduced": false,
+    "materialsOrShadowsReduced": false,
+    "visualTierChanged": false
+  },
+  "pairedCpuProfile": {
+    "command": "node --cpu-prof --cpu-prof-dir=<profile-dir> scripts/audit-urban-a13-gaps.mjs 1",
+    "comparison": {
+      "auditCpuMs": { "before": 31597.2, "after": 24596.6, "reductionPercent": 22.2 },
+      "residualPlannerInclusiveMs": { "before": 15233.5, "after": 8426.9, "reductionPercent": 44.7 },
+      "connectorMaskInclusiveMs": { "before": 7423.9, "after": 624.6, "reductionPercent": 91.6 },
+      "faceContainmentSamplerInclusiveMs": { "before": 6720.4, "after": 12.5, "reductionPercent": 99.8 }
+    },
+    "limitations": "Single paired 1 m audit CPU profiles; not a moving gameplay frame-time or loading-soak benchmark."
+  },
+  "a13Audit": {
+    "command": "node scripts/audit-urban-a13-gaps.mjs 1",
+    "exitCode": 1,
+    "cellSizeMeters": 1,
+    "faces": 8,
+    "largestGapsSquareMeters": [825, 998, 734, 2100, 253, 2871, 1939, 864],
+    "plannedConnectorRoutes": 10,
+    "plannedConnectorQuads": 76,
+    "plannedConnectorCells": 161,
+    "meets100SquareMeterLimit": false,
+    "acceptanceStatus": "A13 Partial; all eight faces remain above the 100 m² limit"
+  },
+  "validation": {
+    "focusedTests": { "command": "node tests/urban-a13-residual-gardens.test.mjs", "passed": true, "pass": 10, "fail": 0 },
+    "fullTests": { "command": "npm.cmd test", "passed": true, "exitCode": 0 },
+    "build": {
+      "command": "npm.cmd run build",
+      "passed": true,
+      "exitCode": 0,
+      "javascriptKilobytes": 1291.55,
+      "javascriptGzipKilobytes": 378.58,
+      "viteChunkAdvisory": true
+    },
+    "diffCheck": { "command": "git -c core.whitespace=cr-at-eol diff --check", "passed": true }
+  },
+  "evidence": [
+    "urban-a13-audit.json",
+    "profiles/CPU.20261209.024454.10440.0.001.cpuprofile",
+    "profiles/CPU.20261209.025232.24652.0.001.cpuprofile"
+  ],
+  "progress": {
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48,
+    "a13Status": "Partial",
+    "next": [
+      "Reduce each remaining A13 gap below 100 square meters",
+      "Complete the six-view Downtown and Neon Mile visual acceptance",
+      "Continue real driving and mixed gameplay soak performance work"
+    ]
+  }
+}

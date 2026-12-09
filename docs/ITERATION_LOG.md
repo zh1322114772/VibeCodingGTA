@@ -1,5 +1,14 @@
 # Playtest Iteration Log
 
+## Cycle 297 — 2026-12-09 — Remove repeated polygon sampling from route mask
+
+- **Base SHA:** `8c706809ef22998dd37fd27a80ca1d652fb594fe` (`master`, `origin/master`).
+- **Implementation:** The A13 connector clearance mask now computes the face bounding box once and uses a cheap AABB rejection for candidate-cell footprints instead of running a detailed polygon-footprint sampler on every open cell. Exact full-footprint face containment remains on every route quad before geometry is accepted. This changes planner work only; building meshes, facade detail, materials, shadows, render distances and High visual quality are unchanged.
+- **Paired CPU-profile evidence:** Both runs use `node --cpu-prof scripts/audit-urban-a13-gaps.mjs 1` at the same 1 m acceptance resolution. Total profiled audit CPU time fell from 31,597.2 ms to 24,596.6 ms (22.2%). `planUrbanA13ResidualGardenPlan` inclusive time fell from 15,233.5 ms to 8,426.9 ms (44.7%), `connectorRouteClearanceMask` from 7,423.9 ms to 624.6 ms (91.6%), and `fullFootprintInsideFace` from 6,720.4 ms to 12.5 ms (99.8%). These are single paired audit profiles, not a moving-game frame or loading-soak benchmark.
+- **Geometry/acceptance:** The fresh 1 m audit keeps the same 10 connector routes, 76 quads and 161 route cells as Cycle 296. Largest gaps remain `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m²; all eight exceed the ≤100 m² requirement and `meets100m2GapLimit` remains false. A13 stays Partial and no acceptance score advances.
+- **Validation:** Focused residual-garden tests pass 10/10; full `npm.cmd test` exits 0; `npm.cmd run build` passes at 1,291.55 kB JavaScript / 378.58 kB gzip with Vite's existing >500 kB advisory; `git -c core.whitespace=cr-at-eol diff --check` passes. The fresh 1 m audit output and both CPU profiles are saved in `artifacts/playtests/cycle-297/`. No screenshot review was repeated because rendering code was not changed. Overall estimate remains 50%, weighted traceability 48%; road-drive, mixed-soak, six-view and A13 gap gates remain open.
+- **Git:** Pending checkpoint publication.
+
 ## Cycle 296 — 2026-12-09 — Route A13 residual spaces and slice building finalization
 
 - **Base SHA:** `ab54eaf6caf65ea2f7f31f686f9b8d054f99acc3`.
