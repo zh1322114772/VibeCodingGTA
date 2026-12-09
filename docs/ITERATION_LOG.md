@@ -9,7 +9,7 @@
 - **Car bridge limitation:** Eight short, actual-input midpoint samples retained their selected bridge surface, but the user's reported car fall-through was not reproduced at its exact route. This cycle does not close the car defect or claim a full bridge drive pass.
 - **Visual quality/acceptance:** Building shells, facade detail, materials, shadows, render distances and visual tier are unchanged; only the player shadow now follows the support surface. No A13 geometry changed and no fresh gap audit was needed. A13 remains Partial; no requirement gate advances. Overall/weighted completion remains 50%/48%.
 - **Validation:** `node tests/on-foot-surface-pose.test.mjs` passes 8/8; full `npm.cmd test`, `node --check src/main.js`, production build and CRLF-aware diff check pass. Build output is 1,292.38 kB JS / 378.93 kB gzip with Vite's existing >500 kB advisory. The isolated Playwright tab was closed; only the default tab remained open. Evidence and manifest: `artifacts/playtests/cycle-301/`.
-- **Git:** Implementation/evidence checkpoint publication and exact remote SHA verification will be recorded in the documentation follow-up.
+- **Git:** Implementation/evidence checkpoint `b22499bd4085e51b61a7f95b1fae45a78bf08bc7` is pushed to `origin/master`; `git ls-remote` verified the exact remote SHA. This documentation follow-up records the publication.
 
 ## Cycle 300 — 2026-12-09 — Short-circuit A13 footprint sampling
 
