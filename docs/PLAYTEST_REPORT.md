@@ -1,5 +1,14 @@
 # Playtest report
 
+## Cycle 299 — Six-view Downtown and Neon Mile review
+
+- **Setup:** Isolated Playwright page at 1920×1080 with High quality, first-person camera, clear noon. The six sample coordinates passed the live on-foot collision probe before capture. The test page was closed afterward; the existing default game tab was left open.
+- **Neon Mile views:** `(790,-700)` and `(750,-680)` show large courtyards with planted islands, trees, paver paths and surrounding detailed facades; `(870,-756)` shows a curved commercial street, storefront signs, sidewalks, road markings and frontage planting. The open spaces read as designed courtyards, though the planting/path layout is angular and repeated.
+- **Downtown views:** `(-280,220)` and `(-180,120)` show road/crosswalk junctions, surrounding mid-rise storefronts and landscaped frontage; `(-260,300)` shows a broad planted public space with tree islands and connected-looking paved paths. The view set retains substantial facade detail. Some frames include close foreground vegetation or a pole that obstructs part of the view.
+- **Controls/map:** At `(-260,300)` with camera yaw 0.5, a short D input moved about 0.0156 m along camera-right and A returned to the start point. This verifies direction only, not movement speed. The regional atlas places the player marker in Downtown, but no exact map/building parity or four-cardinal arrow test was completed.
+- **A13 status:** Six visual samples are now recorded, but the last 1 m audit still reports largest gaps `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m², all above 100 m². The review does not advance A13 beyond Partial. Full gap reduction, road-barrier checks and moving-drive/soak remain open.
+- **Evidence:** `artifacts/playtests/cycle-299/neon-mile-gap-01.jpg`, `neon-mile-street-02.jpg`, `neon-mile-courtyard-03.jpg`, `downtown-market-01.jpg`, `downtown-market-02.jpg`, `downtown-market-03.jpg`, and `map-downtown-player.jpg`.
+
 ## Cycle 291 — Adaptive A13 paths and residual planting sites
 
 - **Change:** Added a bounded irregular route mesh to broad Downtown/Neon faces, deterministically sampled safe residual planting locations, increased A13 garden-bed coverage targets, and reserved existing bed/island/amenity footprints before routing. Building shells, facade detail, shadows, and High-quality rendering settings are unchanged.

@@ -1,0 +1,70 @@
+{
+  "cycle": 299,
+  "date": "2026-12-09",
+  "baseSha": "240fd2a6ccc0196411aa499401f4b740ae331aec",
+  "branch": "master",
+  "scope": [
+    "Record six 1920x1080 High-quality first-person Downtown and Neon Mile views",
+    "Spot-check live A/D direction against the camera",
+    "Observe the regional atlas player marker without claiming full map acceptance"
+  ],
+  "browser": {
+    "url": "http://127.0.0.1:4177/",
+    "context": "isolated Playwright context cycle-299-a13-views",
+    "viewportCssPixels": [1920, 1080],
+    "quality": "High",
+    "camera": "first-person",
+    "weather": "clear",
+    "hour": 12,
+    "selectedViewpointsCollisionClear": true,
+    "consoleErrors": 0,
+    "defaultTabPreserved": true,
+    "isolatedTabClosedAfterReview": true
+  },
+  "views": [
+    { "region": "Neon Mile", "position": [790, -700], "cameraYaw": -3.069, "image": "neon-mile-gap-01.jpg", "description": "Planted public forecourt with surrounding building facades." },
+    { "region": "Neon Mile", "position": [870, -756], "cameraYaw": -3.069, "image": "neon-mile-street-02.jpg", "description": "Curved commercial street with storefronts, sidewalks, signs and frontage planting." },
+    { "region": "Neon Mile", "position": [750, -680], "cameraYaw": 1.2, "image": "neon-mile-courtyard-03.jpg", "description": "Broad courtyard with paver paths, trees, planted islands and public fixtures." },
+    { "region": "Downtown", "position": [-280, 220], "cameraYaw": 0, "image": "downtown-market-01.jpg", "description": "Crosswalk and street junction with commercial frontage and sidewalk planting." },
+    { "region": "Downtown", "position": [-260, 300], "cameraYaw": 0.5, "image": "downtown-market-02.jpg", "description": "Planted plaza and surrounding mid-rise frontage." },
+    { "region": "Downtown", "position": [-180, 120], "cameraYaw": -1.57, "image": "downtown-market-03.jpg", "description": "Road junction, surrounding storefronts and public green/paved space." }
+  ],
+  "visualReview": {
+    "summary": "Detailed storefronts, sidewalks, road markings, paver paths, planted islands, trees and amenities are visible. The plazas read as intentional public spaces in these samples, with angular repetitive paths/planters, broad paved areas and occasional close foreground occlusion still apparent.",
+    "sixViewSampleRecorded": true,
+    "a13Pass": false,
+    "reason": "The latest 1 m audit still reports all eight largest connected open gaps above 100 m2; visual samples alone do not close the measured gap gate."
+  },
+  "inputSpotCheck": {
+    "position": [-260, 300],
+    "cameraYaw": 0.5,
+    "dWorldDelta": [-0.013694, 0.007481],
+    "cameraRightUnitVector": [-0.877583, 0.479426],
+    "aReturnedToStart": true,
+    "limitations": "Short key presses verify direction only; this is not a movement-speed or full control acceptance run."
+  },
+  "mapSpotCheck": {
+    "image": "map-downtown-player.jpg",
+    "playerPosition": [-260, 300],
+    "observation": "The regional atlas places the player marker in Downtown.",
+    "limitations": "No exact building pixel comparison or four-cardinal arrow validation was completed."
+  },
+  "a13Audit": {
+    "baselineAudit": "../cycle-298/urban-a13-audit-after.json",
+    "geometryChangedSinceBaseline": false,
+    "cellSizeMeters": 1,
+    "largestGapsSquareMeters": [825, 998, 734, 2100, 253, 2871, 1939, 864],
+    "meets100SquareMeterLimit": false,
+    "status": "Partial"
+  },
+  "sourceChanged": false,
+  "progress": {
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48,
+    "next": [
+      "Reduce actual open A13 gaps while retaining High building and facade detail",
+      "Perform four-cardinal live minimap and building-alignment checks",
+      "Exercise reported collision barriers and complete moving-drive/soak checks"
+    ]
+  }
+}

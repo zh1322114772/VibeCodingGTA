@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 299 — 2026-12-09 — Review six A13 street and plaza views
+
+- **Base SHA:** `240fd2a6ccc0196411aa499401f4b740ae331aec` (`master`, `origin/master`).
+- **Goal/files:** Record the six-view A13 visual sample without reducing or changing rendering quality. No source changed; six compressed screenshots, one atlas screenshot, a manifest, and this report were added.
+- **Browser route/setup:** One isolated Playwright context at `http://127.0.0.1:4177/`, 1920×1080 CSS viewport, High quality, first-person, clear noon. Each selected location passed the runtime collision probe before teleporting the review camera. Views: Neon Mile `(790,-700)`, `(870,-756)`, `(750,-680)`; Downtown `(-280,220)`, `(-260,300)`, `(-180,120)`. A/D was checked at Downtown `(-260,300)` with camera yaw 0.5.
+- **Observations:** Neon Mile includes a detailed storefront street and planted courtyards; Downtown includes crosswalk/road views and a planted public plaza. Trees, planter islands, paver paths, facade windows, signs, sidewalks, and road markings render at High. Several plazas still have broad paved areas and repeated angular bed/path layouts; one viewpoint has close foreground vegetation. The views generally read as designed public space, but these samples do not make the quantitative gate pass.
+- **Input/map spot-check:** One D press moved about 0.0156 m along the camera-right vector `(-0.8776,+0.4794)` and A returned the actor to its prior position. The press duration is too short to assess movement speed. The atlas screenshot places the marker in Downtown for `(-260,300)`; this is not a four-cardinal arrow or exact building-pixel parity pass. Browser console errors were 0.
+- **Acceptance:** The last 1 m audit (Cycle 298; no geometry changed since) remains over the ≤100 m² limit on all eight faces at `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m². A13 remains Partial. Road barriers, four-cardinal minimap alignment, live drive/soak, and a broader collision walk remain open.
+- **Validation:** Six screenshots are visually reviewed at 1920×1080 High. No source changed, so no tests or build were rerun. Existing Cycle 298 validation remains full `npm.cmd test`, successful production build, and CRLF-aware diff check. Evidence: `artifacts/playtests/cycle-299/`.
+- **Git:** Review/evidence publication is pending.
+
 ## Cycle 298 — 2026-12-09 — Bound point-to-edge checks in A13 planning
 
 - **Base SHA:** `c4d37d55dd4da99ab59c4cb5dec626d343b07856` (`master`, last verified published revision).
