@@ -434,6 +434,9 @@ function candidateIsClear(face, polygonIndex, feature, roads, parcels, pathIndex
   }
   if (pathQuadIndex?.query(footprintBounds).some(path => polygonsOverlap(footprint, path.polygon))) return false;
   for (const previous of placedClearanceIndex.query(footprintBounds)) {
+    // Ground-cover flowers have no collision volume and may layer with beds,
+    // trees, or amenities without blocking their placement.
+    if (!feature.blocksMovement || !previous.feature.blocksMovement) continue;
     const treeInsideBed = feature.kind === 'tree' && previous.kind === 'landscapeBed'
       && pointInPolygon([feature.position.x, feature.position.z], previous.feature.footprint);
     const bedAroundTree = feature.kind === 'landscapeBed' && previous.kind === 'tree'
@@ -495,7 +498,7 @@ function spreadAcrossPublicFace(candidates, origin) {
   return distributed;
 }
 
-function spreadResidualCandidates(candidates, origin, faceId, alignToWorldGrid = false) {
+function spreadResidualCandidates(candidates, origin, faceId, alignToWorldGrid = false, roundRobin = false) {
   const cellSize = 12, cells = new Map();
   for (const candidate of candidates) {
     const cellX = Math.floor((candidate.point[0] - (alignToWorldGrid ? 0 : origin[0])) / cellSize);
@@ -508,8 +511,18 @@ function spreadResidualCandidates(candidates, origin, faceId, alignToWorldGrid =
     }
     cell.candidates.push(candidate);
   }
-  return [...cells.values()].sort((a, b) => a.rank - b.rank)
-    .flatMap(cell => cell.candidates.sort((a, b) => a.rank - b.rank || a.index - b.index));
+  const orderedCells = [...cells.values()].sort((a, b) => a.rank - b.rank);
+  for (const cell of orderedCells) cell.candidates.sort((a, b) => a.rank - b.rank || a.index - b.index);
+  if (!roundRobin) return orderedCells.flatMap(cell => cell.candidates);
+  const distributed = [];
+  const maxCandidatesPerCell = Math.max(0, ...orderedCells.map(cell => cell.candidates.length));
+  // Visit one candidate from each spatial pocket before returning for a second
+  // one, so a large face gains detail across its full footprint instead of
+  // filling one corner first.
+  for (let offset = 0; offset < maxCandidatesPerCell; offset += 1) {
+    for (const cell of orderedCells) if (cell.candidates[offset]) distributed.push(cell.candidates[offset]);
+  }
+  return distributed;
 }
 
 /** Plan deterministic, collision-checked public-space furnishings in world X/Z coordinates. */
@@ -613,6 +626,10 @@ export function planUrbanBlockFurnishings(faces, {
       ? spreadResidualCandidates(candidates, face.centroid, face.id,
         denseA13Landscape && spatialAspectRatio > 2.5)
       : candidates;
+    const amenityCandidateSequence = occupiedResidual
+      ? spreadResidualCandidates(candidates, face.centroid, face.id,
+        denseA13Landscape && spatialAspectRatio > 2.5, true)
+      : candidates;
     const placedClearanceIndex = createMutablePolygonBoundsIndex();
     for (const feature of placed) {
       if (!feature || !Array.isArray(feature.footprint) || typeof feature.kind !== 'string') {
@@ -679,9 +696,8 @@ export function planUrbanBlockFurnishings(faces, {
       return false;
     };
     if (gardenResidual) {
-      if (face.id === LANTERN_FORECOURT_FACE_ID
-          && (isFeatureKindEnabled('bench') || isFeatureKindEnabled('lamp'))) {
-        const reservedAmenityTarget = 8;
+      if (denseA13Landscape && (isFeatureKindEnabled('bench') || isFeatureKindEnabled('lamp'))) {
+        const reservedAmenityTarget = face.id === LANTERN_FORECOURT_FACE_ID ? 8 : 6;
         for (const candidate of candidateSequence) {
           if (placed.filter(feature => ['bench', 'lamp'].includes(feature.kind)).length >= reservedAmenityTarget) break;
           placeFromScheme(candidate, ['bench', 'lamp'], placed.length);
@@ -694,13 +710,22 @@ export function planUrbanBlockFurnishings(faces, {
           placeFeature(candidate, 'gardenIsland');
         }
       }
+      const treeTarget = denseA13Landscape
+        ? Math.min(64, Math.max(8, Math.ceil(residualOpenArea / 260)))
+        : urbanGardenResidual
+        ? Math.min(44, Math.max(8, Math.ceil(residualOpenArea / 650)))
+        : face.id === LANTERN_FORECOURT_FACE_ID
+        ? Math.min(32, Math.max(10, Math.floor(residualOpenArea / 700)))
+        : Math.min(40, Math.max(6, Math.floor(residualOpenArea / 350)));
       const denseA13BedArea = DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
         ? DOWNTOWN_A13_LANDSCAPE_BED.width * DOWNTOWN_A13_LANDSCAPE_BED.depth
         : NEON_MILE_A13_LANDSCAPE_BED.width * NEON_MILE_A13_LANDSCAPE_BED.depth;
       const landscapeBedTarget = denseA13Landscape
         ? DOWNTOWN_A13_LANDSCAPE_FACES.has(face.id)
-          ? Math.min(DOWNTOWN_A13_FEATURE_LIMIT, Math.max(12, Math.ceil(residualOpenArea * .12 / denseA13BedArea)))
-          : Math.min(64, Math.max(24, Math.ceil(residualOpenArea / 400)))
+          // Market Avenue's broad residuals need enough planted mass to read
+          // as designed garden rooms rather than vacant turf between paths.
+          ? Math.min(DOWNTOWN_A13_FEATURE_LIMIT, Math.max(12, Math.ceil(residualOpenArea * .18 / denseA13BedArea)))
+          : Math.min(128, Math.max(24, Math.ceil(residualOpenArea * .10 / denseA13BedArea)))
         : urbanGardenResidual
         ? Math.min(64, Math.max(10, Math.ceil(residualOpenArea * .07 / (6.8 * 4.8))))
         : face.id === LANTERN_FORECOURT_FACE_ID
@@ -719,13 +744,6 @@ export function planUrbanBlockFurnishings(faces, {
         if (placed.filter(feature => feature.kind === 'landscapeBed').length >= landscapeBedTarget) break;
         placeFeature(candidate, 'landscapeBed');
       }
-      const treeTarget = denseA13Landscape
-        ? Math.min(64, Math.max(8, Math.ceil(residualOpenArea / 260)))
-        : urbanGardenResidual
-        ? Math.min(44, Math.max(8, Math.ceil(residualOpenArea / 650)))
-        : face.id === LANTERN_FORECOURT_FACE_ID
-        ? Math.min(32, Math.max(10, Math.floor(residualOpenArea / 700)))
-        : Math.min(40, Math.max(6, Math.floor(residualOpenArea / 350)));
       if (isFeatureKindEnabled('tree')) for (const candidate of candidateSequence) {
         if (placed.filter(feature => feature.kind === 'tree').length >= treeTarget) break;
         placeFeature(candidate, 'tree');
@@ -735,6 +753,21 @@ export function planUrbanBlockFurnishings(faces, {
         : Math.min(900, Math.ceil(residualOpenArea / 18));
       const fillFlowerClusters = (target = flowerClusterTarget) => {
         let flowerClusters = placed.filter(feature => feature.kind === 'flowerCluster').length;
+        // Layer blossoms inside the planted beds first. This keeps visible
+        // pollinator detail even when the surrounding garden is densely used.
+        const bedSites = placed.filter(feature => feature.kind === 'landscapeBed')
+          .flatMap((bed, index) => {
+            const cosine = Math.cos(bed.rotation), sine = Math.sin(bed.rotation);
+            return [[0, 0], [-.28, .24], [.28, -.24], [-.28, -.24], [.28, .24]].map(([u, v], offset) => ({
+              point: [bed.position.x + cosine * bed.width * u + sine * bed.depth * v,
+                bed.position.z - sine * bed.width * u + cosine * bed.depth * v],
+              index: `bed-bloom-${index}-${offset}`,
+            }));
+          });
+        for (const candidate of bedSites) {
+          if (flowerClusters >= target) break;
+          if (placeFeature(candidate, 'flowerCluster')) flowerClusters += 1;
+        }
         for (const candidate of candidateSequence) {
           if (flowerClusters >= target) break;
           if (placeFeature(candidate, 'flowerCluster')) flowerClusters += 1;
@@ -742,8 +775,12 @@ export function planUrbanBlockFurnishings(faces, {
       };
       if (isFeatureKindEnabled('flowerCluster') && gardenResidual) fillFlowerClusters(Math.min(flowerClusterTarget, 8));
       const amenityScheme = ['bench', 'lamp', 'bench', 'lamp', 'sculpture'];
-      if (amenityScheme.some(isFeatureKindEnabled)) for (const candidate of candidateSequence) {
-        if (placed.filter(feature => feature.kind !== 'flowerCluster').length >= desiredCount) break;
+      const amenityTarget = denseA13Landscape
+        ? Math.min(40, Math.max(18, Math.ceil(residualOpenArea / 350)))
+        : desiredCount;
+      if (amenityScheme.some(isFeatureKindEnabled)) for (const candidate of amenityCandidateSequence) {
+        if (placed.filter(feature => feature.kind !== 'flowerCluster').length >= desiredCount
+            || placed.filter(feature => ['bench', 'lamp', 'sculpture'].includes(feature.kind)).length >= amenityTarget) break;
         placeFromScheme(candidate, amenityScheme, placed.length);
       }
       if (isFeatureKindEnabled('flowerCluster') && (gardenResidual || pathPlan?.networkSegments?.length)) fillFlowerClusters();

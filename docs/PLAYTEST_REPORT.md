@@ -1,5 +1,12 @@
 # Playtest report
 
+## Cycle 291 — Adaptive A13 paths and residual planting sites
+
+- **Change:** Added a bounded irregular route mesh to broad Downtown/Neon faces, deterministically sampled safe residual planting locations, increased A13 garden-bed coverage targets, and reserved existing bed/island/amenity footprints before routing. Building shells, facade detail, shadows, and High-quality rendering settings are unchanged.
+- **Validation:** Full `npm.cmd test`, production build, and both dedicated gap-site tests pass. The exact 2 m audit completes in 3.57 s (1.62 s reservation) but still fails the ≤100 m² gate on all eight faces. Largest remaining connected gaps are 2,732, 1,752, 3,380, 3,300, 504, 6,708, 3,524, and 1,220 m². Compared with Cycle 290, six improve and two regress; the sum falls 16.1% to 23,120 m². The deterministically generated sites are tested for face, parcel, path, road/sidewalk, and minimum-spacing clearances.
+- **Runtime/visual review:** Fresh 1920×1080 High view at Downtown legacy `(-320, 85)`, clear day, 9 active chunks, 0 pending chunks, and 0 console errors. First frame: 5.05 s; worker planning: 8.97 s; worker response: 13.22 s. This is one sample, not a performance pass. The screenshot retains large open turf and repeated angular paths/planter islands, so the A13 visual gate remains open.
+- **Status/evidence:** A13 remains Partial; no acceptance status advances. Overall estimate remains 50%, weighted traceability remains 48%. Screenshot: `artifacts/playtests/cycle291/downtown-a13-high-1920x1080.png`.
+
 ## Cycle 288 — A13 path visibility and planting reservations
 
 - **Review:** One live High-quality Downtown view at 1920×1080. Connected paver strips are now visible after correcting reflected-coordinate winding; landscape beds and shade trees render around them. The view still contains broad green turf, so this is not an A13 visual pass.

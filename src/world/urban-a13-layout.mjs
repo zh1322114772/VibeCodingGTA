@@ -1,4 +1,5 @@
 import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
+import { prioritizeA13LandscapeSites } from './urban-a13-gap-sites.mjs';
 import { rotatedFootprintCorners } from './map-geometry.mjs';
 import {
   DOWNTOWN_A13_INTERIOR_PATH_SPACING,
@@ -34,8 +35,19 @@ export function planUrbanA13AccessPaths(faces, {
   const targetFaces = faces.filter(face => A13_FACE_IDS.has(face.id));
   const pathPlansByFace = new Map(targetFaces.map(face => [face.id,
     planUrbanPublicAccessPaths(face, { parcels })]));
+  for (const face of targetFaces) {
+    const accessPlan = pathPlansByFace.get(face.id);
+    const landscapeSites = prioritizeA13LandscapeSites(face, accessPlan.quads, [], {
+      parcels,
+      maxSites: 220,
+      sampleSpacing: 8,
+      minSiteSpacing: 8.5,
+      seed: face.id,
+    });
+    pathPlansByFace.set(face.id, Object.freeze({ ...accessPlan, landscapeSites }));
+  }
   const bedReservationStartedAt = performance.now();
-  const reservedBeds = planUrbanBlockFurnishings(targetFaces, {
+  const reservedFeatures = planUrbanBlockFurnishings(targetFaces, {
     parcels,
     roadEdges,
     groundHeightAt,
@@ -43,11 +55,13 @@ export function planUrbanA13AccessPaths(faces, {
     maxFeaturesPerFace,
     residualAreaPerFeature,
     pathPlansByFace,
-    featureKinds: ['landscapeBed'],
+    // Reserve landmark tree islands before dense bed infill so the bed pass
+    // cannot consume their collision-clear sites.
+    featureKinds: ['bench', 'lamp', 'gardenIsland', 'landscapeBed'],
   });
   const bedReservationMs = performance.now() - bedReservationStartedAt;
   const reservedFeaturesByFace = new Map(targetFaces.map(face => [face.id,
-    reservedBeds.filter(feature => feature.id.startsWith(`${face.id}:`))]));
+    reservedFeatures.filter(feature => feature.id.startsWith(`${face.id}:`))]));
   const obstaclesByFace = new Map([...reservedFeaturesByFace].map(([faceId, features]) =>
     [faceId, features.map(furnishingObstacle)]));
   for (const face of targetFaces) {
@@ -62,7 +76,8 @@ export function planUrbanA13AccessPaths(faces, {
   return Object.freeze({
     pathPlansByFace,
     reservedFeaturesByFace,
-    reservedBedCount: reservedBeds.length,
+    reservedBedCount: reservedFeatures.filter(feature => feature.kind === 'landscapeBed').length,
+    reservedGardenIslandCount: reservedFeatures.filter(feature => feature.kind === 'gardenIsland').length,
     bedReservationMs,
     pathPlanningMs: performance.now() - startedAt,
   });

@@ -832,6 +832,60 @@ export function planUrbanPublicAccessPaths(face, {
         if (branch && branch.key !== root.key) makeRoute(root, branch);
       }
     }
+
+    // Add a bounded irregular mesh between widely spaced promenade nodes.
+    // Farthest-point selection keeps routes spread across large lawns, while
+    // nearest-neighbor links form garden rooms without filling every parcel
+    // with uniform paving. Every link still routes through the clearance-
+    // checked walking graph above.
+    const faceWidth = faceBounds.maxX - faceBounds.minX, faceDepth = faceBounds.maxZ - faceBounds.minZ;
+    const faceAspectRatio = Math.max(faceWidth, faceDepth) / Math.max(1, Math.min(faceWidth, faceDepth));
+    if (openArea >= 7_500 && faceAspectRatio <= 2.5) {
+      const maxAdaptiveNodes = 128;
+      const selectedNetworkNodes = [...rootWaypoints];
+      const selectedKeys = new Set(selectedNetworkNodes.map(node => node.key));
+      while (selectedNetworkNodes.length < Math.min(maxAdaptiveNodes, waypointNodes.length)) {
+        let best = null;
+        for (const node of waypointNodes) {
+          if (selectedKeys.has(node.key)) continue;
+          const nearestDistance = selectedNetworkNodes
+            .filter(selected => selected.componentId === node.componentId)
+            .reduce((minimum, selected) => Math.min(minimum,
+              (node.point[0] - selected.point[0]) ** 2 + (node.point[1] - selected.point[1]) ** 2), Infinity);
+          if (!Number.isFinite(nearestDistance)) continue;
+          const tieRank = `${face.id}:${node.key}`;
+          let rank = 2166136261;
+          for (const character of tieRank) rank = Math.imul(rank ^ character.charCodeAt(0), 16777619) >>> 0;
+          if (!best || nearestDistance > best.nearestDistance
+              || (nearestDistance === best.nearestDistance && rank < best.rank)) best = { node, nearestDistance, rank };
+        }
+        if (!best) break;
+        selectedNetworkNodes.push(best.node);
+        selectedKeys.add(best.node.key);
+      }
+      const adaptiveEdges = new Map();
+      for (const node of selectedNetworkNodes) {
+        const nearby = selectedNetworkNodes.filter(candidate => candidate.componentId === node.componentId
+          && candidate.key !== node.key).map(candidate => ({
+          candidate,
+          distance: Math.hypot(candidate.point[0] - node.point[0], candidate.point[1] - node.point[1]),
+        })).filter(item => item.distance <= interiorSpacing * 1.7)
+          .sort((a, b) => a.distance - b.distance || a.candidate.key.localeCompare(b.candidate.key));
+        for (const { candidate } of nearby.slice(0, 2)) {
+          const [first, second] = [node, candidate].sort((a, b) => a.key.localeCompare(b.key));
+          const edge = `${first.key}|${second.key}`;
+          if (routeEdges.has(edge) || adaptiveEdges.has(edge)) continue;
+          let rank = 2166136261;
+          for (const character of `${face.id}:${edge}`) rank = Math.imul(rank ^ character.charCodeAt(0), 16777619) >>> 0;
+          adaptiveEdges.set(edge, { first, second, rank });
+        }
+      }
+      const adaptiveEdgeBudget = Math.min(120, Math.max(24, Math.floor(selectedNetworkNodes.length * .75)));
+      for (const { first, second } of [...adaptiveEdges.values()]
+        .sort((a, b) => a.rank - b.rank || a.first.key.localeCompare(b.first.key))
+        .slice(0, adaptiveEdgeBudget)) makeRoute(first, second);
+    }
+
     for (const edge of routeEdges) {
       const [first, second] = edge.split('|');
       latticeNeighbors.get(first)?.push(second);
@@ -883,8 +937,22 @@ export function planUrbanPublicAccessPaths(face, {
       }));
     }
     networkSegments.push(...segmentByKey.values());
+    const landscapeCandidateKeys = new Set();
+    for (const node of networkGraphNodes.values()) {
+      const componentId = networkComponentIdByNode.get(node.id);
+      if (!reachableGraphNodes.has(node.id) || !rootedNetworkComponents.has(componentId)
+          || node.ix % 2 !== 0 || node.iz % 2 !== 0) continue;
+      const key = `${componentId}:${node.id}`;
+      landscapeCandidateKeys.add(key);
+      landscapeCandidateNodes.push({ key, componentId, nodeId: node.id, point: node.point });
+    }
     for (const node of latticeNodes.values()) if (reachableGraphNodes.has(node.nodeId)
-        && rootedNetworkComponents.has(node.componentId)) landscapeCandidateNodes.push(node);
+        && rootedNetworkComponents.has(node.componentId)) {
+      const key = `${node.componentId}:${node.nodeId}`;
+      if (landscapeCandidateKeys.has(key)) continue;
+      landscapeCandidateKeys.add(key);
+      landscapeCandidateNodes.push(node);
+    }
   }
   for (const route of routes) for (let index = 1; index < route.points.length; index += 1) {
     networkSegments.push(Object.freeze({

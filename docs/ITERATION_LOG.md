@@ -1,5 +1,12 @@
 # Playtest Iteration Log
 
+## Cycle 291 — 2026-12-08 — Extend the deadline and refine A13 planting/path coverage
+
+- **Spec/deadline:** The user extended the active goal hard stop to 2026-12-15 23:59 America/New_York. The delivery spec already records that deadline; the stale date in `docs/PROGRESS.md` is corrected.
+- **Implementation:** Added deterministic point sampling and residual-component prioritization for A13 planting sites, bounded irregular interior routes for broad faces, stronger Downtown/Neon planting targets, and a first amenity reservation pass that retains garden islands. Flowers may layer over planted beds without adding collision. Changes stay within ground-level paths and furnishings; high-quality building/facade geometry is untouched.
+- **Evidence:** Fresh 1920×1080 High Downtown view at legacy `(-320, 85)` after a clean reload and settled streaming: 9 full-detail chunks, 0 pending chunks, 0 browser console errors. The 2 m audit yields face maxima `[2732, 1752, 3380, 3300, 504, 6708, 3524, 1220]` m², summed at 23,120 m²; six improve and two regress versus Cycle 290. The screen still shows broad turf and repetitive angular paving/planter islands.
+- **Validation/limits:** Full `npm.cmd test`, `npm.cmd run build`, and `node tests/urban-a13-gap-sites.test.mjs` pass. `node scripts/audit-urban-a13-gaps.mjs 2` still fails A13's ≤100 m² gate on all eight faces. Audit path planning is 3.57 s with 1.62 s reservation; the fresh browser sample reports 5.05 s first frame, 8.97 s layout planning, and 13.22 s worker response, so neither audit timing nor this single startup is a controlled performance claim. A13 remains Partial, six-view Downtown/Neon review remains open, overall estimate stays 50%, and weighted traceability stays 48%. High building shells, facade detail, shadows, and quality settings remain unchanged. Screenshot: `artifacts/playtests/cycle291/downtown-a13-high-1920x1080.png`.
+
 ## Cycle 288 — 2026-12-08 — Render A13 garden paths and reserve planting sites
 
 - **Implementation:** Corrected world-space path-quad winding for the renderer's reflected Z coordinates, restoring the visible path strips. Added a bed-only reservation pass that routes A13 interior paths around the same bed placements retained by final furnishing plans. Downtown Market beds return to their 8.4×5.8 m footprint; the target now reserves headroom above the 10% coverage gate. Tree planting may share a bed only when the trunk center lies inside that bed. Public amenities get reserved sites before flower-cluster fill.
