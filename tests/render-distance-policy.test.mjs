@@ -14,6 +14,11 @@ assert.ok(Math.abs(fogAt1000.near - 588.8528137423857) < 1e-9 && Math.abs(fogAt1
 const titleFog = chooseFogDistances({ activeRadius: 800, daylight: 1 });
 assert.ok(Math.abs(titleFog.far - (800 + standardChunkDiagonal + 50)) < 1e-9, 'title-screen fog follows its smaller active content ring');
 assert.equal(titleFog.near, 500);
+const lowSpeedGroundFog = chooseFogDistances({ mode: 'ground', activeRadius: 250, daylight: 1 });
+assert.deepEqual(lowSpeedGroundFog, { near: 217.60000000000002, far: 320 },
+  'low-speed ground fog trims the far render horizon while preserving the nearby streaming ring');
+assert.equal(chooseFogDistances({ mode: 'ground', activeRadius: 800, daylight: 1 }).far, titleFog.far,
+  'the title vista keeps the larger authored content horizon');
 const fastGroundFog = chooseFogDistances({ activeRadius: 1750, daylight: 1 });
 assert.ok(Math.abs(fastGroundFog.far - (1750 + standardChunkDiagonal + 50)) < 1e-9, 'fast travel fog covers its larger active ring');
 assert.ok(Math.abs(fastGroundFog.near - 948.8528137423857) < 1e-9);
@@ -35,12 +40,10 @@ assert.ok(invalidGroundFog.near < invalidGroundFog.far, 'invalid ground range ke
 
 assert.equal(chooseRenderCameraFar({ fogFar: 1050, activeRadius: 750 }), 1070,
   'on-foot camera covers active content with a minimal fog guard');
-const lowSpeedFog = chooseFogDistances({ activeRadius: 250 });
-assert.ok(Math.abs(lowSpeedFog.near - lowSpeedFog.far * 0.8) < 1e-9);
-assert.ok(Math.abs(lowSpeedFog.far - (250 + standardChunkDiagonal + 50)) < 1e-9,
-  'low-speed ground fog covers the square active chunks and their content padding');
-assert.ok(Math.abs(chooseRenderCameraFar({ fogFar: lowSpeedFog.far, activeRadius: 250 }) - (250 + standardChunkDiagonal + 70)) < 1e-9,
-  'low-speed ground camera stops 20 m past fully opaque fog');
+assert.equal(chooseFogDistances({ activeRadius: 250 }).far, lowSpeedGroundFog.far,
+  'default low-speed ground view uses the same compact horizon');
+assert.equal(chooseRenderCameraFar({ fogFar: lowSpeedGroundFog.far, activeRadius: 250 }), 340,
+  'low-speed ground frustum stops just beyond its visible fog horizon');
 assert.equal(chooseRenderCameraFar({ fogFar: 1300, activeRadius: 1000 }), 1320,
   'ground camera retains active chunk coverage but trims geometry beyond opaque fog');
 assert.equal(chooseRenderCameraFar({ fogFar: 1100, activeRadius: 800 }), 1120,

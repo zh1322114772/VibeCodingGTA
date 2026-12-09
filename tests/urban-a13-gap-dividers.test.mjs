@@ -133,15 +133,21 @@ test('candidate enumeration exposes bounded alternatives in deterministic improv
     mask[row * columns + 21] = 0;
     mask[row * columns + 22] = 0;
   }
+  const originalMask = Uint8Array.from(mask);
   const options = { columns, rows, maxCandidateCuts: 32, maxResults: 12 };
   const first = planUrbanA13GapDividerCandidates(mask, options);
   const second = planUrbanA13GapDividerCandidates(mask, options);
+  assert.deepEqual(mask, originalMask, 'candidate simulation restores the caller mask');
   assert.deepEqual(first, second);
   assert.ok(first.length > 1 && first.length <= options.maxResults);
   assert.deepEqual(first.map(candidate => candidate.afterAreaM2),
     [...first.map(candidate => candidate.afterAreaM2)].sort((a, b) => a - b));
   assert.deepEqual(planUrbanA13GapDivider(mask, options), first[0]);
   assert.equal(new Set(first.map(candidate => `${candidate.axis}:${candidate.fixedIndex}`)).size, first.length);
+
+  const booleanMask = Array.from(rectangleMask(20, 20), Boolean);
+  planUrbanA13GapDivider(booleanMask, { columns: 20, rows: 20 });
+  assert.ok(booleanMask.every(value => typeof value === 'boolean'), 'boolean input retains its cell type');
 });
 
 test('divider enforces its mask, size, and geometry work bounds', () => {

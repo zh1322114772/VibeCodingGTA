@@ -38,11 +38,21 @@ function componentsOf(mask, columns, rows) {
       const row = Math.floor(index / columns), column = index - row * columns;
       minColumn = Math.min(minColumn, column); maxColumn = Math.max(maxColumn, column);
       minRow = Math.min(minRow, row); maxRow = Math.max(maxRow, row);
-      for (const next of [column > 0 ? index - 1 : -1, column + 1 < columns ? index + 1 : -1,
-        row > 0 ? index - columns : -1, row + 1 < rows ? index + columns : -1]) {
-        if (next < 0 || !mask[next] || visited[next]) continue;
-        visited[next] = 1;
-        queue[tail++] = next;
+      if (column > 0) {
+        const next = index - 1;
+        if (mask[next] && !visited[next]) { visited[next] = 1; queue[tail++] = next; }
+      }
+      if (column + 1 < columns) {
+        const next = index + 1;
+        if (mask[next] && !visited[next]) { visited[next] = 1; queue[tail++] = next; }
+      }
+      if (row > 0) {
+        const next = index - columns;
+        if (mask[next] && !visited[next]) { visited[next] = 1; queue[tail++] = next; }
+      }
+      if (row + 1 < rows) {
+        const next = index + columns;
+        if (mask[next] && !visited[next]) { visited[next] = 1; queue[tail++] = next; }
       }
     }
     components.push({ cellCount: tail, cells, minColumn, maxColumn, minRow, maxRow });
@@ -52,21 +62,24 @@ function componentsOf(mask, columns, rows) {
   return components;
 }
 
-function runsInLine(component, membership, columns, rows, axis, fixedIndex) {
-  const values = [];
-  for (const index of component.cells) {
-    const row = Math.floor(index / columns), column = index - row * columns;
-    if (axis === 'horizontal' && row === fixedIndex && row + 1 < rows && membership[index + columns]) values.push(column);
-    if (axis === 'vertical' && column === fixedIndex && column + 1 < columns && membership[index + 1]) values.push(row);
-  }
-  values.sort((a, b) => a - b);
+function runsInLine(membership, columns, rows, axis, fixedIndex) {
   const runs = [];
-  for (const value of values) {
-    const previous = runs.at(-1);
-    if (previous && value <= previous[1]) continue;
-    if (previous && value === previous[1] + 1) previous[1] = value;
-    else runs.push([value, value]);
+  const lineLength = axis === 'horizontal' ? columns : rows;
+  const pairedInBounds = axis === 'horizontal' ? fixedIndex + 1 < rows : fixedIndex + 1 < columns;
+  let runStart = -1;
+  for (let coordinate = 0; coordinate < lineLength; coordinate += 1) {
+    const index = axis === 'horizontal'
+      ? fixedIndex * columns + coordinate
+      : coordinate * columns + fixedIndex;
+    const pairedIndex = axis === 'horizontal' ? index + columns : index + 1;
+    const isOpen = pairedInBounds && membership[index] && membership[pairedIndex];
+    if (isOpen && runStart < 0) runStart = coordinate;
+    else if (!isOpen && runStart >= 0) {
+      runs.push([runStart, coordinate - 1]);
+      runStart = -1;
+    }
   }
+  if (runStart >= 0) runs.push([runStart, lineLength - 1]);
   return runs;
 }
 
@@ -110,11 +123,29 @@ function largestTargetComponentAfterCut(mask, component, columns, rows, scratch)
     while (head < tail) {
       const index = queue[head++];
       const row = Math.floor(index / columns), column = index - row * columns;
-      for (const next of [column > 0 ? index - 1 : -1, column + 1 < columns ? index + 1 : -1,
-        row > 0 ? index - columns : -1, row + 1 < rows ? index + columns : -1]) {
-        if (next < 0 || !membership[next] || !mask[next] || visited[next] === visitStamp) continue;
-        visited[next] = visitStamp;
-        queue[tail++] = next;
+      if (column > 0) {
+        const next = index - 1;
+        if (membership[next] && mask[next] && visited[next] !== visitStamp) {
+          visited[next] = visitStamp; queue[tail++] = next;
+        }
+      }
+      if (column + 1 < columns) {
+        const next = index + 1;
+        if (membership[next] && mask[next] && visited[next] !== visitStamp) {
+          visited[next] = visitStamp; queue[tail++] = next;
+        }
+      }
+      if (row > 0) {
+        const next = index - columns;
+        if (membership[next] && mask[next] && visited[next] !== visitStamp) {
+          visited[next] = visitStamp; queue[tail++] = next;
+        }
+      }
+      if (row + 1 < rows) {
+        const next = index + columns;
+        if (membership[next] && mask[next] && visited[next] !== visitStamp) {
+          visited[next] = visitStamp; queue[tail++] = next;
+        }
       }
     }
     largest = Math.max(largest, tail);
@@ -122,7 +153,8 @@ function largestTargetComponentAfterCut(mask, component, columns, rows, scratch)
   return largest;
 }
 
-function blockMaskByRectangles(mask, columns, rows, origin, rectangles) {
+function blockMaskByRectangles(mask, columns, rows, origin, rectangles, changedCells, changedKinds) {
+  let changedCount = 0;
   for (const rectangle of rectangles) {
     const bounds = {
       minX: Math.min(...rectangle.map(point => point[0])), maxX: Math.max(...rectangle.map(point => point[0])),
@@ -134,10 +166,17 @@ function blockMaskByRectangles(mask, columns, rows, origin, rectangles) {
     const maxRow = Math.min(rows - 1, Math.floor(bounds.maxZ - origin[1]));
     for (let row = minRow; row <= maxRow; row += 1) for (let column = minColumn; column <= maxColumn; column += 1) {
       const x = origin[0] + column + .5, z = origin[1] + row + .5;
-      if (x >= bounds.minX - EPSILON && x <= bounds.maxX + EPSILON
-          && z >= bounds.minZ - EPSILON && z <= bounds.maxZ + EPSILON) mask[row * columns + column] = 0;
+      const index = row * columns + column;
+      if (mask[index] && x >= bounds.minX - EPSILON && x <= bounds.maxX + EPSILON
+          && z >= bounds.minZ - EPSILON && z <= bounds.maxZ + EPSILON) {
+        changedCells[changedCount] = index;
+        changedKinds[changedCount] = mask[index] === true ? 2 : 1;
+        changedCount += 1;
+        mask[index] = 0;
+      }
     }
   }
+  return changedCount;
 }
 
 function balancedCutIndices(component, membership, columns, rows, axis, maxCount) {
@@ -151,7 +190,7 @@ function balancedCutIndices(component, membership, columns, rows, axis, maxCount
   }
   const candidates = [];
   for (let fixedIndex = minimum; fixedIndex <= maximum; fixedIndex += 1) {
-    if (!runsInLine(component, membership, columns, rows, axis, fixedIndex).some(([start, end]) => end - start + 1 >= 2.5)) continue;
+    if (!runsInLine(membership, columns, rows, axis, fixedIndex).some(([start, end]) => end - start + 1 >= 2.5)) continue;
     let before = 0, after = 0;
     for (let line = minimum; line < fixedIndex; line += 1) before += lineCounts[line];
     for (let line = fixedIndex + 2; line <= (axis === 'horizontal' ? component.maxRow : component.maxColumn); line += 1) {
@@ -213,6 +252,8 @@ export function planUrbanA13GapDividerCandidates(mask, options = {}) {
     membership: new Uint8Array(mask.length),
     visited: new Uint32Array(mask.length),
     queue: new Int32Array(largest.cellCount),
+    changedCells: new Int32Array(mask.length),
+    changedKinds: new Uint8Array(mask.length),
     visitStamp: 0,
   };
   for (const index of largest.cells) scratch.membership[index] = 1;
@@ -222,13 +263,20 @@ export function planUrbanA13GapDividerCandidates(mask, options = {}) {
       Math.ceil(maxCandidateCuts / 2));
     for (const fixedIndex of fixedIndices) {
       if (excludedCuts.some(cut => cut.axis === axis && cut.fixedIndex === fixedIndex)) continue;
-      const runs = runsInLine(largest, scratch.membership, columns, rows, axis, fixedIndex);
+      const runs = runsInLine(scratch.membership, columns, rows, axis, fixedIndex);
       if (!runs.length) continue;
       const polygons = rectanglesForCut(runs, axis, fixedIndex, origin, segmentLimit, bedWidthM);
       if (!polygons?.length) continue;
-      const simulatedMask = Uint8Array.from(mask);
-      blockMaskByRectangles(simulatedMask, columns, rows, origin, polygons);
-      const afterAreaM2 = largestTargetComponentAfterCut(simulatedMask, largest, columns, rows, scratch);
+      const changedCount = blockMaskByRectangles(mask, columns, rows, origin, polygons,
+        scratch.changedCells, scratch.changedKinds);
+      let afterAreaM2;
+      try {
+        afterAreaM2 = largestTargetComponentAfterCut(mask, largest, columns, rows, scratch);
+      } finally {
+        for (let index = 0; index < changedCount; index += 1) {
+          mask[scratch.changedCells[index]] = scratch.changedKinds[index] === 2 ? true : 1;
+        }
+      }
       if (afterAreaM2 >= beforeAreaM2) continue;
       candidates.push({ axis, fixedIndex, afterAreaM2, polygons });
     }

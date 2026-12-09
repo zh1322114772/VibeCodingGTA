@@ -3,6 +3,8 @@ import { WORLD_GRID } from './grid.mjs';
 const MAX_CAMERA_FAR = 6000;
 const MAX_GROUND_CAMERA_FAR = 3000;
 const MAX_FLIGHT_CAMERA_FAR = 5500;
+const LOW_SPEED_GROUND_FOG_FAR = 320;
+const LOW_SPEED_GROUND_CAMERA_FAR = LOW_SPEED_GROUND_FOG_FAR + 20;
 const INVALID_FALLBACK = 0;
 const DEFAULT_CHUNK_SIZE_METRES = WORLD_GRID.chunkSize;
 const DEFAULT_CONTENT_PADDING_METRES = 30;
@@ -37,6 +39,16 @@ export function chooseFogDistances({
   const altitudeDistance = finiteNonNegative(altitude);
   const contentEdge = chunkContentEdge(chunkDistance, chunkSize, contentPadding);
 
+  // Low-speed ground view does not need the full 250 m streaming ring plus
+  // square-chunk corners in the render frustum. Fade its edge into atmosphere
+  // while keeping nearby geometry at its existing quality. Faster travel grows
+  // the streaming ring and uses the regular speed-scaled horizon below.
+  if (normalizedMode === 'ground' && chunkSize === DEFAULT_CHUNK_SIZE_METRES
+      && chunkDistance <= DEFAULT_CHUNK_SIZE_METRES) {
+    const far = Math.min(contentEdge + VISIBILITY_GUARD, LOW_SPEED_GROUND_FOG_FAR);
+    return { near: far * 0.68, far };
+  }
+
   if (normalizedMode === 'flight') {
     const requestedHorizon = 2000 + daylightAmount * 150 + Math.min(altitudeDistance, 7000) * 0.2;
     const far = Math.max(contentEdge, Math.min(contentEdge + 500, requestedHorizon));
@@ -62,6 +74,7 @@ export function chooseRenderCameraFar({
   chunkSize = DEFAULT_CHUNK_SIZE_METRES,
   contentPadding = DEFAULT_CONTENT_PADDING_METRES,
 } = {}) {
+  const normalizedMode = String(mode).toLowerCase();
   const fogDistance = finiteNonNegative(fogFar);
   const chunkDistance = finiteNonNegative(activeRadius);
   // Keep a small safety margin past opaque fog, instead of submitting an
@@ -69,7 +82,13 @@ export function chooseRenderCameraFar({
   const fogHorizon = fogDistance + VISIBILITY_GUARD;
   const chunkHorizon = chunkContentEdge(chunkDistance, chunkSize, contentPadding) + VISIBILITY_GUARD * 2;
 
-  if (String(mode).toLowerCase() === 'flight') {
+  if (normalizedMode === 'ground' && chunkSize === DEFAULT_CHUNK_SIZE_METRES
+      && chunkDistance <= DEFAULT_CHUNK_SIZE_METRES) {
+    return Math.min(LOW_SPEED_GROUND_CAMERA_FAR, Math.max(fogHorizon,
+      Math.min(chunkHorizon, LOW_SPEED_GROUND_CAMERA_FAR)));
+  }
+
+  if (normalizedMode === 'flight') {
     return Math.min(MAX_CAMERA_FAR, MAX_FLIGHT_CAMERA_FAR, Math.max(1000, fogHorizon, chunkHorizon));
   }
 
