@@ -1,0 +1,65 @@
+{
+  "cycle": 302,
+  "date": "2026-12-09",
+  "baseSha": "e1688faffa08a044f0c04176c0c7a3f43c55ecc2",
+  "branch": "master",
+  "scope": [
+    "Drive the Westbrook South Suburban interchange overpass ramp-to-ramp in both directions",
+    "Check whether the reported car drop occurs during a longer continuous crossing",
+    "Keep the user's default browser tab untouched"
+  ],
+  "sourceChanged": false,
+  "runtime": {
+    "url": "http://127.0.0.1:4177/",
+    "isolatedContext": "cycle-302-car-bridge-route",
+    "viewportCssPixels": [1920, 1080],
+    "quality": "High",
+    "input": "Actual W key held for 14 seconds per direction; key released in finally. Bridge edge selected only as debug setup before each run.",
+    "bridge": "westbrook-south-suburban-interchange-overpass",
+    "roadLengthMeters": 360,
+    "forward": {
+      "startLegacy": [-2703.769172164856, 363.8579521014498],
+      "startY": 17.33065846421028,
+      "endLegacyAfter14Seconds": [-3086.3549063428513, 599.2953269802606],
+      "endY": 12.97979500366958,
+      "speedAtEnd": 34,
+      "bridgeIdRetainedUntilRampExit": true,
+      "conditionAtEachSecondSample": 100
+    },
+    "reverse": {
+      "startLegacy": [-3010.3661661784915, 552.5330253406103],
+      "startY": 13.825851211786999,
+      "endLegacyAfter14Seconds": [-2629.7108575183593, 318.2836046266385],
+      "endY": 18.049047337159983,
+      "speedAtEnd": 34,
+      "bridgeIdRetainedUntilRampExit": true,
+      "conditionAtEachSecondSample": 100
+    },
+    "result": "The car remained supported through both ramps; its deck ID cleared after it left the bridge. The specific user-reported drop did not reproduce on this route.",
+    "limitations": "This is one bridge and one uninterrupted crossing per direction, not a full bridge fleet acceptance or proof that another reported route is fixed. A later stationary debug reposition showed 86% condition; the source of that later damage was not isolated and is outside the timed route samples.",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "temporaryTabClosed": true,
+    "onlyDefaultTabLeftOpen": true
+  },
+  "screenshot": {
+    "file": "westbrook-car-bridge-high.png",
+    "width": 1920,
+    "height": 1080,
+    "sha256": "535f912151d35ab088ab996db4cfc0ddec9833bdfde378fc421433843b9e2cd5",
+    "visualReview": "The player sedan is on the elevated roadway at High quality. The surrounding view still has broad open grass and simple building massing; no visual settings or geometry changed in this cycle."
+  },
+  "parallelObservationLimit": "Three GPT-6 Luna runtime tasks attempted separately named Playwright contexts for map, another bridge, and frame metrics. The connected browser rejected new contexts with 'Browser is already in use; use --isolated'; they did not inspect or modify the default tab. Local minimap runtime alignment and other-bridge drive checks remain open.",
+  "acceptance": {
+    "carBridgeFallThrough": "Not reproduced on Westbrook in either direction; exact user-reported route remains unverified/open.",
+    "localMinimapRuntimeAlignment": "Not run; source/helper parity tests are not a live canvas pass.",
+    "A13": "Partial; no geometry changed and no new gap audit was run.",
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48
+  },
+  "next": [
+    "Run the local minimap canvas at four cardinal headings when an isolated browser session is available",
+    "Reproduce the car drop at the exact user-observed bridge or another route with a continuous input trace",
+    "Consider a measured worker boundary for terrain geometry conversion without reducing High visual quality"
+  ]
+}

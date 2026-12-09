@@ -1,5 +1,17 @@
 # Playtest Iteration Log
 
+## Cycle 302 — 2026-12-09 — Drive the Westbrook overpass in both directions
+
+- **Base SHA:** `e1688faffa08a044f0c04176c0c7a3f43c55ecc2` (`master`, `origin/master`).
+- **Scope:** No source changed. Test whether a longer continuous car drive reproduces the reported bridge fall-through, and record the limitation of the available browser backend for parallel observations.
+- **Runtime:** Isolated Playwright context `cycle-302-car-bridge-route`, local game at `http://127.0.0.1:4177/`, 1920×1080, High. Debug teleport placed the car at an endpoint before each actual-input route. Hold W for 14 seconds in each direction, sample position/height/speed/bridge ID/condition once per second, and release W in `finally`.
+- **Forward route:** Start `(-2703.769,363.858)`, Y=17.331; end after 14 seconds `(-3086.355,599.295)`, Y=12.980, speed 34. The bridge ID remained through the descending ramp and cleared after bridge support ended. Every timed condition sample was 100%.
+- **Reverse route:** Start `(-3010.366,552.533)`, Y=13.826; end after 14 seconds `(-2629.711,318.284)`, Y=18.049, speed 34. The bridge ID likewise stayed latched through the ramp and cleared after leaving the deck. Every timed condition sample was 100%.
+- **Result/limits:** The car remained supported on the Westbrook deck in both directions, and neither run reproduced the user's car drop. This is one continuous bridge route, not proof the defect is fixed elsewhere. A later stationary debug reposition showed 86% condition; that subsequent damage was not isolated from the route samples. Screenshot `artifacts/playtests/cycle-302/westbrook-car-bridge-high.png` (1920×1080, High) shows the vehicle on the elevated roadway; the broad grass and simple surrounding massing remain visible. No visual settings or geometry changed.
+- **Parallel observations:** Three GPT-6 Luna tasks attempted named isolated Playwright contexts for live minimap alignment, a Golden Valley bridge route, and frame metrics. The browser server rejected new contexts because the connected default browser was already in use; the agents did not touch the default tab. Live local-map canvas alignment and the other bridge drive remain unverified. Console errors/warnings on the completed Westbrook test: 0/0. Its temporary tab was closed; only the default tab remains open.
+- **Validation/progress:** No source changed, so tests/build were not rerun. No acceptance score advances; the car defect remains open, A13 remains Partial, and overall/weighted completion remains 50%/48%. Evidence and manifest: `artifacts/playtests/cycle-302/`.
+- **Git:** Documentation/evidence checkpoint publication and exact remote SHA verification will be recorded in a documentation follow-up.
+
 ## Cycle 301 — 2026-12-09 — Keep on-foot actors on bridge decks
 
 - **Base SHA:** `c98fa1d805704a66a68ebe6c40e77e8258e9b767` (`master`, `origin/master`).
