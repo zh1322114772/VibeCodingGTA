@@ -1,0 +1,96 @@
+{
+  "cycle": 303,
+  "date": "2026-12-09",
+  "baseSha": "e4de7b1fad0fe31a9e7e8eeddd490edaf33e60f2",
+  "branch": "master",
+  "scope": [
+    "Inspect live Neon Mile minimap alignment and player-arrow heading after actual on-foot input",
+    "Probe the short route where on-foot movement slowed near the frontage",
+    "Preserve the user's default browser tab and saved game state"
+  ],
+  "sourceChanged": false,
+  "runtime": {
+    "url": "http://127.0.0.1:4177/",
+    "temporaryTab": "default-context tab 1; closed after the observation",
+    "defaultTab": "tab 0 remained open, unmodified, and at its original saved position",
+    "viewportCssPixels": [1536, 682],
+    "devicePixelRatio": 1.25,
+    "quality": "High",
+    "initialLegacyPosition": [871.115, -755.529],
+    "input": [
+      {
+        "key": "W",
+        "heldSeconds": 1,
+        "endLegacyPosition": [870.712329, -758.563053]
+      },
+      {
+        "key": "W",
+        "heldSeconds": 4,
+        "sampledLegacyPositions": [
+          [870.427, -760.806],
+          [870.122, -763.332],
+          [869.827, -767.388],
+          [869.782, -767.920]
+        ]
+      }
+    ],
+    "headingCheck": {
+      "mode": "onFoot",
+      "yawRadians": -1.5707963267948966,
+      "minimapArrowTipCanvasPixel": [152, 158],
+      "expectedScreenForward": [-1, 0],
+      "measuredAngularErrorRadians": 0,
+      "scopeLimit": "One heading at one Neon Mile location; not the four-heading/four-location or vehicle acceptance gate."
+    },
+    "frontageProbe": {
+      "routeStoppedNearPosition": [869.781912, -767.919682],
+      "sampleAheadPosition": [869.748, -768.418],
+      "reportedBlocker": {
+        "id": "parcel-v2-local-neon-mile-lantern-row-9--1-planter-street-edge-right",
+        "source": "planter/courtyard",
+        "center": [869.258596, -769.725657],
+        "dimensionsMeters": [2.8, 0.5, 1.1],
+        "rotationRadians": -1.304087
+      },
+      "result": "This sampled path encounters a registered street-edge planter. It does not reproduce an invisible barrier; the user's reported location remains unknown and open."
+    },
+    "console": {
+      "errors": 0,
+      "warnings": [
+        "One Canvas2D getImageData readback advisory was triggered by the arrow-pixel diagnostic itself."
+      ]
+    },
+    "savedState": "The temporary tab changed vibecodinggta-save while playing. Its pre-test localStorage snapshot was restored before closing the tab; the remaining default tab still reports the original player position and menu state.",
+    "screenshotReview": "The High-quality Neon Mile screenshot shows the curved street, facade rows, sidewalks, storefront and raised planters. At this one location, the north-up map road shape appears consistent with the nearby street; a four-site pixel/geometry parity check remains open. The broader city still reads stylized and repetitive."
+  },
+  "focusedTests": {
+    "command": "node tests/collision-probe.test.mjs",
+    "result": "9/9 passed",
+    "mapModules": "34 tests passed by direct module import in the parallel audit; node --test is blocked here by worker spawn EPERM."
+  },
+  "acceptance": {
+    "localMinimapRuntimeAlignment": "Partial/open; one on-foot heading matched, but vehicle heading, other cardinals, and four-site building/road parity remain unverified.",
+    "invisibleBarrier": "Not reproduced on this Neon Mile path; the sampled continuation was blocked by an authored planter. User-reported barrier routes remain open.",
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48
+  },
+  "screenshots": [
+    {
+      "file": "live-minimap-walk-review.png",
+      "sha256": "f77b362b809e6350ecd9f2b2581b637ab731f277f31d9aa410b1ba9ba5d1ac14",
+      "width": 1536,
+      "height": 682
+    },
+    {
+      "file": "live-minimap-spawn-crop-device.png",
+      "sha256": "56664bdf2279a0b15edbf00ba68dc57844da7db4118ef96442164885827d3f18",
+      "width": 198,
+      "height": 198
+    }
+  ],
+  "next": [
+    "Reproduce one of the user's exact barrier locations and compare its visible mesh against the runtime collision overlay and collision probe.",
+    "Measure arrow-to-travel alignment in a vehicle at four headings and compare rendered footprints with map pixels at four distant sites.",
+    "Continue framework-only streaming/performance work without reducing High visual detail."
+  ]
+}

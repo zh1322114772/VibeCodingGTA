@@ -1,5 +1,18 @@
 # Playtest Iteration Log
 
+## Cycle 303 — 2026-12-09 — Live Neon Mile minimap and frontage probe
+
+- **Base SHA:** `e4de7b1fad0fe31a9e7e8eeddd490edaf33e60f2` (`master`, `origin/master`).
+- **Scope:** No source changed. Inspect one live minimap position, compare the on-foot arrow with real movement/facing, and identify why a short walk slows near the frontage.
+- **Runtime:** Local game at `http://127.0.0.1:4177/`, High, 1536×682 CSS pixels at DPR 1.25. Opened a temporary second tab in the default browser context; saved the original localStorage values, then restored them before closing the test tab. The user's default tab remained open at its original position and menu state.
+- **Actual input:** W for one second moved from legacy `(871.115,-755.529)` to `(870.712,-758.563)`. A second four-second W hold sampled `(870.427,-760.806)`, `(870.122,-763.332)`, `(869.827,-767.388)`, and `(869.782,-767.920)`. Keys were released after each hold.
+- **Minimap observation:** At the final sample the on-foot yaw was `-π/2`; the rendered arrow tip was at canvas pixel `(152,158)`, matching the expected westward screen vector with measured error 0 radians. This is one heading and one Neon Mile location. Vehicle headings and four-site map/building parity remain unverified. The High screenshot shows the curved local street and nearby sidewalk/building/planter arrangement; the map road shape appears consistent at this view, while the broader city still looks repetitive and stylized.
+- **Collision observation:** A point probe 0.5 m ahead identified `parcel-v2-local-neon-mile-lantern-row-9--1-planter-street-edge-right` (`planter/courtyard`, local `(869.259,-769.726)`, 2.8×0.5 m, 1.1 m high). The movement slowdown on this route is consistent with an authored planter and does not reproduce the reported invisible barrier. The user's exact barrier route remains unknown/open.
+- **Validation:** `node tests/collision-probe.test.mjs` passes 9/9. Parallel source audit ran the map geometry and renderer parity modules directly: 34 tests pass; `node --test` cannot create workers in this environment (`spawn EPERM`). Browser errors: 0. One Canvas2D `getImageData` warning was produced by the arrow-pixel diagnostic itself. No build/test suite rerun was needed because source did not change.
+- **Evidence:** `artifacts/playtests/cycle-303/manifest.json`, `live-minimap-walk-review.png`, and `live-minimap-spawn-crop-device.png`.
+- **Progress:** No acceptance status advances; local minimap parity and the reported barrier remain open. Overall/weighted estimate stays 50%/48%. Continue under the user-directed stop date of December 15, 2026, 23:59 America/New_York.
+- **Git:** Evidence/docs checkpoint publication and exact remote SHA verification will be recorded in a documentation follow-up.
+
 ## Cycle 302 — 2026-12-09 — Drive the Westbrook overpass in both directions
 
 - **Base SHA:** `e1688faffa08a044f0c04176c0c7a3f43c55ecc2` (`master`, `origin/master`).
