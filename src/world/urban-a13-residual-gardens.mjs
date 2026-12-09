@@ -1095,7 +1095,7 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
           maxSegmentLengthM: MAX_BED_LENGTH,
           bedWidthM: MIN_BED_DEPTH,
           maxCandidateCuts: 48,
-          maxResults: 24,
+          maxResults: 48,
         });
       for (const divider of dividerCandidates) {
         const candidates = divider.segments.map(gapDividerBedCandidate);

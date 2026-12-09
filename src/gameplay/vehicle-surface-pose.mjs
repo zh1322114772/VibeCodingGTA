@@ -1,3 +1,7 @@
+// Keep ordinary road camber visible while preventing sharp terrain/deck
+// cross-slopes from tipping the rigid car model into an implausible pose.
+const MAX_VEHICLE_SURFACE_ROLL = 10 * Math.PI / 180;
+
 /** Fit a vehicle's body plane to the height below its four tire contact points. */
 export function sampleVehicleSurfacePose({
   x,
@@ -32,10 +36,14 @@ export function sampleVehicleSurfacePose({
   const rear = (rearLeft + rearRight) / 2;
   const left = (frontLeft + rearLeft) / 2;
   const right = (frontRight + rearRight) / 2;
+  const crossSlope = (right - left) / track;
   return Object.freeze({
     y: heights.reduce((sum, height) => sum + height, 0) / heights.length,
     pitch: Math.atan2(front - rear, wheelbase),
-    roll: Math.atan2(right - left, track),
+    // Clamp slope rather than angle so the limit has a direct, symmetric
+    // interpretation in the sampled tire plane. Pitch remains fully sampled.
+    roll: Math.atan(Math.max(-Math.tan(MAX_VEHICLE_SURFACE_ROLL),
+      Math.min(Math.tan(MAX_VEHICLE_SURFACE_ROLL), crossSlope))),
     contacts: Object.freeze({ frontLeft, frontRight, rearLeft, rearRight }),
   });
 }

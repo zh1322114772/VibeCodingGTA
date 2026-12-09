@@ -196,6 +196,43 @@ test('center-sampled residual candidates keep full beds inside face and clear pa
   }
 });
 
+test('expanded divider search measurably reduces a residual face while clearing parcel and street corridors', () => {
+  const facePolygon = square(0, 0, 60, 60);
+  const parcels = [square(8, 8, 14, 14), square(45, 40, 53, 48)];
+  const roadCorridor = square(23.5, 0, 36.5, 60);
+  const roadEdges = [{ points: [[30, 0], [30, 60]], pavedWidthM: 8,
+    sidewalk: true, sidewalkWidthM: 2.5 }];
+  const options = {
+    facePolygon,
+    additionalObstacles: parcels.map(footprint => ({ footprint })),
+    roadEdges,
+    cellSize: 1,
+    maxOpenAreaM2: 100,
+    seed: 'clearance-regression',
+  };
+  const meadow = [{ points: facePolygon, areaM2: 3_600 }];
+  const plan = planUrbanA13ResidualGardenPlan('clearance-regression', meadow, options);
+  const repeated = planUrbanA13ResidualGardenPlan('clearance-regression', meadow, options);
+  assert.deepEqual(plan.beds, repeated.beds, 'divider selection is deterministic');
+
+  const before = buildUrbanA13AuditMask({ polygon: facePolygon }, {
+    cellSizeM: 1, blockingLayers: [parcels, [roadCorridor]],
+  });
+  const after = buildUrbanA13AuditMask({ polygon: facePolygon }, {
+    cellSizeM: 1, blockingLayers: [parcels, [roadCorridor], plan.beds.map(bed => bed.footprint)],
+  });
+  const largestBefore = analyzeUrbanA13GapComponents(before.open, before)[0].areaM2;
+  const largestAfter = analyzeUrbanA13GapComponents(after.open, after)[0].areaM2;
+  assert.equal(largestAfter, 294, 'the 1 m audit raster records the planned bed footprint reduction');
+  assert.ok(largestAfter < largestBefore, `largest residual fell from ${largestBefore} to ${largestAfter} m²`);
+
+  for (const bed of plan.beds) for (const obstacle of [...parcels, roadCorridor]) {
+    assert.ok(!polygonsOverlapArea(bed.footprint, obstacle), `${bed.id} overlaps an authored obstacle`);
+    assert.ok(polygonDistance(bed.footprint, obstacle) >= .2 - 1e-7,
+      `${bed.id} is closer than the required clearance to an authored obstacle`);
+  }
+});
+
 test('bed and obstacle bounds reject malformed, oversized, and nonphysical input', () => {
   const safeMask = mask(0, 0, 60, 60);
   assert.throws(() => planUrbanA13ResidualGardenBeds('bad', [{ points: [[0, 0], [1, 0]], areaM2: 1 }]), TypeError);

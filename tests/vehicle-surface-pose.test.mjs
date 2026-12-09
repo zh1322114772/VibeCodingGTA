@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ackermannSteeringAngles, sampleVehicleSurfacePose } from '../src/gameplay/vehicle-surface-pose.mjs';
+import { ackermannSteeringAngles, sampleVehicleSurfacePose, vehicleHasSupportSurface } from '../src/gameplay/vehicle-surface-pose.mjs';
 import { getVehicleClass, roadSteeringAuthority, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
 import { sweptVehiclePathBlocked } from '../src/gameplay/vehicle-sweep.mjs';
 
@@ -18,6 +18,40 @@ assert.ok(ramp.roll > 0.04 && ramp.roll < 0.06,
   'the body rolls toward the higher right-side tire contacts');
 assert.ok(ramp.contacts.frontLeft > ramp.contacts.rearLeft,
   'front tire heights sample the upward grade');
+
+const longitudinalGrade = sampleVehicleSurfacePose({
+  x: 0, z: 0, yaw: 0, wheelbase: 2.6, track: 1.6,
+  sampleHeight: (_x, z) => -z * .1,
+});
+assert.ok(Math.abs(longitudinalGrade.pitch - Math.atan(.1)) < 1e-12,
+  'longitudinal pitch preserves the full sampled hill grade');
+assert.equal(longitudinalGrade.roll, 0,
+  'a longitudinal hill does not create artificial body roll');
+
+const rawCrossSlope = Math.tan(22.5 * Math.PI / 180);
+const steepCrossSlope = sampleVehicleSurfacePose({
+  x: 0, z: 0, yaw: 0, wheelbase: 2.6, track: 1.6,
+  sampleHeight: (x) => x * rawCrossSlope,
+});
+assert.ok(Math.abs(steepCrossSlope.roll - 10 * Math.PI / 180) < 1e-12,
+  'a 22.5 degree road cross-slope is bounded at 10 degrees of body roll');
+assert.ok(steepCrossSlope.roll > 0 && steepCrossSlope.roll < Math.atan(rawCrossSlope),
+  'bounded roll still follows the road camber direction');
+assert.ok(steepCrossSlope.contacts.frontRight > steepCrossSlope.contacts.frontLeft,
+  'all tire contact samples retain the steep deck cross-slope');
+
+const bridgeDeck = sampleVehicleSurfacePose({
+  x: 0, z: 0, yaw: 0, wheelbase: 2.6, track: 1.6,
+  sampleHeight: (x, z) => 8 - z * .04 + x * .03,
+});
+assert.equal(vehicleHasSupportSurface({ bridgeDeck: { y: bridgeDeck.y } }), true,
+  'an elevated bridge deck remains a valid support surface');
+assert.ok(Math.abs(bridgeDeck.pitch - Math.atan(.04)) < 1e-12,
+  'bridge deck longitudinal grade still controls pitch');
+assert.ok(Math.abs(bridgeDeck.roll - Math.atan(.03)) < 1e-12,
+  'gentle bridge deck camber remains visible below the roll limit');
+assert.ok(Math.abs(bridgeDeck.y - 8) < 1e-12,
+  'vehicle height remains fitted to the four sampled deck contacts');
 
 const left = ackermannSteeringAngles(1, 2.6, 1.6);
 const right = ackermannSteeringAngles(-1, 2.6, 1.6);

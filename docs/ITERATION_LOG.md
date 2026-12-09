@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 304 — 2026-12-09 — A13 residual coverage, vehicle camber cap, and live city route review
+
+- **Base SHA:** `8ee3e0b572d7149ce0d80542c2e7a15c42f6a183` (`master`, `origin/master`).
+- **Parallel work:** Three GPT-6 Luna tasks reviewed residual-garden planning, vehicle surface pose, and terrain/worker performance. Two bounded code changes were integrated; the performance audit identified the 401×401 terrain height/color setup as a candidate but did not make an unintegrated worker change.
+- **A13 change and audit:** Expanded the deterministic divider candidate window from 24 to 48. The 1 m residual audit changed the largest components (m²) by face: `7e7b1c8b` 825→825, `b24cb0db` 998→998, `b3987242` 734→726, `ec33d09d` 2100→2074, `04fcbdb0` 253→247, `0d0eec0c` 2871→2288, `233f6db3` 1939→1564, and `b2d25adf` 864→854. Worst area fell 583 m² (20.3%) with 22 more beds; connector count did not change. The 2,288 m² remaining component still fails the 100 m² A13 limit.
+- **Vehicle change:** Cap body roll from sampled cross-slope at ±10°; preserve all four tire height samples, average support height, and longitudinal pitch. Unit coverage includes a 22.5° cross-slope, an uphill grade, and an elevated bridge deck. A live driving check is still open because the saved vehicle is at 0 condition.
+- **Live review:** High-quality 1536×682 CSS captures at DPR 1.25 cover Downtown, Westbrook, the Neon Mile boundary, and a Golden Valley rural road. Settled view reported eight full-detail chunks with no pending chunk, LOD, or incremental work; browser errors and warnings were 0/0. World/local transforms round-trip at the sampled route positions. The Downtown character was 0.57 m from the authored main-street centerline and its road chunk had built road geometry and markings, yet the visible surface under the character was beige while black asphalt began farther along the same marked corridor. No urban public-block face contains that sample point, so a public-space overlay is not confirmed as the cause. This rendering mismatch remains unresolved. The other three views are single samples and do not establish city-wide map parity.
+- **Validation:** `npm.cmd test` and `npm.cmd run build` pass. The build transformed 145 modules and retains the existing Vite large-chunk advisory. Focused A13 and vehicle pose regressions are included in the full suite.
+- **State and acceptance:** The temporary Playwright tab blocked save writes; its localStorage matched the pre-test snapshot exactly, and the tab was closed. The user's default tab remains as the only open project tab. No acceptance gate advances: A13 remains Partial, overall estimate stays 50%, and weighted traceability stays 48%.
+- **Evidence:** `artifacts/playtests/cycle-304/` (five city/rural views, five minimap crops, and `CHECKPOINT.md`).
+
 ## Cycle 303 — 2026-12-09 — Live Neon Mile minimap and frontage probe
 
 - **Base SHA:** `e4de7b1fad0fe31a9e7e8eeddd490edaf33e60f2` (`master`, `origin/master`).
