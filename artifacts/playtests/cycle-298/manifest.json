@@ -1,0 +1,91 @@
+{
+  "cycle": 298,
+  "date": "2026-12-09",
+  "baseSha": "c4d37d55dd4da99ab59c4cb5dec626d343b07856",
+  "branch": "master",
+  "scope": [
+    "Reduce repeated A13 residual-garden point-in-polygon edge work",
+    "Preserve exact polygon boundary and ray-crossing behavior",
+    "Keep High visual quality unchanged"
+  ],
+  "change": {
+    "files": [
+      "src/world/polygon-contains-point.mjs",
+      "src/world/urban-a13-residual-gardens.mjs"
+    ],
+    "description": "Point-in-polygon sampling skips distance-to-segment work when a point is outside an edge's epsilon-expanded bounds; all boundary and ray-crossing checks remain equivalent.",
+    "buildingGeometryReduced": false,
+    "facadeDetailReduced": false,
+    "materialsOrShadowsReduced": false,
+    "renderDistanceChanged": false,
+    "visualTierChanged": false
+  },
+  "pairedCpuProfile": {
+    "command": "node --cpu-prof --cpu-prof-dir=<profile-dir> scripts/audit-urban-a13-gaps.mjs 1",
+    "baselineProfile": "../cycle-297/profiles/CPU.20261209.025232.24652.0.001.cpuprofile",
+    "afterProfile": "profiles/CPU.20261209.030920.20392.0.001.cpuprofile",
+    "comparison": {
+      "auditCpuMs": { "before": 24596.6, "after": 23555.3, "reductionPercent": 4.2 },
+      "residualPlannerInclusiveMs": { "before": 8426.9, "after": 6168.6, "reductionPercent": 26.8 },
+      "pointInPolygonSelfMs": { "before": 5824.0, "after": 3705.5, "reductionPercent": 36.4 },
+      "pointInPolygonInclusiveMs": { "before": 6563.1, "after": 4448.2, "reductionPercent": 32.2 },
+      "fullFootprintInsideMaskInclusiveMs": { "before": 4736.2, "after": 2425.5, "reductionPercent": 48.8 }
+    },
+    "limitations": "Single paired 1 m audit CPU profiles; these are not gameplay frame-time, loading, or moving-drive benchmarks."
+  },
+  "a13Audit": {
+    "command": "node scripts/audit-urban-a13-gaps.mjs 1",
+    "exitCode": 1,
+    "cellSizeMeters": 1,
+    "faces": 8,
+    "plannedResidualGardenBeds": 1307,
+    "plannedConnectorRoutes": 10,
+    "plannedConnectorQuads": 76,
+    "plannedConnectorCells": 161,
+    "largestGapsSquareMeters": [825, 998, 734, 2100, 253, 2871, 1939, 864],
+    "geometryMatchesBaseline": true,
+    "meets100SquareMeterLimit": false,
+    "acceptanceStatus": "A13 Partial; all eight faces remain above the 100 m² limit"
+  },
+  "runtimeSample": {
+    "quality": "High",
+    "location": "Neon Mile worst-gap courtyard",
+    "layoutReady": true,
+    "workerPlanningMs": 20196,
+    "workerResponseMs": 24882,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "limitations": "Single clean reload without a controlled startup comparison; not a moving-drive or soak test."
+  },
+  "validation": {
+    "focusedTests": { "command": "node tests/urban-a13-residual-gardens.test.mjs", "passed": true, "pass": 11, "fail": 0 },
+    "fullTests": { "command": "npm.cmd test", "passed": true, "exitCode": 0 },
+    "build": {
+      "command": "npm.cmd run build",
+      "passed": true,
+      "exitCode": 0,
+      "javascriptKilobytes": 1291.55,
+      "javascriptGzipKilobytes": 378.59,
+      "viteChunkAdvisory": true
+    },
+    "diffCheck": { "command": "git -c core.whitespace=cr-at-eol diff --check", "passed": true }
+  },
+  "evidence": [
+    "../cycle-297/urban-a13-audit.json",
+    "../cycle-297/profiles/CPU.20261209.025232.24652.0.001.cpuprofile",
+    "urban-a13-audit-after.json",
+    "profiles/CPU.20261209.030920.20392.0.001.cpuprofile",
+    "neon-mile-worst-gap.png",
+    "neon-mile-worst-gap-after.png"
+  ],
+  "progress": {
+    "overallEstimatePercent": 50,
+    "weightedTraceabilityPercent": 48,
+    "a13Status": "Partial",
+    "next": [
+      "Reduce every remaining A13 gap below 100 square meters",
+      "Complete the six-view Downtown and Neon Mile visual acceptance",
+      "Complete controlled startup and moving-drive/soak performance checks"
+    ]
+  }
+}

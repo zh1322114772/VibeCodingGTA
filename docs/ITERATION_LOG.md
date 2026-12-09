@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 298 — 2026-12-09 — Bound point-to-edge checks in A13 planning
+
+- **Base SHA:** `c4d37d55dd4da99ab59c4cb5dec626d343b07856` (`master`, last verified published revision).
+- **Implementation:** A13 residual garden planning now uses a shared point-in-polygon helper that skips segment distance calculations when the sampled point lies outside that edge's epsilon-expanded bounds. Ray crossing and inclusive edge tolerance are unchanged. A differential grid test compares the helper with the prior implementation across convex, concave, reversed and degenerate polygons. This changes planner CPU work only; city geometry, buildings, facade detail, materials, shadows, render distances and High visual quality are unchanged.
+- **Paired CPU profiles:** The comparison is between the Cycle 297 post-change audit profile and the current profile, both from `node --cpu-prof scripts/audit-urban-a13-gaps.mjs 1`. Total audit CPU falls from 24,596.6 ms to 23,555.3 ms (4.2%); residual-plan inclusive time falls from 8,426.9 ms to 6,168.6 ms (26.8%); `pointInPolygon` self time falls from 5,824.0 ms to 3,705.5 ms (36.4%), and `fullFootprintInsideMask` inclusive time falls from 4,736.2 ms to 2,425.5 ms (48.8%). These are single audit profiles, not gameplay frame-time or loading-soak measurements.
+- **Geometry/acceptance:** Recursive comparison after removing timing fields confirms identical audit structure and placement output: 8 faces, 10 routes, 76 route quads, 161 route cells, 1,307 residual beds, and largest gaps `[825, 998, 734, 2100, 253, 2871, 1939, 864]` m². The 1 m audit exits 1 because all eight gaps remain above the ≤100 m² gate. A13 remains Partial and no acceptance score advances.
+- **Runtime/visual evidence:** A clean High-quality Neon Mile reload reports layout ready, with worker planning at 20,196 ms and response at 24,882 ms in this single uncontrolled sample; console errors/warnings are 0/0. The before/after worst-gap screenshots show the same detailed courtyard presentation. This is one view only; the six-view visual gate, controlled loading comparison, and moving-drive/soak gate remain open.
+- **Validation:** `node tests/urban-a13-residual-gardens.test.mjs` passes 11/11; full `npm.cmd test` exits 0; `npm.cmd run build` passes at 1,291.55 kB JavaScript / 378.59 kB gzip with Vite's existing >500 kB advisory; `git -c core.whitespace=cr-at-eol diff --check` passes. The current 1 m audit and after profile are in `artifacts/playtests/cycle-298/`; the baseline audit/profile are in Cycle 297. Overall estimate remains 50%, weighted traceability 48%.
+- **Git:** `origin/master` was verified at the base SHA before this checkpoint; publication is pending.
+
 ## Cycle 297 — 2026-12-09 — Remove repeated polygon sampling from route mask
 
 - **Base SHA:** `8c706809ef22998dd37fd27a80ca1d652fb594fe` (`master`, `origin/master`).

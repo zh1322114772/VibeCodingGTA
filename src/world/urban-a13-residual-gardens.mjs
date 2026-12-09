@@ -2,6 +2,7 @@ import { analyzeUrbanA13GapComponents, planUrbanA13GapDividerCandidates } from '
 import { blockUrbanA13AuditMaskPolygon, buildUrbanA13AuditMask } from './urban-a13-audit-mask.mjs';
 import { planUrbanA13MaskRouteCandidates } from './urban-a13-mask-routes.mjs';
 import { buildUrbanA13RouteGeometry } from './urban-a13-route-geometry.mjs';
+import { pointInPolygon } from './polygon-contains-point.mjs';
 
 const EPSILON = 1e-7;
 const MAX_QUADS = 20_000;
@@ -43,19 +44,6 @@ function polygonBounds(polygon) {
     maxX = Math.max(maxX, x); maxZ = Math.max(maxZ, z);
   }
   return { minX, minZ, maxX, maxZ };
-}
-
-function pointInPolygon([x, z], polygon) {
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
-    const a = polygon[j], b = polygon[i];
-    const dx = b[0] - a[0], dz = b[1] - a[1];
-    const t = Math.abs(dx) + Math.abs(dz) > EPSILON
-      ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))) : 0;
-    if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) <= EPSILON) return true;
-    if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / dz + a[0]) inside = !inside;
-  }
-  return inside;
 }
 
 function segmentDistance(a, b, c, d) {

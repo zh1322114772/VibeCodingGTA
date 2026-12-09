@@ -6,6 +6,7 @@ import {
 } from '../src/world/urban-a13-residual-gardens.mjs';
 import { analyzeUrbanA13GapComponents } from '../src/world/urban-a13-gap-dividers.mjs';
 import { buildUrbanA13AuditMask } from '../src/world/urban-a13-audit-mask.mjs';
+import { pointInPolygon as fastPointInPolygon } from '../src/world/polygon-contains-point.mjs';
 
 const square = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const mask = (x0, z0, x1, z1) => [{ points: square(x0, z0, x1, z1), areaM2: (x1 - x0) * (z1 - z0) }];
@@ -20,6 +21,27 @@ const pointInPolygon = ([x, z], polygon) => {
   }
   return inside;
 };
+
+test('bounded edge checks preserve polygon interior, exterior, concave-notch, and boundary classifications', () => {
+  const polygons = [
+    square(-3, -2, 5, 7),
+    [...square(-3, -2, 5, 7)].reverse(),
+    [[0, 0], [9, 0], [9, 9], [6, 9], [6, 3], [3, 3], [3, 9], [0, 9]],
+    [[-5, -1], [4, -1], [4, 0], [4, 4], [-5, 4]],
+  ];
+
+  for (const polygon of polygons) {
+    for (let x = -6; x <= 10; x += .125) for (let z = -3; z <= 10; z += .125) {
+      const point = [x, z];
+      assert.equal(fastPointInPolygon(point, polygon), pointInPolygon(point, polygon),
+        `polygon classification mismatch at (${x}, ${z})`);
+    }
+  }
+  assert.equal(fastPointInPolygon([.5, -1 + .5e-7], square(0, -1, 2, 1)), true,
+    'a point within the inclusive edge tolerance remains on the polygon');
+  assert.equal(fastPointInPolygon([.5, -1 - 2e-7], square(0, -1, 2, 1)), false,
+    'a point beyond the edge tolerance remains outside');
+});
 
 function openComponents(quads, beds, cellSize = 2) {
   const polygons = quads.map(quad => quad.points), bedPolygons = beds.map(bed => bed.footprint);
