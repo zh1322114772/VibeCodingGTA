@@ -17,7 +17,7 @@ This folder is the durable, linked reference for the project specification. Read
 
 ## Stop condition
 
-The original user-requested stop time of **December 3, 2026 at 11:59 PM America/New_York** was observed and a status was delivered. On December 4, the user explicitly resumed the active goal and set a December 7 hard stop. On December 8, the user extended the authorized hard stop to **December 15, 2026 at 11:59 PM America/New_York** (see section 17 below). Continue toward the original acceptance gates until that current stop time. Do not call the project complete unless the stated acceptance gates have actually been verified.
+The original user-requested stop time of **December 3, 2026 at 11:59 PM America/New_York** was observed and a status was delivered. On December 4, the user explicitly resumed the active goal and set a December 7 hard stop. On December 8, the user extended the authorized hard stop to **December 15, 2026 at 11:59 PM America/New_York**; on December 9, the user reaffirmed continuing work through that date (see section 17 below). Continue toward the original acceptance gates until that current stop time. Do not call the project complete unless the stated acceptance gates have actually been verified.
 
 ## Source notes
 

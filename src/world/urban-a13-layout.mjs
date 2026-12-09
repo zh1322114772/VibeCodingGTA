@@ -57,7 +57,9 @@ export function planUrbanA13AccessPaths(faces, {
     pathPlansByFace,
     // Reserve landmark tree islands before dense bed infill so the bed pass
     // cannot consume their collision-clear sites.
-    featureKinds: ['bench', 'lamp', 'gardenIsland', 'landscapeBed'],
+    // Reserve beds and tree islands before rerouting; seat and light sites are
+    // selected against the final connected path network in the furnishing pass.
+    featureKinds: ['gardenIsland', 'landscapeBed'],
   });
   const bedReservationMs = performance.now() - bedReservationStartedAt;
   const reservedFeaturesByFace = new Map(targetFaces.map(face => [face.id,

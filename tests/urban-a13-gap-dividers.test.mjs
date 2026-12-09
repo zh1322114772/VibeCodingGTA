@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  analyzeUrbanA13GapComponents,
+  planUrbanA13GapDivider,
+  planUrbanA13GapDividerCandidates,
+} from '../src/world/urban-a13-gap-dividers.mjs';
+
+function rectangleMask(columns, rows, { minColumn = 0, maxColumn = columns - 1, minRow = 0, maxRow = rows - 1 } = {}) {
+  const mask = new Uint8Array(columns * rows);
+  for (let row = minRow; row <= maxRow; row += 1) for (let column = minColumn; column <= maxColumn; column += 1) {
+    mask[row * columns + column] = 1;
+  }
+  return mask;
+}
+
+function cutMask(mask, columns, rows, divider, origin = [0, 0]) {
+  const result = Uint8Array.from(mask);
+  for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) {
+    const point = [origin[0] + column + .5, origin[1] + row + .5];
+    if (divider.segments.some(polygon => pointInPolygon(point, polygon))) result[row * columns + column] = 0;
+  }
+  return result;
+}
+
+function pointInPolygon([x, z], polygon) {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const [ax, az] = polygon[previous], [bx, bz] = polygon[index];
+    if (x >= Math.min(ax, bx) && x <= Math.max(ax, bx) && z >= Math.min(az, bz) && z <= Math.max(az, bz)
+        && Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) < 1e-9) return true;
+    if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside;
+  }
+  return inside;
+}
+
+function assertTouchingChain(segments, axis) {
+  assert.ok(segments.length > 0);
+  const sorted = segments.map(polygon => ({
+    length: axis === 'horizontal' ? polygon[1][0] - polygon[0][0] : polygon[2][1] - polygon[1][1],
+    start: axis === 'horizontal' ? polygon[0][0] : polygon[0][1],
+    end: axis === 'horizontal' ? polygon[1][0] : polygon[2][1],
+  })).sort((a, b) => a.start - b.start);
+  for (const segment of sorted) assert.ok(segment.length >= 2.5 - 1e-9 && segment.length <= 12 + 1e-9);
+  const lines = new Map();
+  for (const polygon of segments) {
+    const line = axis === 'horizontal' ? polygon[0][1] : polygon[0][0];
+    const interval = axis === 'horizontal'
+      ? [polygon[0][0], polygon[1][0]] : [polygon[0][1], polygon[3][1]];
+    const group = lines.get(line) ?? [];
+    group.push(interval);
+    lines.set(line, group);
+  }
+  for (const intervals of lines.values()) {
+    intervals.sort((a, b) => a[0] - b[0]);
+    for (let index = 1; index < intervals.length; index += 1) {
+      assert.ok(Math.abs(intervals[index - 1][1] - intervals[index][0]) < 1e-9,
+        'successive segments in each chain touch edge-to-edge');
+    }
+  }
+}
+
+test('1 m component analysis uses 4-neighbor connectivity and deterministic area order', () => {
+  const mask = new Uint8Array(8 * 8);
+  mask[0] = 1;
+  mask[9] = 1; // Diagonal only: a separate component.
+  for (let row = 3; row <= 5; row += 1) for (let column = 3; column <= 5; column += 1) mask[row * 8 + column] = 1;
+  assert.deepEqual(analyzeUrbanA13GapComponents(mask, { columns: 8, rows: 8 }), [
+    { areaM2: 9, cellCount: 9, bounds: { minColumn: 3, maxColumn: 5, minRow: 3, maxRow: 5 } },
+    { areaM2: 1, cellCount: 1, bounds: { minColumn: 0, maxColumn: 0, minRow: 0, maxRow: 0 } },
+    { areaM2: 1, cellCount: 1, bounds: { minColumn: 1, maxColumn: 1, minRow: 1, maxRow: 1 } },
+  ]);
+});
+
+test('bounded edge-to-edge bed chain reduces a large rectangular component', () => {
+  const columns = 40, rows = 32;
+  const mask = rectangleMask(columns, rows);
+  const divider = planUrbanA13GapDivider(mask, { columns, rows, targetAreaM2: 100 });
+  assert.ok(divider);
+  assert.equal(divider.beforeAreaM2, columns * rows);
+  assert.ok(divider.afterAreaM2 < divider.beforeAreaM2);
+  assert.equal(divider.axis, 'horizontal');
+  assertTouchingChain(divider.segments, divider.axis);
+  const after = analyzeUrbanA13GapComponents(cutMask(mask, columns, rows, divider), { columns, rows });
+  assert.equal(after[0].areaM2, divider.afterAreaM2, 'simulated returned footprints match the reported split');
+});
+
+test('13 m cut runs rebalance into physical bed segments without a short remainder', () => {
+  const columns = 13, rows = 13;
+  const mask = rectangleMask(columns, rows);
+  const divider = planUrbanA13GapDivider(mask, { columns, rows });
+  assert.ok(divider);
+  assert.equal(divider.axis, 'horizontal');
+  assert.equal(divider.segments.length, 2);
+  const lengths = divider.segments.map(polygon => polygon[1][0] - polygon[0][0]);
+  assert.deepEqual(lengths, [6.5, 6.5]);
+  assertTouchingChain(divider.segments, divider.axis);
+  const after = analyzeUrbanA13GapComponents(cutMask(mask, columns, rows, divider), { columns, rows });
+  assert.equal(after[0].areaM2, divider.afterAreaM2);
+});
+
+test('divider finds a split in an irregular component with a notch', () => {
+  const columns = 36, rows = 30;
+  const mask = rectangleMask(columns, rows);
+  // A connected notch creates an irregular, non-rectangular open component.
+  for (let row = 10; row <= 19; row += 1) for (let column = 16; column < columns; column += 1) {
+    mask[row * columns + column] = 0;
+  }
+  const before = analyzeUrbanA13GapComponents(mask, { columns, rows })[0].areaM2;
+  const divider = planUrbanA13GapDivider(mask, { columns, rows, origin: [-18, 7], targetAreaM2: 100 });
+  assert.ok(divider);
+  assert.ok(divider.afterAreaM2 < before, `largest area ${divider.beforeAreaM2} should shrink`);
+  assertTouchingChain(divider.segments, divider.axis);
+  const after = analyzeUrbanA13GapComponents(cutMask(mask, columns, rows, divider, [-18, 7]), { columns, rows, origin: [-18, 7] });
+  assert.equal(after[0].areaM2, divider.afterAreaM2);
+  assert.ok(divider.segments.flat(2).every(Number.isFinite));
+});
+
+test('divider output is deterministic and returns null when the largest component is already small', () => {
+  const mask = rectangleMask(30, 20, { minColumn: 2, maxColumn: 9, minRow: 3, maxRow: 8 });
+  assert.equal(planUrbanA13GapDivider(mask, { columns: 30, rows: 20, targetAreaM2: 100 }), null);
+  const largeMask = rectangleMask(30, 20);
+  assert.deepEqual(
+    planUrbanA13GapDivider(largeMask, { columns: 30, rows: 20 }),
+    planUrbanA13GapDivider(largeMask, { columns: 30, rows: 20 }),
+  );
+});
+
+test('candidate enumeration exposes bounded alternatives in deterministic improvement order', () => {
+  const columns = 44, rows = 36;
+  const mask = rectangleMask(columns, rows);
+  for (let row = 9; row <= 18; row += 1) {
+    mask[row * columns + 21] = 0;
+    mask[row * columns + 22] = 0;
+  }
+  const options = { columns, rows, maxCandidateCuts: 32, maxResults: 12 };
+  const first = planUrbanA13GapDividerCandidates(mask, options);
+  const second = planUrbanA13GapDividerCandidates(mask, options);
+  assert.deepEqual(first, second);
+  assert.ok(first.length > 1 && first.length <= options.maxResults);
+  assert.deepEqual(first.map(candidate => candidate.afterAreaM2),
+    [...first.map(candidate => candidate.afterAreaM2)].sort((a, b) => a - b));
+  assert.deepEqual(planUrbanA13GapDivider(mask, options), first[0]);
+  assert.equal(new Set(first.map(candidate => `${candidate.axis}:${candidate.fixedIndex}`)).size, first.length);
+});
+
+test('divider enforces its mask, size, and geometry work bounds', () => {
+  assert.throws(() => analyzeUrbanA13GapComponents(new Uint8Array(9), { columns: 3, rows: 3, cellSize: 2 }), TypeError);
+  assert.throws(() => analyzeUrbanA13GapComponents([1, 0, 2, 1], { columns: 2, rows: 2 }), TypeError);
+  assert.throws(() => planUrbanA13GapDivider(new Uint8Array(4), {
+    columns: 2, rows: 2, maxSegmentLengthM: 13,
+  }), TypeError);
+  assert.throws(() => planUrbanA13GapDivider(new Uint8Array(4), {
+    columns: 2, rows: 2, maxCandidateCuts: 129,
+  }), TypeError);
+});

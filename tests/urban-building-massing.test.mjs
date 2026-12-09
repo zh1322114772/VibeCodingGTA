@@ -214,12 +214,14 @@ test('every profile variant has valid stepped tiers, shell bounds, UVs and norma
   }
 });
 
-test('selected urban silhouettes use aligned projecting crown tiers', () => {
+test('selected urban silhouettes use restrained projecting crown tiers', () => {
   for (const [kit, variant] of [['office-tower', 0], ['art-deco', 3], ['midrise-commercial', 3], ['apartment', 3]]) {
     const profile = urbanBuildingProfile(kit, variant);
     const crown = profile.at(-1), shoulder = profile.at(-2);
     assert.ok(crown.width > shoulder.width && crown.depth > shoulder.depth,
       `${kit} crown should project beyond its upper shaft`);
+    assert.ok(crown.width - shoulder.width <= .020001 && crown.depth - shoulder.depth <= .020001,
+      `${kit} crown overhang should stay compact so the roof does not read as a floating slab`);
     assert.deepEqual(urbanBuildingDimensionsAt(kit, .999, variant), { width: crown.width, depth: crown.depth });
     const triangles = urbanBuildingShellTriangles(kit, variant);
     let soffitDown = false, roofUp = false;

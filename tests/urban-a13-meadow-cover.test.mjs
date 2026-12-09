@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { planUrbanA13MeadowCover } from '../src/world/urban-a13-meadow-cover.mjs';
+
+const square = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const face = (polygon = square(0, 0, 20, 20), boundarySegments = []) => ({
+  id: 'synthetic-a13', regionId: 'downtown', polygon, boundarySegments,
+});
+const inside = ([x, z], polygon) => {
+  let result = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const a = polygon[j], b = polygon[i];
+    if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) result = !result;
+  }
+  return result;
+};
+const quadContains = (point, quad) => inside(point, quad.points);
+const bounds = polygon => ({
+  minX: Math.min(...polygon.map(([x]) => x)), maxX: Math.max(...polygon.map(([x]) => x)),
+  minZ: Math.min(...polygon.map(([, z]) => z)), maxZ: Math.max(...polygon.map(([, z]) => z)),
+});
+const overlaps = (a, b) => {
+  const aa = bounds(a), bb = bounds(b);
+  return aa.minX <= bb.maxX && aa.maxX >= bb.minX && aa.minZ <= bb.maxZ && aa.maxZ >= bb.minZ;
+};
+const contained = (inner, outer) => {
+  const a = bounds(inner), b = bounds(outer);
+  return a.minX >= b.minX && a.maxX <= b.maxX && a.minZ >= b.minZ && a.maxZ <= b.maxZ;
+};
+
+test('A13 meadow mask is deterministic, frozen, merged, and capped at 12 m per side', () => {
+  const input = face(square(0, 0, 20, 20));
+  const first = planUrbanA13MeadowCover(input);
+  const second = planUrbanA13MeadowCover(input);
+  assert.deepEqual(first, second);
+  assert.equal(first.length, 4, 'a clear rectangular face merges into capped large rectangles');
+  assert.equal(first.reduce((sum, quad) => sum + quad.areaM2, 0), 400);
+  assert.ok(first.every(quad => Math.max(
+    Math.hypot(quad.points[1][0] - quad.points[0][0], quad.points[1][1] - quad.points[0][1]),
+    Math.hypot(quad.points[3][0] - quad.points[0][0], quad.points[3][1] - quad.points[0][1]),
+  ) <= 12));
+  assert.ok(Object.isFrozen(first) && Object.isFrozen(first[0]) && Object.isFrozen(first[0].points));
+  assert.ok(first[0].points.every(Object.isFrozen));
+});
+
+test('parcel, final path, planted polygons, and road with sidewalk are excluded by full footprint', () => {
+  const input = face(square(0, 0, 32, 24), [{
+    a: [0, 0], b: [32, 0], roads: [{ pavedWidthM: 4, sidewalk: true }],
+  }]);
+  const obstacles = {
+    parcels: [{ hub: 'downtown', center: [6, 12], width: 5.5, depth: 7.5 }],
+    pathQuads: [square(14, 10, 16, 24)],
+    plantedSurfaces: [{ kind: 'landscapeBed', footprint: square(22, 10, 28, 16) }],
+  };
+  const cover = planUrbanA13MeadowCover(input, obstacles);
+  const blockers = [square(3.25, 8.25, 8.75, 15.75), square(14, 10, 16, 24),
+    square(22, 10, 28, 16), square(0, -4.5, 32, 4.5)];
+  for (const quad of cover) {
+    assert.ok(contained(quad.points, square(0, 0, 32, 24)), 'every output footprint stays inside the face');
+    assert.ok(blockers.every(blocker => !overlaps(quad.points, blocker)),
+      `output footprint ${JSON.stringify(quad.points)} clears every blocker polygon`);
+  }
+});
+
+test('narrow boundary-crossing obstacles remove every intersected 2 m cell footprint', () => {
+  const polygon = square(0, 0, 24, 20);
+  const narrowBed = square(2.5, 9.7, 21.5, 10.3);
+  const cover = planUrbanA13MeadowCover(face(polygon), { plantedSurfaces: [narrowBed] });
+  for (const quad of cover) {
+    assert.ok(contained(quad.points, polygon), 'quad must stay wholly within the face');
+    assert.ok(!overlaps(quad.points, narrowBed), 'quad must not bridge across the narrow bed');
+  }
+  assert.ok(cover.some(quad => bounds(quad.points).maxZ <= 8));
+  assert.ok(cover.some(quad => bounds(quad.points).minZ >= 12));
+});
+
+test('center-sampled A13 audit mask keeps open cell centers while full mode keeps conservative footprints', () => {
+  const polygon = square(0, 0, 12, 12);
+  const narrowBlocker = square(.25, .25, .75, 1.75);
+  const conservative = planUrbanA13MeadowCover(face(polygon), {
+    plantedSurfaces: [narrowBlocker], cellSize: 2,
+  });
+  const auditMask = planUrbanA13MeadowCover(face(polygon), {
+    plantedSurfaces: [narrowBlocker], cellSize: 2, safetyMode: 'center-sampled',
+  });
+  assert.ok(!conservative.some(quad => quadContains([1, 1], quad)),
+    'full-footprint mode excludes a cell intersecting the obstacle');
+  assert.ok(auditMask.some(quad => quadContains([1, 1], quad)),
+    'audit mode keeps a cell whose center remains outside the obstacle');
+});
+
+test('optional full roadEdges mask excludes interior road pavement and sidewalk corridors', () => {
+  const polygon = square(0, 0, 20, 20);
+  const roadEdges = [{
+    id: 'interior-crossing',
+    pavedWidthM: 4,
+    sidewalk: true,
+    points: [[10, 0], [10, 20]],
+  }];
+  const cover = planUrbanA13MeadowCover(face(polygon), { roadEdges });
+  const roadAndSidewalkCorridor = square(5.5, 0, 14.5, 20);
+  assert.ok(cover.length > 0, 'safe portions outside the road corridor remain covered');
+  for (const quad of cover) {
+    assert.ok(contained(quad.points, polygon));
+    assert.ok(!overlaps(quad.points, roadAndSidewalkCorridor),
+      `cover quad overlaps the crossing road corridor: ${JSON.stringify(quad.points)}`);
+  }
+});
+
+test('open concave face coverage follows the 2 m center mask', () => {
+  const polygon = [[0, 0], [20, 0], [20, 8], [8, 8], [8, 20], [0, 20]];
+  const cover = planUrbanA13MeadowCover(face(polygon));
+  let eligible = 0;
+  for (let z = 1; z < 20; z += 2) for (let x = 1; x < 20; x += 2) {
+    const expected = inside([x, z], polygon);
+    const actual = cover.some(quad => quadContains([x, z], quad));
+    assert.equal(actual, expected);
+    if (expected) eligible += 1;
+  }
+  assert.equal(cover.reduce((sum, quad) => sum + quad.areaM2, 0), eligible * 4);
+});
+
+test('large clear masks compress to a small rectangle count and reject masks beyond the cell bound', () => {
+  const cover = planUrbanA13MeadowCover(face(square(-100, -100, 100, 100)));
+  assert.ok(cover.length > 1 && cover.length < 500, 'the dimension cap still keeps rectangle output compact');
+  assert.equal(cover.reduce((sum, quad) => sum + quad.areaM2, 0), 40_000);
+  assert.throws(() => planUrbanA13MeadowCover(face(square(0, 0, 100, 100)), { maxCells: 2499 }), RangeError);
+});

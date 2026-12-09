@@ -1,6 +1,7 @@
 import { BUILDING_PARCELS } from './buildings.mjs';
 import { chunkAddress } from './grid.mjs';
-import { REGIONS, WORLD_MANIFEST, isWorldLand, isWorldRoad, worldElevationOnLand, worldToLegacy } from './manifest.mjs';
+import { REGIONS, ROAD_EDGES, WORLD_MANIFEST, isWorldLand, worldElevationOnLand, worldToLegacy } from './manifest.mjs';
+import { createRoadCorridorIndex, isRoadCorridorClear, roadHalfWidth } from './road-surface.mjs';
 
 export const SHRUB_ARCHETYPES = Object.freeze(['hedge', 'flowering-shrub', 'ornamental-grass', 'reeds', 'fern', 'cactus', 'succulent', 'vine']);
 export const FLOWER_ARCHETYPES = Object.freeze(['daisies', 'red-blooms', 'purple-clusters', 'yellow-wildflowers', 'pink-ornamentals', 'white-blossoms', 'desert-blooms', 'mixed-meadow']);
@@ -27,6 +28,21 @@ const FLOWERS_BY_REGION = Object.freeze({
   'northern-range': Object.freeze(['daisies', 'yellow-wildflowers', 'white-blossoms', 'mixed-meadow']),
   'golden-valley': Object.freeze(['daisies', 'red-blooms', 'yellow-wildflowers', 'white-blossoms', 'mixed-meadow']),
 });
+
+// Ground cover must stay out of the full paved and pedestrian corridor. The
+// manifest's broad land/road mask only checks distance to each centerline, so
+// widen sidewalk streets to their rendered outer sidewalk edge before building
+// the spatial index. The caller's roadClearance then remains an extra planting
+// margin around the authored pavement.
+const GROUND_COVER_ROADS = Object.freeze(ROAD_EDGES.map(edge => Object.freeze({
+  ...edge,
+  pavedWidthM: roadHalfWidth(edge) * 2 + (edge.sidewalk ? 5 : 0),
+})));
+const GROUND_COVER_ROAD_INDEX = createRoadCorridorIndex(GROUND_COVER_ROADS);
+
+function groundCoverRoadCorridorClear(x, z, margin) {
+  return isRoadCorridorClear(GROUND_COVER_ROADS, x, z, margin, GROUND_COVER_ROAD_INDEX);
+}
 
 function randomSource(seed) {
   let state = seed >>> 0 || 1;
@@ -112,7 +128,7 @@ function createGroundCoverGenerator(seed, count, type, roadClearance, minSpacing
       }
       const hedgerow = type === 'shrub' && targetRegion === 'golden-valley' && random() < 0.68;
       if (hedgerow) [x, z] = farmHedgerowPoint(random);
-      if (!isWorldLand(x, z) || legacyCore(x, z) || isWorldRoad(x, z, roadClearance)) continue;
+      if (!isWorldLand(x, z) || legacyCore(x, z) || !groundCoverRoadCorridorClear(x, z, roadClearance)) continue;
       const region = nearestRegion(x, z);
       if (targetRegion && region.id !== targetRegion) continue;
       const cellX = Math.floor(x / 50);

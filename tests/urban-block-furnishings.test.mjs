@@ -4,6 +4,12 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { planUrbanA13AccessPaths } from '../src/world/urban-a13-layout.mjs';
+import { planUrbanA13MeadowCover } from '../src/world/urban-a13-meadow-cover.mjs';
+import {
+  A13_RESIDUAL_GARDEN_CELL_SIZE,
+  A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
+  planUrbanA13ResidualGardenBeds,
+} from '../src/world/urban-a13-residual-gardens.mjs';
 import {
   MARQUEE_SQUARE_FACE_ID,
   URBAN_A13_LANDSCAPE_FACE_IDS,
@@ -104,6 +110,12 @@ function segmentDistance(a, b, c, d) {
     return Math.hypot(p[0] - x[0] - t * dx, p[1] - x[1] - t * dz);
   };
   return Math.min(pointDistance(a, c, d), pointDistance(b, c, d), pointDistance(c, a, b), pointDistance(d, a, b));
+}
+
+function pointSegmentDistance(point, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(point[0] - a[0] - t * dx, point[1] - a[1] - t * dz);
 }
 
 function segmentIntersectsPolygon(a, b, polygon) {
@@ -333,27 +345,74 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     'all fourteen planned planted tree islands should be placed without crossing road or path clearances');
   assert.ok(lanternForecourt.filter(feature => feature.kind === 'landscapeBed').length >= 28,
     'the Lantern forecourt needs broad layered planting beds');
+  const forecourtAmenities = lanternForecourt.filter(feature => ['bench', 'lamp', 'sculpture'].includes(feature.kind));
+  assert.ok(forecourtAmenities.filter(feature => feature.kind === 'bench').length >= 16,
+    `large forecourt paths need distributed seating (benches ${forecourtAmenities.filter(feature => feature.kind === 'bench').length}, lamps ${forecourtAmenities.filter(feature => feature.kind === 'lamp').length}, sculptures ${forecourtAmenities.filter(feature => feature.kind === 'sculpture').length})`);
+  assert.ok(forecourtAmenities.filter(feature => feature.kind === 'lamp').length >= 20,
+    'large forecourt paths need distributed lighting');
+  assert.ok(new Set(forecourtAmenities.map(feature =>
+    `${Math.floor(feature.position.x / 20)}:${Math.floor(feature.position.z / 20)}`)).size >= 12,
+  'seating and lighting should span multiple forecourt path segments');
   assert.ok(new Set(lanternForecourt.map(feature =>
     `${Math.floor(feature.position.x / 20)}:${Math.floor(feature.position.z / 20)}`)).size >= 25,
   'planting and amenities must reach across the forecourt instead of clustering at its edges');
   const view06 = byFace.get('urban-block-b2d25adf');
+  const view06Face = targets.find(face => face.id === 'urban-block-b2d25adf');
+  const view06PathPlan = pathPlansByFace.get(view06Face.id);
+  const view06ResidualMask = planUrbanA13MeadowCover(view06Face, {
+    parcels: BUILDING_PARCELS,
+    pathQuads: view06PathPlan.quads,
+    plantedSurfaces: view06.filter(feature => ['landscapeBed', 'gardenIsland', 'raisedBed']
+      .includes(feature.kind)).map(feature => feature.footprint),
+    roadEdges: ROAD_EDGES,
+    cellSize: A13_RESIDUAL_GARDEN_CELL_SIZE,
+    maxCells: 100_000,
+  });
+  const view06ResidualBeds = planUrbanA13ResidualGardenBeds(view06Face.id, view06ResidualMask, {
+    existingFeatures: view06,
+    pathObstacles: view06PathPlan.quads,
+    cellSize: A13_RESIDUAL_GARDEN_CELL_SIZE,
+    maxOpenAreaM2: A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
+    maxBeds: 2_000,
+    obstacleClearance: .2,
+    seed: view06Face.id,
+  }).map(bed => ({
+    ...bed,
+    id: `${view06Face.id}:furnishing:${bed.id.slice(view06Face.id.length + 1)}:landscapeBed`,
+    kind: 'landscapeBed',
+    position: { x: bed.x, y: worldElevation(bed.x, bed.z), z: bed.z },
+  }));
+  const view06Runtime = [...view06, ...view06ResidualBeds];
   const view06Beds = view06.filter(feature => feature.kind === 'landscapeBed');
-  const view06ProgrammedCells = new Set(view06.map(feature =>
+  const view06ProgrammedCells = new Set(view06Runtime.map(feature =>
     `${Math.floor(feature.position.x / 12)}:${Math.floor(feature.position.z / 12)}`));
   assert.ok(view06.filter(feature => feature.kind === 'tree').length >= 30,
-    'view 06 keeps a park-scale shade tree density across its open residual');
+    `view 06 keeps a park-scale shade tree density across its open residual (trees ${view06.filter(feature => feature.kind === 'tree').length}, beds ${view06Beds.length}, total ${view06.length})`);
   assert.ok(view06Beds.length >= 24,
     'view 06 needs broad planted beds across its open forecourt');
   assert.ok(view06Beds.reduce((area, bed) => area + bed.width * bed.depth, 0) >= 450,
     'planted beds cover a measurable share of the residual');
   assert.ok(view06ProgrammedCells.size >= 35,
-    'planting and public amenities are distributed across at least 35 separate 12 m cells');
+    `planting and public amenities are distributed across at least 35 separate 12 m cells (actual ${view06ProgrammedCells.size})`);
   for (const [id, plan] of byFace) {
     const face = targets.find(candidate => candidate.id === id);
     const faceParcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
       .map(parcel => ({ polygon: orientedRect(parcel.center, parcel.width, parcel.depth, parcel.rotation) }))
       .map(parcel => ({ ...parcel, bounds: polygonBounds(parcel.polygon) }));
     assert.ok(pathPlansByFace.get(id).routes.length >= 2, `${id} paths connect the forecourt to multiple road entries`);
+    const pathPlan = pathPlansByFace.get(id);
+    const amenityPathSegments = [
+      ...(pathPlan.networkSegments ?? []),
+      ...pathPlan.routes.flatMap(route => route.points.slice(1).map((point, index) => ({
+        a: route.points[index], b: point,
+      }))),
+    ];
+    for (const amenity of plan.filter(feature => ['bench', 'lamp', 'sculpture'].includes(feature.kind))) {
+      const nearestPathDistance = Math.min(...amenityPathSegments.map(segment =>
+        pointSegmentDistance([amenity.position.x, amenity.position.z], segment.a, segment.b)));
+      assert.ok(nearestPathDistance <= 12 + 1e-8,
+        `${amenity.id} should sit within 12 m of a rendered interior path (actual ${nearestPathDistance})`);
+    }
     assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 6, `${id} needs shade trees`);
     assert.ok(plan.filter(feature => ['raisedBed', 'landscapeBed'].includes(feature.kind)).length >= 8,
       `${id} needs enough layered planting beds to read as a public garden`);

@@ -1,5 +1,24 @@
 # Playtest Iteration Log
 
+## Cycle 294 — 2026-12-09 — Select the best feasible A13 garden divider
+
+- **Implementation:** Fixed the residual divider selection bug: the planner compared candidates with `afterAreaM2` but stored the previous result under `simulatedLargest`, so it retained the first feasible cut rather than the best one. Added deterministic, bounded candidate enumeration and exact residual-footprint validation across up to 24 alternatives per pass. Added regression coverage for ordering, uniqueness, determinism, and legacy single-candidate behavior. Building shells and facade geometry were not changed in this cycle.
+- **Evidence:** The 1 m, eight-face audit reports largest open components `[894, 998, 1435, 2100, 410, 2871, 1982, 425]` m². Against the immediately prior same-worktree run `[908, 1686, 1492, 2110, 410, 2913, 2110, 910]`, seven faces improve and one is unchanged; the sum of per-face maxima falls about 11.4% (12,539 to 11,115 m²). It plans 1,332 residual beds. Every face still exceeds the 100 m² gate.
+- **Validation/limits:** Full `npm.cmd test`, focused divider/residual tests, and `npm.cmd run build` pass. Vite retains the 1,286 kB JavaScript chunk advisory. A live 1920×1080 High Downtown view retains detailed building facades but still shows broad turf and angular paths; the six-view survey is not complete. Runtime reports 21.3 s worker planning, 25.6 s worker response, 9 settled chunks, and 0 console errors; warm render samples include recurrent 67–78 ms frames and one 226.6 ms startup frame, so performance is not a pass. A13 remains Partial; overall progress remains 50% and weighted traceability remains 48%. No checkpoint was pushed.
+
+## Cycle 293 — 2026-12-08 — Test clearance-aware A13 gap dividers
+
+- **Implementation:** Added a bounded 1 m connected-gap divider planner. Candidate bed strips are staged against the face, road, parcel, path, existing planting, and furnishing geometry; the planner keeps only cuts that reduce the measured open component. The divider pass adds 10 beds across the eight A13 review blocks. Existing building shells and facade geometry were not changed.
+- **Evidence:** The 1 m acceptance-resolution audit still fails A13. Largest open gaps by face are `[900, 1612, 1480, 2116, 410, 2962, 2108, 910]` m². It plans 1,308 residual garden beds and spends 8.86 s in that planner. The worst gap is 2,962 m², so this divider attempt does not earn acceptance credit.
+- **Validation/limits:** Full `npm.cmd test` and `npm.cmd run build` pass. Vite continues to warn that the 1,286 kB main JavaScript chunk exceeds 500 kB. No new High-quality eye-level screenshots or visual acceptance were obtained. A13 remains Partial; overall progress remains 50% and weighted traceability remains 48%. No checkpoint was pushed.
+
+## Cycle 292 — 2026-12-08 — Mask A13 planting from roads and diagnose residual gaps
+
+- **Spec/deadline:** The governing hard stop remains 2026-12-15 23:59 America/New_York in `docs/spec/06-delivery-and-evaluation.md`; no additional deadline change was needed.
+- **Implementation:** Added full `ROAD_EDGES` road-and-sidewalk clearance to A13 meadow/flower planning and its gap audit, added deterministic safe-mask garden beds, registered their tests, and exposed a bounded collision-box overlay for runtime diagnostics. High-quality buildings and facades were not changed.
+- **Evidence:** The 2 m production audit returns eight largest connected gaps of `[1880, 1740, 3260, 3180, 504, 6492, 2800, 1220]` m² after 58 new residual beds. Every face still exceeds 100 m². Road-ground tests sample 346,138 points with a 0.04783 m maximum separation. The development server responds HTTP 200 on port 4177.
+- **Validation/limits:** `npm.cmd test`, `npm.cmd run build`, focused meadow/flower/road/collision tests, and CRLF-aware `git diff --check` pass. Vite still warns about the 1,286 kB main JavaScript chunk. Playwright reports that its shared browser profile is already in use; no project tab was opened or closed, and collision-overlay alignment has no live screenshot evidence. A13 remains Partial, overall progress remains 50%, and weighted traceability remains 48%. No checkpoint was pushed because the production A13 gate still fails and live visual review is unavailable.
+
 ## Cycle 291 — 2026-12-08 — Extend the deadline and refine A13 planting/path coverage
 
 - **Spec/deadline:** The user extended the active goal hard stop to 2026-12-15 23:59 America/New_York. The delivery spec already records that deadline; the stale date in `docs/PROGRESS.md` is corrected.
