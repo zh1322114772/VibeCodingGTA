@@ -10,13 +10,25 @@ function validPolygon(polygon) {
     && polygon.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite));
 }
 
-function pointInPolygon([x, z], polygon) {
+function pointInPolygon(x, z, polygon) {
   let inside = false;
   for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
     const a = polygon[previous], b = polygon[index];
     if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
   }
   return inside;
+}
+
+function scanlineCrossings(polygon, z, output) {
+  output.length = 0;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const a = polygon[previous], b = polygon[index];
+    if ((a[1] > z) !== (b[1] > z)) {
+      output.push((b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]);
+    }
+  }
+  output.sort((a, b) => a - b);
+  return output;
 }
 
 function polygonBounds(polygon) {
@@ -57,12 +69,23 @@ export function buildUrbanA13AuditMask(face, { cellSizeM = 1, blockingLayers = [
   const pointAt = (column, row) => [bounds.minX + (column + .5) * cellSizeM,
     bounds.minZ + (row + .5) * cellSizeM];
 
-  for (let row = 0; row < rows; row += 1) for (let column = 0; column < columns; column += 1) {
-    const index = indexAt(column, row);
-    if (!pointInPolygon(pointAt(column, row), face.polygon)) continue;
-    open[index] = 1;
-    labels[index] = 1;
-    faceCellCount += 1;
+  const crossings = [];
+  for (let row = 0; row < rows; row += 1) {
+    const sampleZ = bounds.minZ + (row + .5) * cellSizeM;
+    const rowCrossings = scanlineCrossings(face.polygon, sampleZ, crossings);
+    let crossingIndex = 0, inside = rowCrossings.length % 2 === 1;
+    for (let column = 0; column < columns; column += 1) {
+      const sampleX = bounds.minX + (column + .5) * cellSizeM;
+      while (crossingIndex < rowCrossings.length && sampleX >= rowCrossings[crossingIndex]) {
+        inside = !inside;
+        crossingIndex += 1;
+      }
+      if (!inside) continue;
+      const index = indexAt(column, row);
+      open[index] = 1;
+      labels[index] = 1;
+      faceCellCount += 1;
+    }
   }
 
   for (let layerIndex = 0; layerIndex < blockingLayers.length; layerIndex += 1) {
@@ -78,11 +101,21 @@ export function buildUrbanA13AuditMask(face, { cellSizeM = 1, blockingLayers = [
       const maxColumn = Math.min(columns - 1, Math.floor((polygonBox.maxX - bounds.minX) / cellSizeM));
       const minRow = Math.max(0, Math.floor((polygonBox.minZ - bounds.minZ) / cellSizeM));
       const maxRow = Math.min(rows - 1, Math.floor((polygonBox.maxZ - bounds.minZ) / cellSizeM));
-      for (let row = minRow; row <= maxRow; row += 1) for (let column = minColumn; column <= maxColumn; column += 1) {
-        const index = indexAt(column, row);
-        if (open[index] && pointInPolygon(pointAt(column, row), polygon)) {
-          open[index] = 0;
-          labels[index] = blockingLayers.length === 1 ? 2 : layerIndex === 0 ? 0 : layerIndex + 1;
+      for (let row = minRow; row <= maxRow; row += 1) {
+        const sampleZ = bounds.minZ + (row + .5) * cellSizeM;
+        const rowCrossings = scanlineCrossings(polygon, sampleZ, crossings);
+        let crossingIndex = 0, inside = rowCrossings.length % 2 === 1;
+        for (let column = minColumn; column <= maxColumn; column += 1) {
+          const sampleX = bounds.minX + (column + .5) * cellSizeM;
+          while (crossingIndex < rowCrossings.length && sampleX >= rowCrossings[crossingIndex]) {
+            inside = !inside;
+            crossingIndex += 1;
+          }
+          const index = indexAt(column, row);
+          if (open[index] && inside) {
+            open[index] = 0;
+            labels[index] = blockingLayers.length === 1 ? 2 : layerIndex === 0 ? 0 : layerIndex + 1;
+          }
         }
       }
     }
@@ -119,8 +152,9 @@ export function blockUrbanA13AuditMaskPolygon(raster, polygon) {
   let blocked = 0;
   for (let row = minRow; row <= maxRow; row += 1) for (let column = minColumn; column <= maxColumn; column += 1) {
     const index = row * columns + column;
-    const point = [bounds.minX + (column + .5) * cellSizeM, bounds.minZ + (row + .5) * cellSizeM];
-    if (open[index] && pointInPolygon(point, polygon)) {
+    const sampleX = bounds.minX + (column + .5) * cellSizeM;
+    const sampleZ = bounds.minZ + (row + .5) * cellSizeM;
+    if (open[index] && pointInPolygon(sampleX, sampleZ, polygon)) {
       open[index] = 0;
       if (labels instanceof Uint8Array && labels.length === open.length)
         labels[index] = blockingLayerCount === 1 ? 2 : blockingLayerCount > 1 ? 3 : 1;
@@ -193,3 +227,4 @@ export function measureUrbanA13OpenComponents(raster, { minimumAreaM2 = 0, maxCo
   components.sort((a, b) => b.areaM2 - a.areaM2);
   return { componentCount, qualifyingComponentCount, largest, components };
 }
+
