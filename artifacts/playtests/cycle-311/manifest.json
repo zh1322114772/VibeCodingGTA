@@ -1,0 +1,77 @@
+{
+  "cycle": 311,
+  "date": "2026-12-10",
+  "baseCommit": "ad693c311433a8801849c2567de84be9f45a4c98",
+  "branch": "master",
+  "deadline": "2026-12-15T23:59:00-05:00",
+  "deadlineSource": "docs/spec/06-delivery-and-evaluation.md",
+  "graphics": "High",
+  "browser": "Chrome on Windows via Playwright",
+  "playwrightTabsAtHandoff": 0,
+  "screenshots": [
+    {
+      "file": "downtown-civic-plaza.jpg",
+      "legacyPlayerPosition": { "x": -16.693, "z": 148.94 },
+      "region": "Downtown",
+      "capture": "Debug teleport to the Civic Plaza entrance; waited 3 seconds for settled chunks",
+      "finding": "Civic Plaza footprint/entrance aligns with the radar; open ground is under-detailed"
+    },
+    {
+      "file": "golden-valley-roadside.jpeg",
+      "legacyPlayerPosition": { "x": -3985, "z": 1692.659 },
+      "region": "Golden Valley Farmland",
+      "cameraYaw": 0,
+      "capture": "Debug teleport 25 m west of the Farmstand Market entrance; waited 2 seconds",
+      "finding": "Farm rows, crossroads and distant homes broadly match the sparse radar"
+    }
+  ],
+  "movement": {
+    "mode": "onFoot",
+    "cameraYaw": 1.5707963267948966,
+    "input": "D",
+    "deltaMeters": { "x": -0.093, "z": 1.779 },
+    "expectedRight": "cameraRight approximately (0, 1); observed displacement aligned",
+    "savedPositionRestored": true
+  },
+  "vehicleProbe": {
+    "method": "window.__VIBE_DEBUG__.vehicleContactProbe",
+    "dynamicTrafficSample": {
+      "id": "road-traffic-71",
+      "category": "moving-traffic",
+      "reportedBlocker": true
+    },
+    "priorRouteSample": {
+      "position": { "x": 867.126, "z": -944 },
+      "fourHeadingsScannedMeters": 8,
+      "contactsFound": 0,
+      "limitation": "Read-only point probes at one sample time; did not reproduce the prior moving impact"
+    }
+  },
+  "a13": {
+    "gate": "not met",
+    "baselineLargestGapM2": 881,
+    "baselineResidualGardenPlanningMs": 5443.2,
+    "attemptsReverted": [
+      { "approach": "Compare all bounded offsets", "largestGapM2": 887, "planningMs": 6218.4 },
+      { "approach": "Allow dividers beyond meadow bound", "largestGapM2": 890, "planningMs": 5317.4 }
+    ],
+    "focusedTestsAfterRevert": {
+      "gapSites": "2/2 pass",
+      "residualGardens": "14/14 pass"
+    }
+  },
+  "validation": {
+    "fullTestCommand": "npm.cmd test",
+    "fullTestExitCode": 0,
+    "mainSyntax": "node --check src/main.js passed",
+    "buildCommand": "npm.cmd run build",
+    "buildExitCode": 0,
+    "modulesTransformed": 146,
+    "buildAdvisory": "Existing >500 kB output-chunk advisory; JavaScript bundle about 1.31 MB"
+  },
+  "publication": {
+    "implementationCommit": null,
+    "remoteMaster": null,
+    "pushVerified": false
+  }
+}
