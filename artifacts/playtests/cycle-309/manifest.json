@@ -1,0 +1,53 @@
+{
+  "cycle": 309,
+  "date": "2026-12-09",
+  "baseSha": "41e479288fea48d7258256fa83136b7973631f42",
+  "branch": "master",
+  "goalDeadline": "2026-12-15 23:59 America/New_York",
+  "iterationLog": "docs/ITERATION_LOG_CYCLE_309.md",
+  "implementation": {
+    "regionalAtlasPanZoom": true,
+    "zoomRange": [1, 6],
+    "panClampedToWorldEnvelope": true,
+    "cursorAnchoredWheelZoom": true,
+    "mouseAndTouchDragPan": true,
+    "sharedProjectUnprojectTransform": true,
+    "transformedDestinationClickRoutesOnSharedGraph": true,
+    "visualQualityChanges": false
+  },
+  "runtimeReview": {
+    "screenshots": [
+      "atlas-before.jpg",
+      "atlas-zoom-pan-route.jpg"
+    ],
+    "viewport": "1920x1080 CSS pixels",
+    "location": "Neon Mile (871, -756)",
+    "qualitySetting": "High",
+    "interaction": "wheel zoom, mouse drag pan, click transformed Palm Heights destination",
+    "navigation": {
+      "destination": "Palm Heights Overlook",
+      "routeDistanceKm": 2.4,
+      "routeEdgeCount": 7
+    },
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "existingSaveCleared": false,
+    "openReviewTabsAtHandoff": 0,
+    "notes": "Default whole-map framing remains legible; zoomed content is clipped to the map inset. Broader live parity and cardinal-heading U02 checks remain unverified."
+  },
+  "acceptance": {
+    "U02": "partial; pan/zoom and one transformed route selection verified, four-location live parity and cardinal-heading checks remain",
+    "A13": "partial; no code change retained this cycle; all eight faces remain above the 100 m2 limit per Cycle 308"
+  },
+  "validation": {
+    "focusedMapTests": "passed; 37 tests",
+    "nodeCheckChangedModules": "passed",
+    "npmTest": "passed",
+    "npmBuild": "passed; 146 modules; existing large-chunk advisory remains",
+    "playwright": "passed; zoom and pan visibly changed the atlas, transformed destination click generated a route, zero console errors/warnings"
+  },
+  "gitCheckpoint": {
+    "implementationCommit": "pending",
+    "push": "pending remote update and verification"
+  }
+}

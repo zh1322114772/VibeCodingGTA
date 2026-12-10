@@ -30,16 +30,21 @@ const ROAD_CLASS_MINIMUM_PIXELS = Object.freeze({
   industrial: 1.8, collector: 1.55, street: 1.15, local: 1.05, rural: 1.2,
   mountain: 1.2, scenic: 1.25, causeway: 1.8,
 });
+export const REGIONAL_ATLAS_MIN_ZOOM = 1;
+export const REGIONAL_ATLAS_MAX_ZOOM = 6;
 const ATLAS_URBAN_RADII = Object.freeze({
   urban: Object.freeze([850, 680]), 'art-deco': Object.freeze([680, 600]), harbor: Object.freeze([720, 500]),
   suburban: Object.freeze([700, 570]), airfield: Object.freeze([480, 360]),
 });
 
-export function createRegionalAtlasProjection(width, height, envelope, padding = { x: 48, y: 36 }) {
+export function createRegionalAtlasProjection(width, height, envelope, padding = { x: 48, y: 36 }, view = {}) {
+  const zoom = view.zoom ?? REGIONAL_ATLAS_MIN_ZOOM;
+  const requestedPanX = view.panX ?? 0, requestedPanZ = view.panZ ?? 0;
   if (![width, height, envelope?.minX, envelope?.maxX, envelope?.minZ, envelope?.maxZ,
-    padding?.x, padding?.y].every(Number.isFinite)
+    padding?.x, padding?.y, zoom, requestedPanX, requestedPanZ].every(Number.isFinite)
       || width <= 0 || height <= 0 || envelope.maxX <= envelope.minX || envelope.maxZ <= envelope.minZ
-      || padding.x < 0 || padding.y < 0 || width <= padding.x * 2 || height <= padding.y * 2) {
+      || padding.x < 0 || padding.y < 0 || width <= padding.x * 2 || height <= padding.y * 2
+      || zoom < REGIONAL_ATLAS_MIN_ZOOM || zoom > REGIONAL_ATLAS_MAX_ZOOM) {
     throw new RangeError('Atlas projection needs a positive canvas, world envelope, and inner padding');
   }
 
@@ -47,21 +52,39 @@ export function createRegionalAtlasProjection(width, height, envelope, padding =
   const spanZ = envelope.maxZ - envelope.minZ;
   const availableWidth = width - padding.x * 2;
   const availableHeight = height - padding.y * 2;
-  const pixelsPerMeter = Math.min(availableWidth / spanX, availableHeight / spanZ);
-  const mapWidth = spanX * pixelsPerMeter;
-  const mapHeight = spanZ * pixelsPerMeter;
+  const basePixelsPerMeter = Math.min(availableWidth / spanX, availableHeight / spanZ);
+  const mapWidth = spanX * basePixelsPerMeter;
+  const mapHeight = spanZ * basePixelsPerMeter;
   const left = padding.x + (availableWidth - mapWidth) / 2;
   const top = padding.y + (availableHeight - mapHeight) / 2;
   const bounds = Object.freeze({ x: left, y: top, width: mapWidth, height: mapHeight });
+  const pixelsPerMeter = basePixelsPerMeter * zoom;
+  const centerX = (envelope.minX + envelope.maxX) / 2;
+  const centerZ = (envelope.minZ + envelope.maxZ) / 2;
+  const viewSpanX = bounds.width / pixelsPerMeter;
+  const viewSpanZ = bounds.height / pixelsPerMeter;
+  const maxPanX = Math.max(0, (spanX - viewSpanX) / 2);
+  const maxPanZ = Math.max(0, (spanZ - viewSpanZ) / 2);
+  const clampedPanX = Math.max(-maxPanX, Math.min(maxPanX, requestedPanX));
+  const clampedPanZ = Math.max(-maxPanZ, Math.min(maxPanZ, requestedPanZ));
+  const panX = Object.is(clampedPanX, -0) ? 0 : clampedPanX;
+  const panZ = Object.is(clampedPanZ, -0) ? 0 : clampedPanZ;
+  const viewCenterX = centerX + panX;
+  const viewCenterZ = centerZ + panZ;
+  const canvasCenterX = bounds.x + bounds.width / 2;
+  const canvasCenterY = bounds.y + bounds.height / 2;
 
   return Object.freeze({
     bounds,
+    zoom,
+    panX,
+    panZ,
     pixelsPerMeter,
     project(x, z) {
       if (![x, z].every(Number.isFinite)) throw new RangeError('Atlas coordinates must be finite');
       return [
-        left + (x - envelope.minX) * pixelsPerMeter,
-        top + (z - envelope.minZ) * pixelsPerMeter,
+        canvasCenterX + (x - viewCenterX) * pixelsPerMeter,
+        canvasCenterY + (z - viewCenterZ) * pixelsPerMeter,
       ];
     },
     unproject(canvasX, canvasY) {
@@ -69,11 +92,29 @@ export function createRegionalAtlasProjection(width, height, envelope, padding =
         throw new RangeError('Atlas canvas coordinates must be finite');
       }
       return {
-        x: envelope.minX + (canvasX - left) / pixelsPerMeter,
-        z: envelope.minZ + (canvasY - top) / pixelsPerMeter,
+        x: viewCenterX + (canvasX - canvasCenterX) / pixelsPerMeter,
+        z: viewCenterZ + (canvasY - canvasCenterY) / pixelsPerMeter,
       };
     },
   });
+}
+
+/** Resolve a canvas click to the nearest named atlas waypoint in world space. */
+export function nearestRegionalAtlasDestination(projection, canvasX, canvasY, destinations, maxDistanceMeters = 95) {
+  if (!projection?.bounds || typeof projection.unproject !== 'function'
+      || ![canvasX, canvasY, maxDistanceMeters].every(Number.isFinite) || maxDistanceMeters < 0
+      || !Array.isArray(destinations)) return null;
+  const { bounds } = projection;
+  if (canvasX < bounds.x || canvasX > bounds.x + bounds.width
+      || canvasY < bounds.y || canvasY > bounds.y + bounds.height) return null;
+  const world = projection.unproject(canvasX, canvasY);
+  let nearest = null, nearestDistance = Infinity;
+  for (const destination of destinations) {
+    if (!Number.isFinite(destination?.center?.[0]) || !Number.isFinite(destination?.center?.[1])) continue;
+    const distance = Math.hypot(destination.center[0] - world.x, destination.center[1] - world.z);
+    if (distance < nearestDistance) { nearest = destination; nearestDistance = distance; }
+  }
+  return nearest && nearestDistance <= maxDistanceMeters ? nearest : null;
 }
 
 export function regionalAtlasRoadWidthPixels(edge, pixelsPerMeter, minimum) {
@@ -88,16 +129,25 @@ export function regionalAtlasRoadWidthPixels(edge, pixelsPerMeter, minimum) {
 export function drawRegionalAtlas(ctx, {
   width, height, envelope, regions, roads, terrainImage, localToWorld,
   buildingBounds, scenicSpots, destinations, player, playerMarker = { mode: 'onFoot', yaw: 0, speed: 0 },
-  car, plane, boat, mission, destinationRoute, destinationName,
+  car, plane, boat, mission, destinationRoute, destinationName, view,
 }) {
-  const projection = createRegionalAtlasProjection(width, height, envelope);
+  const projection = createRegionalAtlasProjection(width, height, envelope, undefined, view);
   const { bounds } = projection;
   const point = projection.project;
 
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = '#397b83';
   ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(terrainImage, bounds.x, bounds.y, bounds.width, bounds.height);
+  if (projection.zoom > REGIONAL_ATLAS_MIN_ZOOM) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bounds.x, bounds.y, bounds.width, bounds.height); ctx.clip();
+    const terrainTopLeft = projection.project(envelope.minX, envelope.minZ);
+    ctx.drawImage(terrainImage, terrainTopLeft[0], terrainTopLeft[1],
+      (envelope.maxX - envelope.minX) * projection.pixelsPerMeter,
+      (envelope.maxZ - envelope.minZ) * projection.pixelsPerMeter);
+  } else {
+    ctx.drawImage(terrainImage, bounds.x, bounds.y, bounds.width, bounds.height);
+  }
 
   ctx.save();
   ctx.strokeStyle = 'rgba(225,232,213,.13)';
@@ -248,6 +298,7 @@ export function drawRegionalAtlas(ctx, {
   ctx.beginPath(); ctx.moveTo(0, -25); ctx.lineTo(6, 5); ctx.lineTo(0, 1); ctx.lineTo(-6, 5);
   ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
+  if (projection.zoom > REGIONAL_ATLAS_MIN_ZOOM) ctx.restore();
   ctx.fillStyle = '#f5f0dc'; ctx.font = 'bold 11px monospace'; ctx.fillText('N', width - 34, 23);
 }
 

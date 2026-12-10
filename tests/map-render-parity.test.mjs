@@ -4,6 +4,9 @@ import {
   createAtlasTerrainCanvas,
   createRegionalAtlasProjection,
   drawRegionalAtlas,
+  nearestRegionalAtlasDestination,
+  REGIONAL_ATLAS_MAX_ZOOM,
+  REGIONAL_ATLAS_MIN_ZOOM,
   regionalAtlasRoadWidthPixels,
 } from '../src/world/atlas.mjs';
 import { BUILDING_PARCELS, roofSilhouetteAllowance } from '../src/world/buildings.mjs';
@@ -70,8 +73,8 @@ function captureAtlasBuildingPolygons(bound) {
     lineTo(x, y) { path.at(-1)?.push([x, y]); },
     closePath() {},
     fill() { if (buildingPath) polygons.push(...path); },
-    clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {},
-    stroke() {}, setLineDash() {}, arc() {}, fillText() {}, translate() {}, rotate() {},
+    clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {}, rect() {}, clip() {},
+    stroke() {}, setLineDash() {}, arc() {}, fillText() {}, translate() {}, rotate() {}, clip() {},
     measureText(text) { return { width: text.length * 7 }; },
   };
   drawRegionalAtlas(ctx, {
@@ -224,6 +227,50 @@ test('regional atlas unprojects world corners and canvas clicks through its cent
   }
 });
 
+test('regional atlas project/unproject round trips at minimum and maximum zoom', () => {
+  const envelope = { minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 };
+  const samples = [[-4200, 3600], [-250, 725], [4800, -4100]];
+  for (const zoom of [REGIONAL_ATLAS_MIN_ZOOM, REGIONAL_ATLAS_MAX_ZOOM]) {
+    const projection = createRegionalAtlasProjection(1100, 1000, envelope, undefined,
+      { zoom, panX: 280, panZ: -190 });
+    for (const [x, z] of samples) {
+      const [canvasX, canvasY] = projection.project(x, z);
+      const world = projection.unproject(canvasX, canvasY);
+      assert.ok(Math.abs(world.x - x) < 1e-9, `zoom ${zoom}: world X round trip`);
+      assert.ok(Math.abs(world.z - z) < 1e-9, `zoom ${zoom}: world Z round trip`);
+    }
+  }
+});
+
+test('regional atlas pan is clamped to the world at minimum and maximum zoom', () => {
+  const envelope = { minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 };
+  const minimum = createRegionalAtlasProjection(1100, 1000, envelope, undefined,
+    { zoom: REGIONAL_ATLAS_MIN_ZOOM, panX: 8000, panZ: -8000 });
+  assert.equal(minimum.panX, 0, 'whole-world view cannot pan beyond the envelope');
+  assert.equal(minimum.panZ, 0, 'whole-world view cannot pan beyond the envelope');
+
+  const maximum = createRegionalAtlasProjection(1100, 1000, envelope, undefined,
+    { zoom: REGIONAL_ATLAS_MAX_ZOOM, panX: 8000, panZ: -8000 });
+  const maxPanX = (envelope.maxX - envelope.minX - maximum.bounds.width / maximum.pixelsPerMeter) / 2;
+  const maxPanZ = (envelope.maxZ - envelope.minZ - maximum.bounds.height / maximum.pixelsPerMeter) / 2;
+  assert.ok(Math.abs(maximum.panX - maxPanX) < 1e-9, 'positive pan stops at the eastern edge');
+  assert.ok(Math.abs(maximum.panZ + maxPanZ) < 1e-9, 'negative pan stops at the northern edge');
+});
+
+test('regional atlas destination clicks use the transformed projection and reject gutters', () => {
+  const envelope = { minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 };
+  const destination = { id: 'test-waypoint', center: [1250, -750] };
+  const projection = createRegionalAtlasProjection(1100, 1000, envelope, undefined,
+    { zoom: 4, panX: 200, panZ: -100 });
+  const [canvasX, canvasY] = projection.project(...destination.center);
+  assert.equal(nearestRegionalAtlasDestination(projection, canvasX, canvasY, [destination]), destination,
+    'a click over the transformed destination selects its waypoint');
+  assert.equal(nearestRegionalAtlasDestination(projection, 20, 20, [destination]), null,
+    'canvas gutters outside the world view cannot select a waypoint');
+  assert.equal(nearestRegionalAtlasDestination(projection, canvasX, canvasY, [destination], 0), destination,
+    'a direct click can select an exact destination at zero tolerance');
+});
+
 test('regional atlas unprojection rejects non-finite canvas positions', () => {
   assert.throws(() => ATLAS_PROJECTION.unproject(Number.NaN, 0), RangeError);
   assert.throws(() => ATLAS_PROJECTION.unproject(0, Number.POSITIVE_INFINITY), RangeError);
@@ -250,7 +297,7 @@ test('regional atlas player arrow follows the minimap heading at four cardinals 
       moveTo(...point) { path.push(['M', ...point]); },
       lineTo(...point) { path.push(['L', ...point]); },
       closePath() { path.push(['Z']); },
-      fill() {}, stroke() {}, setLineDash() {}, arc() {}, rect() {}, fillText() {},
+      fill() {}, stroke() {}, setLineDash() {}, arc() {}, rect() {}, clip() {}, fillText() {},
       translate(x, y) { translations.push([x, y]); }, rotate(angle) { rotations.push(angle); },
       measureText(text) { return { width: text.length * 6 }; },
     };
@@ -323,7 +370,7 @@ test('regional atlas waypoint labels use the same centered projection as map con
   const labels = [];
   const context = {
     clearRect() {}, fillRect() {}, drawImage() {}, save() {}, restore() {}, beginPath() {},
-    moveTo() {}, lineTo() {}, stroke() {}, setLineDash() {}, fill() {}, arc() {}, closePath() {}, rect() {},
+    moveTo() {}, lineTo() {}, stroke() {}, setLineDash() {}, fill() {}, arc() {}, closePath() {}, rect() {}, clip() {},
     translate() {}, rotate() {},
     measureText(text) { return { width: text.length * 6 }; },
     fillText(text, x, y) { labels.push({ text, x, y }); },
