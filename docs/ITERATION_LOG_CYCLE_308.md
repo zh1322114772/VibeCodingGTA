@@ -21,3 +21,7 @@ The delivery specification already records the user-directed stop at `2026-12-15
 Full `npm.cmd test`, focused A13 tests, `npm.cmd run build`, syntax checks, and CRLF-aware diff checks passed. The build transformed 146 modules and retains the existing Vite >500 kB advisory. The A13 audit exits 1 as expected while the threshold remains unmet. Continue clearance-safe turf reduction, measure worker response time, and complete the six-view visual and gameplay/map checks before advancing acceptance statuses.
 
 Evidence: [`artifacts/playtests/cycle-308/`](../artifacts/playtests/cycle-308/).
+
+## Git
+
+Implementation/evidence commit `9fd3bad9a1a8084aecd992b28404f3f131812dc5` was fast-forwarded to `origin/master` through the GitHub API with expected base `35e90f18d8cdb1792d225247354ecf5fa3874819`; the remote branch ref was verified afterward.
