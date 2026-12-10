@@ -1,0 +1,55 @@
+{
+  "cycle": 325,
+  "date": "2026-12-10",
+  "server": "http://127.0.0.1:4178/",
+  "viewport": { "width": 1920, "height": 1080, "devicePixelRatio": 1 },
+  "quality": "high",
+  "weather": "clear",
+  "hour": 12,
+  "view": "first person, on foot; gameplay confirmed started before every capture",
+  "sites": [
+    { "district": "Downtown Old Market Lane", "localPosition": [-480, 178], "yawRadians": 1.73, "collision": "walkable, unblocked", "image": "downtown-old-market-1.png" },
+    { "district": "Downtown Old Market Lane", "localPosition": [-440, 172], "yawRadians": -1.46, "collision": "walkable, unblocked", "image": "downtown-old-market-2.png" },
+    { "district": "Downtown Old Market Lane", "localPosition": [-400, 168.31], "yawRadians": 1.49, "collision": "walkable, unblocked", "image": "downtown-old-market-3.png" },
+    { "district": "Neon Mile Lantern Row", "localPosition": [866.1, -598.7], "yawRadians": -2.68, "collision": "walkable, unblocked", "image": "neon-lantern-row-1.png" },
+    { "district": "Neon Mile Lantern Row", "localPosition": [853.44, -625], "yawRadians": 0.39, "collision": "walkable, unblocked", "image": "neon-lantern-row-2.png" },
+    { "district": "Neon Mile Lantern Row", "localPosition": [840, -670], "yawRadians": 3.03, "collision": "walkable, unblocked", "image": "neon-lantern-row-3.png" }
+  ],
+  "a13": {
+    "geometryGate": "pass per the Cycle 324 authoritative 1 m audit; all eight faces met the 100 m2 unprogrammed-gap threshold",
+    "visualGate": "partial; the six-view gate remains open",
+    "positiveEvidence": ["continuous paved streets and sidewalks", "planted beds, shrubs, benches, trees, and street furniture are present"],
+    "openVisualIssues": [
+      "dark roof caps read as oversized or detached slabs; screenshots do not establish whether their world-space height is wrong",
+      "repeated window grids and similar stepped turquoise/coral towers reduce district variety",
+      "planting is mostly sparse ornamental clusters rather than layered canopy and understory",
+      "one Neon Mile view ends at a hard road-to-shore transition and flat water horizon"
+    ],
+    "limit": "The screenshots are a visual review and do not replace the measured gap audit."
+  },
+  "u02LiveInputAndArrow": {
+    "setupLocalPosition": [500, -130],
+    "headingsRadians": [0, 1.5707963267948966, 3.141592653589793, -1.5707963267948966],
+    "onFoot": {
+      "A": "measured displacement had a negative dot product with cameraRight at all four headings",
+      "D": "measured displacement aligned with cameraRight at all four headings",
+      "WArrowComparison": {
+        "method": "intercepted the actual minimap canvas rotation and compared its arrow vector with real W displacement after local-to-world Z reflection",
+        "maximumNormalizedDirectionError": 1.2246467991473532e-16
+      }
+    },
+    "vehicle": {
+      "setup": "debug pose placement at the clear test point, followed by real W input at each heading",
+      "WArrowComparison": {
+        "method": "intercepted the actual minimap canvas rotation and compared its arrow vector with measured car displacement",
+        "maximumNormalizedDirectionError": 1.6081226496766366e-16
+      }
+    },
+    "remaining": "Four-site live road/building parity, atlas interaction, waypoint/reroute and full-route navigation are not verified."
+  },
+  "session": {
+    "openPlaywrightTabs": 1,
+    "savedProfile": "unchanged; original 755-character High-quality save and savedAt 1796931671629 verified after checks",
+    "sourceChanges": "none in this evidence cycle"
+  }
+}
