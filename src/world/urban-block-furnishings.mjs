@@ -484,9 +484,7 @@ function candidateIsClear(face, polygonIndex, feature, roads, parcels, pathIndex
   }
   for (const path of pathIndex.query(footprintBounds)) {
     const pathWidth = Number.isFinite(path.width) ? path.width : ACCESS_HALF_WIDTH * 2;
-    const plantedBedMargin = DENSE_A13_LANDSCAPE_FACES.has(face.id)
-      && feature.kind === 'landscapeBed' && pathWidth <= 1.5 ? 0 : ACCESS_CLEARANCE;
-    const pathClearance = pathWidth / 2 + plantedBedMargin;
+    const pathClearance = pathWidth / 2 + ACCESS_CLEARANCE;
     if (!boundsOverlap(footprintBounds, path.bounds, pathClearance)) continue;
     if (pointInPolygon(path.a, footprint) || pointInPolygon(path.b, footprint)) return false;
     for (let edge = 0; edge < footprint.length; edge += 1) {
