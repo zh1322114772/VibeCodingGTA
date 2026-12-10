@@ -58,8 +58,9 @@
     "open": ["exact reported collision route", "four-site minimap/rendered pixel parity", "mountain road contour quality", "A13 <=100 m2 gap gate", "moving-drive performance"]
   },
   "publication": {
-    "implementationCommit": null,
-    "remoteMaster": null,
-    "pushVerified": false
+    "implementationCommit": "fbc93fce8d255ef66c8abe1c5d46c0329875b63a",
+    "remoteMasterAtCheckpoint": "fbc93fce8d255ef66c8abe1c5d46c0329875b63a",
+    "pushVerified": true,
+    "method": "GitHub API fast-forward from 202da554bd7c8026bbe04aa7f8102a3779957d74; published tree matches the locally tested commit"
   }
 }

@@ -31,4 +31,4 @@ The active-work stop remains **2026-12-15 23:59 America/New_York** in [06-delive
 
 ## Git
 
-Implementation, regression and evidence are ready for review. Record the checkpoint SHA and verified remote ref after publication.
+Implementation commit `fbc93fce8d255ef66c8abe1c5d46c0329875b63a` was published to `origin/master` as a fast-forward from `202da554bd7c8026bbe04aa7f8102a3779957d74`. The published tree matches the locally tested checkpoint; the GitHub API assigned a different commit SHA than the local Git commit. The updated remote ref was verified by fetching it directly, and the local `master` now tracks that published checkpoint.
