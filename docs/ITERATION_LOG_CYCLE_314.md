@@ -27,4 +27,4 @@ This restores collision-overlay diagnostics but does not close the invisible-bar
 
 ## Publish
 
-Pending optimistic update of `master` from the stated base; record the confirmed commit SHA in the immediate follow-up docs commit.
+Published as `5567e9611021bd7291c872fce9273a5cbf93ce92` by a non-forced compare-and-swap update from `511a442eb1509c35903dba96c330e4afee0f91e1`. GitHub confirms the checkpoint contains the query fix, its regression test, and this iteration log. This publication record is in the follow-up docs commit.
