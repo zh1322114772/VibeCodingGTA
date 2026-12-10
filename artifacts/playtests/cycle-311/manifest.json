@@ -70,8 +70,10 @@
     "buildAdvisory": "Existing >500 kB output-chunk advisory; JavaScript bundle about 1.31 MB"
   },
   "publication": {
-    "implementationCommit": null,
-    "remoteMaster": null,
-    "pushVerified": false
+    "implementationCommit": "4e5f70a74af119a05bc109ac6a57c2c40088671c",
+    "expectedBase": "ad693c311433a8801849c2567de84be9f45a4c98",
+    "remoteMasterVerifiedAtPush": "4e5f70a74af119a05bc109ac6a57c2c40088671c",
+    "pushMethod": "GitHub API fast-forward update; force=false",
+    "pushVerified": true
   }
 }

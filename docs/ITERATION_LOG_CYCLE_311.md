@@ -30,4 +30,4 @@ The user-directed work stop is already specified in [06-delivery-and-evaluation.
 
 ## Git
 
-Cycle 311 adds collision diagnostics and its evidence record. Publish only after reviewing the complete diff and confirming the resulting checkpoint SHA and remote ref.
+Implementation/evidence commit `4e5f70a74af119a05bc109ac6a57c2c40088671c` was pushed to `origin/master` with expected base `ad693c311433a8801849c2567de84be9f45a4c98`, `force:false`. GitHub confirmed the update, and the remote ref was verified at the implementation commit. The local `master` and `origin/master` refs were synchronized and the worktree is clean.
