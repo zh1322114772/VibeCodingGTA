@@ -24,3 +24,7 @@
 - The reported invisible barriers, citywide map/building parity, road-network design, sustained moving-drive performance, and visual-quality targets remain open.
 - Active work remains authorized through **2026-12-15 23:59 America/New_York**. Keep the Goal active.
 
+## GitHub publication
+
+- The verified source, tests, and cycle reports were published to remote `master` with normal fast-forward commits and no force push. Implementation commits: `173f47d4` (audit rasterizer), `59b8035f` (differential tests), `b9815913` (path clearance), and `d5121740` (clearance regression). Cycle report and progress commits: `ee1dbd7a`, `68a2d812`, and `be983b79`.
+
