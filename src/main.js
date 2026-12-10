@@ -28,6 +28,7 @@ import { buildingCollisionVolumes, blocksWalking, blocksVehicle, blocksVehicleAg
 import { AIRCRAFT_COLLISION_FOOTPRINT, aircraftOverlapsCollisionVolumes } from './world/aircraft-collision.mjs';
 import { probeCollision } from './world/collision-probe.mjs';
 import { createCollisionBoundsIndex } from './world/collision-bounds-index.mjs';
+import { queryCollisionOverlayBounds } from './world/collision-overlay-query.mjs';
 import { createCollisionOverlayGeometry } from './world/collision-overlay-geometry.mjs';
 import { residentialHouseLayout } from './world/residential-architecture.mjs';
 import { regionalBuildingMapBound } from './world/building-map-bounds.mjs';
@@ -1807,11 +1808,8 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       const player=inCar?car.position:inPlane?plane.position:inBoat?playerBoat.position:avatar.group.position;
       const x=options.x??player.x,z=options.z??player.z,radius=options.radius??40;
       if(![x,z,radius].every(Number.isFinite)||radius<0||radius>128)throw new RangeError('Collision overlay needs finite position and a radius from 0 to 128 m');
-      const candidates=collisionBoundsIndex.queryCellNeighborhood(legacyToWorld(x,z),1,[]);
-      const bounds=candidates.filter(bound=>{
-        const halfWidth=(bound.width??bound.w??0)/2,halfDepth=(bound.depth??bound.d??0)/2;
-        return Number.isFinite(bound.x)&&Number.isFinite(bound.z)
-          &&Math.hypot(bound.x-x,bound.z-z)<=radius+Math.hypot(halfWidth,halfDepth);
+      const {candidates,bounds}=queryCollisionOverlayBounds(collisionBoundsIndex,{
+        ...legacyToWorld(x,z),localX:x,localZ:z,radius,
       });
       const data=createCollisionOverlayGeometry(bounds);
       if(collisionDebugOverlayMesh){scene.remove(collisionDebugOverlayMesh);collisionDebugOverlayMesh.geometry.dispose();collisionDebugOverlayMesh=null}

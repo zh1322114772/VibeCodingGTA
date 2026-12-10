@@ -1,0 +1,65 @@
+{
+  "cycle": 312,
+  "date": "2026-12-10",
+  "baseCommit": "202da554bd7c8026bbe04aa7f8102a3779957d74",
+  "branch": "master",
+  "deadline": "2026-12-15T23:59:00-05:00",
+  "deadlineSource": "docs/spec/06-delivery-and-evaluation.md",
+  "graphics": "High",
+  "browser": "Chrome on Windows via Playwright",
+  "playwrightContext": "isolated cycle312-mountain-review",
+  "playwrightProjectTabsAtHandoff": 0,
+  "screenshots": [
+    {
+      "file": "northern-range-road.png",
+      "legacyPlayerPosition": { "x": -2300, "z": 4225 },
+      "sourceWorldPosition": { "x": -1300, "z": -2925 },
+      "region": "Silver Lake to Northern Range connector",
+      "capture": "Debug teleport to connector centerline; sunny noon; camera yaw 1.9; waited for streaming to settle",
+      "finding": "The High-quality road segment and lane marking render. This is one section only, not a grade or full-route acceptance pass; the local mini-map still shows frequent bends."
+    }
+  ],
+  "collisionOverlay": {
+    "change": "Query all collision-grid cells touched by the requested overlay radius, then include bounds whose footprint can intersect it.",
+    "syntheticRegression": {
+      "bound": { "x": 350, "z": 0, "width": 200, "depth": 200, "rotationRadians": 0.7853981633974483 },
+      "overlay": { "x": 100, "z": 0, "radius": 128 },
+      "oldFixedNeighborhoodFoundBound": false,
+      "newRadiusQueryFoundBound": true
+    },
+    "liveNeonMile": {
+      "position": { "x": 871, "z": -756 },
+      "radius40mBounds": 58,
+      "radius128mBounds": 445,
+      "consoleErrors": 0,
+      "consoleWarnings": 0
+    },
+    "gameplayCollisionChanged": false,
+    "reportedBarrierReproduced": false
+  },
+  "validation": {
+    "targetedCommand": "node tests/collision-overlay-query.test.mjs",
+    "targetedTestsPassed": 2,
+    "targetedTestsFailed": 0,
+    "fullTestCommand": "npm.cmd test",
+    "fullTestExitCode": 0,
+    "syntaxCommand": "node --check src/main.js",
+    "syntaxPassed": true,
+    "buildCommand": "npm.cmd run build",
+    "buildExitCode": 0,
+    "modulesTransformed": 147,
+    "buildAdvisory": "Existing >500 kB output-chunk advisory; JavaScript bundle about 1.31 MB",
+    "diffCheckPassed": true
+  },
+  "acceptance": {
+    "statusesAdvanced": false,
+    "overallProgressPercent": 50,
+    "weightedTraceabilityPercent": 48,
+    "open": ["exact reported collision route", "four-site minimap/rendered pixel parity", "mountain road contour quality", "A13 <=100 m2 gap gate", "moving-drive performance"]
+  },
+  "publication": {
+    "implementationCommit": null,
+    "remoteMaster": null,
+    "pushVerified": false
+  }
+}
