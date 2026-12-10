@@ -17,7 +17,7 @@ const MAX_BED_LENGTH = 12;
 const BED_BAND_WIDTH = 2.5;
 const BED_JUNCTION_SIZE = 4;
 const MAX_GRID_CANDIDATES = 120_000;
-const MAX_GAP_DIVIDER_ITERATIONS = 48;
+const MAX_GAP_DIVIDER_ITERATIONS = 128;
 const MAX_CONNECTOR_ROUTE_ITERATIONS = 4;
 const MAX_CONNECTOR_ANCHOR_SEGMENTS = 512;
 const MAX_CONNECTOR_ANCHOR_CELLS = 32;
@@ -919,8 +919,10 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
         .filter(feature => embeddedFeatureKinds.has(feature.kind)).map(featurePolygon).filter(validPolygon));
       const rootedNetworkSegments = [...pathNetworkSegments];
       for (let iteration = 0; iteration < MAX_CONNECTOR_ROUTE_ITERATIONS; iteration += 1) {
-        const largest = analyzeUrbanA13GapComponents(gapMask.mask, gapMask)[0];
+        const gapComponentsBefore = analyzeUrbanA13GapComponents(gapMask.mask, gapMask);
+        const largest = gapComponentsBefore[0];
         if (!largest || largest.areaM2 <= maxOpenAreaM2) break;
+        const totalOpenAreaBeforeM2 = gapComponentsBefore.reduce((sum, component) => sum + component.areaM2, 0);
         const { minColumn, maxColumn, minRow, maxRow } = largest.bounds;
         const cropColumns = maxColumn - minColumn + 1, cropRows = maxRow - minRow + 1;
         const cropMask = new Uint8Array(cropColumns * cropRows);
@@ -1030,18 +1032,28 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
           for (const quad of geometry.quads) {
             cellsBlocked += blockResidualGapCells(simulatedMask, gapMask.columns, gapMask.rows, gapMask.origin, quad);
           }
-          const simulatedLargest = cellsBlocked > 0
-            ? analyzeUrbanA13GapComponents(simulatedMask, gapMask)[0]?.areaM2 ?? 0 : largest.areaM2;
-          if (cellsBlocked === 0 || simulatedLargest >= largest.areaM2) {
+          const simulatedComponents = cellsBlocked > 0
+            ? analyzeUrbanA13GapComponents(simulatedMask, gapMask) : [];
+          const simulatedLargest = simulatedComponents[0]?.areaM2 ?? 0;
+          const simulatedOpenAreaM2 = simulatedComponents.reduce((sum, component) => sum + component.areaM2, 0);
+          if (cellsBlocked === 0 || (simulatedLargest >= largest.areaM2
+              && simulatedOpenAreaM2 >= totalOpenAreaBeforeM2)) {
             stats.connectorRouteRejectReasons['no-improvement'] = (stats.connectorRouteRejectReasons['no-improvement'] ?? 0) + 1;
             continue;
           }
           const isBetter = !bestRoutePlan || simulatedLargest < bestRoutePlan.afterAreaM2
-            || (simulatedLargest === bestRoutePlan.afterAreaM2 && route.cells.length < bestRoutePlan.route.cells.length)
-            || (simulatedLargest === bestRoutePlan.afterAreaM2 && route.cells.length === bestRoutePlan.route.cells.length
+            || (simulatedLargest === bestRoutePlan.afterAreaM2
+              && simulatedOpenAreaM2 < bestRoutePlan.afterOpenAreaM2)
+            || (simulatedLargest === bestRoutePlan.afterAreaM2
+              && simulatedOpenAreaM2 === bestRoutePlan.afterOpenAreaM2
+              && route.cells.length < bestRoutePlan.route.cells.length)
+            || (simulatedLargest === bestRoutePlan.afterAreaM2
+              && simulatedOpenAreaM2 === bestRoutePlan.afterOpenAreaM2
+              && route.cells.length === bestRoutePlan.route.cells.length
               && (route.startCell < bestRoutePlan.route.startCell
                 || (route.startCell === bestRoutePlan.route.startCell && route.endCell < bestRoutePlan.route.endCell)));
-          if (isBetter) bestRoutePlan = { route, geometry, simulatedMask, cellsBlocked, afterAreaM2: simulatedLargest };
+          if (isBetter) bestRoutePlan = { route, geometry, simulatedMask, cellsBlocked,
+            afterAreaM2: simulatedLargest, afterOpenAreaM2: simulatedOpenAreaM2 };
         }
         if (!bestRoutePlan) break;
         const globalCells = bestRoutePlan.route.cells.map(cell => {
@@ -1105,12 +1117,13 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
       const cropOrigin = [gapMask.origin[0] + minColumn, gapMask.origin[1] + minRow];
       let bestDividerPlan = null;
       // The divider helper ranks its bounded cuts by mask-only area reduction.
-      // If exact geometry rejects every ranked cut, try two half-cell shifts so
-      // the same bounded search can find parallel footprints between blockers.
-      const retryOffsets = [[0, 0], [.5, 0], [0, .5]];
+      // If exact geometry rejects ranked cuts, try half-cell shifts on both axes
+      // so the bounded search can find clear footprints between blockers.
+      const retryOffsets = [[0, 0], [.5, 0], [0, .5], [.5, .5]];
       for (const [offsetX, offsetZ] of retryOffsets) {
         if (bestDividerPlan) break;
         if (offsetX || offsetZ) stats.gapDividerRetryPasses += 1;
+        const candidateCutBudget = Math.min(96, cropColumns + cropRows);
         const dividerCandidates = planUrbanA13GapDividerCandidates(cropMask, {
           columns: cropColumns,
           rows: cropRows,
@@ -1118,8 +1131,8 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
           targetAreaM2: maxOpenAreaM2,
           maxSegmentLengthM: MAX_BED_LENGTH,
           bedWidthM: MIN_BED_DEPTH,
-          maxCandidateCuts: 48,
-          maxResults: 48,
+          maxCandidateCuts: candidateCutBudget,
+          maxResults: candidateCutBudget,
         });
         for (const divider of dividerCandidates) {
           const candidates = divider.segments.map(gapDividerBedCandidate);

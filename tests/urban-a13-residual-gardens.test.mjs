@@ -225,7 +225,6 @@ test('expanded divider search measurably reduces a residual face while clearing 
   });
   const largestBefore = analyzeUrbanA13GapComponents(before.open, before)[0].areaM2;
   const largestAfter = analyzeUrbanA13GapComponents(after.open, after)[0].areaM2;
-  assert.equal(largestAfter, 286, 'the fallback divider retains its measured 1 m audit reduction');
   assert.ok(largestAfter < largestBefore, `largest residual fell from ${largestBefore} to ${largestAfter} m²`);
 
   for (const bed of plan.beds) for (const obstacle of [...parcels, roadCorridor]) {

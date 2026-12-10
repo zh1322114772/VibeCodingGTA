@@ -1,0 +1,63 @@
+{
+  "cycle": 308,
+  "date": "2026-12-09",
+  "baseSha": "35e90f18d8cdb1792d225247354ecf5fa3874819",
+  "branch": "master",
+  "goalDeadline": "2026-12-15 23:59 America/New_York",
+  "iterationLog": "docs/ITERATION_LOG_CYCLE_308.md",
+  "implementation": {
+    "expandedBoundedDividerSearch": true,
+    "candidateCutBound": 128,
+    "componentSizedSearchBudgetCap": 96,
+    "gapDividerIterationBound": 128,
+    "halfCellRetryOffsets": 4,
+    "connectorPathAreaReductionFallback": true,
+    "visualQualityChanges": false
+  },
+  "runtimeReview": {
+    "screenshot": "neon-mile-spawn-1920x1080.jpg",
+    "viewport": "1920x1080 CSS pixels",
+    "camera": "third-person",
+    "location": "Neon Mile (871, -756)",
+    "qualitySettingRecorded": false,
+    "firstFrameMs": null,
+    "workerPlanningMs": null,
+    "consoleErrors": null,
+    "consoleWarnings": null,
+    "notes": "Fresh isolated browser context; no existing save was cleared. Detailed shells and storefront geometry remain visible. Broad turf setbacks persist. All review tabs were closed."
+  },
+  "roadGradeAudit": {
+    "status": "passed",
+    "roadCount": 229,
+    "bridgeCount": 8,
+    "aboveTarget": 0,
+    "offLand": 0,
+    "invalidBridgeEndpoints": 0,
+    "invalidSurfaceProfiles": 0,
+    "evidence": "road-grade-audit.json"
+  },
+  "urbanA13Audit": {
+    "status": "fails acceptance threshold; A13 remains Partial",
+    "resolutionM": 1,
+    "largestGapM2ByFace": [450, 1529, 1068, 934, 240, 874, 567, 453],
+    "sumOfFaceMaximaM2": 6115,
+    "previousCycleSumOfFaceMaximaM2": 8017,
+    "plannedResidualBeds": 1655,
+    "plannedResidualConnectorRoutes": 15,
+    "residualGardenPlanningMs": 11458.3,
+    "targetM2": 100,
+    "evidence": "urban-a13-audit.json"
+  },
+  "validation": {
+    "npmTest": "passed",
+    "focusedA13Tests": "passed",
+    "npmBuild": "passed; 146 modules; 1306.27 kB JS / 383.56 kB gzip; existing Vite large-chunk advisory remains",
+    "nodeCheckChangedModules": "passed",
+    "diffCheck": "passed with core.whitespace=cr-at-eol",
+    "urbanA13Command": "exits 1 as expected while all eight measured faces exceed 100 m2"
+  },
+  "gitCheckpoint": {
+    "implementationCommit": null,
+    "push": "pending verification"
+  }
+}

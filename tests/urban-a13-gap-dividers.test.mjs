@@ -200,4 +200,8 @@ test('divider enforces its mask, size, and geometry work bounds', () => {
   assert.throws(() => planUrbanA13GapDivider(new Uint8Array(4), {
     columns: 2, rows: 2, maxCandidateCuts: 129,
   }), TypeError);
+  const largestBoundedSearch = planUrbanA13GapDividerCandidates(rectangleMask(20, 20), {
+    columns: 20, rows: 20, maxCandidateCuts: 128, maxResults: 128,
+  });
+  assert.ok(largestBoundedSearch.length <= 128, 'the expanded search remains within its explicit bound');
 });

@@ -1,6 +1,6 @@
 const EPSILON = 1e-9;
 const MAX_MASK_CELLS = 1_000_000;
-const MAX_CANDIDATE_CUTS = 48;
+const MAX_CANDIDATE_CUTS = 128;
 const MAX_SEGMENTS_PER_CHAIN = 4_096;
 
 function validateMask(mask, options) {
