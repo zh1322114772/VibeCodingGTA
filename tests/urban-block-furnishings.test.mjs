@@ -337,6 +337,17 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
   assert.ok(byFace.get('urban-block-b2d25adf').length >= 115,
     'the long, narrow view 06 residual must use its available collision-clear sites');
   const lanternForecourt = byFace.get('urban-block-0d0eec0c');
+  const lanternPaths = pathPlansByFace.get('urban-block-0d0eec0c').networkSegments;
+  const walkingRadiusM = .48;
+  for (const bed of lanternForecourt.filter(feature => feature.kind === 'landscapeBed')) {
+    for (const path of lanternPaths) {
+      const clearance = segmentIntersectsPolygon(path.a, path.b, bed.footprint) ? 0
+        : Math.min(...bed.footprint.map((point, index) => segmentDistance(
+          path.a, path.b, point, bed.footprint[(index + 1) % bed.footprint.length])));
+      assert.ok(clearance >= path.width / 2 + walkingRadiusM - 1e-8,
+        `${bed.id} must leave the ${walkingRadiusM} m on-foot collision radius clear of its ${path.width} m access path`);
+    }
+  }
   assert.ok(lanternForecourt.length >= 110,
     'the 27,400 m² Lantern forecourt residual needs a park-scale treatment across its interior');
   assert.ok(lanternForecourt.filter(feature => feature.kind === 'tree').length >= 24,
@@ -645,3 +656,4 @@ test('planner validates its bounded inputs', () => {
   assert.throws(() => planUrbanBlockFurnishings([], { reservedFeaturesByFace: null }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([{}]), TypeError);
 });
+
