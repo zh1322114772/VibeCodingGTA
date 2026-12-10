@@ -31,4 +31,6 @@ The user-directed hard stop is already recorded in `docs/spec/06-delivery-and-ev
 
 ## Git
 
-Checkpoint SHA and push result will be recorded after the bounded A13 work and evidence are reviewed.
+## Git
+
+Implementation/evidence commit `698a5d1e5eef1ea9c9c794593068172dd8b4f719` was pushed to `origin/master` with expected base `502a8c4b412d8de351ba2ac84c9e1c8a8e28f605`, `force:false`; GitHub confirmed and the remote ref was verified at the new SHA. The checkpoint includes the A13 implementation, tests, Cycle 310 log/manifest, and eight live-play screenshots.
