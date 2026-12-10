@@ -1,4 +1,4 @@
-import { analyzeUrbanA13GapComponents, planUrbanA13GapDividerCandidates } from './urban-a13-gap-dividers.mjs';
+import { analyzeUrbanA13GapComponents, searchUrbanA13GapDividerFallback } from './urban-a13-gap-dividers.mjs';
 import { blockUrbanA13AuditMaskPolygon, buildUrbanA13AuditMask } from './urban-a13-audit-mask.mjs';
 import { planUrbanA13MaskRouteCandidates } from './urban-a13-mask-routes.mjs';
 import { buildUrbanA13RouteGeometry } from './urban-a13-route-geometry.mjs';
@@ -18,6 +18,7 @@ const BED_BAND_WIDTH = 2.5;
 const BED_JUNCTION_SIZE = 4;
 const MAX_GRID_CANDIDATES = 120_000;
 const MAX_GAP_DIVIDER_ITERATIONS = 128;
+const MAX_GAP_DIVIDER_COMPONENTS_PER_ITERATION = 4;
 const MAX_CONNECTOR_ROUTE_ITERATIONS = 4;
 const MAX_CONNECTOR_ANCHOR_SEGMENTS = 512;
 const MAX_CONNECTOR_ANCHOR_CELLS = 32;
@@ -1104,103 +1105,78 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
   if (gapMask) {
     for (const bed of beds) blockResidualGapCells(gapMask.mask, gapMask.columns, gapMask.rows, gapMask.origin, bed.footprint);
     for (let iteration = 0; iteration < MAX_GAP_DIVIDER_ITERATIONS && beds.length < maxBeds; iteration += 1) {
-      const components = analyzeUrbanA13GapComponents(gapMask.mask, gapMask);
-      const largest = components[0];
-      if (!largest || largest.areaM2 <= maxOpenAreaM2) break;
-      const { minColumn, maxColumn, minRow, maxRow } = largest.bounds;
-      const cropColumns = maxColumn - minColumn + 1, cropRows = maxRow - minRow + 1;
-      const cropMask = new Uint8Array(cropColumns * cropRows);
-      for (let row = 0; row < cropRows; row += 1) {
-        const sourceStart = (minRow + row) * gapMask.columns + minColumn;
-        cropMask.set(gapMask.mask.subarray(sourceStart, sourceStart + cropColumns), row * cropColumns);
-      }
-      const cropOrigin = [gapMask.origin[0] + minColumn, gapMask.origin[1] + minRow];
-      let bestDividerPlan = null;
-      // The divider helper ranks its bounded cuts by mask-only area reduction.
-      // If exact geometry rejects ranked cuts, try half-cell shifts on both axes
-      // so the bounded search can find clear footprints between blockers.
-      const retryOffsets = [[0, 0], [.5, 0], [0, .5], [.5, .5]];
-      for (const [offsetX, offsetZ] of retryOffsets) {
-        if (bestDividerPlan) break;
-        if (offsetX || offsetZ) stats.gapDividerRetryPasses += 1;
-        const candidateCutBudget = Math.min(96, cropColumns + cropRows);
-        const dividerCandidates = planUrbanA13GapDividerCandidates(cropMask, {
-          columns: cropColumns,
-          rows: cropRows,
-          origin: [cropOrigin[0] + offsetX, cropOrigin[1] + offsetZ],
-          targetAreaM2: maxOpenAreaM2,
-          maxSegmentLengthM: MAX_BED_LENGTH,
-          bedWidthM: MIN_BED_DEPTH,
-          maxCandidateCuts: candidateCutBudget,
-          maxResults: candidateCutBudget,
-        });
-        for (const divider of dividerCandidates) {
-          const candidates = divider.segments.map(gapDividerBedCandidate);
-          const stagedIndex = createPolygonIndex([]);
-          const staged = [];
-          const skippedSegments = {};
-          for (const candidate of candidates) {
-            let rejectReason = null;
-            if (beds.length + staged.length >= maxBeds) rejectReason = 'bed-cap';
-            else if (candidate.length < MIN_BED_LENGTH - EPSILON || candidate.length > MAX_BED_LENGTH + EPSILON
-                || candidate.depth < MIN_BED_DEPTH || candidate.depth > 5) rejectReason = 'physical-size';
-            if (rejectReason) {
-              skippedSegments[rejectReason] = (skippedSegments[rejectReason] ?? 0) + 1;
-              continue;
+      // Geometry checks stay at the caller; the bounded helper tries the next
+      // component only after every cut and offset for this one is rejected.
+      const dividerSearch = searchUrbanA13GapDividerFallback(gapMask.mask, {
+        ...gapMask,
+        targetAreaM2: maxOpenAreaM2,
+        maxSegmentLengthM: MAX_BED_LENGTH,
+        bedWidthM: MIN_BED_DEPTH,
+        maxCandidateCuts: 96,
+        maxComponents: MAX_GAP_DIVIDER_COMPONENTS_PER_ITERATION,
+      }, (divider, { target }) => {
+            const candidates = divider.segments.map(gapDividerBedCandidate);
+            const stagedIndex = createPolygonIndex([]);
+            const staged = [];
+            const skippedSegments = {};
+            for (const candidate of candidates) {
+              let rejectReason = null;
+              if (beds.length + staged.length >= maxBeds) rejectReason = 'bed-cap';
+              else if (candidate.length < MIN_BED_LENGTH - EPSILON || candidate.length > MAX_BED_LENGTH + EPSILON
+                  || candidate.depth < MIN_BED_DEPTH || candidate.depth > 5) rejectReason = 'physical-size';
+              if (rejectReason) {
+                skippedSegments[rejectReason] = (skippedSegments[rejectReason] ?? 0) + 1;
+                continue;
+              }
+              const footprint = rectangleAtLocal(candidate.centerU, candidate.centerV, candidate.length,
+                candidate.depth, candidate.angle, candidate.axis);
+              if (!fullFootprintInsideMask(footprint, coverIndex, facePolygon)) rejectReason = 'mask';
+              const footprintBounds = polygonBounds(footprint);
+              const clearanceBounds = {
+                minX: footprintBounds.minX - obstacleClearance,
+                maxX: footprintBounds.maxX + obstacleClearance,
+                minZ: footprintBounds.minZ - obstacleClearance,
+                maxZ: footprintBounds.maxZ + obstacleClearance,
+              };
+              if (!rejectReason && dividerHardObstacleIndex.some(clearanceBounds,
+                ({ polygon }) => polygonDistance(footprint, polygon) < obstacleClearance - EPSILON)) rejectReason = 'obstacle-clearance';
+              if (!rejectReason && dividerPlantedObstacleIndex.some(footprintBounds,
+                ({ polygon }) => polygonsOverlapArea(footprint, polygon))) rejectReason = 'existing-bed-overlap';
+              if (!rejectReason && dividerEmbeddedFeatureIndex.some(clearanceBounds, ({ polygon }) =>
+                embeddedFeaturesByPolygon.get(polygon).some(feature => {
+                  const center = [feature.position.x, feature.position.z];
+                  if (pointInPolygon(center, footprint)) return false;
+                  return polygonDistance(footprint, polygon) < obstacleClearance - EPSILON;
+                }))) rejectReason = 'tree-or-lamp-clearance';
+              if (!rejectReason && placedIndex.some(footprintBounds,
+                ({ polygon }) => polygonsOverlapArea(footprint, polygon))) rejectReason = 'placed-bed-overlap';
+              if (!rejectReason && stagedIndex.some(footprintBounds,
+                ({ polygon }) => polygonsOverlapArea(footprint, polygon))) rejectReason = 'divider-overlap';
+              if (rejectReason) {
+                skippedSegments[rejectReason] = (skippedSegments[rejectReason] ?? 0) + 1;
+                continue;
+              }
+              staged.push({ candidate, footprint });
+              stagedIndex.add(footprint);
             }
-            const footprint = rectangleAtLocal(candidate.centerU, candidate.centerV, candidate.length,
-              candidate.depth, candidate.angle, candidate.axis);
-            if (!fullFootprintInsideMask(footprint, coverIndex, facePolygon)) rejectReason = 'mask';
-            const footprintBounds = polygonBounds(footprint);
-            const clearanceBounds = {
-              minX: footprintBounds.minX - obstacleClearance,
-              maxX: footprintBounds.maxX + obstacleClearance,
-              minZ: footprintBounds.minZ - obstacleClearance,
-              maxZ: footprintBounds.maxZ + obstacleClearance,
-            };
-            if (!rejectReason && dividerHardObstacleIndex.some(clearanceBounds,
-              ({ polygon }) => polygonDistance(footprint, polygon) < obstacleClearance - EPSILON)) rejectReason = 'obstacle-clearance';
-            if (!rejectReason && dividerPlantedObstacleIndex.some(footprintBounds,
-              ({ polygon }) => polygonsOverlapArea(footprint, polygon))) rejectReason = 'existing-bed-overlap';
-            if (!rejectReason && dividerEmbeddedFeatureIndex.some(clearanceBounds, ({ polygon }) =>
-              embeddedFeaturesByPolygon.get(polygon).some(feature => {
-                const center = [feature.position.x, feature.position.z];
-                if (pointInPolygon(center, footprint)) return false;
-                return polygonDistance(footprint, polygon) < obstacleClearance - EPSILON;
-              }))) rejectReason = 'tree-or-lamp-clearance';
-            if (!rejectReason && placedIndex.some(footprintBounds,
-              ({ polygon }) => polygonsOverlapArea(footprint, polygon))) rejectReason = 'placed-bed-overlap';
-            if (!rejectReason && stagedIndex.some(footprintBounds,
-              ({ polygon }) => polygonsOverlapArea(footprint, polygon))) rejectReason = 'divider-overlap';
-            if (rejectReason) {
-              skippedSegments[rejectReason] = (skippedSegments[rejectReason] ?? 0) + 1;
-              continue;
+            const simulatedMask = Uint8Array.from(target.mask);
+            let cellsBlocked = 0;
+            for (const item of staged) {
+              cellsBlocked += blockResidualGapCells(simulatedMask, target.columns, target.rows, target.origin, item.footprint);
             }
-            staged.push({ candidate, footprint });
-            stagedIndex.add(footprint);
-          }
-          const simulatedMask = Uint8Array.from(cropMask);
-          let cellsBlocked = 0;
-          for (const item of staged) {
-            cellsBlocked += blockResidualGapCells(simulatedMask, cropColumns, cropRows, cropOrigin, item.footprint);
-          }
-          const simulatedLargest = cellsBlocked > 0
-            ? analyzeUrbanA13GapComponents(simulatedMask, { columns: cropColumns, rows: cropRows })[0]?.areaM2 ?? 0
-            : largest.areaM2;
-          if (cellsBlocked === 0 || simulatedLargest >= largest.areaM2) {
-            stats.gapDividerRejected += 1;
-            const reason = cellsBlocked === 0 ? Object.keys(skippedSegments)[0] ?? 'no-mask-cells' : 'no-improvement';
-            stats.gapDividerRejectReasons[reason] = (stats.gapDividerRejectReasons[reason] ?? 0) + 1;
-            continue;
-          }
-          const improvesMore = !bestDividerPlan || simulatedLargest < bestDividerPlan.afterAreaM2;
-          const sameProgressFewerBeds = bestDividerPlan && simulatedLargest === bestDividerPlan.afterAreaM2
-            && staged.length < bestDividerPlan.staged.length;
-          if (improvesMore || sameProgressFewerBeds) {
-            bestDividerPlan = { staged, afterAreaM2: simulatedLargest, skippedSegments };
-          }
-        }
-      }
+            const simulatedLargest = cellsBlocked > 0
+              ? analyzeUrbanA13GapComponents(simulatedMask, { columns: target.columns, rows: target.rows })[0]?.areaM2 ?? 0
+              : target.areaM2;
+            if (cellsBlocked === 0 || simulatedLargest >= target.areaM2) {
+              stats.gapDividerRejected += 1;
+              const reason = cellsBlocked === 0 ? Object.keys(skippedSegments)[0] ?? 'no-mask-cells' : 'no-improvement';
+              stats.gapDividerRejectReasons[reason] = (stats.gapDividerRejectReasons[reason] ?? 0) + 1;
+              return null;
+            }
+            return { staged, afterAreaM2: simulatedLargest, skippedSegments };
+      });
+      stats.gapDividerRetryPasses += dividerSearch.offsetRetries;
+      const bestDividerPlan = dividerSearch.plan;
       if (!bestDividerPlan) break;
       for (const [reason, count] of Object.entries(bestDividerPlan.skippedSegments)) {
         stats.gapDividerRejectReasons[reason] = (stats.gapDividerRejectReasons[reason] ?? 0) + count;

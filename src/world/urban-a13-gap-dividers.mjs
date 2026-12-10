@@ -230,6 +230,39 @@ export function analyzeUrbanA13GapComponents(mask, options = {}) {
   })));
 }
 
+function cropGapComponent(mask, columns, origin, component) {
+  if (!component) return null;
+  const cropColumns = component.maxColumn - component.minColumn + 1;
+  const cropRows = component.maxRow - component.minRow + 1;
+  const cropMask = new Uint8Array(cropColumns * cropRows);
+  for (const index of component.cells) {
+    const row = Math.floor(index / columns), column = index - row * columns;
+    cropMask[(row - component.minRow) * cropColumns + column - component.minColumn] = mask[index] ? 1 : 0;
+  }
+  return Object.freeze({
+    mask: cropMask,
+    columns: cropColumns,
+    rows: cropRows,
+    origin: Object.freeze([origin[0] + component.minColumn, origin[1] + component.minRow]),
+    areaM2: component.cellCount,
+  });
+}
+
+/** Crops a bounded, area-ordered set of over-target components in one scan. */
+export function cropUrbanA13GapComponents(mask, options = {}, {
+  targetAreaM2 = 0, maxComponents = 4,
+} = {}) {
+  const { columns, rows, origin = [0, 0] } = validateMask(mask, options);
+  if (!Number.isFinite(targetAreaM2) || targetAreaM2 < 0
+      || !Number.isInteger(maxComponents) || maxComponents < 1 || maxComponents > 16) {
+    throw new TypeError('A13 component crop options exceed their bounded limits');
+  }
+  return Object.freeze(componentsOf(mask, columns, rows)
+    .filter(component => component.cellCount > targetAreaM2)
+    .slice(0, maxComponents)
+    .map(component => cropGapComponent(mask, columns, origin, component)));
+}
+
 /**
  * Enumerates bounded straight cuts through adjacent clear cell rows or
  * columns in the largest open component, ordered by their simulated reduction.
@@ -306,6 +339,73 @@ export function planUrbanA13GapDividerCandidates(mask, options = {}) {
     fixedIndex: candidate.fixedIndex,
     segments: Object.freeze(candidate.polygons.map(points => Object.freeze(points.map(point => Object.freeze(point))))),
   })));
+}
+
+/**
+ * Tries the largest over-target components first and falls through when every
+ * candidate is rejected by caller-owned geometry checks. Candidate work is
+ * shared across the bounded component and offset sweep.
+ */
+export function searchUrbanA13GapDividerFallback(mask, options = {}, acceptCandidate) {
+  const {
+    columns, rows, origin = [0, 0], targetAreaM2 = 100,
+    maxSegmentLengthM = 12, bedWidthM = 1.5,
+    maxCandidateCuts = 96, maxComponents = 4,
+    retryOffsets = [[0, 0], [.5, 0], [0, .5], [.5, .5]],
+  } = options;
+  if (typeof acceptCandidate !== 'function' || !Number.isInteger(maxCandidateCuts)
+      || maxCandidateCuts < 2 || maxCandidateCuts > 96 || !Array.isArray(retryOffsets)
+      || retryOffsets.length < 1 || retryOffsets.length > 4) {
+    throw new TypeError('A13 fallback search exceeds its bounded candidate limits');
+  }
+  const targets = cropUrbanA13GapComponents(mask, { columns, rows, origin }, {
+    targetAreaM2, maxComponents,
+  });
+  const initialCandidateBudget = Math.min(maxCandidateCuts,
+    targets.reduce((sum, target) => sum + target.columns + target.rows, 0));
+  let candidateBudgetRemaining = initialCandidateBudget;
+  let offsetRetries = 0;
+  for (let componentIndex = 0; componentIndex < targets.length; componentIndex += 1) {
+    const target = targets[componentIndex];
+    for (let offsetIndex = 0; offsetIndex < retryOffsets.length; offsetIndex += 1) {
+      const [offsetX, offsetZ] = retryOffsets[offsetIndex];
+      if (offsetIndex > 0) offsetRetries += 1;
+      const callsRemaining = (targets.length - componentIndex) * retryOffsets.length - offsetIndex;
+      const perCallShare = Math.floor(candidateBudgetRemaining / callsRemaining);
+      const candidateCutBudget = Math.min(perCallShare, target.columns + target.rows);
+      if (candidateCutBudget < 2) break;
+      candidateBudgetRemaining -= candidateCutBudget;
+      const dividerCandidates = planUrbanA13GapDividerCandidates(target.mask, {
+        columns: target.columns,
+        rows: target.rows,
+        origin: [target.origin[0] + offsetX, target.origin[1] + offsetZ],
+        targetAreaM2,
+        maxSegmentLengthM,
+        bedWidthM,
+        maxCandidateCuts: candidateCutBudget,
+        maxResults: candidateCutBudget,
+      });
+      let bestPlan = null;
+      for (const divider of dividerCandidates) {
+        const plan = acceptCandidate(divider, {
+          componentIndex, target, offsetX, offsetZ, candidateCutBudget,
+        });
+        if (!plan) continue;
+        const improvesMore = !bestPlan || plan.afterAreaM2 < bestPlan.afterAreaM2;
+        const sameProgressFewerBeds = bestPlan && plan.afterAreaM2 === bestPlan.afterAreaM2
+          && plan.staged.length < bestPlan.staged.length;
+        if (improvesMore || sameProgressFewerBeds) bestPlan = plan;
+      }
+      if (bestPlan) return Object.freeze({
+        plan: bestPlan, target, componentIndex, offsetX, offsetZ, offsetRetries,
+        candidateBudgetUsed: initialCandidateBudget - candidateBudgetRemaining,
+      });
+    }
+  }
+  return Object.freeze({
+    plan: null, target: null, componentIndex: -1, offsetRetries,
+    candidateBudgetUsed: initialCandidateBudget - candidateBudgetRemaining,
+  });
 }
 
 /** Returns the single best divider for existing callers that need one cut. */

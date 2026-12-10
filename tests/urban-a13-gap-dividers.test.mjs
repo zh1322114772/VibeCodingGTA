@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   analyzeUrbanA13GapComponents,
+  cropUrbanA13GapComponents,
   planUrbanA13GapDivider,
   planUrbanA13GapDividerCandidates,
+  searchUrbanA13GapDividerFallback,
 } from '../src/world/urban-a13-gap-dividers.mjs';
 
 function rectangleMask(columns, rows, { minColumn = 0, maxColumn = columns - 1, minRow = 0, maxRow = rows - 1 } = {}) {
@@ -165,6 +167,51 @@ test('balanced candidate search samples the full span of broad components', () =
   'horizontal candidates cover the component instead of clustering around its midpoint');
   assert.ok(Math.max(...vertical.map(candidate => candidate.fixedIndex))
     - Math.min(...vertical.map(candidate => candidate.fixedIndex)) > 40);
+});
+
+test('bounded component fallback can skip an uncuttable largest gap and split the next gap', () => {
+  const columns = 80, rows = 50;
+  const mask = new Uint8Array(columns * rows);
+  for (let row = 0; row < 40; row += 1) for (let column = 0; column < 40; column += 1) {
+    mask[row * columns + column] = 1;
+  }
+  for (let row = 10; row < 30; row += 1) for (let column = 55; column < 75; column += 1) {
+    mask[row * columns + column] = 1;
+  }
+  const options = { columns, rows, origin: [-40, 12] };
+  const [largest, smaller] = cropUrbanA13GapComponents(mask, options, {
+    targetAreaM2: 100, maxComponents: 4,
+  });
+  assert.equal(largest.areaM2, 1_600);
+  assert.equal(smaller.areaM2, 400);
+  assert.deepEqual(smaller.origin, [15, 22]);
+  assert.equal(analyzeUrbanA13GapComponents(smaller.mask, {
+    columns: smaller.columns, rows: smaller.rows,
+  })[0].areaM2, smaller.areaM2, 'the crop contains only its selected component');
+
+  const rejectedLargestOffsets = new Set();
+  const searchTrace = [];
+  const searchedCalls = new Map();
+  const fallback = searchUrbanA13GapDividerFallback(mask, {
+    ...options, targetAreaM2: 100, maxCandidateCuts: 96, maxComponents: 4,
+  }, (divider, context) => {
+    searchedCalls.set(`${context.componentIndex}:${context.offsetX},${context.offsetZ}`, context.candidateCutBudget);
+    searchTrace.push(context.componentIndex);
+    if (context.componentIndex === 0) {
+      rejectedLargestOffsets.add(`${context.offsetX},${context.offsetZ}`);
+      return null; // Stand-in for the production exact-geometry rejection.
+    }
+    return { afterAreaM2: divider.afterAreaM2, staged: [{}] };
+  });
+  assert.deepEqual([...rejectedLargestOffsets], ['0,0', '0.5,0', '0,0.5', '0.5,0.5'],
+    'the helper finishes the larger component offset sweep before falling through');
+  assert.ok(searchTrace.indexOf(1) > searchTrace.lastIndexOf(0),
+    'the smaller component is evaluated only after the larger component is fully rejected');
+  assert.equal(fallback.componentIndex, 1);
+  assert.equal(fallback.target.areaM2, smaller.areaM2);
+  assert.ok(fallback.plan.afterAreaM2 < fallback.target.areaM2);
+  assert.ok([...searchedCalls.values()].reduce((sum, budget) => sum + budget, 0) <= 96,
+    'all component and offset attempts share the 96-candidate ceiling');
 });
 
 test('minimum candidate budget selects one deterministic best-balanced cut per axis', () => {

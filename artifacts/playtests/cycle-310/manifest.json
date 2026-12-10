@@ -1,0 +1,121 @@
+{
+  "cycle": 310,
+  "date": "2026-12-09",
+  "baseSha": "502a8c4b412d8de351ba2ac84c9e1c8a8e28f605",
+  "branch": "master",
+  "goalDeadline": "2026-12-15 23:59 America/New_York",
+  "iterationLog": "docs/ITERATION_LOG_CYCLE_310.md",
+  "visualQualityChanged": false,
+  "liveInput": {
+    "viewport": "1920x1080 CSS pixels",
+    "qualitySetting": "High",
+    "onFoot": {
+      "actualInput": "A and D",
+      "cameraYawsRadians": [0, 1.5707963267948966, 3.141592653589793, -1.5707963267948966],
+      "dDotCameraRightMeters": [1.381, 1.381, 1.314, 1.292],
+      "aDotCameraRightMeters": [-1.314, -1.314, -1.381, -1.29],
+      "directionPassedAtAllFourHeadings": true,
+      "screenshots": ["foot-south.jpg", "foot-east.jpg", "foot-north.jpg", "foot-west.jpg"]
+    },
+    "vehicle": {
+      "actualInput": "W",
+      "expectedForward": "(-sin(yaw), -cos(yaw))",
+      "distanceMeters": [5.017, 5.182, 5.017, 4.169],
+      "initialDirectionAlignedAtAllFourHeadings": true,
+      "westObstacleAfterMeters": 4.169,
+      "westVehicleConditionAfterImpactPercent": 86,
+      "isolatedBrowserContext": true,
+      "screenshots": ["car-south.jpg", "car-east.jpg", "car-north.jpg", "car-west.jpg"]
+    },
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "existingSaveCleared": false,
+    "projectReviewTabsAtHandoff": 0,
+    "notes": "Westbound collision after a clear 0.8 m preflight; one on-foot view was occluded by a building support. These checks validate input direction, not full collision-free traversal, minimap arrow parity, or four-location map/building parity."
+  },
+  "a13": {
+    "implementation": "bounded fallback across up to four over-target components",
+    "candidateBudgetAcrossComponentsAndOffsets": 96,
+    "iterationLimit": 128,
+    "syntheticFallbackRegression": "passed; all larger-component candidates rejected, smaller component accepted",
+    "gapDividerTests": "passed; 11/11",
+    "residualGardenTests": "passed; 14/14",
+    "oneMeterAudit": {
+      "exitCode": 1,
+      "cellSizeM": 1,
+      "faceCount": 8,
+      "plannerMs": 2924.4,
+      "bedReservationMs": 1494.6,
+      "meadowCoverPlanningMs": 8068.2,
+      "residualGardenPlanningMs": 5443.7,
+      "previousResidualGardenPlanningMs": 11458.3,
+      "plannedResidualGardenBeds": 1435,
+      "plannedConnectorRoutes": 15,
+      "plannedMeadowCoverQuads": 916,
+      "neonMileLargestGapM2": 881,
+      "meets100m2GapLimit": false
+    }
+  },
+  "livePerformance": {
+    "environment": {
+      "browser": "Chrome 158.0.0.0",
+      "os": "Windows x64 (Chrome UA reports Windows NT 10.0)",
+      "gpu": "NVIDIA GeForce RTX 3080, Direct3D 11",
+      "logicalCpuCount": 16,
+      "reportedDeviceMemoryGb": 32,
+      "viewportCssPixels": [1543, 766],
+      "devicePixelRatio": 1.25,
+      "qualitySetting": "High"
+    },
+    "stationary": {
+      "intervalCount": 30,
+      "positionLegacy": [871.115, -755.529],
+      "activeChunks": 9,
+      "pendingChunks": 0,
+      "queueDepth": 0,
+      "chunkBuildDelta": 0,
+      "rafIntervalMsP50P95P99Max": [8.4, 12.5, 12.5, 12.5],
+      "frameWorkMsP50P95P99Max": [9, 10, 12, 12],
+      "updateMsP50P95Max": [2.1, 2.8, 3.8],
+      "renderMsP50P95Max": [7, 8.1, 9.9],
+      "renderCalls": 781,
+      "renderTriangles": 2949821
+    },
+    "movingVehicle": {
+      "actualInput": "W held for 120 measured intervals",
+      "startLegacy": [867.126, -944],
+      "endLegacyDuringSample": [867.126, -958.76],
+      "crossed250mChunkBoundary": true,
+      "rafIntervalMsP50P95P99Max": [12.5, 16.7, 20.7, 25],
+      "frameWorkMsP50P95P99Max": [10.6, 15.8, 20.2, 22.2],
+      "updateMsP50P95Max": [3.9, 9.2, 15.2],
+      "renderMsP50P95Max": [6.7, 7.5, 9.6],
+      "chunksBefore": {"active": 9, "pending": 0, "queue": 0},
+      "chunksAfter": {"active": 10, "pending": 2, "queue": 2},
+      "maxPendingChunksDuringSample": 3,
+      "maxQueueDepthDuringSample": 6,
+      "chunkBuildDelta": 1,
+      "endCollisionProbe": "walkable and unblocked"
+    },
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "interpretation": "Short settled High-quality sample; no long-route or other-region performance claim. rAF captures browser scheduling, while frameWork measures JS/render submission rather than GPU completion."
+  },
+  "acceptance": {
+    "U02": "partial; four-heading on-foot A/D orientation and initial vehicle W direction pass; live minimap-arrow comparison, four-location parity, collision and bridge acceptance remain",
+    "A13": "partial; next bounded multi-component divider behavior remains under implementation/review"
+  },
+  "validation": {
+    "playwright": "actual A/D and W input at four cardinal headings; isolated vehicle context; stationary and boundary-crossing moving performance samples; zero console errors/warnings",
+    "focusedA13Tests": "passed; 25/25 across gap-divider and residual-garden modules",
+    "sourceSyntaxChecks": "passed for both changed A13 modules",
+    "gitDiffCheck": "passed",
+    "npmTest": "passed after the Cycle 310 A13 change",
+    "npmBuild": "passed; 146 modules transformed; existing large chunk advisory remains"
+  },
+  "gitCheckpoint": {
+    "baseSha": "502a8c4b412d8de351ba2ac84c9e1c8a8e28f605",
+    "implementationCommit": null,
+    "push": "pending review of current cycle changes"
+  }
+}
