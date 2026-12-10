@@ -30,4 +30,4 @@ Evidence: `artifacts/playtests/cycle-313/` (ignored local audit/profile/build ou
 
 ## Publish
 
-The verified source/spec checkpoint is published automatically to `master`; its commit SHA and remote ref verification are recorded in the immediate follow-up docs commit.
+Checkpoint SHA: `6b8b08acefe12e6904f27eec98df388a175352e5` (fast-forwarded to `master` from `6be1bb3950fbad6bc4c6b5901bd16358afc41834`; GitHub verified the commit contains the source prefilter and deadline update). This publication record is in the follow-up docs commit.
