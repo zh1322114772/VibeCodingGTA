@@ -1,7 +1,11 @@
 /** Query the shared collision grid for every blocker whose footprint can touch a debug radius. */
 export function queryCollisionOverlayBounds(collisionIndex, {
-  worldX, worldZ, localX, localZ, radius,
+  worldX, worldZ, x, z, localX, localZ, radius,
 }) {
+  // `legacyToWorld` returns `{ x, z }`; accept that result directly as the
+  // overlay caller passes it alongside its local coordinates.
+  worldX ??= x;
+  worldZ ??= z;
   if (!collisionIndex || typeof collisionIndex.query !== 'function'
       || ![worldX, worldZ, localX, localZ, radius].every(Number.isFinite) || radius < 0) {
     throw new RangeError('Collision overlay query needs a collision index and finite coordinates/radius');

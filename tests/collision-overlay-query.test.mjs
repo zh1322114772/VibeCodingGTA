@@ -33,3 +33,15 @@ test('collision overlay radius query excludes blockers outside its radius and re
     worldX: 0, worldZ: 0, localX: 0, localZ: 0, radius: Number.NaN,
   }), RangeError);
 });
+
+test('collision overlay accepts the x/z world point returned by legacyToWorld', () => {
+  const index = createCollisionBoundsIndex({ minX: -256, maxX: 256, minZ: -256, maxZ: 256 }, 64);
+  const nearby = { id: 'nearby-wall', x: 28, z: -36, width: 8, depth: 5 };
+  index.add(nearby, { x: nearby.x, z: nearby.z });
+
+  const result = queryCollisionOverlayBounds(index, {
+    x: 28, z: -36, localX: 28, localZ: -36, radius: 12,
+  });
+  assert.ok(result.candidates.includes(nearby));
+  assert.ok(result.bounds.includes(nearby));
+});
