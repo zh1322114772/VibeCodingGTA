@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
 import { createRuralStopPlan, createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
+import { bridgeDeckOffsetAtStation } from '../src/world/road-surface.mjs';
 
 function exhaustiveTrafficSegments(roads) {
   const lines = [];
@@ -178,7 +179,7 @@ test('one equal-distance approach yields until the winning car clears the juncti
   assert.equal(shouldYieldAtJunction(second, [first, second]), false);
 });
 
-test('urban major-road junctions receive signals while roundabouts, bridges and rural junctions stay uncontrolled', () => {
+test('urban major-road junctions and level bridge landings receive signals while roundabouts and rural junctions stay uncontrolled', () => {
   const roads = [
     { id: 'downtown-east-west', from: 'downtown', roadClass: 'main-street', laneCount: 4, points: [[-40, 0], [40, 0]] },
     { id: 'downtown-north-south', from: 'downtown', roadClass: 'collector', laneCount: 2, points: [[0, -40], [0, 40]] },
@@ -193,10 +194,233 @@ test('urban major-road junctions receive signals while roundabouts, bridges and 
     { id: 'pinewood-crossing', from: 'pinewood', roadClass: 'street', points: [[160, 0], [240, 0]] },
   ];
   const plan = createTrafficSignalPlan(roads);
-  assert.equal(plan.length, 1);
-  assert.equal(plan[0].key, trafficNodeKey({ x: 0, z: 0 }));
-  assert.equal(plan[0].approaches.length, 4);
+  assert.equal(plan.length, 2);
+  const mainSignal = plan.find(control => control.key === trafficNodeKey({ x: 0, z: 0 }));
+  const landingSignal = plan.find(control => control.key === trafficNodeKey({ x: 220, z: 0 }));
+  assert.ok(mainSignal);
+  assert.equal(mainSignal.approaches.length, 4);
+  assert.ok(landingSignal, 'a bridge endpoint at terrain height may join a signalized urban junction');
+  assert.equal(landingSignal.approaches.length, 5);
+  assert.ok(!plan.some(control => control.key === trafficNodeKey({ x: 120, z: 0 })),
+    'a bridge interior crossing remains disconnected and unsignalized');
   assert.throws(() => createTrafficSignalPlan(null), TypeError);
+});
+
+test('Neon Mile causeway landing is a connected four-approach signalized junction', () => {
+  const { nodes, segments } = createLocalTrafficGraph(ROAD_EDGES);
+  const landing = nodes.get('2900,2700');
+  assert.ok(landing);
+  assert.equal(landing.edges.length, 4, 'the causeway landing has no more than four at-grade approaches');
+  const causeway = ROAD_EDGES.find(road => road.id === 'ocean-drive-starfish-causeway');
+  const causewayLength = causeway.points.slice(1).reduce((sum, point, index) =>
+    sum + Math.hypot(point[0] - causeway.points[index][0], point[1] - causeway.points[index][1]), 0);
+  assert.deepEqual(causeway.points[0], [landing.x, landing.z]);
+  assert.equal(bridgeDeckOffsetAtStation(0, causewayLength), 0,
+    'the signalized causeway approach starts on the shared surface elevation');
+  assert.deepEqual([...new Set(landing.edges.map(edge => edge.sourceRoadId))].sort(), [
+    'local-neon-mile-oceanfront-avenue',
+    'neon-mile-ocean-drive',
+    'ocean-drive-port-coast-road',
+    'ocean-drive-starfish-causeway',
+  ].sort());
+
+  const marinaJoin = nodes.get('2859.504373,2655.131195');
+  assert.ok(marinaJoin, 'East Marina Drive retains a route connection to Oceanfront Avenue');
+  assert.equal(marinaJoin.edges.length, 3);
+  assert.ok(marinaJoin.edges.some(edge => edge.sourceRoadId === 'local-neon-mile-east-marina-drive'));
+  assert.ok(marinaJoin.edges.some(edge => edge.sourceRoadId === 'local-neon-mile-oceanfront-avenue'));
+  assert.ok(segments.some(edge => edge.sourceRoadId === 'local-neon-mile-east-marina-drive'),
+    'the collector remains in the routable road graph');
+  const pending = [nodes.get('2810,2170')], visited = new Set();
+  while (pending.length) {
+    const node = pending.shift();
+    if (!node || visited.has(node)) continue;
+    visited.add(node);
+    for (const edge of node.edges) pending.push(edge.a === node ? edge.b : edge.a);
+  }
+  assert.ok(visited.has(landing), 'East Marina Drive remains routable to the Ocean Drive causeway hub');
+
+  const urbanRegions = ['downtown', 'neon-mile', 'port-azure', 'westbrook'];
+  const plan = createTrafficSignalPlan(ROAD_EDGES, { regionIds: urbanRegions });
+  const signal = plan.find(control => control.key === trafficNodeKey(landing));
+  assert.ok(signal, 'the zero-offset causeway landing receives an urban signal plan');
+  assert.equal(signal.approaches.length, 4);
+  assert.ok(signal.sourceRoadIds.includes('ocean-drive-starfish-causeway'));
+  assert.ok(signal.sourceRoadIds.includes('local-neon-mile-oceanfront-avenue'));
+  for (let time = 0; time < Math.max(20, signal.phaseCount * 4); time += .5) {
+    const green = signal.approaches.filter(approach => trafficSignalPhase(signal, approach.outward, time) === 'green');
+    for (let first = 0; first < green.length; first += 1) for (let second = first + 1; second < green.length; second += 1) {
+      const dot = green[first].outward.x * green[second].outward.x
+        + green[first].outward.z * green[second].outward.z;
+      assert.ok(dot <= -Math.cos(15 * Math.PI / 180) || dot >= Math.cos(5 * Math.PI / 180),
+        `the causeway signal releases no conflicting green approaches at ${time}s`);
+    }
+  }
+});
+
+test('Starfish Key causeway lands on the shore road away from the four-spoke hub', () => {
+  const { nodes } = createLocalTrafficGraph(ROAD_EDGES);
+  const causeway = ROAD_EDGES.find(road => road.id === 'ocean-drive-starfish-causeway');
+  const shoreDrive = ROAD_EDGES.find(road => road.id === 'local-starfish-key-island-shore-drive');
+  assert.ok(causeway && shoreDrive);
+  const hub = nodes.get('4000,3800');
+  assert.equal(hub?.edges.length, 4, 'the resort spokes no longer share a five-way node with the bridge');
+
+  const [x, z] = causeway.points.at(-1);
+  assert.deepEqual(causeway.points.at(-1), shoreDrive.points[31], 'the causeway joins the island shore drive beyond the channel');
+  const landing = nodes.get(trafficNodeKey({ x, z }));
+  assert.equal(landing?.edges.length, 3, 'the bridge joins the two-way shore loop as a T');
+  const length = causeway.points.slice(1).reduce((sum, point, index) =>
+    sum + Math.hypot(point[0] - causeway.points[index][0], point[1] - causeway.points[index][1]), 0);
+  assert.equal(bridgeDeckOffsetAtStation(length, length), 0, 'the bridge lands at the shore-road surface');
+
+  const stops = createRuralStopPlan(ROAD_EDGES, { regionIds: ['starfish-key'] });
+  assert.ok(stops.some(control => control.key === trafficNodeKey(landing)),
+    'the rural bridge landing receives a stop control');
+});
+
+test('Palm Heights driveway turnaround bulbs do not receive ordinary stop controls', () => {
+  const turnarounds = ROAD_EDGES.filter(road => road.turnaround);
+  assert.equal(turnarounds.length, 4);
+  const controls = createRuralStopPlan(ROAD_EDGES, { regionIds: ['palm-heights'] });
+  const controlKeys = new Set(controls.map(control => control.key));
+  for (const road of turnarounds) {
+    const [x, z] = road.points[0];
+    assert.ok(!controlKeys.has(trafficNodeKey({ x, z })), `${road.id} is a driveway bulb, not an ordinary crossing`);
+  }
+});
+
+test('the shared road graph has no ordinary at-grade junction above four approaches', () => {
+  const { nodes } = createLocalTrafficGraph(ROAD_EDGES);
+  const oversized = [...nodes.values()].filter(node => node.edges.length > 4)
+    .map(node => `${node.x},${node.z} (${node.edges.length})`);
+  assert.deepEqual(oversized, []);
+});
+
+test('Palm Heights keeps Vista Ridge connected through a cul-de-sac bulb and clears the arterial hub', () => {
+  const vistaId = 'local-palm-heights-vista-ridge-drive';
+  const bulbId = 'local-palm-heights-vista-ridge-turnaround';
+  const vista = ROAD_EDGES.find(road => road.id === vistaId);
+  const bulb = ROAD_EDGES.find(road => road.id === bulbId);
+  assert.ok(vista && bulb);
+  assert.deepEqual(vista.points[0], [1200, 40]);
+  assert.deepEqual(vista.points.at(-1), [1360, -340]);
+  assert.ok(!vista.points.some(([x, z]) => x === 1300 && z === 200),
+    'Vista Ridge no longer passes through the arterial junction');
+  assert.equal(bulb.points.length, 21);
+  assert.deepEqual(bulb.points[0], bulb.points.at(-1));
+  assert.deepEqual(bulb.points[10], [1200, 40], 'the turnaround circle includes the Vista Ridge endpoint');
+  for (const [x, z] of bulb.points) {
+    assert.ok(Math.abs(Math.hypot(x - 1215, z - 40) - 15) < 1e-6,
+      'the turnaround is a compact circular bulb centered on its landscaped island');
+  }
+
+  const { nodes } = createLocalTrafficGraph(ROAD_EDGES);
+  const hub = nodes.get('1300,200');
+  assert.ok(hub);
+  assert.equal(hub.edges.length, 4);
+  assert.deepEqual([...new Set(hub.edges.map(edge => edge.roadClass))].sort(), ['arterial', 'local']);
+  assert.equal(hub.edges.filter(edge => edge.roadClass === 'arterial').length, 2);
+  assert.equal(hub.edges.filter(edge => edge.roadClass === 'local').length, 2);
+
+  const turnaroundNode = nodes.get('1200,40');
+  assert.equal(turnaroundNode?.edges.length, 3,
+    'the Vista Ridge spur meets both directions of the turnaround loop at its endpoint');
+  assert.equal(new Set(turnaroundNode.edges.map(edge => edge.sourceRoadId)).size, 2);
+  const nearbyVistaJunctions = [...nodes.values()].filter(node =>
+    Math.hypot(node.x - 1300, node.z - 200) < 500
+      && node.edges.length > 2
+      && node.edges.some(edge => edge.sourceRoadId === vistaId));
+  assert.deepEqual(nearbyVistaJunctions.map(node => `${node.x},${node.z}`), ['1200,40'],
+    'the rerouted spur adds no unintended at-grade crossing near the hub');
+
+  const visited = new Set(), pending = [turnaroundNode];
+  while (pending.length) {
+    const node = pending.pop();
+    if (!node || visited.has(node)) continue;
+    visited.add(node);
+    for (const edge of node.edges) pending.push(edge.a === node ? edge.b : edge.a);
+  }
+  assert.ok(visited.has(hub), 'the road graph remains connected from the turnaround to the arterial hub');
+  const componentCount = [...nodes.values()].filter(node => !visited.has(node)).length === 0 ? 1 : 2;
+  assert.equal(componentCount, 1, 'the Palm Heights reauthoring preserves the connected regional graph');
+
+  const stopControl = createRuralStopPlan(ROAD_EDGES, { regionIds: ['palm-heights'] })
+    .find(control => control.key === '1300,200');
+  assert.ok(stopControl);
+  assert.equal(stopControl.approaches.length, 2);
+  assert.ok(stopControl.approaches.every(approach => approach.roadClass === 'local'),
+    'minor local approaches retain their stop-control classification');
+  const signal = createTrafficSignalPlan(ROAD_EDGES, { regionIds: ['palm-heights'] })
+    .find(control => control.key === '1300,200');
+  assert.ok(signal);
+  assert.equal(signal.approaches.length, 4,
+    'the four-arm arterial junction remains eligible for conflict-safe urban signal planning');
+});
+
+test('Palm Heights West Hillside knot uses grade-safe tangent bulbs and stays connected', () => {
+  const specs = [
+    ['local-palm-heights-ridge-access-west', 'local-palm-heights-ridge-access-west-turnaround',
+      [596.2962962962964, -302.2222222222223], [571.7592592592592, -281.87499999999994], 'start'],
+    ['local-palm-heights-north-hillside-drive', 'local-palm-heights-north-hillside-turnaround',
+      [515.5102040816327, -560.5830903790087], [489.5918367346939, -565.539358600583], 'end'],
+    ['local-palm-heights-west-hillside-loop', 'local-palm-heights-west-hillside-turnaround',
+      [727.4052478134112, -317.2594752186589], [714.0233236151604, -302.74052478134104], 'end'],
+  ];
+  const graph = createLocalTrafficGraph(ROAD_EDGES);
+  const hub = graph.nodes.get('650,-360');
+  assert.ok(hub);
+  assert.equal(hub.edges.length, 4);
+  assert.deepEqual([...new Set(hub.edges.map(edge => edge.sourceRoadId))].sort(), [
+    'local-palm-heights-vista-ridge-drive', 'local-palm-heights-west-canyon-crescent',
+  ].sort());
+  const stop = createRuralStopPlan(ROAD_EDGES, { regionIds: ['palm-heights'] })
+    .find(control => control.key === '650,-360');
+  assert.equal(stop?.approaches.length, 4);
+
+  for (const [roadId, turnaroundId, endpoint, tangentToward, side] of specs) {
+    const route = ROAD_EDGES.find(road => road.id === roadId);
+    const turnaround = ROAD_EDGES.find(road => road.id === turnaroundId);
+    assert.ok(route && turnaround);
+    assert.deepEqual(side === 'start' ? route.points[0] : route.points.at(-1), endpoint);
+    assert.equal(turnaround.points.length, 21);
+    assert.deepEqual(turnaround.points[0], endpoint);
+    assert.deepEqual(turnaround.points.at(-1), endpoint);
+    const center = [
+      turnaround.points.slice(0, -1).reduce((sum, point) => sum + point[0], 0) / 20,
+      turnaround.points.slice(0, -1).reduce((sum, point) => sum + point[1], 0) / 20,
+    ];
+    for (const [x, z] of turnaround.points) {
+      assert.ok(Math.abs(Math.hypot(x - center[0], z - center[1]) - 15) < 1e-6,
+        `${turnaroundId} is a compact 15 m radius turnaround`);
+    }
+    const roadTangent = side === 'start'
+      ? [tangentToward[0] - endpoint[0], tangentToward[1] - endpoint[1]]
+      : [endpoint[0] - tangentToward[0], endpoint[1] - tangentToward[1]];
+    const circleTangent = [turnaround.points[1][0] - endpoint[0], turnaround.points[1][1] - endpoint[1]];
+    const tangentDot = roadTangent[0] * circleTangent[0] + roadTangent[1] * circleTangent[1];
+    assert.ok(Math.abs(tangentDot) / (Math.hypot(...roadTangent) * Math.hypot(...circleTangent)) > .98,
+      `${turnaroundId} meets its approach tangentially`);
+
+    const nodeKey = `${Math.round(endpoint[0] * 1e6) / 1e6},${Math.round(endpoint[1] * 1e6) / 1e6}`;
+    const node = graph.nodes.get(nodeKey);
+    assert.equal(node?.edges.length, 3, `${turnaroundId} forms a three-edge bulb tie-in`);
+    assert.ok(node.edges.some(edge => edge.sourceRoadId === roadId));
+    assert.ok(node.edges.some(edge => edge.sourceRoadId === turnaroundId));
+    const bulbJunctions = [...graph.nodes.values()].filter(candidate => candidate.edges.length > 2
+      && candidate.edges.some(edge => edge.sourceRoadId === turnaroundId));
+    assert.deepEqual(bulbJunctions.map(candidate => `${candidate.x},${candidate.z}`),
+      [nodeKey], `${turnaroundId} creates no crossing away from its tie-in`);
+  }
+
+  const visited = new Set(), pending = [hub];
+  while (pending.length) {
+    const node = pending.pop();
+    if (!node || visited.has(node)) continue;
+    visited.add(node);
+    for (const edge of node.edges) pending.push(edge.a === node ? edge.b : edge.a);
+  }
+  assert.equal(visited.size, graph.nodes.size, 'all authored roads remain in one connected component');
 });
 
 test('signal planning resolves split route source IDs when segment IDs differ', () => {

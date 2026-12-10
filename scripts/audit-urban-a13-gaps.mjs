@@ -309,7 +309,7 @@ const results = targetFaces.map(face => {
   const reservedFeatures = a13.reservedFeaturesByFace.get(face.id) ?? [];
   const networkDiagnosticPlan = planUrbanPublicAccessPaths(face, {
     parcels: BUILDING_PARCELS,
-    interiorSpacing: face.regionId === 'neon-mile'
+    interiorSpacing: face.id === 'urban-block-0d0eec0c' ? 5 : face.regionId === 'neon-mile'
       ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
     interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
     obstacles: reservedFeatures.map(furnishingObstacle),
@@ -358,22 +358,25 @@ const results = targetFaces.map(face => {
       connectorRouteCount: pathPlan?.connectorRoutes?.length ?? 0,
       routeRoadIds,
       networkSegmentCount: pathSegments.length,
+      networkAnchorRoadIds,
+    },
+    plannerGraphDiagnostic: {
+      interiorPathSpacingM: face.id === 'urban-block-0d0eec0c' ? 5 : face.regionId === 'neon-mile'
+        ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
       networkComponentCount: componentDiagnostic.length,
       anchoredNetworkComponentCount: componentDiagnostic.filter(component => component.anchors.length > 0).length,
-      networkAnchorRoadIds,
       largestAnchoredComponents: anchoredNetworkComponents(componentDiagnostic).slice(0, 6).map(component => ({
         nodes: component.nodeCount,
         bounds: component.bounds,
         anchorRoadIds: [...new Set(component.anchors.map(anchor => anchor.roadId))].sort(),
       })),
+      networkComponentsOver1000m2: componentDiagnostic.filter(component => {
+        const { minX, maxX, minZ, maxZ } = component.bounds;
+        return (maxX - minX) * (maxZ - minZ) > 1_000;
+      }).length,
       componentListTruncated: anchoredNetworkComponents(componentDiagnostic).length > 6,
+      interpretation: 'Planner graph connectivity diagnostic only; not an A13 acceptance result.',
     },
-    networkComponentCount: componentDiagnostic.length,
-    anchoredNetworkComponents: componentDiagnostic.filter(component => component.anchors.length > 0).length,
-    networkComponentsOver1000m2: componentDiagnostic.filter(component => {
-      const { minX, maxX, minZ, maxZ } = component.bounds;
-      return (maxX - minX) * (maxZ - minZ) > 1_000;
-    }).length,
     publicSurfaceContext: {
       explicitUse: face.use,
       paverTileCount: surfaceTiles.length,

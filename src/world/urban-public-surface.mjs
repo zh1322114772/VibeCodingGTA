@@ -45,9 +45,13 @@ function createPolygonPointIndex(polygon, bandSize = 16) {
     const a = polygon[previous], b = polygon[index];
     const minBand = Math.floor((Math.min(a[1], b[1]) - tolerance) / bandSize);
     const maxBand = Math.floor((Math.max(a[1], b[1]) + tolerance) / bandSize);
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const edge = { ax: a[0], az: a[1], bx: b[0], bz: b[1], dx, dz,
+      lengthSquared: dx * dx + dz * dz,
+      segmentTolerance: 1e-5 * Math.max(1, Math.sqrt(dx * dx + dz * dz)) };
     for (let band = minBand; band <= maxBand; band += 1) {
       const edges = bands.get(band) ?? [];
-      edges.push([a, b]);
+      edges.push(edge);
       bands.set(band, edges);
     }
   }
@@ -56,10 +60,13 @@ function createPolygonPointIndex(polygon, bandSize = 16) {
     if (x < bounds.minX - tolerance || x > bounds.maxX + tolerance
         || z < bounds.minZ - tolerance || z > bounds.maxZ + tolerance) return false;
     let inside = false;
-    for (const [a, b] of bands.get(Math.floor(z / bandSize)) ?? []) {
-      if (pointOnSegment(point, a, b)) return true;
-      if ((a[1] > z) !== (b[1] > z)
-          && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    for (const edge of bands.get(Math.floor(z / bandSize)) ?? []) {
+      const t = edge.lengthSquared > EPSILON
+        ? ((x - edge.ax) * edge.dx + (z - edge.az) * edge.dz) / edge.lengthSquared : 0;
+      if (t >= -1e-6 && t <= 1 + 1e-6
+          && Math.abs(cross(edge.dx, edge.dz, x - edge.ax, z - edge.az)) <= edge.segmentTolerance) return true;
+      if ((edge.az > z) !== (edge.bz > z)
+          && x < (edge.bx - edge.ax) * (z - edge.az) / (edge.bz - edge.az) + edge.ax) inside = !inside;
     }
     return inside;
   };
@@ -958,6 +965,28 @@ export function planUrbanPublicAccessPaths(face, {
     networkSegments.push(Object.freeze({
       a: route.points[index - 1], b: route.points[index], width: route.width,
     }));
+  }
+  if (routes.length && networkSegments.length) {
+    const pointKey = point => `${point[0].toFixed(2)}:${point[1].toFixed(2)}`;
+    const neighbors = new Map();
+    for (const segment of networkSegments) {
+      const first = pointKey(segment.a), second = pointKey(segment.b);
+      neighbors.set(first, [...(neighbors.get(first) ?? []), second]);
+      neighbors.set(second, [...(neighbors.get(second) ?? []), first]);
+    }
+    const reachable = new Set(routes.map(route => pointKey(route.hub))), queue = [...reachable];
+    for (let head = 0; head < queue.length; head += 1) {
+      for (const next of neighbors.get(queue[head]) ?? []) {
+        if (reachable.has(next)) continue;
+        reachable.add(next);
+        queue.push(next);
+      }
+    }
+    networkSegments.splice(0, networkSegments.length,
+      ...networkSegments.filter(segment => reachable.has(pointKey(segment.a)) && reachable.has(pointKey(segment.b))));
+    for (let index = networkRoutes.length - 1; index >= 0; index -= 1) {
+      if (!networkRoutes[index].every(point => reachable.has(pointKey(point)))) networkRoutes.splice(index, 1);
+    }
   }
   if (landscapeCandidateNodes.length) {
     let faceSiteHash = 2166136261;

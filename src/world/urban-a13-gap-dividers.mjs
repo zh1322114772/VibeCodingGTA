@@ -199,7 +199,20 @@ function balancedCutIndices(component, membership, columns, rows, axis, maxCount
     candidates.push({ fixedIndex, balanceScore: Math.max(before, after), balance: Math.abs(before - after) });
   }
   candidates.sort((a, b) => a.balanceScore - b.balanceScore || a.balance - b.balance || a.fixedIndex - b.fixedIndex);
-  return candidates.slice(0, maxCount).map(candidate => candidate.fixedIndex);
+  if (candidates.length <= maxCount) return candidates.map(candidate => candidate.fixedIndex);
+  if (maxCount === 1) return [candidates[0].fixedIndex];
+
+  // Equal-balance rows are common in broad rectangular gaps. Taking the first
+  // `maxCount` then searches only a tight band around the midpoint, where one
+  // existing tree or bed can reject every otherwise useful divider. Sample
+  // the complete balance-ordered list so the bounded search also tests
+  // physically separated alternatives across the component.
+  const selected = [];
+  for (let sample = 0; sample < maxCount; sample += 1) {
+    const rank = Math.round(sample * (candidates.length - 1) / (maxCount - 1));
+    selected.push(candidates[rank].fixedIndex);
+  }
+  return [...new Set(selected)];
 }
 
 /**
@@ -258,9 +271,11 @@ export function planUrbanA13GapDividerCandidates(mask, options = {}) {
   };
   for (const index of largest.cells) scratch.membership[index] = 1;
   const candidates = [];
+  const horizontalSlots = Math.floor(maxCandidateCuts / 2)
+    + (maxCandidateCuts % 2 && largest.maxRow - largest.minRow >= largest.maxColumn - largest.minColumn ? 1 : 0);
+  const axisBudgets = { horizontal: horizontalSlots, vertical: maxCandidateCuts - horizontalSlots };
   for (const axis of ['horizontal', 'vertical']) {
-    const fixedIndices = balancedCutIndices(largest, scratch.membership, columns, rows, axis,
-      Math.ceil(maxCandidateCuts / 2));
+    const fixedIndices = balancedCutIndices(largest, scratch.membership, columns, rows, axis, axisBudgets[axis]);
     for (const fixedIndex of fixedIndices) {
       if (excludedCuts.some(cut => cut.axis === axis && cut.fixedIndex === fixedIndex)) continue;
       const runs = runsInLine(scratch.membership, columns, rows, axis, fixedIndex);

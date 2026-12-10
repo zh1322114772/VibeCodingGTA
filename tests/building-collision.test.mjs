@@ -219,6 +219,23 @@ test('lighthouse shaft collision follows its visible circular base instead of th
     'ground access beside the narrow tower remains open');
 });
 
+test('roundabout center island blocks actors and vehicles on its circular raised footprint', () => {
+  const island = { id: 'san-amaro-roundabout-island', kind: 'roundabout-island',
+    x: 0, z: 0, w: 60, d: 60, y: 0, h: .8, radius: 30 };
+  const actor = { y: 0, height: 1.8 };
+  const sedan = { widthScale: 1, lengthScale: 1 };
+  const [volume] = buildingCollisionVolumes(island);
+
+  assert.equal(volume.shape, 'circle');
+  assert.equal(volume.radius, 30);
+  assert.equal(blocksWalking(island, 0, 0, .48, actor), true);
+  assert.equal(blocksWalking(island, 22, 22, .48, actor), false,
+    'the square corners outside the rendered circular island stay passable');
+  assert.equal(blocksVehicle(island, 0, 0, sedan, 0, .2, actor), true);
+  assert.equal(blocksVehicle(island, 23, 23, sedan, 0, .2, actor), false,
+    'vehicle paths along the ring are not blocked by an oversized square');
+});
+
 test('runtime collision uses attached visible footprints and leaves aggregate gaps clear', () => {
   const building = {
     id: 'legacy-house-with-visible-parts', x: 0, z: 0, w: 20, d: 20, y: 0, h: 8,

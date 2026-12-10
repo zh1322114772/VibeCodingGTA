@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { REGIONS, ROAD_EDGES, worldElevation } from '../src/world/manifest.mjs';
+import { SAN_AMARO_ROUNDABOUT_GATES } from '../src/world/san-amaro-roundabout.mjs';
 import { createLocalTrafficGraph, selectRoadsBySourceIds } from '../src/world/local-traffic.mjs';
 import { HIGHWAY_INTERCHANGE_PLANS } from '../src/world/highway-interchanges.mjs';
 import { planRegionalRoute } from '../src/world/routing.mjs';
@@ -119,7 +120,8 @@ test('Pinewood uses a slower rural airfield route and keeps the collector connec
   assert.ok(forestRoad, 'the collector begins on the existing Pinewood forest road');
   assert.deepEqual(collector.points[0], forestRoad.points[2]);
   assert.deepEqual(ruralRoute.points[0], [2000, -2800]);
-  assert.deepEqual(ruralRoute.points.at(-1), [2400, -900]);
+  assert.deepEqual(ruralRoute.points.at(-1), SAN_AMARO_ROUNDABOUT_GATES.pinewood,
+    'the rural route enters the San Amaro roundabout at its dedicated Pinewood gate');
   const route = planRegionalRoute(
     { x: 2000, z: -2800 },
     { center: [2200, -1450], regionId: 'san-amaro-airfield' },

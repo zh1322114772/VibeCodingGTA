@@ -1,0 +1,99 @@
+{
+  "capturedAt": "2026-12-10T02:05:21.852Z",
+  "player": {
+    "position": {
+      "x": 871.115,
+      "y": 0.40511019728720543,
+      "z": -755.529
+    },
+    "mode": "onFoot",
+    "velocity": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  },
+  "quality": {
+    "vehicleVolume": 75,
+    "cameraSensitivity": 100,
+    "quality": "high",
+    "reduceMotion": false,
+    "reduceMotionAuto": true,
+    "controls": {
+      "forward": "KeyW",
+      "back": "KeyS",
+      "left": "KeyA",
+      "right": "KeyD"
+    },
+    "pixelRatio": 1.0000000149011612,
+    "shadows": true
+  },
+  "readiness": {
+    "firstFrameRendered": true,
+    "firstFrameAtMs": 5792.300000011921,
+    "urbanBlockLayoutReady": true,
+    "urbanBlockLayoutWorkerResponseMs": 23990.7,
+    "urbanBlockLayoutWorkerPlanning": {
+      "totalMs": 19146.19999998808,
+      "faceExtractionMs": 256,
+      "classificationMs": 0.5,
+      "pathPlanningMs": 3743.2999999821186,
+      "pathCandidateFaces": 64,
+      "a13ReservedBeds": 494,
+      "a13BedReservationMs": 1272.2999999821186,
+      "plannedPathRoutes": 767,
+      "plannedInteriorPathSegments": 3922,
+      "plannedPathQuads": 7683,
+      "a13LandscapeCoverQuads": 863,
+      "a13LandscapeCoverAreaM2": 6532,
+      "a13MeadowCoverPlanningMs": 2468.7999999821186,
+      "a13ResidualGardenBeds": 1584,
+      "a13ResidualGardenPlanningMs": 6511.300000011921,
+      "a13ResidualConnectorRoutes": 9,
+      "a13ResidualConnectorQuads": 81,
+      "a13ResidualConnectorCells": 161,
+      "a13GroundcoverClusters": 0,
+      "a13GroundcoverPlanningMs": 106.00000002980232,
+      "furnishingPlanningMs": 4632.5999999940395,
+      "surfacePlanningMs": 1214.5,
+      "portYardPlanningMs": 194
+    },
+    "urbanBlockLayoutInstalledAtMs": 24331.9,
+    "urbanBlockLayoutInstallMs": 340.8,
+    "urbanBlockLayoutInstallWorkMs": 144.7,
+    "urbanBlockLayoutMaxSliceMs": 7.1,
+    "urbanBlockLayoutYieldCount": 23,
+    "flowerClustersReady": true,
+    "activeChunkCount": 9
+  },
+  "streaming": {
+    "activeChunkCount": 9,
+    "pendingChunkCount": 0,
+    "pendingIncrementalBuildCount": 0,
+    "cameraFar": 340,
+    "fogNear": 217.6,
+    "fogFar": 320
+  },
+  "renderer": {
+    "calls": 768,
+    "triangles": 2788267
+  },
+  "frustum": {
+    "worldBatchCount": 835,
+    "worldBatchVisibleCount": 29,
+    "worldBatchCulledCount": 806,
+    "worldBatchCulledTriangles": 285348,
+    "visibleTriangleEstimate": 2150193,
+    "culledTriangleEstimate": 1613600,
+    "uncullableMeshCount": 0,
+    "invalidBoundsCount": 0,
+    "unregisteredWideInstancedMeshes": []
+  },
+  "stationary5s": {
+    "updateMs": 0,
+    "sceneRenderMs": 7.5,
+    "frameWorkMs": 7.6,
+    "maxFrameWorkMs": 15.4,
+    "slowFrameSamples": []
+  }
+}

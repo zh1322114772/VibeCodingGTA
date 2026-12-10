@@ -1,5 +1,5 @@
 import { createLocalTrafficGraph } from './local-traffic.mjs';
-import { roadHalfWidth } from './road-surface.mjs';
+import { bridgeDeckOffsetAtStation, roadHalfWidth } from './road-surface.mjs';
 
 const SIGNAL_ROAD_CLASSES = new Set(['arterial', 'boulevard', 'main-street']);
 const COLLECTOR_CLASSES = new Set(['collector']);
@@ -67,11 +67,72 @@ function roadSourcesById(roads) {
   return roadBySourceId;
 }
 
+function isLevelBridgeEndpoint(edge, node, roadBySourceId) {
+  const road = roadBySourceId.get(edge.sourceRoadId);
+  if (!road?.bridge || !Array.isArray(road.points) || road.points.length < 2) return false;
+  const first = road.points[0], last = road.points.at(-1);
+  const matches = point => Math.abs(point[0] - node.x) <= 1e-6
+    && Math.abs(point[1] - node.z) <= 1e-6;
+  const atStart = matches(first), atEnd = matches(last);
+  if (!atStart && !atEnd) return false;
+  const totalLength = road.points.slice(1).reduce((length, point, index) =>
+    length + Math.hypot(point[0] - road.points[index][0], point[1] - road.points[index][1]), 0);
+  if (totalLength < 1e-6) return false;
+  return bridgeDeckOffsetAtStation(atStart ? 0 : totalLength, totalLength) <= 1e-6;
+}
+
 export function trafficNodeKey(point) {
   if (!Number.isFinite(point?.x) || !Number.isFinite(point?.z)) return null;
   const x = Math.round(point.x * 1e6) / 1e6;
   const z = Math.round(point.z * 1e6) / 1e6;
   return `${x},${z}`;
+}
+
+/** Find entry nodes where an authored one-way roundabout meets its approaches. */
+export function createRoundaboutYieldPlan(roads) {
+  if (!Array.isArray(roads)) throw new TypeError('Roundabout yield planning needs a road array');
+  const graph = createLocalTrafficGraph(roads);
+  const plan = [];
+  for (const node of graph.nodes.values()) {
+    const ringIds = [...new Set(node.edges.map(edge => edge.roundaboutId).filter(Boolean))];
+    if (ringIds.length !== 1) continue;
+    const roundaboutId = ringIds[0];
+    const ringEdges = node.edges.filter(edge => edge.roundaboutId === roundaboutId);
+    const approaches = node.edges.filter(edge => edge.roundaboutId !== roundaboutId);
+    if (ringEdges.length !== 2 || !approaches.length) continue;
+    plan.push({
+      key: trafficNodeKey(node),
+      x: node.x,
+      z: node.z,
+      roundaboutId,
+      approachRoadIds: [...new Set(approaches.map(edge => edge.sourceRoadId))],
+      circulatingRoadId: roundaboutId,
+    });
+  }
+  return plan.sort((a, b) => a.x - b.x || a.z - b.z);
+}
+
+/** Yield at a roundabout entry only while a vehicle is already circulating through it. */
+export function shouldYieldForRoundabout(control, route, peers, {
+  yieldDistance = 14,
+  circulatingClearanceDistance = 24,
+} = {}) {
+  if (!control || !route?.segment || !Array.isArray(peers)
+      || route.segment.roundaboutId === control.roundaboutId
+      || trafficNodeKey(route.to) !== control.key) return false;
+  const remaining = route.segment.length - route.distance;
+  if (remaining < 0 || remaining > clamp(yieldDistance, 0, 100)) return false;
+  const clearance = clamp(circulatingClearanceDistance, 0, 200);
+  return peers.some(peer => {
+    const peerRoute = peer?.route ?? peer;
+    if (!peerRoute || peerRoute === route || peerRoute.segment?.roundaboutId !== control.roundaboutId) return false;
+    if (![peerRoute.from?.x, peerRoute.from?.z, peerRoute.to?.x, peerRoute.to?.z,
+      peerRoute.segment.length, peerRoute.distance].every(Number.isFinite) || peerRoute.segment.length <= 0) return false;
+    const fraction = clamp(peerRoute.distance / peerRoute.segment.length, 0, 1);
+    const x = peerRoute.from.x + (peerRoute.to.x - peerRoute.from.x) * fraction;
+    const z = peerRoute.from.z + (peerRoute.to.z - peerRoute.from.z) * fraction;
+    return Math.hypot(x - control.x, z - control.z) <= clearance;
+  });
 }
 
 /** Plan signals on urban, same-grade junctions where a major street meets another road, or where four approaches meet. */
@@ -88,7 +149,11 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
     if (sourceRoadIds.length < 2 || sourceRoadIds.some(id => id.toLowerCase().includes('roundabout'))) continue;
 
     const sourceRoads = sourceRoadIds.map(id => roadById.get(id)).filter(Boolean);
-    if (node.edges.some(edge => edge.bridge) || sourceRoads.some(road => road.bridge)) continue;
+    // Bridge spans stay outside at-grade signal planning, but a road may end
+    // at a level landing where it joins ordinary surface approaches. Only
+    // admit that node when every bridge edge is an authored, zero-offset road
+    // endpoint; bridge crossings through a junction remain disconnected.
+    if (node.edges.some(edge => edge.bridge && !isLevelBridgeEndpoint(edge, node, roadById))) continue;
     const regions = [...new Set(sourceRoads.map(road => road.from).filter(Boolean))];
     const majorEdges = node.edges.filter(edge => SIGNAL_ROAD_CLASSES.has(edge.roadClass));
     if (!regions.some(region => allowedRegions.has(region))) continue;
@@ -183,10 +248,13 @@ export function createRuralStopPlan(roads, {
   const plan = [];
 
   for (const node of nodes.values()) {
-    if (node.edges.length < 3 || node.edges.some(edge => edge.bridge || edge.roadClass === 'ramp')) continue;
+    if (node.edges.length < 3 || node.edges.some(edge => edge.roadClass === 'ramp')) continue;
+    const bridgeEdges = node.edges.filter(edge => edge.bridge);
+    if (bridgeEdges.some(edge => !isLevelBridgeEndpoint(edge, node, roadById))) continue;
     const sourceRoadIds = [...new Set(node.edges.map(edge => edge.sourceRoadId))];
     if (sourceRoadIds.length < 2 || sourceRoadIds.some(id => id.toLowerCase().includes('roundabout'))) continue;
     const sourceRoads = sourceRoadIds.map(id => roadById.get(id)).filter(Boolean);
+    if (sourceRoads.some(road => road.turnaround)) continue;
     const regions = [...new Set(sourceRoads.map(road => road.from).filter(Boolean))];
     if (!regions.some(region => allowedRegions.has(region))) continue;
 

@@ -22,13 +22,14 @@ class FakeGroup {
 }
 
 const THREE = { BufferAttribute: FakeBufferAttribute, BufferGeometry: FakeBufferGeometry, Mesh: FakeMesh };
-const materials = Object.fromEntries(['road', 'sidewalk', 'westbrookWalk', 'marking', 'yellowMarking'].map(kind => [kind, { kind }]));
+const materials = Object.fromEntries(['road', 'sidewalk', 'westbrookWalk', 'marking', 'yellowMarking', 'island'].map(kind => [kind, { kind }]));
 const batches = {
   roadPositions: [1, 2, 3, 4, 5, 6, 7, 8, 9], roadIndices: [2, 0, 1],
   sidewalkPositions: [-2, 1, 4, 0, 2, 8, 2, 3, 12], sidewalkIndices: [1, 2, 0],
   westbrookWalkPositions: [8, 0, -4, 12, 0, -2, 16, 0, 0], westbrookWalkIndices: [0, 1, 2],
   markingPositions: [3, 4, 5, 6, 7, 8, 9, 10, 11], markingIndices: [2, 1, 0],
   yellowMarkingPositions: [11, 12, 13, 14, 15, 16, 17, 18, 19], yellowMarkingIndices: [0, 2, 1],
+  islandPositions: [20, 0, 20, 22, 0, 20, 20, 0, 22], islandIndices: [0, 1, 2],
 };
 
 assert.equal(hasRegionalRoadMeshStageData(null), false);
@@ -61,20 +62,20 @@ assert.equal(hasRegionalRoadMeshStageData({ yellowMarkingPositions: [0, 0, 0], y
   assert.equal(staging.children.length, 0, 'unfinished mesh stays off the staging group');
   while (!result.done) { phases.push([result.value.phase, result.value.kind]); result = iterator.next(); }
 
-  assert.deepEqual(result.value, { kindCount: 5, vertexCount: 15, indexCount: 15, geometryCount: 5 });
+  assert.deepEqual(result.value, { kindCount: 6, vertexCount: 18, indexCount: 18, geometryCount: 6 });
   assert.deepEqual(staging.children.map(mesh => mesh.name), [
     'regional-road-7:9', 'regional-sidewalk-7:9', 'regional-westbrookWalk-7:9',
-    'regional-marking-7:9', 'regional-yellowMarking-7:9',
+    'regional-marking-7:9', 'regional-yellowMarking-7:9', 'regional-island-7:9',
   ]);
   assert.deepEqual(staging.children.map(mesh => mesh.material), [
-    materials.road, materials.sidewalk, materials.westbrookWalk, materials.marking, materials.yellowMarking,
+    materials.road, materials.sidewalk, materials.westbrookWalk, materials.marking, materials.yellowMarking, materials.island,
   ]);
-  assert.ok(staging.children.slice(0, 3).every(mesh => mesh.geometry.normalsComputed));
-  assert.ok(staging.children.slice(3).every(mesh => !mesh.geometry.normalsComputed));
-  assert.deepEqual(staging.children.map(mesh => mesh.receiveShadow), [true, true, true, false, false]);
-  assert.deepEqual(staging.children.slice(3).map(mesh => mesh.renderOrder), [3, 3]);
+  assert.ok([...staging.children.slice(0, 3), staging.children[5]].every(mesh => mesh.geometry.normalsComputed));
+  assert.ok(staging.children.slice(3, 5).every(mesh => !mesh.geometry.normalsComputed));
+  assert.deepEqual(staging.children.map(mesh => mesh.receiveShadow), [true, true, true, false, false, true]);
+  assert.deepEqual(staging.children.slice(3, 5).map(mesh => mesh.renderOrder), [3, 3]);
 
-  const [road, sidewalk, walk, marking, yellow] = staging.children;
+  const [road, sidewalk, walk, marking, yellow, island] = staging.children;
   assert.ok(road.geometry.attributes.position.array instanceof Float32Array);
   assert.deepEqual([...road.geometry.attributes.position.array], batches.roadPositions);
   assert.deepEqual([...road.geometry.index.array], batches.roadIndices);
@@ -84,11 +85,12 @@ assert.equal(hasRegionalRoadMeshStageData({ yellowMarkingPositions: [0, 0, 0], y
   assert.deepEqual([...walk.geometry.attributes.uv.array], [4, -2, 6, -1, 8, 0]);
   assert.equal(marking.geometry.attributes.uv, undefined);
   assert.equal(yellow.geometry.attributes.uv, undefined);
+  assert.deepEqual([...island.geometry.attributes.uv.array], [10, 10, 11, 10, 10, 11]);
 
-  assert.equal(phases.filter(([phase]) => phase === 'vertices').length, 10);
-  assert.equal(phases.filter(([phase]) => phase === 'indices').length, 15);
+  assert.equal(phases.filter(([phase]) => phase === 'vertices').length, 12);
+  assert.equal(phases.filter(([phase]) => phase === 'indices').length, 18);
   assert.deepEqual(phases.filter(([phase]) => phase === 'kind-complete').map(([, kind]) => kind), [
-    'road', 'sidewalk', 'westbrookWalk', 'marking', 'yellowMarking',
+    'road', 'sidewalk', 'westbrookWalk', 'marking', 'yellowMarking', 'island',
   ]);
 }
 

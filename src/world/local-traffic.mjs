@@ -83,6 +83,8 @@ export function createLocalTrafficGraph(roads) {
         speedLimitKph: Number.isFinite(line.road.speedLimitKph) ? line.road.speedLimitKph : 30,
         laneCount: Number.isInteger(line.road.laneCount) ? line.road.laneCount : 2,
         bridge: Boolean(line.road.bridge),
+        roundaboutId: typeof line.road.roundaboutId === 'string' ? line.road.roundaboutId : null,
+        roundaboutDirection: line.road.roundaboutDirection === -1 ? -1 : 1,
       };
       segments.push(segment); a.edges.push(segment); b.edges.push(segment);
     }
@@ -144,8 +146,20 @@ export function advanceLocalTraffic(state, distance) {
     remaining -= available;
     state.distance = state.segment.length;
     const incoming = sampleLocalTrafficPose(state);
-    const junction = state.to, candidates = junction.edges.filter(edge => edge !== state.segment &&
+    const junction = state.to;
+    let candidates = junction.edges.filter(edge => edge !== state.segment &&
       (!state.localOnly || edge.inWestbrook !== false));
+    if (state.segment.roundaboutId) {
+      // Stay on the authored one-way circulation path or take an exit.
+      const direction = state.segment.roundaboutDirection;
+      candidates = candidates.filter(edge => edge.roundaboutId !== state.segment.roundaboutId
+        || (direction > 0 ? edge.a === junction : edge.b === junction));
+    } else if (candidates.some(edge => edge.roundaboutId)) {
+      // Enter the roundabout in its authored direction; do not U-turn or enter
+      // against the flow when leaving an approach.
+      candidates = candidates.filter(edge => edge.roundaboutId
+        && (edge.roundaboutDirection > 0 ? edge.a === junction : edge.b === junction));
+    }
     const next = candidates.length ? candidates[(state.id + state.turns++) % candidates.length] : state.segment;
     state.from = junction;
     state.to = next.a === junction ? next.b : next.a;

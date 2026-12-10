@@ -3,6 +3,11 @@ import {
   DOWNTOWN_CIVIC_EXITS,
   DOWNTOWN_CIVIC_ROUNDABOUT_POINTS,
 } from './downtown-civic-plaza.mjs';
+import {
+  SAN_AMARO_ROUNDABOUT_GATES,
+  SAN_AMARO_ROUNDABOUT_ID,
+  SAN_AMARO_ROUNDABOUT_POINTS,
+} from './san-amaro-roundabout.mjs';
 
 // Authored regional centerlines. Each network has its own land-use pattern;
 // these routes feed the atlas, navigation, collision, traffic and parcels.
@@ -81,6 +86,31 @@ function curvedRoad(id, region, controls, stepsPerSpan = 5, roadClass = 'local')
   }
   points.push(controls.at(-1));
   return road(id, region, points, roadClass);
+}
+
+function curvedRoadSection(id, region, controls, stepsPerSpan, startPoint, endPoint) {
+  const route = curvedRoad(id, region, controls, stepsPerSpan);
+  const pointIndex = point => route.points.findIndex(sample =>
+    Math.hypot(sample[0] - point[0], sample[1] - point[1]) < 1e-6);
+  const start = startPoint ? pointIndex(startPoint) : 0;
+  const end = endPoint ? pointIndex(endPoint) : route.points.length - 1;
+  if (start < 0 || end < start) throw new RangeError(`Invalid authored section for ${route.id}`);
+  return Object.freeze({ ...route, points: Object.freeze(route.points.slice(start, end + 1)) });
+}
+
+function culDeSacTurnaround(id, region, endpoint, tangentToward, radius = 15) {
+  const dx = tangentToward[0] - endpoint[0], dz = tangentToward[1] - endpoint[1];
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-6) throw new RangeError(`Invalid turnaround tangent for ${id}`);
+  const center = [endpoint[0] - dz / length * radius, endpoint[1] + dx / length * radius];
+  const startAngle = Math.atan2(endpoint[1] - center[1], endpoint[0] - center[0]);
+  const points = Array.from({ length: 21 }, (_, index) => {
+    const angle = startAngle + Math.PI * 2 * index / 20;
+    return [center[0] + radius * Math.cos(angle), center[1] + radius * Math.sin(angle)];
+  });
+  points[0] = endpoint;
+  points[points.length - 1] = endpoint;
+  return Object.freeze({ ...road(id, region, points), turnaround: true });
 }
 
 function downtownRoads() {
@@ -178,7 +208,7 @@ function neonMileRoads() {
     // Extend the entertainment district into connected, irregular waterfront
     // blocks and join the existing Ocean Drive shore route at its true node.
     curvedRoad('oceanfront-avenue', region, [[2480,2400],[2580,2435],[2700,2495],[2790,2580],[2900,2700]], 7, 'boulevard'),
-    curvedRoad('east-marina-drive', region, [[2810,2170],[2870,2220],[2950,2290],[3005,2390],[2990,2500],[2930,2585],[2900,2700]], 7, 'collector'),
+    curvedRoad('east-marina-drive', region, [[2810,2170],[2870,2220],[2950,2290],[3005,2390],[2990,2500],[2930,2585],[2859.504373177843,2655.131195335277]], 7, 'collector'),
     curvedRoad('marina-cut', region, [[2790,2320],[2840,2380],[2870,2440],[2910,2490],[2990,2500]], 6, 'street'),
     curvedRoad('harbor-ward-lane', region, [[2680,2440],[2745,2470],[2800,2510],[2860,2550],[2930,2585]], 6, 'street'),
     curvedRoad('crescent-waterfront-link', region, [[2400,2350],[2440,2390],[2500,2410],[2580,2435]], 6, 'street'),
@@ -237,13 +267,36 @@ function portAzureRoads() {
 
 function palmHeightsRoads() {
   const region = 'palm-heights';
+  const vistaRidgeTurnaround = Object.freeze({
+    ...ellipseRoad('vista-ridge-turnaround', region, [1215, 40], 15, 15,
+      { segments: 20, phase: Math.PI, roughness: 0, eccentricity: 0 }),
+    turnaround: true,
+  });
+  const ridgeAccessWestEndpoint = [596.2962962962964, -302.2222222222223];
+  const northHillsideEndpoint = [515.5102040816327, -560.5830903790087];
+  const westHillsideEndpoint = [727.4052478134112, -317.2594752186589];
+  const ridgeAccessWest = curvedRoadSection('ridge-access-west', region,
+    [[650, -360], [540, -260], [220, -90], [520, 10]], 6, ridgeAccessWestEndpoint);
+  const northHillsideDrive = curvedRoadSection('north-hillside-drive', region,
+    [[420, -200], [320, -340], [280, -470], [390, -560], [560, -540], [650, -360]],
+    7, null, northHillsideEndpoint);
+  const westHillsideLoop = curvedRoadSection('west-hillside-loop', region,
+    [[360, 80], [470, -40], [560, -140], [650, -240], [740, -340], [650, -360]],
+    7, null, westHillsideEndpoint);
+  const ridgeAccessWestTurnaround = culDeSacTurnaround('ridge-access-west-turnaround', region,
+    ridgeAccessWestEndpoint, [571.7592592592592, -281.87499999999994]);
+  const northHillsideTurnaround = culDeSacTurnaround('north-hillside-turnaround', region,
+    northHillsideEndpoint, [489.5918367346939, -565.539358600583]);
+  const westHillsideTurnaround = culDeSacTurnaround('west-hillside-turnaround', region,
+    westHillsideEndpoint, [714.0233236151604, -302.74052478134104]);
   return [
     curvedRoad('vista-ridge-drive', region, [
-      [1300, 200], [1200, 40], [1080, -140], [900, -290], [650, -360],
+      [1200, 40], [1080, -140], [900, -290], [650, -360],
       [420, -200], [220, 80], [500, 360], [730, 580], [1040, 700],
       [1380, 700], [1680, 610], [1920, 430], [2100, 160], [2060, -100],
-      [1840, -320], [1550, -430], [1360, -340], [1300, 200],
+      [1840, -320], [1550, -430], [1360, -340],
     ], 5),
+    vistaRidgeTurnaround,
     curvedRoad('west-canyon-crescent', region, [
       [650, -360], [750, -230], [910, -180], [1020, -40], [970, 120],
       [790, 150], [930, 40], [650, -360],
@@ -261,31 +314,30 @@ function palmHeightsRoads() {
     ], 6),
     curvedRoad('south-terrace-loop', region, [
       [1040, 700], [900, 520], [940, 330], [1110, 260], [1260, 330],
-      [1350, 500], [1220, 640], [1040, 700],
-    ], 6),
-    curvedRoad('terrace-park-loop', region, [
-      [790, 150], [860, 270], [980, 250], [1110, 260], [1260, 330],
-      [1110, 430], [930, 390], [790, 150],
+      [1350, 500], [1220, 640],
     ], 6),
     curvedRoad('east-estates-loop', region, [
       [1810, 270], [1670, 180], [1640, -30], [1760, -170], [1930, -190],
       [2030, -10], [1870, 80], [1810, 270],
     ], 6),
-    curvedRoad('ridge-access-west', region, [[650, -360], [540, -260], [220, -90], [520, 10]], 6),
+    ridgeAccessWest,
+    ridgeAccessWestTurnaround,
     curvedRoad('ridge-access-center', region, [[1020, -40], [1160, 35], [1300, 200], [1400, 45]], 6),
-    curvedRoad('ridge-access-east', region, [[1680, 610], [1770, 470], [1810, 270], [1920, 430]], 6),
-    curvedRoad('overlook-court-west', region, [[730, 580], [610, 670], [500, 620], [460, 500]], 6),
+    curvedRoad('ridge-access-east', region, [[1680, 610], [1770, 470], [1850, 360], [1963.36, 381.6]], 6),
+    curvedRoad('overlook-court-west', region, [[500, 360], [610, 670], [500, 620], [460, 500]], 6),
     curvedRoad('palmetto-drive-north', region, [[900, -290], [890, -450], [1030, -510], [1220, -450], [1360, -340]], 6),
     curvedRoad('ridge-view-spur', region, [[1680, 610], [1770, 760], [1930, 820], [2070, 740], [2100, 560]], 6),
-    curvedRoad('community-drive-south', region, [[1260, 330], [1420, 360], [1560, 460], [1620, 590], [1680, 610]], 6),
-    curvedRoad('canopy-lane', region, [[940, 330], [940, 150], [790, 150]], 6),
-    curvedRoad('north-hillside-drive', region, [[420, -200], [320, -340], [280, -470], [390, -560], [560, -540], [650, -360]], 7),
+    curvedRoad('community-drive-south', region, [[1260, 330], [1420, 360], [1560, 460], [1620, 590], [1624.48, 635.2]], 6),
+    curvedRoad('canopy-lane', region, [[940, 330], [940, 150]], 6),
+    northHillsideDrive,
+    northHillsideTurnaround,
     curvedRoad('southern-overlook-drive', region, [[730, 580], [760, 730], [930, 850], [1150, 870], [1320, 790], [1380, 700]], 7),
     curvedRoad('canopy-cross-street', region, [[970, 120], [1120, 190], [1110, 260], [980, 250]], 7),
     curvedRoad('west-garden-avenue', region, [[360, 80], [300, 210], [340, 380], [500, 500], [730, 580]], 7),
-    curvedRoad('west-hillside-loop', region, [[360, 80], [470, -40], [560, -140], [650, -240], [740, -340], [650, -360]], 7),
-    curvedRoad('north-saddle-estates', region, [[1550, -430], [1650, -550], [1830, -610], [2020, -500], [2060, -320], [1840, -320]], 7),
-    curvedRoad('south-estates-lane', region, [[730, 580], [820, 730], [1010, 800], [1190, 840], [1380, 790], [1380, 700]], 7),
+    westHillsideLoop,
+    westHillsideTurnaround,
+    curvedRoad('north-saddle-estates', region, [[1602.72, -422.56], [1650, -550], [1830, -610], [2020, -500], [2060, -320], [1840, -320]], 7),
+    curvedRoad('south-estates-lane', region, [[786.4, 612.32], [820, 730], [1010, 800], [1190, 840], [1380, 790], [1380, 700]], 7),
     curvedRoad('south-ridge-connection', region, [[1260, 330], [1120, 450], [1050, 580], [1040, 700]], 7),
   ];
 }
@@ -345,17 +397,17 @@ function goldenValleyRoads() {
 function redstoneRoads() {
   const region = 'redstone';
   const center = [-3400, -2600];
-  // Drainage roads follow shallow terrain contours between the desert
-  // settlement nodes rather than looping over the surrounding ridges.
+  // Keep the settlement spine distinct from the arroyo route. The former
+  // layout stacked three centerlines on one approach and crossed itself at
+  // the same nodes, creating five to seven approaches at every stop.
   const washRoads = [
-    road('west-arroyo-road', region, [center, [-3540, -2510], [-3720, -2200], [-3280, -2050]]),
-    road('north-dry-wash-road', region, [center, [-3160, -2200], [-3280, -2050]]),
-    road('coyote-wash-link', region, [[-3720, -2200], [-3500, -2120], [-3280, -2050], [-3160, -2200]]),
-    road('rock-arch-access', region, [center, [-3540, -2510]]),
+    road('west-arroyo-road', region, [[-3540, -2510], [-3720, -2200], [-3280, -2050]]),
+    road('north-dry-wash-road', region, [[-3160, -2200], [-3060, -2020], [-2980, -1900]]),
+    road('rock-arch-access', region, [[-3540, -2510], [-3615, -2615], [-3700, -2750]]),
   ];
   const mainStreet = road('main-street', region, [
-    center, [-3540, -2510], [-3670, -2380], [-3760, -2210], [-3680, -2050],
-    [-3480, -1980], [-3280, -2050], [-3160, -2200], [-3220, -2370], [-3400, -2600],
+    center, [-3220, -2370], [-3160, -2200], [-3280, -2050], [-3480, -1980],
+    [-3680, -2050], [-3760, -2210], [-3670, -2380], [-3540, -2510], center,
   ], 'main-street');
   return [...washRoads, mainStreet];
 }
@@ -363,17 +415,24 @@ function redstoneRoads() {
 function airportRoads() {
   const region = 'san-amaro-airfield';
   const center = [2400, -900];
+  const roundabout = Object.freeze({
+    ...road('roundabout', region, SAN_AMARO_ROUNDABOUT_POINTS, 'collector', 20),
+    id: SAN_AMARO_ROUNDABOUT_ID,
+    roundaboutId: SAN_AMARO_ROUNDABOUT_ID,
+    roundaboutDirection: 1,
+  });
   const perimeter = ellipseRoad('airport-access-loop', region, center, 720, 860,
     { segments: 48, phase: 0.3, roughness: 0.018, eccentricity: 0.015 });
-  const terminal = ellipseRoad('terminal-circulation', region, [2480, -780], 185, 135,
+  const terminal = ellipseRoad('terminal-circulation', region, [2570, -720], 120, 90,
     { segments: 24, phase: 0.6, roughness: 0.02, eccentricity: 0.01 });
   return [
+    roundabout,
     perimeter,
     terminal,
-    road('airport-loop-connector', region, [center, perimeter.points[0]]),
-    road('terminal-connector', region, [[2400, -900], [2450, -850], [2480, -780], terminal.points[0]]),
-    road('west-hangar-access', region, [[2400, -900], [2270, -840], [2160, -730], [2140, -590], [2220, -470]]),
-    road('east-service-access', region, [[2400, -900], [2530, -1010], [2670, -1160], [2750, -1300]]),
+    road('airport-loop-connector', region, [SAN_AMARO_ROUNDABOUT_GATES.airportLoop, perimeter.points[0]]),
+    road('terminal-connector', region, [SAN_AMARO_ROUNDABOUT_GATES.terminal, [2445, -820], terminal.points[12]]),
+    road('west-hangar-access', region, [SAN_AMARO_ROUNDABOUT_GATES.westHangar, [2290, -980], [2160, -730], [2140, -590], [2220, -470]]),
+    road('east-service-access', region, [SAN_AMARO_ROUNDABOUT_GATES.eastService, [2530, -1010], [2670, -1160], [2750, -1300]]),
   ];
 }
 
@@ -550,7 +609,7 @@ function westCapeRoads() {
     ring,
     road('village-radial-connector', region, [center, ring.points[0]]),
     road('cliffside-lane', region, [center, [-3040, 2500], [-2830, 2320], [-2740, 2140], [-2810, 1960]]),
-    road('harbor-approach', region, [center, [-3510, 2910], [-3690, 3050], [-3820, 3210], [-3760, 3370]]),
+    road('harbor-approach', region, [ring.points[13], [-3820, 3210], [-3760, 3370]]),
   ];
 }
 

@@ -49,8 +49,8 @@ test('bridges and shallow parallel roads do not produce crosswalks', () => {
 test('batched city crosswalk planning preserves each authored crossing layout', () => {
   const expected = [
     ['local-westbrook-', 51, '659a11e1186bdf5264498ea42e08f60546ce637def8a6a80571cf16d8c169280'],
-    ['local-downtown-', 171, '8527f2620de5548f7e27fa5f4b12e7d96b813952d7e9fa209adb2cb246f9d01e'],
-    ['local-neon-mile-', 123, '9696543b115b91fe7a3f8f19712ab8c94536d5d31a44a9b0f1d4d0683b4cb83d'],
+    ['local-downtown-', 169, '48c055d1bee393a7cf7540d4e24f171258b6e8c0314b9fc9e3767842e050710c'],
+    ['local-neon-mile-', 124, '09c2685c573a90ebd3ff668097877498848638bce478951777d355fa729101db'],
     ['local-port-azure-', 46, 'f9862d736e58fcd3af1516c75ad127bca2f8ee80bba19d7d069b56fc895dd73d'],
   ];
   const prefixes = expected.map(([prefix]) => prefix);

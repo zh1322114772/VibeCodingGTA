@@ -69,7 +69,7 @@ export function planUrbanA13AccessPaths(faces, {
   for (const face of targetFaces) {
     pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, {
       parcels,
-      interiorSpacing: face.regionId === 'neon-mile'
+      interiorSpacing: face.id === 'urban-block-0d0eec0c' ? 5 : face.regionId === 'neon-mile'
         ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
       interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
       obstacles: obstaclesByFace.get(face.id) ?? [],

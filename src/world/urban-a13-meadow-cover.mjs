@@ -6,6 +6,14 @@ const MAX_ROAD_EDGES = 4096;
 const MAX_ROAD_POINTS = 2048;
 const MAX_ROAD_SEGMENTS = 20000;
 const MAX_RECT_SIDE_M = 12;
+// These geometry inputs are shared across repeated face rasterizations in the
+// layout worker. Keep polygon conversion results by input object, while
+// validating the small source tuple before reuse so edits to mutable inputs
+// cannot leave stale collision masks behind.
+const parcelPolygonCache = new WeakMap();
+const roadEdgePolygonCache = new WeakMap();
+const boundaryRoadPolygonCache = new WeakMap();
+const staticObstacleIndexCache = new WeakMap();
 
 function validPolygon(polygon) {
   return Array.isArray(polygon) && polygon.length >= 3 && polygon.length <= 256
@@ -21,22 +29,22 @@ function polygonBounds(polygon) {
   return { minX, minZ, maxX, maxZ };
 }
 
-function pointOnSegment(point, a, b) {
+function pointOnSegmentXY(x, z, a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   const lengthSquared = dx * dx + dz * dz;
   const t = lengthSquared > EPSILON
-    ? ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / lengthSquared : 0;
+    ? ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared : 0;
   return t >= -EPSILON && t <= 1 + EPSILON
-    && Math.abs(dx * (point[1] - a[1]) - dz * (point[0] - a[0])) <= 1e-7 * Math.max(1, Math.sqrt(lengthSquared));
+    && Math.abs(dx * (z - a[1]) - dz * (x - a[0])) <= 1e-7 * Math.max(1, Math.sqrt(lengthSquared));
 }
 
-function pointInPolygon(point, polygon) {
+function pointInPolygonXY(x, z, polygon) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
     const a = polygon[j], b = polygon[i];
-    if (pointOnSegment(point, a, b)) return true;
-    if ((a[1] > point[1]) !== (b[1] > point[1])
-        && point[0] < (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    if (pointOnSegmentXY(x, z, a, b)) return true;
+    if ((a[1] > z) !== (b[1] > z)
+        && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
   }
   return inside;
 }
@@ -60,69 +68,79 @@ function createPolygonIndex(polygons, bounds, bucketSize = 24) {
       }
     }
   }
-  const query = queryBounds => {
-    const minX = Math.floor(Math.max(queryBounds.minX, bounds.minX) / bucketSize);
-    const maxX = Math.floor(Math.min(queryBounds.maxX, bounds.maxX) / bucketSize);
-    const minZ = Math.floor(Math.max(queryBounds.minZ, bounds.minZ) / bucketSize);
-    const maxZ = Math.floor(Math.min(queryBounds.maxZ, bounds.maxZ) / bucketSize);
-    const found = new Set();
-    for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
-      for (const entry of buckets.get(`${x}:${z}`) ?? []) found.add(entry);
-    }
-    return [...found].filter(({ bounds: polygonBox }) => polygonBox.maxX >= queryBounds.minX
-      && polygonBox.minX <= queryBounds.maxX && polygonBox.maxZ >= queryBounds.minZ
-      && polygonBox.minZ <= queryBounds.maxZ);
+  return { bucketEntries: (x, z) => buckets.get(`${x}:${z}`) ?? [] };
+}
+
+function createCompositePolygonIndex(indexes, bounds, bucketSize = 24) {
+  return {
+    hasPointMatchXY(x, z) {
+      const bucketX = Math.floor(x / bucketSize), bucketZ = Math.floor(z / bucketSize);
+      for (const index of indexes) for (const entry of index.bucketEntries(bucketX, bucketZ)) {
+        const polygonBox = entry.bounds;
+        if (x >= polygonBox.minX && x <= polygonBox.maxX
+            && z >= polygonBox.minZ && z <= polygonBox.maxZ
+            && pointInPolygonXY(x, z, entry.polygon)) return true;
+      }
+      return false;
+    },
+    hasMatchingPolygonXY(minX, minZ, maxX, maxZ) {
+      const minBucketX = Math.floor(Math.max(minX, bounds.minX) / bucketSize);
+      const maxBucketX = Math.floor(Math.min(maxX, bounds.maxX) / bucketSize);
+      const minBucketZ = Math.floor(Math.max(minZ, bounds.minZ) / bucketSize);
+      const maxBucketZ = Math.floor(Math.min(maxZ, bounds.maxZ) / bucketSize);
+      for (let x = minBucketX; x <= maxBucketX; x += 1) for (let z = minBucketZ; z <= maxBucketZ; z += 1) {
+        for (const index of indexes) for (const entry of index.bucketEntries(x, z)) {
+          const polygonBox = entry.bounds;
+          if (polygonBox.maxX >= minX && polygonBox.minX <= maxX
+              && polygonBox.maxZ >= minZ && polygonBox.minZ <= maxZ
+              && polygonOverlapsRectXY(entry.polygon, minX, minZ, maxX, maxZ)) return true;
+        }
+      }
+      return false;
+    },
   };
-  query.pointCandidates = point => buckets.get(`${Math.floor(point[0] / bucketSize)}:${Math.floor(point[1] / bucketSize)}`) ?? [];
-  return query;
 }
 
-function rectCorners(bounds) {
-  return [[bounds.minX, bounds.minZ], [bounds.maxX, bounds.minZ],
-    [bounds.maxX, bounds.maxZ], [bounds.minX, bounds.maxZ]];
-}
-
-function pointInRect(point, bounds, inclusive = true) {
-  return inclusive
-    ? point[0] >= bounds.minX - EPSILON && point[0] <= bounds.maxX + EPSILON
-      && point[1] >= bounds.minZ - EPSILON && point[1] <= bounds.maxZ + EPSILON
-    : point[0] > bounds.minX + EPSILON && point[0] < bounds.maxX - EPSILON
-      && point[1] > bounds.minZ + EPSILON && point[1] < bounds.maxZ - EPSILON;
-}
-
-function segmentCrossesRectInterior(a, b, bounds) {
+function segmentCrossesRectInterior(a, b, minX, minZ, maxX, maxZ) {
   // Liang-Barsky clipping; boundary-only contact does not leave the polygon.
   const dx = b[0] - a[0], dz = b[1] - a[1];
   let t0 = 0, t1 = 1;
-  for (const [p, q] of [[-dx, a[0] - bounds.minX], [dx, bounds.maxX - a[0]],
-    [-dz, a[1] - bounds.minZ], [dz, bounds.maxZ - a[1]]]) {
-    if (Math.abs(p) <= EPSILON) { if (q < -EPSILON) return false; continue; }
+  const clip = (p, q) => {
+    if (Math.abs(p) <= EPSILON) return q >= -EPSILON;
     const t = q / p;
     if (p < 0) t0 = Math.max(t0, t);
     else t1 = Math.min(t1, t);
     if (t0 > t1 + EPSILON) return false;
-  }
+    return true;
+  };
+  if (!clip(-dx, a[0] - minX) || !clip(dx, maxX - a[0])
+      || !clip(-dz, a[1] - minZ) || !clip(dz, maxZ - a[1])) return false;
   if ((t1 - t0) * Math.hypot(dx, dz) <= EPSILON) return false;
   const middle = (t0 + t1) / 2;
-  return pointInRect([a[0] + dx * middle, a[1] + dz * middle], bounds, false);
+  const middleX = a[0] + dx * middle, middleZ = a[1] + dz * middle;
+  return middleX > minX + EPSILON && middleX < maxX - EPSILON
+    && middleZ > minZ + EPSILON && middleZ < maxZ - EPSILON;
 }
 
-function rectInsidePolygon(bounds, polygon) {
-  const corners = rectCorners(bounds);
-  const center = [(bounds.minX + bounds.maxX) / 2, (bounds.minZ + bounds.maxZ) / 2];
-  if (!corners.every(point => pointInPolygon(point, polygon)) || !pointInPolygon(center, polygon)) return false;
+function rectInsidePolygonXY(minX, minZ, maxX, maxZ, polygon) {
+  if (!pointInPolygonXY(minX, minZ, polygon) || !pointInPolygonXY(maxX, minZ, polygon)
+      || !pointInPolygonXY(maxX, maxZ, polygon) || !pointInPolygonXY(minX, maxZ, polygon)
+      || !pointInPolygonXY((minX + maxX) / 2, (minZ + maxZ) / 2, polygon)) return false;
   for (let index = 0; index < polygon.length; index += 1) {
-    if (segmentCrossesRectInterior(polygon[index], polygon[(index + 1) % polygon.length], bounds)) return false;
+    if (segmentCrossesRectInterior(polygon[index], polygon[(index + 1) % polygon.length], minX, minZ, maxX, maxZ)) return false;
   }
   return true;
 }
 
-function polygonOverlapsRect(polygon, bounds) {
-  if (polygon.some(point => pointInRect(point, bounds))) return true;
-  const corners = rectCorners(bounds);
-  if (corners.some(point => pointInPolygon(point, polygon))) return true;
+function polygonOverlapsRectXY(polygon, minX, minZ, maxX, maxZ) {
+  for (const point of polygon) {
+    if (point[0] >= minX - EPSILON && point[0] <= maxX + EPSILON
+        && point[1] >= minZ - EPSILON && point[1] <= maxZ + EPSILON) return true;
+  }
+  if (pointInPolygonXY(minX, minZ, polygon) || pointInPolygonXY(maxX, minZ, polygon)
+      || pointInPolygonXY(maxX, maxZ, polygon) || pointInPolygonXY(minX, maxZ, polygon)) return true;
   for (let index = 0; index < polygon.length; index += 1) {
-    if (segmentCrossesRectInterior(polygon[index], polygon[(index + 1) % polygon.length], bounds)) return true;
+    if (segmentCrossesRectInterior(polygon[index], polygon[(index + 1) % polygon.length], minX, minZ, maxX, maxZ)) return true;
   }
   return false;
 }
@@ -135,11 +153,19 @@ function parcelPolygon(parcel) {
   if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(depth) || depth <= 0
       || !Array.isArray(center) || center.length !== 2 || !center.every(Number.isFinite)
       || !Number.isFinite(rotation)) return null;
+  const cached = parcel && (typeof parcel === 'object' || typeof parcel === 'function')
+    ? parcelPolygonCache.get(parcel) : null;
+  if (cached && cached.center === center && cached.centerX === center[0] && cached.centerZ === center[1]
+      && cached.width === width && cached.depth === depth && cached.rotation === rotation) return cached.polygon;
   const cosine = Math.cos(rotation), sine = Math.sin(rotation);
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
+  const polygon = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => {
     const x = sx * width / 2, z = sz * depth / 2;
     return [center[0] + cosine * x + sine * z, center[1] - sine * x + cosine * z];
   });
+  if (parcel && (typeof parcel === 'object' || typeof parcel === 'function')) {
+    parcelPolygonCache.set(parcel, { center, centerX: center[0], centerZ: center[1], width, depth, rotation, polygon });
+  }
+  return polygon;
 }
 
 function corridorPolygon(a, b, halfWidth) {
@@ -153,6 +179,84 @@ function corridorPolygon(a, b, halfWidth) {
 
 function surfacePolygon(surface) {
   return Array.isArray(surface) ? surface : surface?.polygon ?? surface?.footprint ?? null;
+}
+
+function roadEdgePolygons(road) {
+  const points = road.points;
+  const halfWidth = (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8)
+    + (road.sidewalk ? (road.sidewalkWidthM ?? 2.5) : 0);
+  const cached = roadEdgePolygonCache.get(road);
+  if (cached && cached.points === points && cached.halfWidth === halfWidth
+      && cached.snapshot.length === points.length
+      && points.every((point, index) => point[0] === cached.snapshot[index][0]
+        && point[1] === cached.snapshot[index][1])) return cached.polygons;
+  const polygons = [];
+  for (let index = 1; index < points.length; index += 1) {
+    polygons.push(corridorPolygon(points[index - 1], points[index], halfWidth));
+  }
+  roadEdgePolygonCache.set(road, {
+    points, halfWidth, snapshot: points.map(point => [point[0], point[1]]), polygons,
+  });
+  return polygons;
+}
+
+function boundaryRoadPolygons(segment) {
+  const roads = segment.roads ?? [];
+  const cached = boundaryRoadPolygonCache.get(segment);
+  if (cached && cached.aX === segment.a[0] && cached.aZ === segment.a[1]
+      && cached.bX === segment.b[0] && cached.bZ === segment.b[1]
+      && cached.roads.length === roads.length
+      && roads.every((road, index) => road.pavedWidthM === cached.roads[index].pavedWidthM
+        && road.sidewalk === cached.roads[index].sidewalk)) return cached.polygons;
+  const polygons = roads.map(road => {
+    const pavedHalfWidth = Number.isFinite(road.pavedWidthM) && road.pavedWidthM > 0 ? road.pavedWidthM / 2 : 3.8;
+    return corridorPolygon(segment.a, segment.b, pavedHalfWidth + (road.sidewalk ? 2.5 : 0));
+  });
+  boundaryRoadPolygonCache.set(segment, {
+    aX: segment.a[0], aZ: segment.a[1], bX: segment.b[0], bZ: segment.b[1],
+    roads: roads.map(road => ({ pavedWidthM: road.pavedWidthM, sidewalk: road.sidewalk })), polygons,
+  });
+  return polygons;
+}
+
+function samePolygonList(first, second) {
+  return first.length === second.length && first.every((polygon, index) => polygon === second[index]);
+}
+
+function parcelPolygonSnapshot(polygons) {
+  return polygons.map(polygon => polygon.map(([x, z]) => [x, z]));
+}
+
+function matchesParcelPolygonSnapshot(polygons, snapshot) {
+  return polygons.length === snapshot.length && polygons.every((polygon, polygonIndex) => {
+    const points = snapshot[polygonIndex];
+    return polygon.length === points.length && polygon.every((point, pointIndex) =>
+      point[0] === points[pointIndex][0] && point[1] === points[pointIndex][1]);
+  });
+}
+
+function staticObstacleIndexes(face, parcels, roadEdges, faceBounds, parcelPolygons, roadPolygons) {
+  const cached = staticObstacleIndexCache.get(face);
+  if (cached && cached.parcelsInput === parcels && cached.roadEdgesInput === roadEdges
+      && cached.boundarySegments === face.boundarySegments && cached.regionId === face.regionId
+      && cached.minX === faceBounds.minX && cached.minZ === faceBounds.minZ
+      && cached.maxX === faceBounds.maxX && cached.maxZ === faceBounds.maxZ
+      && samePolygonList(cached.roadPolygons, roadPolygons)
+      && matchesParcelPolygonSnapshot(parcelPolygons, cached.parcelSnapshot)) return cached;
+
+  const indexes = {
+    parcelIndex: createPolygonIndex(parcelPolygons, faceBounds),
+    roadIndex: createPolygonIndex(roadPolygons, faceBounds),
+    parcelSnapshot: parcelPolygonSnapshot(parcelPolygons),
+    roadPolygons: [...roadPolygons],
+    parcelsInput: parcels,
+    roadEdgesInput: roadEdges,
+    boundarySegments: face.boundarySegments,
+    regionId: face.regionId,
+    minX: faceBounds.minX, minZ: faceBounds.minZ, maxX: faceBounds.maxX, maxZ: faceBounds.maxZ,
+  };
+  staticObstacleIndexCache.set(face, indexes);
+  return indexes;
 }
 
 /**
@@ -197,19 +301,17 @@ export function planUrbanA13MeadowCover(face, {
   const parcelPolygons = parcels.filter(parcel => parcel?.hub === undefined || parcel.hub === face.regionId)
     .map(parcelPolygon).filter(Boolean);
   const plantPolygons = plantedSurfaces.map(surfacePolygon).filter(validPolygon);
-  const roadPolygons = face.boundarySegments.flatMap(segment => (segment.roads ?? []).map(road => {
-    const pavedHalfWidth = Number.isFinite(road.pavedWidthM) && road.pavedWidthM > 0 ? road.pavedWidthM / 2 : 3.8;
-    return corridorPolygon(segment.a, segment.b, pavedHalfWidth + (road.sidewalk ? 2.5 : 0));
-  }));
+  const roadPolygons = face.boundarySegments.flatMap(boundaryRoadPolygons);
   for (const road of roadEdges) {
-    const halfWidth = (Number.isFinite(road.pavedWidthM) ? road.pavedWidthM / 2 : 3.8)
-      + (road.sidewalk ? (road.sidewalkWidthM ?? 2.5) : 0);
-    for (let index = 1; index < road.points.length; index += 1) {
-      roadPolygons.push(corridorPolygon(road.points[index - 1], road.points[index], halfWidth));
-    }
+    roadPolygons.push(...roadEdgePolygons(road));
   }
-  const obstacles = [...parcelPolygons, ...pathQuads, ...plantPolygons, ...roadPolygons];
-  const obstacleIndex = createPolygonIndex(obstacles, faceBounds);
+  const staticIndexes = staticObstacleIndexes(face, parcels, roadEdges, faceBounds, parcelPolygons, roadPolygons);
+  const dynamicIndex = createPolygonIndex([...pathQuads, ...plantPolygons], faceBounds);
+  // Preserve obstacle order without allocating candidate arrays per raster
+  // cell. Static parcel and road buckets are reused for repeated face calls.
+  const obstacleIndex = createCompositePolygonIndex([
+    staticIndexes.parcelIndex, dynamicIndex, staticIndexes.roadIndex,
+  ], faceBounds);
   const maxColumnsPerQuad = Math.max(1, Math.floor(MAX_RECT_SIDE_M / cellSize + EPSILON));
   const maxRowsPerQuad = maxColumnsPerQuad;
 
@@ -225,21 +327,15 @@ export function planUrbanA13MeadowCover(face, {
     let runStart = -1;
     for (let column = 0; column < columns; column += 1) {
       const x0 = faceBounds.minX + column * cellSize, z0 = faceBounds.minZ + row * cellSize;
-      const cell = { minX: x0, minZ: z0, maxX: x0 + cellSize, maxZ: z0 + cellSize };
-      const center = [(cell.minX + cell.maxX) / 2, (cell.minZ + cell.maxZ) / 2];
+      const x1 = x0 + cellSize, z1 = z0 + cellSize;
+      const centerX = (x0 + x1) / 2, centerZ = (z0 + z1) / 2;
       let safe;
       if (safetyMode === 'center-sampled') {
-        let blocked = false;
-        for (const { polygon, bounds: obstacleBounds } of obstacleIndex.pointCandidates(center)) {
-          if (center[0] < obstacleBounds.minX || center[0] > obstacleBounds.maxX
-              || center[1] < obstacleBounds.minZ || center[1] > obstacleBounds.maxZ) continue;
-          if (pointInPolygon(center, polygon)) { blocked = true; break; }
-        }
-        safe = pointInPolygon(center, face.polygon) && !blocked;
+        const blocked = obstacleIndex.hasPointMatchXY(centerX, centerZ);
+        safe = pointInPolygonXY(centerX, centerZ, face.polygon) && !blocked;
       } else {
-        const candidates = obstacleIndex(cell);
-        safe = rectInsidePolygon(cell, face.polygon)
-          && !candidates.some(({ polygon }) => polygonOverlapsRect(polygon, cell));
+        safe = rectInsidePolygonXY(x0, z0, x1, z1, face.polygon)
+          && !obstacleIndex.hasMatchingPolygonXY(x0, z0, x1, z1);
       }
       if (safe && runStart < 0) runStart = column;
       if (!safe && runStart >= 0) {

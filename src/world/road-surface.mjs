@@ -1,9 +1,85 @@
 /** Half-width of the visible paved ribbon, in world metres. */
 export const ROAD_SURFACE_LIFT = 0.035;
 export const ROAD_MARKING_LIFT = 0.055;
+export const REGIONAL_SIDEWALK_LIFT = 0.11;
 export const BRIDGE_DECK_OFFSET = 4.2;
 export const BRIDGE_MARKING_LIFT = 0.02;
 export const BRIDGE_RAMP_LENGTH = 120;
+
+export const LEGACY_BOARDWALK_SURFACES = Object.freeze([
+  Object.freeze({ centerX: 0, centerY: -0.025, centerZ: -145, width: 1080, height: 0.16, depth: 42, top: 0.055 }),
+  Object.freeze({ centerX: 0, centerY: 0.015, centerZ: -146, width: 1020, height: 0.12, depth: 9, top: 0.075 }),
+]);
+
+const LEGACY_BOARDWALK_PAVEMENT_CLEARANCE = 0.02;
+const LEGACY_BOARDWALK_MARKING_CLEARANCE = 0.04;
+
+/** Return the highest legacy boardwalk slab under a local XZ point, if any. */
+function legacyBoardwalkTopAt(localX, localZ) {
+  let top = -Infinity;
+  for (const surface of LEGACY_BOARDWALK_SURFACES) {
+    if (Math.abs(localX - surface.centerX) <= surface.width / 2
+        && Math.abs(localZ - surface.centerZ) <= surface.depth / 2) {
+      top = Math.max(top, surface.top);
+    }
+  }
+  return top;
+}
+
+/** Return the walkable top of the legacy boardwalk, or terrain height elsewhere. */
+export function legacyBoardwalkSurfaceHeight(localX, localZ, terrainY) {
+  if (![localX, localZ, terrainY].every(Number.isFinite))
+    throw new RangeError('Boardwalk surface height needs finite local coordinates and terrain height');
+  return Math.max(terrainY, legacyBoardwalkTopAt(localX, localZ));
+}
+
+/** Return whether a local XZ point lies inside or on a generated sidewalk quad. */
+export function pointInRoadSurfaceQuad(localX, localZ, quad) {
+  if (![localX, localZ].every(Number.isFinite) || !Array.isArray(quad) || quad.length !== 4
+      || quad.some(point => !Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite))) {
+    throw new RangeError('Road surface quad checks need a finite point and four finite XZ corners');
+  }
+  let winding = 0, twiceArea = 0;
+  for (let index = 0; index < quad.length; index += 1) {
+    const [ax, az] = quad[index], [bx, bz] = quad[(index + 1) % quad.length];
+    twiceArea += ax * bz - bx * az;
+    const cross = (bx - ax) * (localZ - az) - (bz - az) * (localX - ax);
+    if (Math.abs(cross) <= 1e-9) continue;
+    const nextWinding = Math.sign(cross);
+    if (winding && winding !== nextWinding) return false;
+    winding = nextWinding;
+  }
+  return Math.abs(twiceArea) > 1e-9 && Boolean(winding);
+}
+
+/** Resolve grounded foot support from terrain, road, sidewalk, and boardwalk tops. */
+export function regionalWalkableSurfaceHeight(localX, localZ, terrainY, { onRoad = false, onSidewalk = false } = {}) {
+  if (![localX, localZ, terrainY].every(Number.isFinite) || typeof onRoad !== 'boolean'
+      || typeof onSidewalk !== 'boolean') {
+    throw new RangeError('Walkable road surface height needs finite coordinates, terrain height, and surface flags');
+  }
+  return Math.max(
+    legacyBoardwalkSurfaceHeight(localX, localZ, terrainY),
+    onRoad ? regionalRoadSurfaceHeight(localX, localZ, terrainY) : -Infinity,
+    onSidewalk ? terrainY + REGIONAL_SIDEWALK_LIFT : -Infinity,
+  );
+}
+
+/** Keep regional asphalt above the legacy boardwalk slabs at this local point. */
+export function regionalRoadSurfaceHeight(localX, localZ, terrainY) {
+  if (![localX, localZ, terrainY].every(Number.isFinite))
+    throw new RangeError('Regional road height needs finite local coordinates and terrain height');
+  return Math.max(terrainY + ROAD_SURFACE_LIFT,
+    legacyBoardwalkTopAt(localX, localZ) + LEGACY_BOARDWALK_PAVEMENT_CLEARANCE);
+}
+
+/** Keep lane markings above both the regional road and legacy boardwalk slabs. */
+export function regionalRoadMarkingHeight(localX, localZ, terrainY) {
+  if (![localX, localZ, terrainY].every(Number.isFinite))
+    throw new RangeError('Regional road marking height needs finite local coordinates and terrain height');
+  return Math.max(terrainY + ROAD_MARKING_LIFT,
+    legacyBoardwalkTopAt(localX, localZ) + LEGACY_BOARDWALK_MARKING_CLEARANCE);
+}
 
 /** Match the game's vehicle forward vector used by movement and the debug probe. */
 export function carTravelDirectionFromYaw(yaw) {

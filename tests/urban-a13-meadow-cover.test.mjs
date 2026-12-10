@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { planUrbanA13MeadowCover } from '../src/world/urban-a13-meadow-cover.mjs';
+
+const cacheBaseline = JSON.parse(readFileSync(new URL('./fixtures/urban-a13-meadow-cover-cache-baseline.json', import.meta.url), 'utf8'));
 
 const square = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const face = (polygon = square(0, 0, 20, 20), boundarySegments = []) => ({
@@ -118,6 +121,57 @@ test('open concave face coverage follows the 2 m center mask', () => {
     if (expected) eligible += 1;
   }
   assert.equal(cover.reduce((sum, quad) => sum + quad.areaM2, 0), eligible * 4);
+});
+
+test('indexed scalar raster checks preserve serialized pre-cache output in both safety modes', () => {
+  const input = face(square(0, 0, 240, 240), [{
+    a: [0, 0], b: [240, 0], roads: [{ pavedWidthM: 8, sidewalk: true }],
+  }]);
+  input.regionId = 'r';
+  const parcels = Array.from({ length: 64 }, (_, index) => ({
+    hub: 'r', center: [(index % 8) * 30 + 15, Math.floor(index / 8) * 30 + 15],
+    width: 8, depth: 10, rotation: (index % 4) * .13,
+  }));
+  const roadEdges = Array.from({ length: 8 }, (_, index) => ({
+    points: [[30 + index * 24, 0], [30 + index * 24, 240]],
+    pavedWidthM: 4, sidewalk: index % 3 === 0, sidewalkWidthM: 2,
+  }));
+  const plantedSurfaces = Array.from({ length: 50 }, (_, index) => square(
+    (index % 10) * 24 + 2, Math.floor(index / 10) * 48 + 2,
+    (index % 10) * 24 + 6, Math.floor(index / 10) * 48 + 6,
+  ));
+  const pathQuads = Array.from({ length: 10 }, (_, index) => square(index * 22 + 5, 0, index * 22 + 7, 240));
+  const centerSampled = planUrbanA13MeadowCover(input, {
+    parcels, roadEdges, plantedSurfaces, pathQuads, cellSize: 1, maxCells: 100_000,
+    safetyMode: 'center-sampled',
+  });
+  assert.deepEqual(centerSampled, cacheBaseline.centerSampled);
+  assert.equal(JSON.stringify(centerSampled), JSON.stringify(cacheBaseline.centerSampled),
+    'center-sampled cover geometry must serialize identically to the pre-optimization baseline');
+  const fullFootprint = planUrbanA13MeadowCover(input, {
+    parcels, roadEdges, plantedSurfaces, pathQuads, cellSize: 2, maxCells: 100_000,
+    safetyMode: 'full-footprint',
+  });
+  assert.deepEqual(fullFootprint, cacheBaseline.fullFootprint);
+  assert.equal(JSON.stringify(fullFootprint), JSON.stringify(cacheBaseline.fullFootprint),
+    'full-footprint cover geometry must serialize identically to the pre-optimization baseline');
+});
+
+test('cached parcel and road polygons invalidate when mutable geometry changes', () => {
+  const input = face(square(0, 0, 24, 24));
+  const parcel = { hub: 'downtown', center: [12, 12], width: 4, depth: 4, rotation: 0 };
+  const road = { points: [[6, 0], [6, 24]], pavedWidthM: 2 };
+  const options = { parcels: [parcel], roadEdges: [road] };
+  planUrbanA13MeadowCover(input, options);
+  parcel.center[0] = 18;
+  road.points[0][0] = 18;
+  road.points[1][0] = 18;
+  const actual = planUrbanA13MeadowCover(input, options);
+  const fresh = planUrbanA13MeadowCover(input, {
+    parcels: [{ hub: 'downtown', center: [18, 12], width: 4, depth: 4, rotation: 0 }],
+    roadEdges: [{ points: [[18, 0], [18, 24]], pavedWidthM: 2 }],
+  });
+  assert.deepEqual(actual, fresh);
 });
 
 test('large clear masks compress to a small rectangle count and reject masks beyond the cell bound', () => {

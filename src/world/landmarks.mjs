@@ -1,8 +1,13 @@
-import { BUILDING_PARCELS } from './buildings.mjs';
+import {
+  BUILDING_PARCELS,
+  SAN_AMARO_ROUNDABOUT_BUILDING_CLEARANCE_METERS,
+  parcelIntersectsCircle,
+} from './buildings.mjs';
 import { DESTINATIONS } from './destinations.mjs';
 import { isWorldLand, isWorldRoad, worldElevation } from './manifest.mjs';
 import { chunkAddress } from './grid.mjs';
 import { DOWNTOWN_CIVIC_BOUNDARY_RADIUS, DOWNTOWN_CIVIC_CENTER } from './downtown-civic-plaza.mjs';
+import { SAN_AMARO_ROUNDABOUT_CENTER, SAN_AMARO_ROUNDABOUT_ISLAND_RADIUS } from './san-amaro-roundabout.mjs';
 
 export const LANDMARK_STYLES = Object.freeze([
   'civic-tower', 'art-deco', 'hangar', 'marina', 'lookout', 'barn', 'lighthouse', 'arena',
@@ -83,6 +88,10 @@ export function generateLandmarks() {
         const x = cx + Math.cos(angle) * radius;
         const z = cz + Math.sin(angle) * radius;
         if (!clearsDowntownCivicGarden(x, z, width, depth)) continue;
+        if (destination.regionId === 'san-amaro-airfield'
+            && parcelIntersectsCircle({ center: [x, z], width, depth, rotation: 0 },
+              SAN_AMARO_ROUNDABOUT_CENTER,
+              SAN_AMARO_ROUNDABOUT_ISLAND_RADIUS + SAN_AMARO_ROUNDABOUT_BUILDING_CLEARANCE_METERS)) continue;
         if (!isWorldLand(x, z) || isWorldRoad(x, z, Math.hypot(width, depth) / 2 + 8)) continue;
         if (!parcelClear(x, z, width, depth)) continue;
         if (placed.some(other => Math.abs(x - other.center[0]) < (width + other.width) / 2 + 8 && Math.abs(z - other.center[1]) < (depth + other.depth) / 2 + 8)) continue;

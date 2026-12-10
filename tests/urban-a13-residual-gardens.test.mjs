@@ -214,6 +214,8 @@ test('expanded divider search measurably reduces a residual face while clearing 
   const plan = planUrbanA13ResidualGardenPlan('clearance-regression', meadow, options);
   const repeated = planUrbanA13ResidualGardenPlan('clearance-regression', meadow, options);
   assert.deepEqual(plan.beds, repeated.beds, 'divider selection is deterministic');
+  assert.ok(plan.diagnostics.gapDividerRetryPasses > 0,
+    'half-cell fallback searches alternate placements after exact obstacle rejection');
 
   const before = buildUrbanA13AuditMask({ polygon: facePolygon }, {
     cellSizeM: 1, blockingLayers: [parcels, [roadCorridor]],
@@ -223,13 +225,40 @@ test('expanded divider search measurably reduces a residual face while clearing 
   });
   const largestBefore = analyzeUrbanA13GapComponents(before.open, before)[0].areaM2;
   const largestAfter = analyzeUrbanA13GapComponents(after.open, after)[0].areaM2;
-  assert.equal(largestAfter, 294, 'the 1 m audit raster records the planned bed footprint reduction');
+  assert.equal(largestAfter, 286, 'the fallback divider retains its measured 1 m audit reduction');
   assert.ok(largestAfter < largestBefore, `largest residual fell from ${largestBefore} to ${largestAfter} m²`);
 
   for (const bed of plan.beds) for (const obstacle of [...parcels, roadCorridor]) {
     assert.ok(!polygonsOverlapArea(bed.footprint, obstacle), `${bed.id} overlaps an authored obstacle`);
     assert.ok(polygonDistance(bed.footprint, obstacle) >= .2 - 1e-7,
       `${bed.id} is closer than the required clearance to an authored obstacle`);
+  }
+});
+
+test('gap dividers retain tree and lamp clearance with spatially indexed embedded features', () => {
+  const facePolygon = square(0, 0, 56, 56);
+  const existingFeatures = Array.from({ length: 36 }, (_, index) => {
+    const x = 4 + index % 6 * 9, z = 4 + Math.floor(index / 6) * 9;
+    return {
+      kind: index % 2 ? 'tree' : 'lamp',
+      position: { x, z },
+      footprint: square(x - .35, z - .35, x + .35, z + .35),
+    };
+  });
+  const plan = planUrbanA13ResidualGardenPlan('embedded-feature-index', mask(0, 0, 56, 56), {
+    facePolygon,
+    existingFeatures,
+    cellSize: 1,
+    maxBeds: 180,
+    maxOpenAreaM2: 64,
+    seed: 'embedded-feature-index',
+  });
+  assert.ok(plan.beds.length > 0, 'the open face still receives residual beds');
+  for (const bed of plan.beds) for (const feature of existingFeatures) {
+    const center = [feature.position.x, feature.position.z];
+    if (pointInPolygon(center, bed.footprint)) continue;
+    assert.ok(polygonDistance(bed.footprint, feature.footprint) >= .2 - 1e-7,
+      `${bed.id} is too close to ${feature.kind} at ${center.join(',')}`);
   }
 });
 
@@ -306,6 +335,28 @@ test('connected residual plan joins both supplied paths and verifies exact mask 
     'diagnostic improvement matches the authoritative cell-center audit mask');
   assert.ok(Object.isFrozen(plan) && Object.isFrozen(plan.connectorRoutes)
     && Object.isFrozen(plan.connectorQuads) && Object.isFrozen(plan.diagnostics));
+});
+
+test('connector endpoint separation uses meters at coarser raster sizes', () => {
+  const facePolygon = square(0, 0, 40, 40);
+  const pathObstacles = [square(5, 0, 7, 2), square(15, 38, 17, 40)];
+  const pathNetworkSegments = [
+    { a: [5, 1], b: [7, 1], width: 2 },
+    { a: [15, 39], b: [17, 39], width: 2 },
+  ];
+  const plan = planUrbanA13ResidualGardenPlan('coarse-connector-face', [{
+    points: facePolygon, areaM2: 1_600,
+  }], {
+    facePolygon,
+    pathObstacles,
+    pathNetworkSegments,
+    maxBeds: 0,
+    maxOpenAreaM2: 100,
+    cellSize: 2,
+    seed: 'coarse-connector-face',
+  });
+  assert.ok(plan.connectorRoutes.length > 0,
+    `10 m-separated anchors should pass the 8 m minimum at 2 m cells: ${JSON.stringify(plan.diagnostics)}`);
 });
 
 test('unsafe path corridors are rejected and the beds-only API stays backward compatible', () => {

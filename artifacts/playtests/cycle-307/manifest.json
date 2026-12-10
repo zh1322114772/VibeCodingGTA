@@ -1,0 +1,100 @@
+{
+  "cycle": 307,
+  "date": "2026-12-09",
+  "baseSha": "348be81121d2b6965c837dc5e605c163d1c28b21",
+  "branch": "master",
+  "goalDeadline": "2026-12-15 23:59 America/New_York",
+  "runtime": {
+    "viewport": "1920x1080 CSS pixels",
+    "quality": "high",
+    "pixelRatio": 1,
+    "shadows": true,
+    "camera": "first-person",
+    "location": "Neon Mile (870, -756)",
+    "firstFrameMs": 5792.3,
+    "urbanBlockWorkerPlanningMs": 19146.2,
+    "urbanBlockWorkerResponseMs": 23990.7,
+    "urbanBlockLayoutInstalledMs": 24331.9,
+    "urbanBlockInstallMaxSliceMs": 7.1,
+    "activeChunksAfterSettle": 9,
+    "pendingChunksAfterSettle": 0,
+    "fullDetailChunks": 9,
+    "drawCalls": 768,
+    "triangles": 2788267,
+    "stationarySampleSeconds": 5,
+    "stationaryFrameWorkMs": 7.6,
+    "stationaryMaxFrameWorkMs": 15.4,
+    "stationarySlowFrames": 0,
+    "cameraFarM": 340,
+    "fogNearM": 217.6,
+    "fogFarM": 320,
+    "note": "Single cold High-quality sample and separate stationary sample; not a paired startup benchmark or moving-drive/soak acceptance result."
+  },
+  "frustum": {
+    "worldBatches": 835,
+    "culledBatches": 806,
+    "visibleTriangleEstimate": 2150193,
+    "culledTriangleEstimate": 1613600,
+    "invalidBounds": 0,
+    "uncullableMeshes": 0,
+    "unregisteredWideInstancedMeshes": 0
+  },
+  "visualReview": {
+    "screenshot": "neon-mile-high-first-person-1920x1080.jpg",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "observations": [
+      "Detailed multi-story facades, storefronts, road surfaces, markings, and sidewalks remain visible at High quality.",
+      "Broad turf/setbacks, repeated angular planting, and close foreground obstruction remain visible; one view does not satisfy the six-view Downtown/Neon Mile gate."
+    ]
+  },
+  "roadGradeAudit": {
+    "status": "passed",
+    "roadCount": 229,
+    "bridgeCount": 8,
+    "aboveTarget": 0,
+    "invalidBridgeEndpoints": 0,
+    "invalidSurfaceProfiles": 0,
+    "evidence": "road-grade-audit.json"
+  },
+  "urbanA13Audit": {
+    "status": "fails acceptance threshold; A13 remains Partial",
+    "resolutionM": 1,
+    "largestGapM2ByFace": [476, 1708, 1470, 945, 240, 1818, 894, 466],
+    "sumOfFaceMaximaM2": 8017,
+    "targetM2": 100,
+    "plannedResidualBeds": 1584,
+    "plannedResidualConnectorRoutes": 9,
+    "plannedMeadowQuads": 863,
+    "evidence": "urban-a13-audit.json"
+  },
+  "plannerBenchmarks": {
+    "publicSurface": {
+      "fixture": "64 production faces",
+      "baselineMedianMs": 2031.1,
+      "updatedMedianMs": 1443.2,
+      "improvementPercent": 29.0,
+      "outputCountsUnchanged": true
+    },
+    "meadowCover": {
+      "fixtureCells": 72000,
+      "baselineMedianMs": 33.25,
+      "updatedMedianMs": 26.2,
+      "improvementPercent": 21.2,
+      "outputQuadCount": 1235
+    },
+    "note": "Bounded planner microbenchmarks, not whole-game loading or drive-performance benchmarks."
+  },
+  "validation": {
+    "npmTest": "passed",
+    "npmBuild": "passed; 146 modules; 1306.27 kB JS / 383.56 kB gzip; existing Vite large-chunk advisory remains",
+    "nodeCheckMain": "passed",
+    "nodeCheckAuditAndPlannerModules": "passed",
+    "diffCheck": "passed with core.whitespace=cr-at-eol",
+    "urbanA13Command": "exits 1 as expected while the eight measured gaps exceed 100 m2"
+  },
+  "gitCheckpoint": {
+    "implementationCommit": "pending final review",
+    "push": "pending"
+  }
+}

@@ -1,0 +1,541 @@
+{
+  "method": "at-grade centerlines use 25 m rendered terrain triangles; bridge centerlines use the rendered deck profile; samples at <=2 m",
+  "roadCount": 229,
+  "bridgeCount": 8,
+  "worstOverall": [
+    {
+      "id": "local-silver-lake-northwest-marina-access",
+      "roadClass": "scenic",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 4284.7,
+      "maxGradePercent": 14.97,
+      "staysOnLand": true,
+      "at": {
+        "x": -1943.16,
+        "z": -2254.74
+      }
+    },
+    {
+      "id": "ring-silver-lake-range",
+      "roadClass": "mountain",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 6830.3,
+      "maxGradePercent": 14.96,
+      "staysOnLand": true,
+      "at": {
+        "x": -2096.43,
+        "z": -2548.21
+      }
+    },
+    {
+      "id": "range-pinewood-scenic",
+      "roadClass": "mountain",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 4909.3,
+      "maxGradePercent": 14.94,
+      "staysOnLand": true,
+      "at": {
+        "x": 1425,
+        "z": -2833
+      }
+    },
+    {
+      "id": "local-northern-range-timberline-contour-road",
+      "roadClass": "mountain",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 10487.3,
+      "maxGradePercent": 14.62,
+      "staysOnLand": true,
+      "at": {
+        "x": 122.57,
+        "z": -3395.4
+      }
+    },
+    {
+      "id": "golden-valley-silver-lake-farm-road",
+      "roadClass": "rural",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 2237.8,
+      "maxGradePercent": 11.97,
+      "staysOnLand": true,
+      "at": {
+        "x": -1925,
+        "z": -1417
+      }
+    },
+    {
+      "id": "local-palm-heights-west-canyon-crescent",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 1560.7,
+      "maxGradePercent": 11.81,
+      "staysOnLand": true,
+      "at": {
+        "x": 1012.11,
+        "z": -63.71
+      }
+    },
+    {
+      "id": "pinewood-east-collector",
+      "roadClass": "collector",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 2701.4,
+      "maxGradePercent": 11.72,
+      "staysOnLand": true,
+      "at": {
+        "x": 2321.89,
+        "z": -2370.65
+      }
+    },
+    {
+      "id": "local-pinewood-forest-road-south",
+      "roadClass": "rural",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 1033.3,
+      "maxGradePercent": 11.66,
+      "staysOnLand": true,
+      "at": {
+        "x": 2217.32,
+        "z": -3069.57
+      }
+    },
+    {
+      "id": "local-palm-heights-north-estates-loop",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 1339.9,
+      "maxGradePercent": 11.45,
+      "staysOnLand": true,
+      "at": {
+        "x": 1225.79,
+        "z": -133.82
+      }
+    },
+    {
+      "id": "local-palm-heights-ridge-access-west",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 757.8,
+      "maxGradePercent": 11.42,
+      "staysOnLand": true,
+      "at": {
+        "x": 229.36,
+        "z": -101.81
+      }
+    },
+    {
+      "id": "local-redstone-main-street",
+      "roadClass": "main-street",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 1809.7,
+      "maxGradePercent": 11.22,
+      "staysOnLand": true,
+      "at": {
+        "x": -3163.71,
+        "z": -2195.36
+      }
+    },
+    {
+      "id": "local-palm-heights-north-hillside-drive",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 584.8,
+      "maxGradePercent": 11.09,
+      "staysOnLand": true,
+      "at": {
+        "x": 410.44,
+        "z": -212.74
+      }
+    },
+    {
+      "id": "local-palm-heights-west-view-terrace",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 981.9,
+      "maxGradePercent": 11.06,
+      "staysOnLand": true,
+      "at": {
+        "x": 676.14,
+        "z": -41.16
+      }
+    },
+    {
+      "id": "local-palm-heights-vista-ridge-drive",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 4801.7,
+      "maxGradePercent": 10.93,
+      "staysOnLand": true,
+      "at": {
+        "x": 257.97,
+        "z": -27.5
+      }
+    },
+    {
+      "id": "local-pinewood-forest-spine-north",
+      "roadClass": "collector",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 1844.6,
+      "maxGradePercent": 10.92,
+      "staysOnLand": true,
+      "at": {
+        "x": 1980.63,
+        "z": -2780.25
+      }
+    },
+    {
+      "id": "local-palm-heights-palmetto-drive-north",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 699.5,
+      "maxGradePercent": 10.9,
+      "staysOnLand": true,
+      "at": {
+        "x": 898.59,
+        "z": -299.28
+      }
+    },
+    {
+      "id": "local-palm-heights-ridge-access-west-turnaround",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 93.9,
+      "maxGradePercent": 10.83,
+      "staysOnLand": true,
+      "at": {
+        "x": 571.9,
+        "z": -314.37
+      }
+    },
+    {
+      "id": "local-palm-heights-west-hillside-loop",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 541.3,
+      "maxGradePercent": 10.79,
+      "staysOnLand": true,
+      "at": {
+        "x": 548.59,
+        "z": -127.3
+      }
+    },
+    {
+      "id": "local-pinewood-pinewood-campground-access",
+      "roadClass": "rural",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 53.7,
+      "maxGradePercent": 10.68,
+      "staysOnLand": true,
+      "at": {
+        "x": 1787.73,
+        "z": -2455.58
+      }
+    },
+    {
+      "id": "local-palm-heights-north-hillside-turnaround",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 93.9,
+      "maxGradePercent": 10.29,
+      "staysOnLand": true,
+      "at": {
+        "x": 503.54,
+        "z": -576.57
+      }
+    },
+    {
+      "id": "local-palm-heights-west-hillside-turnaround",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 93.9,
+      "maxGradePercent": 10.2,
+      "staysOnLand": true,
+      "at": {
+        "x": 701.67,
+        "z": -324.48
+      }
+    },
+    {
+      "id": "pinewood-airfield",
+      "roadClass": "rural",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 3536.8,
+      "maxGradePercent": 9.96,
+      "staysOnLand": true,
+      "at": {
+        "x": 1035.71,
+        "z": -844.64
+      }
+    },
+    {
+      "id": "ring-redstone-silver-lake",
+      "roadClass": "scenic",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 2514.7,
+      "maxGradePercent": 9.95,
+      "staysOnLand": true,
+      "at": {
+        "x": -2667.86,
+        "z": -2283.93
+      }
+    },
+    {
+      "id": "local-silver-lake-south-shore-campground-access",
+      "roadClass": "scenic",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 1145.4,
+      "maxGradePercent": 9.39,
+      "staysOnLand": true,
+      "at": {
+        "x": -2116.84,
+        "z": -1925.26
+      }
+    },
+    {
+      "id": "local-palm-heights-vista-ridge-turnaround",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 93.9,
+      "maxGradePercent": 8.79,
+      "staysOnLand": true,
+      "at": {
+        "x": 1200.49,
+        "z": 43.09
+      }
+    },
+    {
+      "id": "local-northern-range-timber-lookout-spur",
+      "roadClass": "mountain",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 217.5,
+      "maxGradePercent": 8.41,
+      "staysOnLand": true,
+      "at": {
+        "x": -1146.48,
+        "z": -3183.42
+      }
+    },
+    {
+      "id": "local-san-amaro-airfield-airport-access-loop",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 4960,
+      "maxGradePercent": 8.3,
+      "staysOnLand": true,
+      "at": {
+        "x": 2398.67,
+        "z": -1781.5
+      }
+    },
+    {
+      "id": "redstone-main-street-interchange-overpass",
+      "roadClass": "highway",
+      "surface": "rendered-bridge-deck",
+      "bridge": true,
+      "bridgeEndpointsOnLand": true,
+      "surfaceProfileValid": true,
+      "lengthM": 360,
+      "maxGradePercent": 7.96,
+      "staysOnLand": null,
+      "at": {
+        "x": -3466.85,
+        "z": -1883.71
+      }
+    },
+    {
+      "id": "local-northern-range-eagle-pass-overlook-spur",
+      "roadClass": "mountain",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 257.3,
+      "maxGradePercent": 7.89,
+      "staysOnLand": true,
+      "at": {
+        "x": 565.21,
+        "z": -3271.26
+      }
+    },
+    {
+      "id": "local-palm-heights-west-garden-avenue",
+      "roadClass": "local",
+      "surface": "rendered-land-clipped-terrain",
+      "bridge": false,
+      "bridgeEndpointsOnLand": null,
+      "surfaceProfileValid": true,
+      "lengthM": 767.5,
+      "maxGradePercent": 7.41,
+      "staysOnLand": true,
+      "at": {
+        "x": 354.6,
+        "z": 89.77
+      }
+    }
+  ],
+  "aboveTarget": [],
+  "offLand": [],
+  "invalidBridgeEndpoints": [],
+  "invalidSurfaceProfiles": [],
+  "classMaxima": {
+    "scenic": {
+      "maxGradePercent": 14.97,
+      "edge": "local-silver-lake-northwest-marina-access",
+      "targetMaxPercent": 15,
+      "edgesOverTarget": 0
+    },
+    "mountain": {
+      "maxGradePercent": 14.96,
+      "edge": "ring-silver-lake-range",
+      "targetMaxPercent": 15,
+      "edgesOverTarget": 0
+    },
+    "rural": {
+      "maxGradePercent": 11.97,
+      "edge": "golden-valley-silver-lake-farm-road",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "local": {
+      "maxGradePercent": 11.81,
+      "edge": "local-palm-heights-west-canyon-crescent",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "collector": {
+      "maxGradePercent": 11.72,
+      "edge": "pinewood-east-collector",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "main-street": {
+      "maxGradePercent": 11.22,
+      "edge": "local-redstone-main-street",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "highway": {
+      "maxGradePercent": 7.96,
+      "edge": "redstone-main-street-interchange-overpass",
+      "targetMaxPercent": 8,
+      "edgesOverTarget": 0
+    },
+    "ramp": {
+      "maxGradePercent": 7.08,
+      "edge": "redstone-main-street-interchange-west-ramp",
+      "targetMaxPercent": 8,
+      "edgesOverTarget": 0
+    },
+    "arterial": {
+      "maxGradePercent": 4.63,
+      "edge": "airfield-palm-heights",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "street": {
+      "maxGradePercent": 4,
+      "edge": "local-neon-mile-music-quarter-link",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "boulevard": {
+      "maxGradePercent": 2.9,
+      "edge": "local-neon-mile-arts-district-avenue",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "industrial": {
+      "maxGradePercent": 2.65,
+      "edge": "downtown-port-truck-route",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    },
+    "causeway": {
+      "maxGradePercent": 0.02,
+      "edge": "ocean-drive-starfish-causeway",
+      "targetMaxPercent": 12,
+      "edgesOverTarget": 0
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { WORLD_MANIFEST, ROAD_EDGES, isWorldLand, isWorldRoad, worldToLegacy } from './manifest.mjs';
+import { SAN_AMARO_ROUNDABOUT_CENTER, SAN_AMARO_ROUNDABOUT_ISLAND_RADIUS } from './san-amaro-roundabout.mjs';
 import {
   DOWNTOWN_CIVIC_BOUNDARY_RADIUS,
   DOWNTOWN_CIVIC_BUILDING_CLEARANCE,
@@ -34,6 +35,11 @@ export const BUILDING_HUBS = Object.freeze([
   Object.freeze({ id: 'west-cape', center: [-3300, 2800], developmentRadii: [650, 400], style: 'suburban', kits: ['detached-house', 'apartment'] }),
   Object.freeze({ id: 'northern-range', center: [100, -3400], developmentRadii: [800, 650], style: 'farm', kits: ['rural', 'resort'] }),
 ]);
+
+// Keep building footprints out of the raised central island and give drivers
+// an 8 m clear sight/safety apron around it. Authored entry roads are checked
+// independently through the shared road-corridor clearance below.
+export const SAN_AMARO_ROUNDABOUT_BUILDING_CLEARANCE_METERS = 8;
 
 const BUILDING_KIT_HEIGHTS = Object.freeze({
   'office-tower': [28, 46],
@@ -103,6 +109,26 @@ export function parcelFootprintsOverlap(first, second) {
     if (separation >= reach - 1e-7) return false;
   }
   return true;
+}
+
+/** Return whether a rotated parcel footprint touches a circle in source-world coordinates. */
+export function parcelIntersectsCircle(parcel, center, radius) {
+  if (!Array.isArray(parcel?.center) || parcel.center.length !== 2
+      || !Array.isArray(center) || center.length !== 2
+      || ![...parcel.center, ...center, parcel.width, parcel.depth, parcel.rotation, radius].every(Number.isFinite)
+      || parcel.width <= 0 || parcel.depth <= 0 || radius < 0) {
+    throw new RangeError('Parcel-circle checks need finite centers, dimensions, rotation, and non-negative radius');
+  }
+
+  const [parcelX, parcelZ] = parcel.center;
+  const [circleX, circleZ] = center;
+  const dx = circleX - parcelX, dz = circleZ - parcelZ;
+  const cosine = Math.cos(parcel.rotation), sine = Math.sin(parcel.rotation);
+  const localX = cosine * dx - sine * dz;
+  const localZ = sine * dx + cosine * dz;
+  const outsideX = Math.max(Math.abs(localX) - parcel.width / 2, 0);
+  const outsideZ = Math.max(Math.abs(localZ) - parcel.depth / 2, 0);
+  return outsideX * outsideX + outsideZ * outsideZ <= radius * radius + 1e-9;
 }
 
 /** Return whether a parcel's rotated footprint overlaps any paved road corridor. */
@@ -525,11 +551,16 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed, { useRoadInd
           : 0;
         const clearsCivicPlaza = (pointX, pointZ) => !civicPlazaClearance
           || Math.hypot(pointX - DOWNTOWN_CIVIC_CENTER[0], pointZ - DOWNTOWN_CIVIC_CENTER[1]) >= civicPlazaClearance;
-        const replacesLegacyCity = ['downtown', 'neon-mile', 'port-azure'].includes(hub.id);
-        if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius)
-            || (!replacesLegacyCity && inLegacyCore(x, z)) || !clearsCivicPlaza(x, z)) continue;
         const parcelRotation = candidate.rotation + (hub.id === 'neon-mile' ? 0
           : (seededRandom(stableSeed(seed, `${hub.id}:${candidate.source}:rotation`))() - 0.5) * 0.025);
+        const clearsSanAmaroRoundabout = (pointX, pointZ) => hub.id !== 'san-amaro-airfield'
+          || !parcelIntersectsCircle({ center: [pointX, pointZ], width, depth, rotation: parcelRotation },
+            SAN_AMARO_ROUNDABOUT_CENTER,
+            SAN_AMARO_ROUNDABOUT_ISLAND_RADIUS + SAN_AMARO_ROUNDABOUT_BUILDING_CLEARANCE_METERS);
+        const replacesLegacyCity = ['downtown', 'neon-mile', 'port-azure'].includes(hub.id);
+        if (!isWorldLand(x, z) || isWorldRoad(x, z, exclusionRadius)
+            || (!replacesLegacyCity && inLegacyCore(x, z)) || !clearsCivicPlaza(x, z)
+            || !clearsSanAmaroRoundabout(x, z)) continue;
         let proposedParcel = { center: [x, z], width, depth, rotation: parcelRotation };
         if (parcelIntersectsRoads(proposedParcel)) {
           // Keep the authored frontage and parcel ID, but move only colliding
@@ -543,7 +574,8 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed, { useRoadInd
                 const nextX = x + tangentX * distance * side;
                 const nextZ = z + tangentZ * distance * side;
                 if (!isWorldLand(nextX, nextZ) || isWorldRoad(nextX, nextZ, exclusionRadius)
-                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ)) || !clearsCivicPlaza(nextX, nextZ)) continue;
+                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ)) || !clearsCivicPlaza(nextX, nextZ)
+                    || !clearsSanAmaroRoundabout(nextX, nextZ)) continue;
                 const nextParcel = { center: [nextX, nextZ], width, depth, rotation: parcelRotation };
                 if (parcelIntersectsRoads(nextParcel)) continue;
                 x = nextX;
@@ -586,7 +618,8 @@ export function generateBuildingParcels(seed = WORLD_MANIFEST.seed, { useRoadInd
                 const nextX = x + tangentX * distance * side;
                 const nextZ = z + tangentZ * distance * side;
                 if (!isWorldLand(nextX, nextZ) || isWorldRoad(nextX, nextZ, exclusionRadius)
-                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ)) || !clearsCivicPlaza(nextX, nextZ)) continue;
+                    || (!replacesLegacyCity && inLegacyCore(nextX, nextZ)) || !clearsCivicPlaza(nextX, nextZ)
+                    || !clearsSanAmaroRoundabout(nextX, nextZ)) continue;
                 const nextParcel = { ...structuralParcel, center: [nextX, nextZ] };
                 if (parcelStructureIntersectsRoads(nextParcel)) continue;
 

@@ -4,6 +4,7 @@ const ROAD_KINDS = [
   { kind: 'westbrookWalk', tileSize: 2, normals: true, receiveShadow: true },
   { kind: 'marking', tileSize: 0, normals: false, receiveShadow: false, renderOrder: 3 },
   { kind: 'yellowMarking', tileSize: 0, normals: false, receiveShadow: false, renderOrder: 3 },
+  { kind: 'island', tileSize: 2, normals: true, receiveShadow: true },
 ];
 
 export function isRegionalRoadTileBuildCurrent(job, { activeTerrainChunks, pendingTerrainChunks } = {}) {

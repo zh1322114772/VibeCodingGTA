@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import {
   DOWNTOWN_A13_INTERIOR_PATH_SPACING,
@@ -81,6 +82,20 @@ function pointInPolygon(point, polygon) {
 
 const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, designAccessibleEmptyFaces: true });
 const marqueeSquare = faces.find(face => face.id === MARQUEE_SQUARE_FACE_ID);
+
+test('public path planner keeps its serialized routes and quads for large review faces', () => {
+  const expectedDigests = new Map([
+    ['urban-block-5d560900', '5ec222965514cb002a861862272120bacc5a509f6caf832d1d4a51ca6a876ea6'],
+    ['urban-block-0d0eec0c', 'fcd86073f5ec5a1da0ccb01c6ebbbc180e93b9f679091e8bf8e93a165bcb5f93'],
+  ]);
+  for (const [faceId, expectedDigest] of expectedDigests) {
+    const face = faces.find(candidate => candidate.id === faceId);
+    assert.ok(face, `${faceId} remains in the public path review fixtures`);
+    const plan = planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS });
+    const digest = createHash('sha256').update(JSON.stringify(plan)).digest('hex');
+    assert.equal(digest, expectedDigest, `${faceId} routes, network segments, sites, and quads stay byte-for-byte stable`);
+  }
+});
 
 test('Marquee Square pavers cover a broad, collision-clear public area', () => {
   const tiles = planUrbanPublicSurfaceTiles(marqueeSquare);

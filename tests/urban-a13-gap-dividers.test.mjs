@@ -150,6 +150,47 @@ test('candidate enumeration exposes bounded alternatives in deterministic improv
   assert.ok(booleanMask.every(value => typeof value === 'boolean'), 'boolean input retains its cell type');
 });
 
+test('balanced candidate search samples the full span of broad components', () => {
+  const columns = 80, rows = 200;
+  const mask = rectangleMask(columns, rows);
+  const candidates = planUrbanA13GapDividerCandidates(mask, {
+    columns, rows, maxCandidateCuts: 48, maxResults: 48,
+  });
+  const horizontal = candidates.filter(candidate => candidate.axis === 'horizontal');
+  const vertical = candidates.filter(candidate => candidate.axis === 'vertical');
+  assert.equal(horizontal.length, 24);
+  assert.equal(vertical.length, 24);
+  assert.ok(Math.max(...horizontal.map(candidate => candidate.fixedIndex))
+    - Math.min(...horizontal.map(candidate => candidate.fixedIndex)) > 150,
+  'horizontal candidates cover the component instead of clustering around its midpoint');
+  assert.ok(Math.max(...vertical.map(candidate => candidate.fixedIndex))
+    - Math.min(...vertical.map(candidate => candidate.fixedIndex)) > 40);
+});
+
+test('minimum candidate budget selects one deterministic best-balanced cut per axis', () => {
+  const columns = 80, rows = 200;
+  const mask = rectangleMask(columns, rows);
+  const options = { columns, rows, maxCandidateCuts: 2, maxResults: 2 };
+  const candidates = planUrbanA13GapDividerCandidates(mask, options);
+  assert.deepEqual(candidates, planUrbanA13GapDividerCandidates(mask, options));
+  assert.equal(candidates.length, 2);
+  assert.deepEqual(candidates.map(candidate => candidate.axis).sort(), ['horizontal', 'vertical']);
+  assert.ok(candidates.every(candidate => candidate.afterAreaM2 < candidate.beforeAreaM2));
+});
+
+test('odd candidate budgets remain strict total bounds', () => {
+  const columns = 80, rows = 200;
+  const mask = rectangleMask(columns, rows);
+  for (const [maxCandidateCuts, expectedHorizontal, expectedVertical] of [[3, 2, 1], [5, 3, 2]]) {
+    const options = { columns, rows, maxCandidateCuts, maxResults: 48 };
+    const candidates = planUrbanA13GapDividerCandidates(mask, options);
+    assert.equal(candidates.length, maxCandidateCuts);
+    assert.equal(candidates.filter(candidate => candidate.axis === 'horizontal').length, expectedHorizontal);
+    assert.equal(candidates.filter(candidate => candidate.axis === 'vertical').length, expectedVertical);
+    assert.deepEqual(candidates, planUrbanA13GapDividerCandidates(mask, options));
+  }
+});
+
 test('divider enforces its mask, size, and geometry work bounds', () => {
   assert.throws(() => analyzeUrbanA13GapComponents(new Uint8Array(9), { columns: 3, rows: 3, cellSize: 2 }), TypeError);
   assert.throws(() => analyzeUrbanA13GapComponents([1, 0, 2, 1], { columns: 2, rows: 2 }), TypeError);
