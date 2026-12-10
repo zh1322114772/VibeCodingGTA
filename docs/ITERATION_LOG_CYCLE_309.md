@@ -28,4 +28,4 @@ The delivery specification already records the user-directed stop at `2026-12-15
 
 ## Git
 
-Implementation/evidence commit: pending. Push through the configured GitHub remote after review and verify the remote branch SHA.
+Implementation/evidence commit `b62815a8aa91cc8c5ac87ca3aefe15300bff3731` was fast-forwarded to `origin/master` through the GitHub API with expected base `41e479288fea48d7258256fa83136b7973631f42`; the remote ref was verified afterward.
