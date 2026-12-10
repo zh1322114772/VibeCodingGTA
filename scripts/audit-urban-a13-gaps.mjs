@@ -2,8 +2,15 @@ import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { planUrbanA13AccessPaths } from '../src/world/urban-a13-layout.mjs';
-import { planUrbanA13MeadowCover } from '../src/world/urban-a13-meadow-cover.mjs';
+import {
+  planUrbanA13MeadowCover,
+  prepareUrbanA13MeadowCoverStaticQuery,
+} from '../src/world/urban-a13-meadow-cover.mjs';
 import { planUrbanA13GroundcoverClusters } from '../src/world/urban-a13-groundcover-clusters.mjs';
+import { planUrbanA13GapAmenities } from '../src/world/urban-a13-gap-amenities.mjs';
+import { planUrbanA13GapConnectors } from '../src/world/urban-a13-gap-connectors.mjs';
+import { urbanA13GapConnectorTargetsForFace } from '../src/world/urban-a13-gap-connector-targets.mjs';
+import { planA13GapPlanting } from '../src/world/urban-a13-gap-planting.mjs';
 import {
   A13_RESIDUAL_GARDEN_CELL_SIZE,
   A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
@@ -20,6 +27,7 @@ import {
 } from '../src/world/urban-public-surface.mjs';
 import { rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
 import { buildUrbanA13AuditMask, measureUrbanA13OpenComponents } from '../src/world/urban-a13-audit-mask.mjs';
+import { assessUrbanA13GapProgramEvidence } from './a13-gap-program-evidence.mjs';
 
 const CELL_SIZE_M = Number(process.argv[2] ?? 1);
 if (!Number.isFinite(CELL_SIZE_M) || CELL_SIZE_M <= 0 || CELL_SIZE_M > 5) {
@@ -121,7 +129,7 @@ function furnishingObstacle(feature) {
     feature.width + .85, feature.depth + .85, feature.rotation).map(({ x, z }) => [x, z]);
 }
 
-function gridMask(face, blockingLayers, includeAscii = false) {
+function gridMask(face, blockingLayers, includeAscii = false, programEvidence = null) {
   const raster = buildUrbanA13AuditMask(face, { cellSizeM: CELL_SIZE_M, blockingLayers });
   const { bounds, columns, rows, open, labels } = raster;
   const summary = measureUrbanA13OpenComponents(raster, { minimumAreaM2: 100, maxComponents: 12 });
@@ -147,9 +155,12 @@ function gridMask(face, blockingLayers, includeAscii = false) {
     }
     ascii = lines.join('\n');
   }
-  return {
+  const result = {
     rasterFaceAreaM2: +(raster.faceCellCount * CELL_SIZE_M ** 2).toFixed(1),
+    // Area and raw component metrics precede the component-local intent assessment.
     unprogrammedTurfAreaM2: +(unprogrammedCells * CELL_SIZE_M ** 2).toFixed(1),
+    largestRawOpenGapM2: +(largestGap?.areaM2 ?? 0).toFixed(1),
+    // Geometric-only callers retain this raw value; the final A13 call below replaces it.
     largestUnprogrammedGapM2: +(largestGap?.areaM2 ?? 0).toFixed(1),
     largestGapBounds: largestGap?.bounds ?? null,
     largeGapCount: summary.qualifyingComponentCount,
@@ -157,11 +168,23 @@ function gridMask(face, blockingLayers, includeAscii = false) {
     connectedGapCount: summary.componentCount,
     ...(includeAscii ? { ascii } : {}),
   };
+  if (programEvidence) {
+    const assessment = assessUrbanA13GapProgramEvidence(raster, programEvidence);
+    result.componentProgramEvidence = assessment.componentsOverThreshold;
+    result.programmedComponentCountOver100m2 = assessment.programmedComponentCount;
+    result.unprogrammedComponentCountOver100m2 = assessment.unprogrammedComponentCount;
+    result.largestUnprogrammedGapM2 = +assessment.largestUnprogrammedGapM2.toFixed(1);
+    result.largestUnprogrammedGapBounds = assessment.largestUnprogrammedComponent?.bounds ?? null;
+    result.visualReviewRequiredForLargeSpaces = assessment.visualReviewRequired;
+  }
+  return result;
 }
 
 const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, designAccessibleEmptyFaces: true });
 const targetIds = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
 const targetFaces = faces.filter(face => targetIds.has(face.id));
+const preparedMeadowQueriesByFace = new Map(targetFaces.map(face => [face.id,
+  prepareUrbanA13MeadowCoverStaticQuery(face, { parcels: BUILDING_PARCELS, roadEdges: ROAD_EDGES })]));
 const a13 = planUrbanA13AccessPaths(targetFaces, {
   parcels: BUILDING_PARCELS,
   roadEdges: ROAD_EDGES,
@@ -179,28 +202,51 @@ let features = planUrbanBlockFurnishings(faces, {
   pathPlansByFace: a13.pathPlansByFace,
   reservedFeaturesByFace: a13.reservedFeaturesByFace,
 });
-const meadowCoverPlanningStartedAt = performance.now();
-const meadowCoverByFace = new Map();
+const initialMeadowCoverByFace = new Map();
+const finalMeadowCoverByFace = new Map();
+let initialMeadowCoverPlanningMs = 0;
+let finalMeadowCoverPlanningMs = 0;
+let meadowCoverPlanningMs = 0;
 let residualGardenPlanningMs = 0;
 let residualGardenBedsCount = 0;
 let residualConnectorRouteCount = 0;
 let residualConnectorQuadCount = 0;
 let residualConnectorCellCount = 0;
+let gapAmenityPlanningMs = 0;
+let gapAmenityCount = 0;
+let gapPlantingPlanningMs = 0;
+let gapPlantingFeatureCount = 0;
+let gapConnectorPlanningMs = 0;
+let gapConnectorRouteCount = 0;
+let gapConnectorQuadCount = 0;
+const gapConnectorDiagnosticsByFace = Object.create(null);
+let groundcoverPlanningMs = 0;
+let groundcoverClusterCount = 0;
+const roadSurfaces = ROAD_EDGES.flatMap(edge => {
+  const points = edge.points ?? [];
+  const sidewalkWidth = edge.sidewalk ? 2 * (edge.sidewalkWidthM ?? 2.5) : 0;
+  const width = (edge.pavedWidthM ?? 7.6) + sidewalkWidth;
+  return points.slice(1).map((point, index) => roadCorridor(points[index], point, width));
+});
 for (const face of targetFaces) {
   const pathPlan = a13.pathPlansByFace.get(face.id);
   const existingFaceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
   const plantedSurfaces = existingFaceFeatures
     .filter(feature => ['landscapeBed', 'gardenIsland', 'raisedBed'].includes(feature.kind))
     .map(feature => feature.footprint);
+  const initialMeadowStartedAt = performance.now();
   const initialLandscapeQuads = planUrbanA13MeadowCover(face, {
     parcels: BUILDING_PARCELS,
     pathQuads: pathPlan?.quads ?? [],
     plantedSurfaces,
     roadEdges: ROAD_EDGES,
     cellSize: A13_RESIDUAL_GARDEN_CELL_SIZE,
+    preparedStaticQuery: preparedMeadowQueriesByFace.get(face.id),
     maxCells: 100_000,
     safetyMode: 'center-sampled',
   });
+  initialMeadowCoverPlanningMs += performance.now() - initialMeadowStartedAt;
+  initialMeadowCoverByFace.set(face.id, initialLandscapeQuads);
   const gardenStartedAt = performance.now();
   const residualPlan = planUrbanA13ResidualGardenPlan(face.id, initialLandscapeQuads, {
     existingFeatures: existingFaceFeatures,
@@ -216,6 +262,7 @@ for (const face of targetFaces) {
     height: .4,
     seed: face.id,
   });
+  const gardenFinishedAt = performance.now();
   const residualBeds = residualPlan.beds;
   const connectorRoutes = residualPlan.connectorRoutes.map((route, index) => Object.freeze({
     id: `${face.id}:residual-path:${index}`,
@@ -244,22 +291,14 @@ for (const face of targetFaces) {
   residualConnectorRouteCount += connectorRoutes.length;
   residualConnectorQuadCount += residualPlan.connectorQuads.length;
   residualConnectorCellCount += residualPlan.connectorRoutes.reduce((sum, route) => sum + route.cells.length, 0);
-  residualGardenPlanningMs += performance.now() - gardenStartedAt;
-  meadowCoverByFace.set(face.id, planUrbanA13MeadowCover(face, {
-    parcels: BUILDING_PARCELS,
-    pathQuads: connectedPathPlan.quads,
-    plantedSurfaces: [...plantedSurfaces, ...residualFeatures.map(feature => feature.footprint)],
-    roadEdges: ROAD_EDGES,
-    cellSize: 2,
-  }));
+  residualGardenPlanningMs += gardenFinishedAt - gardenStartedAt;
 }
-const meadowCoverPlanningMs = performance.now() - meadowCoverPlanningStartedAt;
 
 const groundcoverPlanningStartedAt = performance.now();
 const groundcoverClustersByFace = new Map(targetFaces.map(face => {
   const pathPlan = a13.pathPlansByFace.get(face.id);
   const existingFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
-  const sites = planUrbanA13GroundcoverClusters(face.id, meadowCoverByFace.get(face.id) ?? [], {
+  const sites = planUrbanA13GroundcoverClusters(face.id, initialMeadowCoverByFace.get(face.id) ?? [], {
     existingFeatures: [...existingFeatures, ...(pathPlan?.quads ?? [])],
     maxSites: 400,
     targetAreaPerSite: 80,
@@ -271,18 +310,119 @@ const groundcoverClusterFeatures = [...groundcoverClustersByFace].flatMap(([face
   id: site.id,
   seed: site.seed,
   kind: 'flowerCluster',
-  footprint: rectangle([site.x, site.z], 1.8, 1.8, 0),
+  footprint: site.renderedFootprint,
   position: { x: site.x, y: 0, z: site.z },
 })));
 features = [...features, ...groundcoverClusterFeatures];
-const groundcoverPlanningMs = performance.now() - groundcoverPlanningStartedAt;
+groundcoverPlanningMs = performance.now() - groundcoverPlanningStartedAt;
+groundcoverClusterCount = groundcoverClusterFeatures.length;
+
+const gapPlantingStartedAt = performance.now();
+for (const face of targetFaces) {
+  const pathPlan = a13.pathPlansByFace.get(face.id);
+  const faceBounds = polygonBounds(face.polygon);
+  const parcelSurfaces = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId).map(parcelFootprint)
+    .filter(polygon => boundsOverlap(faceBounds, polygonBounds(polygon)));
+  const currentFaceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
+  const plantedFootprints = currentFaceFeatures
+    .filter(feature => ['landscapeBed', 'raisedBed', 'gardenIsland', 'flowerCluster'].includes(feature.kind))
+    .map(feature => feature.footprint);
+  const gapPlantingRaster = buildUrbanA13AuditMask(face, {
+    cellSizeM: 1,
+    blockingLayers: [parcelSurfaces, pathPlan?.quads ?? [], plantedFootprints, roadSurfaces],
+  });
+  const amenityStartedAt = performance.now();
+  const gapAmenities = planUrbanA13GapAmenities(face.id, gapPlantingRaster, {
+    pathSegments: pathPlan?.networkSegments ?? [],
+    existingFeatures: currentFaceFeatures,
+    groundHeightAt: worldElevation,
+  });
+  gapAmenityCount += gapAmenities.length;
+  gapAmenityPlanningMs += performance.now() - amenityStartedAt;
+  features = [...features, ...gapAmenities];
+  const gapPlanting = planA13GapPlanting(face.id, gapPlantingRaster, {
+    existingHardFeaturePolygons: [...currentFaceFeatures, ...gapAmenities, ...(pathPlan?.quads ?? [])]
+      .filter(feature => feature.blocksMovement !== false),
+    existingPlantingFeatures: currentFaceFeatures.filter(feature =>
+      ['landscapeBed', 'raisedBed', 'gardenIsland', 'flowerCluster'].includes(feature.kind)),
+    seed: face.id,
+    district: face.regionId,
+    groundHeightAt: worldElevation,
+  });
+  gapPlantingFeatureCount += gapPlanting.length;
+  features = [...features, ...gapPlanting];
+  const connectorFaceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
+  const connectorStartedAt = performance.now();
+  const connectorTargets = urbanA13GapConnectorTargetsForFace(face.id);
+  let gapConnectors = { routes: [], networkSegments: [], quads: [] };
+  if (connectorTargets.length) {
+    const connectorPlantingFootprints = connectorFaceFeatures
+      .filter(feature => ['landscapeBed', 'raisedBed', 'gardenIsland', 'flowerCluster'].includes(feature.kind))
+      .map(feature => feature.footprint);
+    const connectorRaster = buildUrbanA13AuditMask(face, {
+      cellSizeM: 1,
+      blockingLayers: [parcelSurfaces, pathPlan?.quads ?? [], connectorPlantingFootprints, roadSurfaces],
+    });
+    gapConnectors = planUrbanA13GapConnectors(connectorRaster, {
+      pathSegments: pathPlan?.networkSegments ?? [],
+      targetComponentBounds: connectorTargets,
+      maxConnectors: connectorTargets.length,
+      hardObstacles: [
+        ...connectorFaceFeatures
+          .filter(feature => feature.blocksMovement !== false && Array.isArray(feature.footprint))
+          .map(feature => feature.footprint),
+      ],
+    });
+  }
+  gapConnectorDiagnosticsByFace[face.id] = gapConnectors.diagnostics ?? null;
+  const gapConnectorRoutes = gapConnectors.routes.map((route, index) => Object.freeze({
+    id: `${face.id}:gap-path:${index}`,
+    width: route.width,
+    hub: face.regionId,
+    kind: 'a13-gap-connector',
+    points: route.points,
+    sourceComponentAreaM2: route.sourceComponentAreaM2,
+    sourceComponentBounds: route.sourceComponentBounds,
+    maxComponentAreaAfterM2: route.maxComponentAreaAfterM2,
+    lengthM: route.lengthM,
+  }));
+  a13.pathPlansByFace.set(face.id, Object.freeze({
+    ...pathPlan,
+    connectorRoutes: Object.freeze([...(pathPlan?.connectorRoutes ?? []), ...gapConnectorRoutes]),
+    networkSegments: Object.freeze([...(pathPlan?.networkSegments ?? []), ...gapConnectors.networkSegments]),
+    quads: Object.freeze([...(pathPlan?.quads ?? []), ...gapConnectors.quads]),
+  }));
+  gapConnectorRouteCount += gapConnectorRoutes.length;
+  gapConnectorQuadCount += gapConnectors.quads.length;
+  gapConnectorPlanningMs += performance.now() - connectorStartedAt;
+}
+gapPlantingPlanningMs = performance.now() - gapPlantingStartedAt;
+
+const finalMeadowStartedAt = performance.now();
+for (const face of targetFaces) {
+  const pathPlan = a13.pathPlansByFace.get(face.id);
+  const currentFaceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
+  const finalPlantedSurfaces = currentFaceFeatures
+    .filter(feature => ['landscapeBed', 'gardenIsland', 'raisedBed', 'flowerCluster'].includes(feature.kind))
+    .map(feature => feature.footprint);
+  finalMeadowCoverByFace.set(face.id, planUrbanA13MeadowCover(face, {
+    parcels: BUILDING_PARCELS,
+    pathQuads: pathPlan?.quads ?? [],
+    plantedSurfaces: finalPlantedSurfaces,
+    roadEdges: ROAD_EDGES,
+    cellSize: 2,
+    preparedStaticQuery: preparedMeadowQueriesByFace.get(face.id),
+  }));
+}
+finalMeadowCoverPlanningMs = performance.now() - finalMeadowStartedAt;
+meadowCoverPlanningMs = initialMeadowCoverPlanningMs + finalMeadowCoverPlanningMs;
 
 const results = targetFaces.map(face => {
   const faceBounds = polygonBounds(face.polygon);
   const parcels = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId).map(parcelFootprint)
     .filter(polygon => boundsOverlap(faceBounds, polygonBounds(polygon)));
   const faceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
-  const meadowQuads = meadowCoverByFace.get(face.id) ?? [];
+  const meadowQuads = finalMeadowCoverByFace.get(face.id) ?? [];
   const plantedBedFeatures = faceFeatures.filter(feature =>
     ['landscapeBed', 'raisedBed', 'gardenIsland'].includes(feature.kind));
   const groundcoverFeatures = faceFeatures.filter(feature => feature.kind === 'flowerCluster');
@@ -309,7 +449,8 @@ const results = targetFaces.map(face => {
   const reservedFeatures = a13.reservedFeaturesByFace.get(face.id) ?? [];
   const networkDiagnosticPlan = planUrbanPublicAccessPaths(face, {
     parcels: BUILDING_PARCELS,
-    interiorSpacing: face.id === 'urban-block-0d0eec0c' ? 5 : face.regionId === 'neon-mile'
+    interiorSpacing: face.id === 'urban-block-0d0eec0c' ? 5 : face.id === 'urban-block-b2d25adf' ? 30
+      : face.regionId === 'neon-mile'
       ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
     interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
     obstacles: reservedFeatures.map(furnishingObstacle),
@@ -329,12 +470,6 @@ const results = targetFaces.map(face => {
   const routeRoadIds = [...new Set((pathPlan?.routes ?? []).map(route => route.roadId).filter(Boolean))].sort();
   const networkAnchorRoadIds = [...new Set(componentDiagnostic.flatMap(component =>
     component.anchors.map(anchor => anchor.roadId)))].sort();
-  const roadSurfaces = ROAD_EDGES.flatMap(edge => {
-    const points = edge.points ?? [];
-    const sidewalkWidth = edge.sidewalk ? 2 * (edge.sidewalkWidthM ?? 2.5) : 0;
-    const width = (edge.pavedWidthM ?? 7.6) + sidewalkWidth;
-    return points.slice(1).map((point, index) => roadCorridor(points[index], point, width));
-  });
   const pathOnly = gridMask(face, [pathSurfaces], process.argv[3] === 'ascii');
   return {
     id: face.id,
@@ -356,6 +491,10 @@ const results = targetFaces.map(face => {
       accessPointCount: face.plan?.accessPoints?.length ?? 0,
       routeCount: (pathPlan?.routes?.length ?? 0) + (pathPlan?.connectorRoutes?.length ?? 0),
       connectorRouteCount: pathPlan?.connectorRoutes?.length ?? 0,
+      gapConnectorRoutes: (pathPlan?.connectorRoutes ?? []).filter(route => route.kind === 'a13-gap-connector')
+        .map(({ sourceComponentAreaM2, sourceComponentBounds, maxComponentAreaAfterM2, lengthM }) => ({
+          sourceComponentAreaM2, sourceComponentBounds, maxComponentAreaAfterM2, lengthM,
+        })),
       routeRoadIds,
       networkSegmentCount: pathSegments.length,
       networkAnchorRoadIds,
@@ -391,7 +530,16 @@ const results = targetFaces.map(face => {
     pathBounds: pathSurfaces.length ? polygonBounds(pathSurfaces.flat()) : null,
     pathOnlyLargestGapM2: pathOnly.largestUnprogrammedGapM2,
     pathOnlyAscii: pathOnly.ascii,
-    ...gridMask(face, [parcels, pathSurfaces, allPlantedSurfaces, roadSurfaces], process.argv[3] === 'ascii'),
+    ...gridMask(face, [parcels, pathSurfaces, allPlantedSurfaces, roadSurfaces], process.argv[3] === 'ascii', {
+      // `pathSegments` comes from the sidewalk-anchored public network and
+      // accepted residual connectors above; only those rendered segments can
+      // provide local circulation evidence for an individual open component.
+      pathSegments,
+      plantingFeatures: plantingFeatures.filter(feature => Array.isArray(feature.footprint)),
+      amenityFeatures: faceFeatures.filter(feature => amenityKinds.includes(feature.kind)
+        && feature.position && Number.isFinite(feature.position.x) && Number.isFinite(feature.position.z))
+        .map(feature => ({ kind: feature.kind, position: [feature.position.x, feature.position.z] })),
+    }),
   };
 });
 
@@ -413,20 +561,42 @@ console.log(JSON.stringify({
     twoMeterRunIsDiagnosticOnly: CELL_SIZE_M === 2,
   },
   visualAcceptance: 'not assessed; requires the six Downtown and Neon Mile 1920x1080 High-quality eye-level views',
+  gapCriterion: 'Raw components over 100 m² are retained and reported. A component receives local program evidence only when nearby connected rendered paths and two planting layers (two features per layer) cover at least 25% of its sampled area, with a nearby public amenity. This geometry-based evidence is a diagnostic; the required eye-level review still decides whether large spaces read as designed.',
+  gapProgramEvidenceLimits: {
+    maximumConnectedPathDistanceM: 8,
+    minimumConnectedPathCoverageRatio: .25,
+    maximumPlantingDistanceM: 10,
+    minimumFeaturesPerEachOfTwoPlantingLayers: 2,
+    minimumLayeredPlantingCoverageRatio: .25,
+    maximumComponentCoverageSamples: 512,
+    maximumAmenityDistanceM: 15,
+    paversAreNotBlanketCredited: true,
+  },
   connectivity: '4-neighbor; edge-connected open area',
   faceCount: results.length,
   plannerMs: +a13.pathPlanningMs.toFixed(1),
   bedReservationMs: +a13.bedReservationMs.toFixed(1),
   meadowCoverPlanningMs: +meadowCoverPlanningMs.toFixed(1),
-  plannedA13GroundcoverClusters: [...groundcoverClustersByFace.values()].reduce((sum, sites) => sum + sites.length, 0),
+  initialMeadowCoverPlanningMs: +initialMeadowCoverPlanningMs.toFixed(1),
+  finalMeadowCoverPlanningMs: +finalMeadowCoverPlanningMs.toFixed(1),
+  plannedA13GroundcoverClusters: groundcoverClusterCount,
   a13GroundcoverPlanningMs: +groundcoverPlanningMs.toFixed(1),
   plannedA13ResidualGardenBeds: residualGardenBedsCount,
   a13ResidualGardenPlanningMs: +residualGardenPlanningMs.toFixed(1),
   plannedA13ResidualConnectorRoutes: residualConnectorRouteCount,
   plannedA13ResidualConnectorQuads: residualConnectorQuadCount,
   plannedA13ResidualConnectorCells: residualConnectorCellCount,
-  plannedMeadowCoverQuads: [...meadowCoverByFace.values()].reduce((sum, quads) => sum + quads.length, 0),
+  plannedA13GapAmenities: gapAmenityCount,
+  a13GapAmenityPlanningMs: +gapAmenityPlanningMs.toFixed(1),
+  plannedA13GapPlantingFeatures: gapPlantingFeatureCount,
+  a13GapPlantingPlanningMs: +gapPlantingPlanningMs.toFixed(1),
+  plannedA13GapConnectorRoutes: gapConnectorRouteCount,
+  plannedA13GapConnectorQuads: gapConnectorQuadCount,
+  a13GapConnectorPlanningMs: +gapConnectorPlanningMs.toFixed(1),
+  a13GapConnectorDiagnosticsByFace: gapConnectorDiagnosticsByFace,
+  plannedMeadowCoverQuads: [...finalMeadowCoverByFace.values()].reduce((sum, quads) => sum + quads.length, 0),
   results,
   meets100m2GapLimit,
+  visualGatePassed: false,
 }, null, 2));
 if (!meets100m2GapLimit) process.exitCode = 1;

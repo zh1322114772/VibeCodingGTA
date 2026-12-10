@@ -640,3 +640,20 @@ export function extractUrbanBlockFaces(roads, {
   return Object.freeze(designed
     .sort((a, b) => a.regionId.localeCompare(b.regionId) || a.id.localeCompare(b.id)));
 }
+
+/** Extract both face views from one road-graph/parcel-occupancy pass. */
+export function extractUrbanBlockFaceVariants(roads, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)
+      || (options.designAccessibleEmptyFaces !== undefined
+        && typeof options.designAccessibleEmptyFaces !== 'boolean')) {
+    throw new TypeError('Urban block face variants need valid extraction options');
+  }
+  const { designAccessibleEmptyFaces: _designAccessibleEmptyFaces, ...extractionOptions } = options;
+  const originalFaces = extractUrbanBlockFaces(roads, {
+    ...extractionOptions,
+    designAccessibleEmptyFaces: false,
+  });
+  const designedFaces = Object.freeze(programAccessibleEmptyCoreFaces(originalFaces)
+    .sort((a, b) => a.regionId.localeCompare(b.regionId) || a.id.localeCompare(b.id)));
+  return Object.freeze({ originalFaces, designedFaces });
+}

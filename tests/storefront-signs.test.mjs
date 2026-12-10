@@ -3,6 +3,7 @@ import test from 'node:test';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
 import {
   buildStorefrontSignGeometryData,
+  buildStorefrontSignGeometryDataIncrementally,
   createStorefrontSign,
   createStorefrontSignAtlas,
   STOREFRONT_SIGN_LABELS,
@@ -70,4 +71,35 @@ test('storefront sign layout rejects invalid commercial parcel geometry', () => 
     width: 12, depth: 12, rotation: 0 };
   assert.throws(() => buildStorefrontSignGeometryData([{ parcel,
     sign: { ...createStorefrontSign(parcel), labelIndex: -1 } }]), RangeError);
+});
+
+test('incremental storefront sign geometry preserves complete arrays and bounds each yielded batch', () => {
+  const placements = Array.from({ length: 35 }, (_, index) => {
+    const parcel = {
+      id: `batch-shop-${index}`,
+      x: index * 3.1,
+      y: 2 + index * .1,
+      z: -index * 2.3,
+      width: 12 + index * .2,
+      depth: 8 + index * .15,
+      rotation: index * Math.PI / 23,
+    };
+    return { parcel, sign: createStorefrontSign({ ...parcel, kit: 'midrise-commercial' }) };
+  });
+  const expected = buildStorefrontSignGeometryData(placements);
+  const builder = buildStorefrontSignGeometryDataIncrementally(placements, { batchSize: 6 });
+  const progress = [];
+  let result;
+  do {
+    result = builder.next();
+    if (!result.done) progress.push(result.value);
+  } while (!result.done);
+
+  assert.deepEqual(progress.map(batch => batch.completed), [6, 12, 18, 24, 30, 35]);
+  assert.ok(progress.every(batch => batch.total === placements.length && batch.batchSize === 6));
+  assert.deepEqual(result.value, expected);
+  assert.deepEqual(new Float32Array(result.value.positions), new Float32Array(expected.positions));
+  assert.deepEqual(new Float32Array(result.value.uvs), new Float32Array(expected.uvs));
+  assert.deepEqual(new Uint32Array(result.value.indices), new Uint32Array(expected.indices));
+  assert.throws(() => buildStorefrontSignGeometryDataIncrementally(placements, { batchSize: 0 }).next(), RangeError);
 });

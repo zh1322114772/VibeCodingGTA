@@ -28,6 +28,25 @@ assert.ok(Math.abs(longitudinalGrade.pitch - Math.atan(.1)) < 1e-12,
 assert.equal(longitudinalGrade.roll, 0,
   'a longitudinal hill does not create artificial body roll');
 
+for (const { yaw, height } of [
+  { yaw: 0, height: (_x, z) => -z * .12 },
+  { yaw: Math.PI / 2, height: (x) => -x * .12 },
+  { yaw: Math.PI, height: (_x, z) => z * .12 },
+  { yaw: -Math.PI / 2, height: (x) => x * .12 },
+]) {
+  const uphill = sampleVehicleSurfacePose({
+    x: 0, z: 0, yaw, wheelbase: 2.6, track: 1.6, sampleHeight: height,
+  });
+  assert.ok(Math.abs(uphill.pitch - Math.atan(.12)) < 1e-12,
+    `the vehicle pitches uphill at yaw ${yaw} when the same world grade is aligned to its heading`);
+  const downhill = sampleVehicleSurfacePose({
+    x: 0, z: 0, yaw, wheelbase: 2.6, track: 1.6,
+    sampleHeight: (x, z) => -height(x, z),
+  });
+  assert.ok(Math.abs(downhill.pitch + Math.atan(.12)) < 1e-12,
+    `the vehicle pitches downhill at yaw ${yaw} when the grade reverses`);
+}
+
 const rawCrossSlope = Math.tan(22.5 * Math.PI / 180);
 const steepCrossSlope = sampleVehicleSurfacePose({
   x: 0, z: 0, yaw: 0, wheelbase: 2.6, track: 1.6,

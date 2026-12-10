@@ -31,11 +31,11 @@ test('on-foot left always moves toward the left side of the camera at every card
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const left = cameraRelativeFootMovement(yaw, { left: true });
     const right = cameraRelativeFootMovement(yaw, { right: true });
-    const screenLeft = { x: Math.cos(yaw), z: -Math.sin(yaw) };
-    close(left.x, screenLeft.x);
-    close(left.z, screenLeft.z);
-    close(right.x, -screenLeft.x);
-    close(right.z, -screenLeft.z);
+    const screenRight = { x: -Math.cos(yaw), z: Math.sin(yaw) };
+    close(right.x, screenRight.x);
+    close(right.z, screenRight.z);
+    close(left.x, -screenRight.x);
+    close(left.z, -screenRight.z);
   }
 });
 

@@ -1,5 +1,7 @@
 import { buildingCollisionVolumes } from '../world/building-collision.mjs';
 
+const CAMERA_ORBIT_OFFSETS_DEGREES = Object.freeze([10, -10, 20, -20, 30, -30, 40, -40, 45, -45]);
+
 function segmentBoxEntry(start, end, minX, minY, minZ, maxX, maxY, maxZ) {
   const originX = start.x;
   const originY = start.y;
@@ -88,4 +90,35 @@ export function resolveCameraObstruction(anchor, desired, terrainHeight, obstacl
     fraction: safeFraction,
     hit,
   };
+}
+
+/**
+ * Try a deterministic, bounded fan around the preferred rear-camera ray.
+ * The first fully clear bearing wins, so the camera changes yaw by the least
+ * amount needed. If no alternate ray is clear, retain the original clipped
+ * result exactly.
+ */
+export function resolveCameraObstructionWithOrbit(anchor, desired, terrainHeight, obstacles = [], options = {}) {
+  const preferred = resolveCameraObstruction(anchor, desired, terrainHeight, obstacles, options);
+  // Keep the preferred framing when it is already reasonably clear; reserve
+  // the extra bounded casts for cases where the rear ray would force a close zoom.
+  if (preferred.hit === null || preferred.fraction >= .82)
+    return { ...preferred, orbitOffsetDegrees: 0 };
+
+  const offsetX = desired.x - anchor.x;
+  const offsetZ = desired.z - anchor.z;
+  for (const degrees of CAMERA_ORBIT_OFFSETS_DEGREES) {
+    const radians = degrees * Math.PI / 180;
+    const cosine = Math.cos(radians), sine = Math.sin(radians);
+    const candidate = {
+      ...desired,
+      x: anchor.x + offsetX * cosine - offsetZ * sine,
+      z: anchor.z + offsetX * sine + offsetZ * cosine,
+    };
+    const resolved = resolveCameraObstruction(anchor, candidate, terrainHeight, obstacles, options);
+    if (resolved.hit === null && resolved.fraction === 1)
+      return { ...resolved, orbitOffsetDegrees: degrees };
+  }
+
+  return { ...preferred, orbitOffsetDegrees: 0 };
 }

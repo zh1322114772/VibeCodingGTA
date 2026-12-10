@@ -44,10 +44,14 @@ export function createStorefrontSign(parcel) {
   });
 }
 
-export function buildStorefrontSignGeometryData(signs) {
+export function* buildStorefrontSignGeometryDataIncrementally(signs, { batchSize = 16 } = {}) {
   if (!Array.isArray(signs)) throw new TypeError('Storefront signs must be an array');
+  if (!Number.isSafeInteger(batchSize) || batchSize <= 0) {
+    throw new RangeError('Storefront sign geometry batch size must be a positive safe integer');
+  }
   const positions = [], uvs = [], indices = [];
-  for (const { parcel, sign } of signs) {
+  for (let signIndex = 0; signIndex < signs.length; signIndex += 1) {
+    const { parcel, sign } = signs[signIndex];
     if (!parcel || !sign || !Number.isInteger(sign.labelIndex)
       || sign.labelIndex < 0 || sign.labelIndex >= STOREFRONT_SIGN_LABELS.length) {
       throw new RangeError('Storefront sign placement is invalid');
@@ -77,8 +81,21 @@ export function buildStorefrontSignGeometryData(signs) {
       uvs.push(u, v);
     }
     indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+
+    const completed = signIndex + 1;
+    if (completed % batchSize === 0) yield { completed, total: signs.length, batchSize };
+  }
+  if (signs.length % batchSize !== 0 && signs.length > 0) {
+    yield { completed: signs.length, total: signs.length, batchSize };
   }
   return Object.freeze({ positions, uvs, indices });
+}
+
+export function buildStorefrontSignGeometryData(signs) {
+  const builder = buildStorefrontSignGeometryDataIncrementally(signs);
+  let step;
+  do { step = builder.next(); } while (!step.done);
+  return step.value;
 }
 
 export function createStorefrontSignAtlas(context, cellSize = 256) {

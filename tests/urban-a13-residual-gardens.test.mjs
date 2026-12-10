@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import {
   planUrbanA13ResidualGardenBeds,
   planUrbanA13ResidualGardenPlan,
@@ -10,6 +11,7 @@ import { pointInPolygon as fastPointInPolygon } from '../src/world/polygon-conta
 
 const square = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const mask = (x0, z0, x1, z1) => [{ points: square(x0, z0, x1, z1), areaM2: (x1 - x0) * (z1 - z0) }];
+const serializedPlanSha256 = plan => createHash('sha256').update(JSON.stringify(plan)).digest('hex');
 const pointInPolygon = ([x, z], polygon) => {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
@@ -99,6 +101,23 @@ test('residual garden beds are deterministic and remain full-footprint inside th
     assert.ok(bed.depth >= 1.5 && bed.depth <= 5);
     assert.ok(bed.footprint.every(point => pointInPolygon(point, safeMask[0].points)));
   }
+});
+
+test('residual plan exposes a bounded immutable-resolution open-gap raster for public-space finishing', () => {
+  const facePolygon = square(0, 0, 80, 80);
+  const plan = planUrbanA13ResidualGardenPlan('gap-raster-face', mask(0, 0, 80, 80), {
+    facePolygon,
+    maxOpenAreaM2: 100,
+    cellSize: 1,
+  });
+  assert.ok(plan.remainingGapRaster);
+  assert.ok(plan.remainingGapRaster.open instanceof Uint8Array);
+  assert.equal(plan.remainingGapRaster.cellSizeM, 1);
+  assert.equal(plan.remainingGapRaster.open.length,
+    plan.remainingGapRaster.columns * plan.remainingGapRaster.rows);
+  assert.deepEqual(plan.remainingGapRaster.bounds, { minX: 0, minZ: 0, maxX: 80, maxZ: 80 });
+  assert.ok(plan.remainingGapRaster.open.every(value => value === 0 || value === 1));
+  assert.equal(planUrbanA13ResidualGardenPlan('empty-gap-raster', [], {}).remainingGapRaster, null);
 });
 
 test('path-oriented beds keep full clearance from paths and existing furnishing union', () => {
@@ -196,6 +215,24 @@ test('center-sampled residual candidates keep full beds inside face and clear pa
   }
 });
 
+test('face-local road indexing ignores distant roads while retaining identical residual beds', () => {
+  const facePolygon = square(0, 0, 40, 40);
+  const faceMask = mask(0, 0, 40, 40);
+  const options = {
+    facePolygon,
+    maxBeds: 48,
+    maxOpenAreaM2: 2_000,
+    seed: 'face-local-road-index',
+  };
+  const baseline = planUrbanA13ResidualGardenPlan('face-local-road-index', faceMask, options);
+  const distantRoad = planUrbanA13ResidualGardenPlan('face-local-road-index', faceMask, {
+    ...options,
+    roadEdges: [{ points: [[1_000, 1_000], [1_100, 1_000]], pavedWidthM: 8 }],
+  });
+  assert.deepEqual(distantRoad, baseline,
+    'a road outside the face bounds cannot affect candidate safety or the exact gap mask');
+});
+
 test('expanded divider search measurably reduces a residual face while clearing parcel and street corridors', () => {
   const facePolygon = square(0, 0, 60, 60);
   const parcels = [square(8, 8, 14, 14), square(45, 40, 53, 48)];
@@ -232,6 +269,36 @@ test('expanded divider search measurably reduces a residual face while clearing 
     assert.ok(polygonDistance(bed.footprint, obstacle) >= .2 - 1e-7,
       `${bed.id} is closer than the required clearance to an authored obstacle`);
   }
+});
+
+test('residual room cuts use exact open-mask gaps and create bounded deterministic 4-neighbor splits', () => {
+  const facePolygon = square(0, 0, 60, 60);
+  // Simulate compressed meadow coverage leaving open audit cells around its
+  // perimeter. Room-cut fallback may plant these only where the exact audit
+  // mask says the cells are open.
+  const meadow = mask(10, 10, 50, 50);
+  const options = { facePolygon, cellSize: 1, maxOpenAreaM2: 100, maxBeds: 500, seed: 'open-gap-room-cuts' };
+  const plan = planUrbanA13ResidualGardenPlan('open-gap-room-cuts', meadow, options);
+  const repeated = planUrbanA13ResidualGardenPlan('open-gap-room-cuts', meadow, options);
+  assert.equal(serializedPlanSha256(plan), '7ac5e6cb5d09b3a7dee45757ef48e31ccbf4ef9f0d8088ea09b1f02936040d96',
+    'the complete beds, routes, rasters, and diagnostics match the pre-optimization serialized plan');
+  assert.deepEqual(plan.beds, repeated.beds, 'room cut placement is deterministic');
+  assert.ok(plan.diagnostics.gapDividerBoundarySplits > 0, 'accepted room cuts split a connected open component');
+  assert.ok(plan.diagnostics.gapDividerOpenMaskFallbackBeds > 0,
+    'the exact-mask fallback fills audit-open gaps outside compressed cover quads');
+  assert.ok(plan.diagnostics.gapDividerIterations <= 128, 'divider work remains under its fixed iteration bound');
+  assert.ok(plan.diagnostics.gapDividerBeds <= plan.diagnostics.gapDividerIterations * 4,
+    'each iteration stages no more than the component-count work bound');
+  for (const bed of plan.beds) {
+    assert.ok(bed.footprint.every(point => pointInPolygon(point, facePolygon)), 'beds stay inside the face');
+  }
+  const before = buildUrbanA13AuditMask({ polygon: facePolygon }, { cellSizeM: 1, blockingLayers: [] });
+  const after = buildUrbanA13AuditMask({ polygon: facePolygon }, {
+    cellSizeM: 1, blockingLayers: [plan.beds.map(bed => bed.footprint)],
+  });
+  assert.ok(analyzeUrbanA13GapComponents(after.open, after)[0].areaM2
+    < analyzeUrbanA13GapComponents(before.open, before)[0].areaM2,
+  'accepted cuts reduce the largest exact 1 m open component');
 });
 
 test('gap dividers retain tree and lamp clearance with spatially indexed embedded features', () => {
@@ -289,6 +356,8 @@ test('connected residual plan joins both supplied paths and verifies exact mask 
     cellSize: 1,
     seed: 'connector-face',
   });
+  assert.equal(serializedPlanSha256(plan), '803f6d21807011fc5cfd300c74f6b1cfefcb55f70a4ab1f216f404dae4289dc5',
+    'the complete beds, routes, rasters, and diagnostics match the pre-optimization serialized plan');
   assert.equal(plan.beds.length, 0, 'a zero bed budget remains honored independently from connector planning');
   assert.ok(plan.connectorRoutes.length > 0, `expected a path connector, diagnostics: ${JSON.stringify(plan.diagnostics)}`);
   assert.ok(plan.connectorQuads.length > 0 && plan.connectorSegments.length > 0);

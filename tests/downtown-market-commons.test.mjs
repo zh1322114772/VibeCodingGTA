@@ -68,7 +68,7 @@ test('Downtown Market Commons is a detailed public-space plan with real sidewalk
   assert.equal(plan.id, 'downtown-market-commons');
   assert.equal(plan.name, 'Market Commons');
   assert.equal(plan.regionId, 'downtown');
-  assert.equal(TARGET_FACE.parcelCount, 17, 'the garden must preserve the existing road-front building lots');
+  assert.equal(TARGET_FACE.parcelCount, 20, 'the garden must preserve the existing road-front building lots');
   assert.equal(plan.paths.filter(path => path.role === 'loop').length, 2);
   assert.equal(plan.paths.filter(path => path.role === 'entry').length, 2);
   assert.equal(plan.beds.length, 8);

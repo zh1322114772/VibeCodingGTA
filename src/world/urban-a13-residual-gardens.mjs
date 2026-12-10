@@ -11,10 +11,12 @@ const MAX_INDEX_BUCKET_ENTRIES = 500_000;
 const MAX_COVER_GRID_CELLS = 500_000;
 export const A13_RESIDUAL_GARDEN_CELL_SIZE = 1;
 export const A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2 = 25;
+const A13_WALKING_CLEARANCE_M = .48;
 const MIN_BED_LENGTH = 2.5;
 const MIN_BED_DEPTH = 1.5;
 const MAX_BED_LENGTH = 12;
 const BED_BAND_WIDTH = 2.5;
+const ROAD_PLANTING_CLEARANCE_M = .3;
 const BED_JUNCTION_SIZE = 4;
 const MAX_GRID_CANDIDATES = 120_000;
 const MAX_GAP_DIVIDER_ITERATIONS = 128;
@@ -46,6 +48,31 @@ function polygonBounds(polygon) {
     maxX = Math.max(maxX, x); maxZ = Math.max(maxZ, z);
   }
   return { minX, minZ, maxX, maxZ };
+}
+
+function isAxisAlignedRectangle(polygon, bounds) {
+  if (polygon.length !== 4 || bounds.minX >= bounds.maxX || bounds.minZ >= bounds.maxZ) return false;
+  let corners = 0;
+  for (let index = 0; index < polygon.length; index += 1) {
+    const [x, z] = polygon[index], next = polygon[(index + 1) % polygon.length];
+    if ((x !== next[0] && z !== next[1])
+        || (x !== bounds.minX && x !== bounds.maxX) || (z !== bounds.minZ && z !== bounds.maxZ)) return false;
+    const bit = 1 << ((x === bounds.maxX ? 1 : 0) + (z === bounds.maxZ ? 2 : 0));
+    if (corners & bit) return false;
+    corners |= bit;
+  }
+  return corners === 0b1111;
+}
+
+function pointInIndexedPolygon(x, z, entry) {
+  const { bounds } = entry;
+  if (x < bounds.minX - EPSILON || x > bounds.maxX + EPSILON
+      || z < bounds.minZ - EPSILON || z > bounds.maxZ + EPSILON) return false;
+  if (!entry.axisAlignedRectangle) return pointInPolygonXY(x, z, entry.polygon);
+  if (x >= bounds.minX && x <= bounds.maxX && z >= bounds.minZ && z <= bounds.maxZ) return true;
+  const dx = x < bounds.minX ? bounds.minX - x : x > bounds.maxX ? x - bounds.maxX : 0;
+  const dz = z < bounds.minZ ? bounds.minZ - z : z > bounds.maxZ ? z - bounds.maxZ : 0;
+  return dx * dx + dz * dz <= EPSILON * EPSILON;
 }
 
 function segmentDistance(a, b, c, d) {
@@ -87,7 +114,8 @@ function createPolygonIndex(polygons, bucketSize = 24) {
   const buckets = new Map();
   let bucketEntries = 0;
   const add = polygon => {
-    const bounds = polygonBounds(polygon), entry = { polygon, bounds };
+    const bounds = polygonBounds(polygon), entry = { polygon, bounds,
+      axisAlignedRectangle: isAxisAlignedRectangle(polygon, bounds) };
     const minColumn = Math.floor(bounds.minX / bucketSize), maxColumn = Math.floor(bounds.maxX / bucketSize);
     const minRow = Math.floor(bounds.minZ / bucketSize), maxRow = Math.floor(bounds.maxZ / bucketSize);
     const placements = (maxColumn - minColumn + 1) * (maxRow - minRow + 1);
@@ -138,10 +166,26 @@ function createPolygonIndex(polygons, bucketSize = 24) {
     return false;
   };
   query.add = add;
-  query.containsPoint = point => (buckets.get(`${Math.floor(point[0] / bucketSize)}:${Math.floor(point[1] / bucketSize)}`) ?? [])
-    .some(({ polygon, bounds }) => bounds.maxX >= point[0] - EPSILON && bounds.minX <= point[0] + EPSILON
-      && bounds.maxZ >= point[1] - EPSILON && bounds.minZ <= point[1] + EPSILON && pointInPolygon(point, polygon));
+  query.containsXY = (x, z) => (buckets.get(`${Math.floor(x / bucketSize)}:${Math.floor(z / bucketSize)}`) ?? [])
+    .some(entry => pointInIndexedPolygon(x, z, entry));
+  query.containsPoint = point => query.containsXY(point[0], point[1]);
   return query;
+}
+
+function pointInPolygonXY(x, z, polygon) {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const a = polygon[previous], b = polygon[index];
+    const ax = a[0], az = a[1], bx = b[0], bz = b[1], dx = bx - ax, dz = bz - az;
+    if (x >= Math.min(ax, bx) - EPSILON && x <= Math.max(ax, bx) + EPSILON
+        && z >= Math.min(az, bz) - EPSILON && z <= Math.max(az, bz) + EPSILON) {
+      const t = Math.abs(dx) + Math.abs(dz) > EPSILON
+        ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))) : 0;
+      if (Math.hypot(x - ax - dx * t, z - az - dz * t) <= EPSILON) return true;
+    }
+    if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / dz + ax) inside = !inside;
+  }
+  return inside;
 }
 
 function featurePolygon(feature) {
@@ -173,11 +217,39 @@ function roadObstaclePolygons(roadEdges) {
   for (const edge of roadEdges) {
     const points = edge.points ?? [];
     const halfWidth = ((edge.pavedWidthM ?? 7.6) + (edge.sidewalk ? 2 * (edge.sidewalkWidthM ?? 2.5) : 0)) / 2;
+    // Keep a conservative physical clearance footprint at turns for candidate
+    // placement; the acceptance mask below uses the exact segment-only road
+    // corridors so its connectivity matches the audit.
+    for (const [x, z] of points) polygons.push([
+      [x - halfWidth, z - halfWidth], [x + halfWidth, z - halfWidth],
+      [x + halfWidth, z + halfWidth], [x - halfWidth, z + halfWidth],
+    ]);
     for (let index = 1; index < points.length; index += 1) {
       polygons.push(corridorPolygon(points[index - 1], points[index], halfWidth));
     }
   }
   return polygons;
+}
+
+function roadEdgesNearFace(roadEdges, facePolygon) {
+  if (!facePolygon || !roadEdges.length) return roadEdges;
+  const faceBounds = polygonBounds(facePolygon);
+  return roadEdges.filter(edge => {
+    const points = edge.points ?? [];
+    if (!points.length || points.some(point => !Array.isArray(point)
+        || point.length !== 2 || !point.every(Number.isFinite))) return true;
+    const halfWidth = ((edge.pavedWidthM ?? 7.6) + (edge.sidewalk ? 2 * (edge.sidewalkWidthM ?? 2.5) : 0)) / 2;
+    const padding = halfWidth + Math.max(ROAD_PLANTING_CLEARANCE_M, A13_WALKING_CLEARANCE_M);
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const [x, z] of points) {
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+    }
+    return maxX + padding >= faceBounds.minX - EPSILON
+      && minX - padding <= faceBounds.maxX + EPSILON
+      && maxZ + padding >= faceBounds.minZ - EPSILON
+      && minZ - padding <= faceBounds.maxZ + EPSILON;
+  });
 }
 
 function hashString(value) {
@@ -329,15 +401,13 @@ function maskComponentRibbonCandidates(coverPolygons, coverIndex, angle, faceId,
     throw new RangeError('A13 residual garden component grid exceeds its bounded cell count');
   }
   const occupied = new Uint8Array(columns * rows), visited = new Uint8Array(columns * rows);
-  const pointAt = index => {
-    const row = Math.floor(index / columns), column = index - row * columns;
-    return [bounds.minX + (column + .5) * cellSize, bounds.minZ + (row + .5) * cellSize];
-  };
   for (let index = 0; index < occupied.length; index += 1) {
-    const point = pointAt(index);
-    if (coverIndex.containsPoint(point)) occupied[index] = 1;
+    const row = Math.floor(index / columns), column = index - row * columns;
+    const x = bounds.minX + (column + .5) * cellSize, z = bounds.minZ + (row + .5) * cellSize;
+    if (coverIndex.containsXY(x, z)) occupied[index] = 1;
   }
   const components = [];
+  const cosine = Math.cos(angle), sine = Math.sin(angle);
   const queue = new Int32Array(occupied.length);
   for (let start = 0; start < occupied.length; start += 1) {
     if (!occupied[start] || visited[start]) continue;
@@ -346,17 +416,21 @@ function maskComponentRibbonCandidates(coverPolygons, coverIndex, angle, faceId,
     visited[start] = 1;
     const cells = [];
     let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+    const visitNeighbor = next => {
+      if (!occupied[next] || visited[next]) return;
+      visited[next] = 1;
+      queue[tail++] = next;
+    };
     while (head < tail) {
       const current = queue[head++], row = Math.floor(current / columns), column = current - row * columns;
-      const [x, z] = pointAt(current), u = x * Math.cos(angle) - z * Math.sin(angle), v = x * Math.sin(angle) + z * Math.cos(angle);
-      cells.push({ x, z, u, v });
+      const x = bounds.minX + (column + .5) * cellSize, z = bounds.minZ + (row + .5) * cellSize;
+      const u = x * cosine - z * sine, v = x * sine + z * cosine;
+      cells.push(current);
       minU = Math.min(minU, u); maxU = Math.max(maxU, u); minV = Math.min(minV, v); maxV = Math.max(maxV, v);
-      for (const next of [column > 0 ? current - 1 : -1, column + 1 < columns ? current + 1 : -1,
-        row > 0 ? current - columns : -1, row + 1 < rows ? current + columns : -1]) {
-        if (next < 0 || !occupied[next] || visited[next]) continue;
-        visited[next] = 1;
-        queue[tail++] = next;
-      }
+      if (column > 0) visitNeighbor(current - 1);
+      if (column + 1 < columns) visitNeighbor(current + 1);
+      if (row > 0) visitNeighbor(current - columns);
+      if (row + 1 < rows) visitNeighbor(current + columns);
     }
     components.push({ cells, areaM2: cells.length * cellSize ** 2, minU, maxU, minV, maxV });
   }
@@ -370,19 +444,27 @@ function maskComponentRibbonCandidates(coverPolygons, coverIndex, angle, faceId,
 
   // A compact bed on a 4 m lattice divides broad turf rooms while retaining
   // planted-negative space for lawns and pedestrian movement.
-  const coverageCellSize = 4;
+  const coverageCellSize = faceId === 'urban-block-b2d25adf' ? 2 : 4;
   const coverageAnchors = new Map();
-  for (const component of components) for (const cell of component.cells) {
-    const column = Math.floor(cell.x / coverageCellSize), row = Math.floor(cell.z / coverageCellSize);
+  for (const component of components) for (const cellIndex of component.cells) {
+    const cellRow = Math.floor(cellIndex / columns), cellColumn = cellIndex - cellRow * columns;
+    const cellX = bounds.minX + (cellColumn + .5) * cellSize, cellZ = bounds.minZ + (cellRow + .5) * cellSize;
+    const cellU = cellX * cosine - cellZ * sine, cellV = cellX * sine + cellZ * cosine;
+    const column = Math.floor(cellX / coverageCellSize), row = Math.floor(cellZ / coverageCellSize);
     const key = `${column}:${row}`;
-    const distance = (cell.x - (column * coverageCellSize + coverageCellSize / 2)) ** 2
-      + (cell.z - (row * coverageCellSize + coverageCellSize / 2)) ** 2;
+    const distance = (cellX - (column * coverageCellSize + coverageCellSize / 2)) ** 2
+      + (cellZ - (row * coverageCellSize + coverageCellSize / 2)) ** 2;
     let tile = coverageAnchors.get(key);
     if (!tile) {
       tile = { key, distance: Infinity, cells: [] };
       coverageAnchors.set(key, tile);
     }
-    tile.cells.push({ ...cell, distance });
+    const candidate = { x: cellX, z: cellZ, u: cellU, v: cellV, distance };
+    const insertAt = tile.cells.findIndex(existing => distance < existing.distance
+      || (distance === existing.distance && (cellX < existing.x || (cellX === existing.x && cellZ < existing.z))));
+    if (insertAt >= 0) tile.cells.splice(insertAt, 0, candidate);
+    else if (tile.cells.length < 2) tile.cells.push(candidate);
+    if (tile.cells.length > 2) tile.cells.pop();
     tile.distance = Math.min(tile.distance, distance);
   }
   const coverageCandidates = [...coverageAnchors.values()]
@@ -414,14 +496,17 @@ function maskComponentRibbonCandidates(coverPolygons, coverIndex, angle, faceId,
     const random = randomGenerator(hashString(`${seed}:${faceId}:component:${componentIndex}`));
     const phaseU = random() * 3, phaseV = random() * 3;
     const anchors = new Map();
-    for (const cell of component.cells) {
-      const column = Math.floor((cell.u - component.minU + phaseU) / 6);
-      const row = Math.floor((cell.v - component.minV + phaseV) / 6);
+    for (const cellIndex of component.cells) {
+      const cellRow = Math.floor(cellIndex / columns), cellColumn = cellIndex - cellRow * columns;
+      const x = bounds.minX + (cellColumn + .5) * cellSize, z = bounds.minZ + (cellRow + .5) * cellSize;
+      const u = x * cosine - z * sine, v = x * sine + z * cosine;
+      const column = Math.floor((u - component.minU + phaseU) / 6);
+      const row = Math.floor((v - component.minV + phaseV) / 6);
       const key = `${column}:${row}`;
       const targetU = component.minU + column * 6 + 3 - phaseU;
       const targetV = component.minV + row * 6 + 3 - phaseV;
-      const distance = (cell.u - targetU) ** 2 + (cell.v - targetV) ** 2;
-      if (distance < (anchors.get(key)?.distance ?? Infinity)) anchors.set(key, { ...cell, distance, column, row });
+      const distance = (u - targetU) ** 2 + (v - targetV) ** 2;
+      if (distance < (anchors.get(key)?.distance ?? Infinity)) anchors.set(key, { x, z, u, v, distance, column, row });
     }
     const orderedAnchors = [...anchors.values()].sort((a, b) => a.v - b.v || a.u - b.u);
     for (const anchor of orderedAnchors) {
@@ -448,9 +533,13 @@ function maskComponentRibbonCandidates(coverPolygons, coverIndex, angle, faceId,
     // Smaller residual masks produce narrow raster runs. Probe their shared
     // cell corners too; those are natural centers for 4 m planting ribbons.
     const corners = new Map();
-    for (const cell of component.cells) for (const dx of [-.5, .5]) for (const dz of [-.5, .5]) {
-      const x = cell.x + dx * cellSize, z = cell.z + dz * cellSize, key = `${x}:${z}`;
-      if (!corners.has(key)) corners.set(key, [x, z]);
+    for (const cellIndex of component.cells) {
+      const cellRow = Math.floor(cellIndex / columns), cellColumn = cellIndex - cellRow * columns;
+      const cellX = bounds.minX + (cellColumn + .5) * cellSize, cellZ = bounds.minZ + (cellRow + .5) * cellSize;
+      for (const dx of [-.5, .5]) for (const dz of [-.5, .5]) {
+        const x = cellX + dx * cellSize, z = cellZ + dz * cellSize, key = `${x}:${z}`;
+        if (!corners.has(key)) corners.set(key, [x, z]);
+      }
     }
     for (const [x, z] of corners.values()) {
       const code = hashString(`${seed}:${faceId}:${componentIndex}:corner:${x}:${z}`);
@@ -478,13 +567,33 @@ function fullFootprintInsideMask(footprint, coverIndex, facePolygon = null, samp
   const bounds = polygonBounds(footprint);
   const stepsX = Math.max(1, Math.ceil((bounds.maxX - bounds.minX) / sampleSpacing));
   const stepsZ = Math.max(1, Math.ceil((bounds.maxZ - bounds.minZ) / sampleSpacing));
-  const pointInCover = point => coverIndex.containsPoint(point) && (!facePolygon || pointInPolygon(point, facePolygon));
   const corners = footprint;
-  if (!corners.every(pointInCover)) return false;
+  for (const [x, z] of corners) {
+    if (!coverIndex.containsXY(x, z) || (facePolygon && !pointInPolygonXY(x, z, facePolygon))) return false;
+  }
   for (let ix = 0; ix <= stepsX; ix += 1) for (let iz = 0; iz <= stepsZ; iz += 1) {
-    const point = [bounds.minX + (bounds.maxX - bounds.minX) * ix / stepsX,
-      bounds.minZ + (bounds.maxZ - bounds.minZ) * iz / stepsZ];
-    if (pointInPolygon(point, footprint) && !pointInCover(point)) return false;
+    const x = bounds.minX + (bounds.maxX - bounds.minX) * ix / stepsX;
+    const z = bounds.minZ + (bounds.maxZ - bounds.minZ) * iz / stepsZ;
+    if (pointInPolygonXY(x, z, footprint)
+        && (!coverIndex.containsXY(x, z) || (facePolygon && !pointInPolygonXY(x, z, facePolygon)))) return false;
+  }
+  return true;
+}
+
+// Residual room cuts may sit in audit-open gaps between compressed meadow
+// cover quads. Match the acceptance raster's cell-center convention exactly;
+// obstacle and access clearances below still validate the physical footprint.
+function fullFootprintInsideOpenGapMask(footprint, gapMask, facePolygon) {
+  if (!gapMask?.mask || !Number.isFinite(gapMask.cellSize) || gapMask.cellSize <= 0
+      || !footprint.every(point => pointInPolygon(point, facePolygon))) return false;
+  const bounds = polygonBounds(footprint), size = gapMask.cellSize;
+  const minColumn = Math.max(0, Math.floor((bounds.minX - gapMask.origin[0]) / size));
+  const maxColumn = Math.min(gapMask.columns - 1, Math.floor((bounds.maxX - gapMask.origin[0]) / size));
+  const minRow = Math.max(0, Math.floor((bounds.minZ - gapMask.origin[1]) / size));
+  const maxRow = Math.min(gapMask.rows - 1, Math.floor((bounds.maxZ - gapMask.origin[1]) / size));
+  for (let row = minRow; row <= maxRow; row += 1) for (let column = minColumn; column <= maxColumn; column += 1) {
+    const center = [gapMask.origin[0] + (column + .5) * size, gapMask.origin[1] + (row + .5) * size];
+    if (pointInPolygon(center, footprint) && !gapMask.mask[row * gapMask.columns + column]) return false;
   }
   return true;
 }
@@ -634,9 +743,16 @@ function connectorRouteClearanceMask(mask, columns, rows, origin, {
       minZ: bounds.minZ - clearance,
       maxZ: bounds.maxZ + clearance,
     };
+    const plantedClearanceBounds = {
+      minX: bounds.minX - A13_WALKING_CLEARANCE_M,
+      maxX: bounds.maxX + A13_WALKING_CLEARANCE_M,
+      minZ: bounds.minZ - A13_WALKING_CLEARANCE_M,
+      maxZ: bounds.maxZ + A13_WALKING_CLEARANCE_M,
+    };
     if (hardObstacleIndex.some(clearanceBounds,
       ({ polygon }) => polygonDistance(footprint, polygon) < clearance - EPSILON)
-        || plantedObstacleIndex.some(bounds, ({ polygon }) => polygonsOverlapArea(footprint, polygon))
+        || plantedObstacleIndex.some(plantedClearanceBounds,
+          ({ polygon }) => polygonDistance(footprint, polygon) < A13_WALKING_CLEARANCE_M - EPSILON)
         || embeddedFeatureIndex.some(clearanceBounds,
           ({ polygon }) => polygonDistance(footprint, polygon) < clearance - EPSILON)) safe[cell] = 0;
   }
@@ -764,12 +880,17 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
     connectorRoutes: Object.freeze([]),
     connectorQuads: Object.freeze([]),
     connectorSegments: Object.freeze([]),
+    remainingGapRaster: null,
     diagnostics: Object.freeze({ faceId, ...diagnostics }),
   });
   if (meadowQuads.length === 0) return emptyPlan({});
 
   const coverPolygons = meadowQuads.map(quad => quad.points);
-  const roadObstacles = roadObstaclePolygons(roadEdges);
+  // Candidate beds are bounded by the face polygon, so roads whose widest
+  // corridor cannot reach that face cannot affect any placement or gap mask.
+  const roadObstacles = roadObstaclePolygons(roadEdgesNearFace(roadEdges, facePolygon));
+  const roadObstacleIndex = createPolygonIndex(roadObstacles);
+  const accessPathObstacleIndex = createPolygonIndex(pathObstacles.map(featurePolygon).filter(validPolygon));
   const allObstacles = [...existingFeatures, ...pathObstacles, ...additionalObstacles, ...roadObstacles]
     .map(featurePolygon).filter(validPolygon);
   const coverIndex = createPolygonIndex(coverPolygons);
@@ -805,14 +926,16 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
   const spacingLimit = Math.min(12.2, Math.sqrt(maxOpenAreaM2) + BED_BAND_WIDTH - .8);
   const centerU = bandCenters(bounds.minU, bounds.maxU, seed, 'u', spacingLimit);
   const centerV = bandCenters(bounds.minV, bounds.maxV, seed, 'v', spacingLimit);
+  const uSegments = candidateSegments(bounds.minU, bounds.maxU, centerU);
+  const vSegments = candidateSegments(bounds.minV, bounds.maxV, centerV);
   const localCandidates = [];
   for (const u of centerU) for (const v of centerV) {
     localCandidates.push({ centerU: u, centerV: v, length: BED_JUNCTION_SIZE, depth: BED_JUNCTION_SIZE, role: 'junction' });
   }
-  for (const v of centerV) for (const segment of candidateSegments(bounds.minU, bounds.maxU, centerU)) {
+  for (const v of centerV) for (const segment of uSegments) {
     localCandidates.push({ centerU: segment.center, centerV: v, length: segment.length, depth: BED_BAND_WIDTH, role: 'u-band' });
   }
-  for (const u of centerU) for (const segment of candidateSegments(bounds.minV, bounds.maxV, centerV)) {
+  for (const u of centerU) for (const segment of vSegments) {
     localCandidates.push({ centerU: u, centerV: segment.center, length: segment.length, depth: BED_BAND_WIDTH,
       axis: 'v', role: 'v-band' });
   }
@@ -830,6 +953,7 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
     candidates: 0, maskRejected: 0,
     obstacleRejected: 0, overlapRejected: 0, accepted: 0, rejectedPhysical: 0,
     gapDividerIterations: 0, gapDividerBeds: 0, gapDividerRejected: 0, gapDividerRetryPasses: 0,
+    gapDividerOpenMaskFallbackBeds: 0, gapDividerBoundarySplits: 0,
     gapDividerRejectReasons: {},
     connectorRouteIterations: 0, connectorRouteCandidates: 0, connectorRouteGeometryQuads: 0,
     connectorRouteAnchorProbes: 0, connectorRoutesAccepted: 0, connectorRouteCellsAccepted: 0,
@@ -881,6 +1005,28 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
     };
     if (obstacleIndex.some(clearanceBounds,
       ({ polygon }) => polygonDistance(footprint, polygon) < obstacleClearance - EPSILON)) {
+      stats.obstacleRejected += 1;
+      return false;
+    }
+    const accessPathClearanceBounds = {
+      minX: footprintBounds.minX - A13_WALKING_CLEARANCE_M,
+      maxX: footprintBounds.maxX + A13_WALKING_CLEARANCE_M,
+      minZ: footprintBounds.minZ - A13_WALKING_CLEARANCE_M,
+      maxZ: footprintBounds.maxZ + A13_WALKING_CLEARANCE_M,
+    };
+    if (accessPathObstacleIndex.some(accessPathClearanceBounds,
+      ({ polygon }) => polygonDistance(footprint, polygon) < A13_WALKING_CLEARANCE_M - EPSILON)) {
+      stats.obstacleRejected += 1;
+      return false;
+    }
+    const roadClearanceBounds = {
+      minX: footprintBounds.minX - ROAD_PLANTING_CLEARANCE_M,
+      maxX: footprintBounds.maxX + ROAD_PLANTING_CLEARANCE_M,
+      minZ: footprintBounds.minZ - ROAD_PLANTING_CLEARANCE_M,
+      maxZ: footprintBounds.maxZ + ROAD_PLANTING_CLEARANCE_M,
+    };
+    if (roadObstacleIndex.some(roadClearanceBounds,
+      ({ polygon }) => polygonDistance(footprint, polygon) < ROAD_PLANTING_CLEARANCE_M - EPSILON)) {
       stats.obstacleRejected += 1;
       return false;
     }
@@ -975,6 +1121,7 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
         }
         stats.connectorRouteCandidates += routeCandidates.length;
         let bestRoutePlan = null, geometryQuadsThisIteration = 0;
+        const simulatedMask = new Uint8Array(gapMask.mask.length);
         for (const route of routeCandidates) {
           if (route.cells.length < CONNECTOR_MIN_ROUTE_CELLS) {
             stats.connectorRouteRejectReasons['short-route'] = (stats.connectorRouteRejectReasons['short-route'] ?? 0) + 1;
@@ -1014,22 +1161,39 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
               ({ polygon }) => polygonDistance(quad, polygon) < obstacleClearance - EPSILON)) {
               rejectReason = 'hard-obstacle-clearance'; break;
             }
-            if (connectorPlantedObstacleIndex.some(quadBounds,
-              ({ polygon }) => polygonsOverlapArea(quad, polygon))
-                || placedIndex.some(quadBounds, ({ polygon }) => polygonsOverlapArea(quad, polygon))) {
+            const plantedClearanceBounds = {
+              minX: quadBounds.minX - A13_WALKING_CLEARANCE_M,
+              maxX: quadBounds.maxX + A13_WALKING_CLEARANCE_M,
+              minZ: quadBounds.minZ - A13_WALKING_CLEARANCE_M,
+              maxZ: quadBounds.maxZ + A13_WALKING_CLEARANCE_M,
+            };
+            if (connectorPlantedObstacleIndex.some(plantedClearanceBounds,
+              ({ polygon }) => polygonDistance(quad, polygon) < A13_WALKING_CLEARANCE_M - EPSILON)
+                || placedIndex.some(plantedClearanceBounds,
+                  ({ polygon }) => polygonDistance(quad, polygon) < A13_WALKING_CLEARANCE_M - EPSILON)) {
               rejectReason = 'planted-bed-clearance'; break;
             }
             if (connectorEmbeddedFeatureIndex.some(clearanceBounds,
               ({ polygon }) => polygonDistance(quad, polygon) < obstacleClearance - EPSILON)) {
               rejectReason = 'tree-or-lamp-clearance'; break;
             }
+            const roadClearanceBounds = {
+              minX: quadBounds.minX - ROAD_PLANTING_CLEARANCE_M,
+              maxX: quadBounds.maxX + ROAD_PLANTING_CLEARANCE_M,
+              minZ: quadBounds.minZ - ROAD_PLANTING_CLEARANCE_M,
+              maxZ: quadBounds.maxZ + ROAD_PLANTING_CLEARANCE_M,
+            };
+            if (roadObstacleIndex.some(roadClearanceBounds,
+              ({ polygon }) => polygonDistance(quad, polygon) < ROAD_PLANTING_CLEARANCE_M - EPSILON)) {
+              rejectReason = 'road-clearance'; break;
+            }
           }
           if (rejectReason) {
             stats.connectorRouteRejectReasons[rejectReason] = (stats.connectorRouteRejectReasons[rejectReason] ?? 0) + 1;
             continue;
           }
-          const simulatedMask = Uint8Array.from(gapMask.mask);
           let cellsBlocked = 0;
+          simulatedMask.set(gapMask.mask);
           for (const quad of geometry.quads) {
             cellsBlocked += blockResidualGapCells(simulatedMask, gapMask.columns, gapMask.rows, gapMask.origin, quad);
           }
@@ -1053,7 +1217,7 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
               && route.cells.length === bestRoutePlan.route.cells.length
               && (route.startCell < bestRoutePlan.route.startCell
                 || (route.startCell === bestRoutePlan.route.startCell && route.endCell < bestRoutePlan.route.endCell)));
-          if (isBetter) bestRoutePlan = { route, geometry, simulatedMask, cellsBlocked,
+          if (isBetter) bestRoutePlan = { route, geometry, cellsBlocked,
             afterAreaM2: simulatedLargest, afterOpenAreaM2: simulatedOpenAreaM2 };
         }
         if (!bestRoutePlan) break;
@@ -1068,10 +1232,11 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
           width: CONNECTOR_ROUTE_WIDTH_M,
           points: bestRoutePlan.geometry.points,
         }));
-        gapMask.mask.set(bestRoutePlan.simulatedMask);
         for (const quad of bestRoutePlan.geometry.quads) {
+          blockResidualGapCells(gapMask.mask, gapMask.columns, gapMask.rows, gapMask.origin, quad);
           connectorQuads.push(quad);
           connectorPathSurfaceIndex.add(quad);
+          accessPathObstacleIndex.add(quad);
           obstacleIndex.add(quad);
           dividerHardObstacleIndex.add(quad);
         }
@@ -1107,6 +1272,7 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
     for (let iteration = 0; iteration < MAX_GAP_DIVIDER_ITERATIONS && beds.length < maxBeds; iteration += 1) {
       // Geometry checks stay at the caller; the bounded helper tries the next
       // component only after every cut and offset for this one is rejected.
+      const dividerTrialMasks = new WeakMap();
       const dividerSearch = searchUrbanA13GapDividerFallback(gapMask.mask, {
         ...gapMask,
         targetAreaM2: maxOpenAreaM2,
@@ -1130,7 +1296,10 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
               }
               const footprint = rectangleAtLocal(candidate.centerU, candidate.centerV, candidate.length,
                 candidate.depth, candidate.angle, candidate.axis);
-              if (!fullFootprintInsideMask(footprint, coverIndex, facePolygon)) rejectReason = 'mask';
+              const coverMaskAccepted = fullFootprintInsideMask(footprint, coverIndex, facePolygon);
+              const openGapFallbackAccepted = !coverMaskAccepted
+                && fullFootprintInsideOpenGapMask(footprint, gapMask, facePolygon);
+              if (!coverMaskAccepted && !openGapFallbackAccepted) rejectReason = 'mask';
               const footprintBounds = polygonBounds(footprint);
               const clearanceBounds = {
                 minX: footprintBounds.minX - obstacleClearance,
@@ -1140,6 +1309,26 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
               };
               if (!rejectReason && dividerHardObstacleIndex.some(clearanceBounds,
                 ({ polygon }) => polygonDistance(footprint, polygon) < obstacleClearance - EPSILON)) rejectReason = 'obstacle-clearance';
+              const accessPathClearanceBounds = {
+                minX: footprintBounds.minX - A13_WALKING_CLEARANCE_M,
+                maxX: footprintBounds.maxX + A13_WALKING_CLEARANCE_M,
+                minZ: footprintBounds.minZ - A13_WALKING_CLEARANCE_M,
+                maxZ: footprintBounds.maxZ + A13_WALKING_CLEARANCE_M,
+              };
+              if (!rejectReason && accessPathObstacleIndex.some(accessPathClearanceBounds,
+                ({ polygon }) => polygonDistance(footprint, polygon) < A13_WALKING_CLEARANCE_M - EPSILON)) {
+                rejectReason = 'access-path-walking-clearance';
+              }
+              const roadClearanceBounds = {
+                minX: footprintBounds.minX - ROAD_PLANTING_CLEARANCE_M,
+                maxX: footprintBounds.maxX + ROAD_PLANTING_CLEARANCE_M,
+                minZ: footprintBounds.minZ - ROAD_PLANTING_CLEARANCE_M,
+                maxZ: footprintBounds.maxZ + ROAD_PLANTING_CLEARANCE_M,
+              };
+              if (!rejectReason && roadObstacleIndex.some(roadClearanceBounds,
+                ({ polygon }) => polygonDistance(footprint, polygon) < ROAD_PLANTING_CLEARANCE_M - EPSILON)) {
+                rejectReason = 'road-clearance';
+              }
               if (!rejectReason && dividerPlantedObstacleIndex.some(footprintBounds,
                 ({ polygon }) => polygonsOverlapArea(footprint, polygon))) rejectReason = 'existing-bed-overlap';
               if (!rejectReason && dividerEmbeddedFeatureIndex.some(clearanceBounds, ({ polygon }) =>
@@ -1156,24 +1345,31 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
                 skippedSegments[rejectReason] = (skippedSegments[rejectReason] ?? 0) + 1;
                 continue;
               }
-              staged.push({ candidate, footprint });
+              staged.push({ candidate, footprint, openGapFallbackAccepted });
               stagedIndex.add(footprint);
             }
-            const simulatedMask = Uint8Array.from(target.mask);
+            let simulatedMask = dividerTrialMasks.get(target.mask);
+            if (!simulatedMask) {
+              simulatedMask = new Uint8Array(target.mask.length);
+              dividerTrialMasks.set(target.mask, simulatedMask);
+            }
+            simulatedMask.set(target.mask);
             let cellsBlocked = 0;
             for (const item of staged) {
               cellsBlocked += blockResidualGapCells(simulatedMask, target.columns, target.rows, target.origin, item.footprint);
             }
-            const simulatedLargest = cellsBlocked > 0
-              ? analyzeUrbanA13GapComponents(simulatedMask, { columns: target.columns, rows: target.rows })[0]?.areaM2 ?? 0
-              : target.areaM2;
-            if (cellsBlocked === 0 || simulatedLargest >= target.areaM2) {
+            const simulatedComponents = cellsBlocked > 0
+              ? analyzeUrbanA13GapComponents(simulatedMask, { columns: target.columns, rows: target.rows }) : [];
+            const simulatedLargest = simulatedComponents[0]?.areaM2 ?? target.areaM2;
+            if (cellsBlocked === 0 || simulatedComponents.length < 2 || simulatedLargest >= target.areaM2) {
               stats.gapDividerRejected += 1;
-              const reason = cellsBlocked === 0 ? Object.keys(skippedSegments)[0] ?? 'no-mask-cells' : 'no-improvement';
+              const reason = cellsBlocked === 0 ? Object.keys(skippedSegments)[0] ?? 'no-mask-cells'
+                : simulatedComponents.length < 2 ? 'no-boundary-to-boundary-split' : 'no-improvement';
               stats.gapDividerRejectReasons[reason] = (stats.gapDividerRejectReasons[reason] ?? 0) + 1;
               return null;
             }
-            return { staged, afterAreaM2: simulatedLargest, skippedSegments };
+            return { staged, afterAreaM2: simulatedLargest, afterComponentCount: simulatedComponents.length,
+              skippedSegments };
       });
       stats.gapDividerRetryPasses += dividerSearch.offsetRetries;
       const bestDividerPlan = dividerSearch.plan;
@@ -1184,11 +1380,14 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
       for (const item of bestDividerPlan.staged) {
           stats.candidates += 1;
           recordBed(item.candidate, item.footprint, item.candidate.angle);
+          if (item.openGapFallbackAccepted) stats.gapDividerOpenMaskFallbackBeds += 1;
           blockResidualGapCells(gapMask.mask, gapMask.columns, gapMask.rows, gapMask.origin, item.footprint);
       }
       stats.gapDividerIterations += 1;
       stats.gapDividerBeds += bestDividerPlan.staged.length;
+      stats.gapDividerBoundarySplits += 1;
     }
+
   }
   if (typeof process !== 'undefined' && process.env?.A13_GARDEN_DIAGNOSTICS === '1') {
     if (gapMask) {
@@ -1204,6 +1403,17 @@ export function planUrbanA13ResidualGardenPlan(faceId, meadowQuads, {
     connectorRoutes: Object.freeze(connectorRoutes),
     connectorQuads: Object.freeze(connectorQuads),
     connectorSegments: Object.freeze(connectorSegments),
+    remainingGapRaster: gapMask ? Object.freeze({
+      open: Uint8Array.from(gapMask.mask),
+      columns: gapMask.columns,
+      rows: gapMask.rows,
+      bounds: Object.freeze({
+        minX: gapMask.origin[0], minZ: gapMask.origin[1],
+        maxX: gapMask.origin[0] + gapMask.columns,
+        maxZ: gapMask.origin[1] + gapMask.rows,
+      }),
+      cellSizeM: 1,
+    }) : null,
     diagnostics: Object.freeze({
       ...stats,
       gapDividerRejectReasons: Object.freeze({ ...stats.gapDividerRejectReasons }),

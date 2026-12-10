@@ -4,8 +4,8 @@ export function cameraRelativeFootMovement(cameraYaw, input = {}) {
   const sin = Math.sin(cameraYaw);
   const cos = Math.cos(cameraYaw);
   return {
-    // The camera trails a heading of (sin(yaw), cos(yaw)). In Three.js its
-    // rendered screen-right axis is (-cos(yaw), sin(yaw)); A uses its inverse.
+    // Forward follows (sin(yaw), cos(yaw)). The rendered screen-right axis is
+    // its camera-frame perpendicular (-cos(yaw), sin(yaw)).
     x: sin * forward - cos * right,
     z: cos * forward + sin * right,
   };

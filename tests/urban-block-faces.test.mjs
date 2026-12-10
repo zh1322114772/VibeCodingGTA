@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { extractUrbanBlockFaces, selectFurnishedEmptyBlockFaces } from '../src/world/urban-block-faces.mjs';
+import {
+  extractUrbanBlockFaceVariants,
+  extractUrbanBlockFaces,
+  selectFurnishedEmptyBlockFaces,
+} from '../src/world/urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
 import { DISTRICT_ROADS } from '../src/world/district-roads.mjs';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
@@ -182,6 +186,22 @@ test('reachable empty core faces become furnished forecourts instead of blank bu
   assert.deepEqual(raw, extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS }),
     'the option must leave existing caller results deterministic and unchanged');
   assert.throws(() => extractUrbanBlockFaces(ROAD_EDGES, { designAccessibleEmptyFaces: 1 }), TypeError);
+});
+
+test('combined face extraction preserves the exact raw and designed face outputs', () => {
+  const variants = extractUrbanBlockFaceVariants(ROAD_EDGES, { parcels: BUILDING_PARCELS });
+  assert.deepEqual(variants.originalFaces, extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS }));
+  assert.deepEqual(variants.designedFaces, extractUrbanBlockFaces(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: true,
+  }));
+  assert.equal(Object.isFrozen(variants), true);
+  assert.equal(Object.isFrozen(variants.originalFaces), true);
+  assert.equal(Object.isFrozen(variants.designedFaces), true);
+  assert.throws(() => extractUrbanBlockFaceVariants(ROAD_EDGES, {
+    parcels: BUILDING_PARCELS,
+    designAccessibleEmptyFaces: 1,
+  }), TypeError);
 });
 
 test('production core forecourts remain backed by planned fixture geometry', () => {

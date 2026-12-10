@@ -9,8 +9,12 @@ import {
   A13_RESIDUAL_GARDEN_CELL_SIZE,
   A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
   planUrbanA13ResidualGardenBeds,
+  planUrbanA13ResidualGardenPlan,
 } from '../src/world/urban-a13-residual-gardens.mjs';
 import {
+  DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+  NEON_MILE_A13_INTERIOR_PATH_SPACING,
+  DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
   MARQUEE_SQUARE_FACE_ID,
   URBAN_A13_LANDSCAPE_FACE_IDS,
   planUrbanPublicAccessPaths,
@@ -292,6 +296,22 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     maxFeaturesPerFace: 128,
     residualAreaPerFeature: 360,
   });
+  for (const face of urbanA13Faces) {
+    const plannedPaths = a13Layout.pathPlansByFace.get(face.id);
+    const expectedPaths = planUrbanPublicAccessPaths(face, {
+      parcels: BUILDING_PARCELS,
+      interiorSpacing: face.id === 'urban-block-0d0eec0c' ? 5 : face.id === 'urban-block-b2d25adf' ? 30
+        : face.regionId === 'neon-mile'
+        ? NEON_MILE_A13_INTERIOR_PATH_SPACING : DOWNTOWN_A13_INTERIOR_PATH_SPACING,
+      interiorPathWidth: DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
+    });
+    assert.deepEqual(plannedPaths.routes, expectedPaths.routes,
+      `${face.id} street approaches are fixed before furnishings are reserved`);
+    assert.deepEqual(plannedPaths.networkSegments, expectedPaths.networkSegments,
+      `${face.id} connected interior paths remain clear while furnishings avoid them`);
+    assert.deepEqual(plannedPaths.quads, expectedPaths.quads,
+      `${face.id} interior path surfaces remain intact after the bed-reservation pass`);
+  }
   for (const [faceId, pathPlan] of a13Layout.pathPlansByFace) pathPlansByFace.set(faceId, pathPlan);
   const features = planUrbanBlockFurnishings(targets, {
     parcels: BUILDING_PARCELS,
@@ -302,7 +322,60 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     pathPlansByFace,
     reservedFeaturesByFace: a13Layout.reservedFeaturesByFace,
   });
-  const byFace = new Map(targets.map(face => [face.id, features.filter(feature => feature.id.startsWith(`${face.id}:`))]));
+  const completeFeatures = [...features];
+  for (const face of urbanA13Faces) {
+    const pathPlan = pathPlansByFace.get(face.id);
+    const existingFaceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
+    const plantedSurfaces = existingFaceFeatures
+      .filter(feature => ['landscapeBed', 'gardenIsland', 'raisedBed'].includes(feature.kind))
+      .map(feature => feature.footprint);
+    const cover = planUrbanA13MeadowCover(face, {
+      parcels: BUILDING_PARCELS,
+      pathQuads: pathPlan?.quads ?? [],
+      plantedSurfaces,
+      roadEdges: ROAD_EDGES,
+      cellSize: A13_RESIDUAL_GARDEN_CELL_SIZE,
+      maxCells: 100_000,
+      safetyMode: 'center-sampled',
+    });
+    const residualPlan = planUrbanA13ResidualGardenPlan(face.id, cover, {
+      existingFeatures: existingFaceFeatures,
+      pathObstacles: pathPlan?.quads ?? [],
+      pathNetworkSegments: pathPlan?.networkSegments ?? [],
+      additionalObstacles: BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId),
+      roadEdges: ROAD_EDGES,
+      facePolygon: face.polygon,
+      cellSize: A13_RESIDUAL_GARDEN_CELL_SIZE,
+      maxBeds: 2_000,
+      maxOpenAreaM2: A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
+      obstacleClearance: .2,
+      height: .4,
+      seed: face.id,
+    });
+    const connectorRoutes = residualPlan.connectorRoutes.map((route, index) => ({
+      id: `${face.id}:residual-path:${index}`,
+      width: route.width,
+      hub: face.regionId,
+      kind: 'a13-residual-connector',
+      points: route.points,
+    }));
+    pathPlansByFace.set(face.id, {
+      ...pathPlan,
+      connectorRoutes: [...(pathPlan?.connectorRoutes ?? []), ...connectorRoutes],
+      networkSegments: [...(pathPlan?.networkSegments ?? []), ...residualPlan.connectorSegments],
+      quads: [...(pathPlan?.quads ?? []), ...residualPlan.connectorQuads],
+    });
+    completeFeatures.push(...residualPlan.beds.map(bed => ({
+      ...bed,
+      id: `${face.id}:furnishing:${bed.id.slice(face.id.length + 1)}:landscapeBed`,
+      material: `${face.regionId}-landscapeBed`,
+      blocksMovement: true,
+      district: face.regionId,
+      position: { x: bed.x, y: worldElevation(bed.x, bed.z), z: bed.z },
+    })));
+  }
+  const byFace = new Map(targets.map(face => [face.id,
+    completeFeatures.filter(feature => feature.id.startsWith(`${face.id}:`))]));
   for (const face of targets) {
     const clusters = byFace.get(face.id).filter(feature => feature.kind === 'flowerCluster');
     assert.ok(clusters.length >= 4, `${face.id} adds pollinator planting to its lawn residuals`);
@@ -319,7 +392,8 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     assert.ok(pathPlansByFace.get(id).networkSegments.length >= 20,
       `${id} needs a connected interior circulation network through the market gardens`);
     assert.ok(plan.filter(feature => feature.kind === 'tree').length >= 24, `${id} needs distributed shade trees`);
-    assert.ok(plan.filter(feature => feature.kind === 'landscapeBed').length >= 24, `${id} needs layered planting beds`);
+    const landscapeBedCount = plan.filter(feature => feature.kind === 'landscapeBed').length;
+    assert.ok(landscapeBedCount >= 24, `${id} needs layered planting beds; got ${landscapeBedCount}`);
     const plantedBedArea = plan.filter(feature => feature.kind === 'landscapeBed')
       .reduce((area, feature) => area + feature.width * feature.depth, 0);
     const eligibleSoftscapeArea = eligibleSoftscapeAreaM2(face, BUILDING_PARCELS,
@@ -337,15 +411,16 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
   assert.ok(byFace.get('urban-block-b2d25adf').length >= 115,
     'the long, narrow view 06 residual must use its available collision-clear sites');
   const lanternForecourt = byFace.get('urban-block-0d0eec0c');
-  const lanternPaths = pathPlansByFace.get('urban-block-0d0eec0c').networkSegments;
+  const lanternPathPlan = pathPlansByFace.get('urban-block-0d0eec0c');
+  const lanternPaths = lanternPathPlan.networkSegments;
   const walkingRadiusM = .48;
   for (const bed of lanternForecourt.filter(feature => feature.kind === 'landscapeBed')) {
-    for (const path of lanternPaths) {
+    for (const [pathIndex, path] of lanternPaths.entries()) {
       const clearance = segmentIntersectsPolygon(path.a, path.b, bed.footprint) ? 0
         : Math.min(...bed.footprint.map((point, index) => segmentDistance(
           path.a, path.b, point, bed.footprint[(index + 1) % bed.footprint.length])));
       assert.ok(clearance >= path.width / 2 + walkingRadiusM - 1e-8,
-        `${bed.id} must leave the ${walkingRadiusM} m on-foot collision radius clear of its ${path.width} m access path`);
+        `${bed.id} must leave the ${walkingRadiusM} m on-foot collision radius clear of access path ${pathIndex}`);
     }
   }
   assert.ok(lanternForecourt.length >= 110,
@@ -401,8 +476,9 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
     `view 06 keeps a park-scale shade tree density across its open residual (trees ${view06.filter(feature => feature.kind === 'tree').length}, beds ${view06Beds.length}, total ${view06.length})`);
   assert.ok(view06Beds.length >= 24,
     'view 06 needs broad planted beds across its open forecourt');
-  assert.ok(view06Beds.reduce((area, bed) => area + bed.width * bed.depth, 0) >= 450,
-    'planted beds cover a measurable share of the residual');
+  const view06BedArea = view06Beds.reduce((area, bed) => area + bed.width * bed.depth, 0);
+  assert.ok(view06BedArea >= 450,
+    `planted beds cover a measurable share of the residual (beds ${view06Beds.length}, area ${view06BedArea.toFixed(1)} m²)`);
   assert.ok(view06ProgrammedCells.size >= 35,
     `planting and public amenities are distributed across at least 35 separate 12 m cells (actual ${view06ProgrammedCells.size})`);
   for (const [id, plan] of byFace) {
@@ -448,7 +524,8 @@ test('large Downtown and Neon Mile occupied blocks get dense layered planting an
           if (!boundsOverlap(footprintBounds, polygonBounds([a, b]), minimumDistance)) continue;
           const distance = Math.min(...feature.footprint.map((point, edge) => segmentDistance(point,
             feature.footprint[(edge + 1) % feature.footprint.length], a, b)));
-          assert.ok(distance >= minimumDistance - 1e-8, `${feature.id} stays clear of ${road.id}`);
+          assert.ok(distance >= minimumDistance - 1e-8,
+            `${feature.id} road clearance ${distance.toFixed(3)} m is below ${minimumDistance.toFixed(3)} m at ${road.id}`);
         }
       }
       for (const route of pathPlansByFace.get(id).routes) {
@@ -656,4 +733,3 @@ test('planner validates its bounded inputs', () => {
   assert.throws(() => planUrbanBlockFurnishings([], { reservedFeaturesByFace: null }), TypeError);
   assert.throws(() => planUrbanBlockFurnishings([{}]), TypeError);
 });
-

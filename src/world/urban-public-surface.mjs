@@ -15,8 +15,8 @@ export const URBAN_A13_LANDSCAPE_FACE_IDS = Object.freeze([
   'urban-block-b2d25adf',
   'urban-block-0d0eec0c',
 ]);
-export const DOWNTOWN_A13_INTERIOR_PATH_SPACING = 10;
-export const NEON_MILE_A13_INTERIOR_PATH_SPACING = 10;
+export const DOWNTOWN_A13_INTERIOR_PATH_SPACING = 20;
+export const NEON_MILE_A13_INTERIOR_PATH_SPACING = 20;
 export const DOWNTOWN_A13_INTERIOR_PATH_WIDTH = 1.5;
 
 function cross(ax, az, bx, bz) { return ax * bz - az * bx; }
@@ -94,12 +94,14 @@ function segmentDistance(a, b, c, d) {
 }
 
 function footprintBounds(polygon) {
-  return {
-    minX: Math.min(...polygon.map(point => point[0])),
-    maxX: Math.max(...polygon.map(point => point[0])),
-    minZ: Math.min(...polygon.map(point => point[1])),
-    maxZ: Math.max(...polygon.map(point => point[1])),
-  };
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const point of polygon) {
+    minX = Math.min(minX, point[0]);
+    maxX = Math.max(maxX, point[0]);
+    minZ = Math.min(minZ, point[1]);
+    maxZ = Math.max(maxZ, point[1]);
+  }
+  return { minX, maxX, minZ, maxZ };
 }
 
 function boundsOverlap(first, second) {
@@ -144,6 +146,8 @@ function parcelFootprint(parcel) {
 
 function parcelFootprintIndex(parcels, cellSize = 24) {
   const cells = new Map();
+  const visitedAtQuery = new Uint32Array(parcels.length);
+  let queryGeneration = 0;
   for (const [index, parcel] of parcels.entries()) {
     const minX = Math.floor(parcel.bounds.minX / cellSize), maxX = Math.floor(parcel.bounds.maxX / cellSize);
     const minZ = Math.floor(parcel.bounds.minZ / cellSize), maxZ = Math.floor(parcel.bounds.maxZ / cellSize);
@@ -166,6 +170,25 @@ function parcelFootprintIndex(parcels, cellSize = 24) {
         }
       }
       return matches;
+    },
+    overlaps(footprint, bounds) {
+      queryGeneration = (queryGeneration + 1) >>> 0;
+      if (queryGeneration === 0) {
+        visitedAtQuery.fill(0);
+        queryGeneration = 1;
+      }
+      const generation = queryGeneration;
+      const minX = Math.floor(bounds.minX / cellSize), maxX = Math.floor(bounds.maxX / cellSize);
+      const minZ = Math.floor(bounds.minZ / cellSize), maxZ = Math.floor(bounds.maxZ / cellSize);
+      for (let x = minX; x <= maxX; x += 1) for (let z = minZ; z <= maxZ; z += 1) {
+        for (const index of cells.get(`${x}:${z}`) ?? []) {
+          if (visitedAtQuery[index] === generation) continue;
+          visitedAtQuery[index] = generation;
+          const parcel = parcels[index];
+          if (boundsOverlap(bounds, parcel.bounds) && footprintsOverlap(footprint, parcel.polygon)) return true;
+        }
+      }
+      return false;
     },
   };
 }
@@ -268,8 +291,8 @@ function walkwayRoads(face) {
 function walkwayFootprintIsClear(footprint, containsFacePoint, parcelIndex, roads, clearance, obstacleIndex) {
   if (!footprint.every(containsFacePoint)) return false;
   const bounds = footprintBounds(footprint);
-  if (parcelIndex.query(bounds).some(parcel => footprintsOverlap(footprint, parcel.polygon))) return false;
-  if (obstacleIndex?.query(bounds).some(obstacle => footprintsOverlap(footprint, obstacle.polygon))) return false;
+  if (parcelIndex.overlaps(footprint, bounds)) return false;
+  if (obstacleIndex?.overlaps(footprint, bounds)) return false;
   for (const road of roads) {
     const roadClearance = road.halfWidth + clearance;
     if (bounds.maxX < road.bounds.minX - roadClearance || bounds.minX > road.bounds.maxX + roadClearance
@@ -966,6 +989,13 @@ export function planUrbanPublicAccessPaths(face, {
       a: route.points[index - 1], b: route.points[index], width: route.width,
     }));
   }
+  // The route graph is consumed by residual-bed planning and diagnostics. Keep
+  // only edges whose matching rendered footprint survives the same clearance
+  // checks as the surface mesh; a rejected mesh segment must not remain a
+  // phantom walkable link in that graph.
+  networkSegments.splice(0, networkSegments.length, ...networkSegments.filter(segment =>
+    walkwayFootprintIsClear(walkwayRectangle(segment.a, segment.b, segment.width), containsFacePoint,
+      parcelIndex, roads, clearance, obstacleIndex)));
   if (routes.length && networkSegments.length) {
     const pointKey = point => `${point[0].toFixed(2)}:${point[1].toFixed(2)}`;
     const neighbors = new Map();
@@ -1098,7 +1128,7 @@ export function planUrbanPublicSurfaceTiles(face, {
       ]);
       if (!footprint.every(point => pointInPolygon(point, face.polygon))) continue;
       const tileBounds = footprintBounds(footprint);
-      if (parcelIndex.query(tileBounds).some(parcel => footprintsOverlap(footprint, parcel.polygon))) continue;
+      if (parcelIndex.overlaps(footprint, tileBounds)) continue;
       let clear = true;
       for (const road of roads) {
         for (let edge = 0; edge < footprint.length; edge += 1) {

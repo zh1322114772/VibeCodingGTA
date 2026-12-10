@@ -103,8 +103,12 @@ export function limitTitleScreenChunkActivation(
   };
 }
 
-/** Spend measured 60 Hz frame headroom on resumable chunk work, without stealing queued steps. */
-export function chooseIncrementalStreamingBudget(previousFrameWorkMs, { previousStreamingWorkMs = 0 } = {}) {
+/** Spend measured 60 Hz frame headroom on resumable chunk work; preserve one step for a pending player chunk. */
+export function chooseIncrementalStreamingBudget(previousFrameWorkMs, {
+  previousStreamingWorkMs = 0,
+  playerChunkPending = false,
+} = {}) {
+  if (typeof playerChunkPending !== 'boolean') throw new TypeError('Player chunk pending state must be boolean');
   if (!Number.isFinite(previousFrameWorkMs)) {
     return { maxSteps: MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME, budgetMs: 4 };
   }
@@ -113,12 +117,12 @@ export function chooseIncrementalStreamingBudget(previousFrameWorkMs, { previous
     STREAMING_FRAME_TARGET_MS - STREAMING_FRAME_RESERVE_MS
       - Math.max(0, previousFrameWorkMs - streamingWorkMs));
   const budgetMs = Math.floor(Math.min(5, remainingFrameBudget) * 2) / 2;
-  return {
-    // Iterator steps are atomic and cannot be interrupted once started. Leave
-    // queued work untouched when the measured frame has no remaining headroom.
-    maxSteps: budgetMs > 0 ? MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME : 0,
-    budgetMs,
-  };
+  if (budgetMs > 0) return { maxSteps: MAX_INCREMENTAL_BUILD_STEPS_PER_FRAME, budgetMs };
+  // A single atomic step keeps the player's own terrain activation moving
+  // during a temporarily saturated frame. Other queued work still waits for
+  // measured headroom, and this cap cannot expand into a multi-step burst.
+  if (playerChunkPending) return { maxSteps: 1, budgetMs: 0.5 };
+  return { maxSteps: 0, budgetMs: 0 };
 }
 
 /** Keep the player chunk ahead of broad ring activation, then allow bounded parallel staging. */

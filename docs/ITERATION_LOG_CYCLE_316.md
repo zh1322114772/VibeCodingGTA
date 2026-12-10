@@ -7,4 +7,3 @@ A differential regression compares the resulting cell masks and blocker labels a
 The one-meter A13 audit still fails its 100 m² open-gap requirement. The eight largest residuals remain `[883, 1836, 1586, 2876, 272, 3637, 2059, 881]` m²; the largest is the Neon Mile forecourt. Doubling residual connector-route iterations did not reduce that face's largest gap, so the experiment was reverted. This optimization improves only audit generation time, not the game frame rate or loading time: two post-change runs took 16.447 s and 16.583 s versus a prior approximately 18.0 s run (about 8% faster, subject to normal timing variation).
 
 No acceptance status advances. Overall implementation remains 50%; weighted requirement traceability remains 48%. The active-work cutoff remains December 15, 2026 at 23:59 America/New_York. High-quality visual fidelity is unchanged.
-

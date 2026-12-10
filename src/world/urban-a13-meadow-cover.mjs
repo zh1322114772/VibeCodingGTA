@@ -14,6 +14,7 @@ const parcelPolygonCache = new WeakMap();
 const roadEdgePolygonCache = new WeakMap();
 const boundaryRoadPolygonCache = new WeakMap();
 const staticObstacleIndexCache = new WeakMap();
+const preparedStaticQueryData = new WeakMap();
 
 function validPolygon(polygon) {
   return Array.isArray(polygon) && polygon.length >= 3 && polygon.length <= 256
@@ -45,6 +46,33 @@ function pointInPolygonXY(x, z, polygon) {
     if (pointOnSegmentXY(x, z, a, b)) return true;
     if ((a[1] > z) !== (b[1] > z)
         && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+
+function preparePolygonEdges(polygon) {
+  return polygon.map((a, index) => {
+    const b = polygon[(index + 1) % polygon.length];
+    const dx = b[0] - a[0], dz = b[1] - a[1], lengthSquared = dx * dx + dz * dz;
+    return { a, b, dx, dz, lengthSquared, length: Math.sqrt(lengthSquared) };
+  });
+}
+
+function pointOnPreparedSegmentXY(x, z, edge) {
+  const { a, dx, dz, lengthSquared, length } = edge;
+  const t = lengthSquared > EPSILON
+    ? ((x - a[0]) * dx + (z - a[1]) * dz) / lengthSquared : 0;
+  return t >= -EPSILON && t <= 1 + EPSILON
+    && Math.abs(dx * (z - a[1]) - dz * (x - a[0])) <= 1e-7 * Math.max(1, length);
+}
+
+function pointInPreparedPolygonXY(x, z, edges) {
+  let inside = false;
+  for (const edge of edges) {
+    const { a, b, dx, dz } = edge;
+    if (pointOnPreparedSegmentXY(x, z, edge)) return true;
+    if ((a[1] > z) !== (b[1] > z)
+        && x < dx * (z - a[1]) / dz + a[0]) inside = !inside;
   }
   return inside;
 }
@@ -101,9 +129,9 @@ function createCompositePolygonIndex(indexes, bounds, bucketSize = 24) {
   };
 }
 
-function segmentCrossesRectInterior(a, b, minX, minZ, maxX, maxZ) {
+function segmentCrossesRectInterior(a, b, minX, minZ, maxX, maxZ, preparedEdge) {
   // Liang-Barsky clipping; boundary-only contact does not leave the polygon.
-  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const dx = preparedEdge?.dx ?? b[0] - a[0], dz = preparedEdge?.dz ?? b[1] - a[1];
   let t0 = 0, t1 = 1;
   const clip = (p, q) => {
     if (Math.abs(p) <= EPSILON) return q >= -EPSILON;
@@ -122,12 +150,23 @@ function segmentCrossesRectInterior(a, b, minX, minZ, maxX, maxZ) {
     && middleZ > minZ + EPSILON && middleZ < maxZ - EPSILON;
 }
 
-function rectInsidePolygonXY(minX, minZ, maxX, maxZ, polygon) {
-  if (!pointInPolygonXY(minX, minZ, polygon) || !pointInPolygonXY(maxX, minZ, polygon)
-      || !pointInPolygonXY(maxX, maxZ, polygon) || !pointInPolygonXY(minX, maxZ, polygon)
-      || !pointInPolygonXY((minX + maxX) / 2, (minZ + maxZ) / 2, polygon)) return false;
-  for (let index = 0; index < polygon.length; index += 1) {
-    if (segmentCrossesRectInterior(polygon[index], polygon[(index + 1) % polygon.length], minX, minZ, maxX, maxZ)) return false;
+function rectInsidePolygonXY(minX, minZ, maxX, maxZ, polygon, preparedEdges) {
+  if (preparedEdges) {
+    if (!pointInPreparedPolygonXY(minX, minZ, preparedEdges)
+        || !pointInPreparedPolygonXY(maxX, minZ, preparedEdges)
+        || !pointInPreparedPolygonXY(maxX, maxZ, preparedEdges)
+        || !pointInPreparedPolygonXY(minX, maxZ, preparedEdges)
+        || !pointInPreparedPolygonXY((minX + maxX) / 2, (minZ + maxZ) / 2, preparedEdges)) return false;
+    for (const edge of preparedEdges) {
+      if (segmentCrossesRectInterior(edge.a, edge.b, minX, minZ, maxX, maxZ, edge)) return false;
+    }
+  } else {
+    if (!pointInPolygonXY(minX, minZ, polygon) || !pointInPolygonXY(maxX, minZ, polygon)
+        || !pointInPolygonXY(maxX, maxZ, polygon) || !pointInPolygonXY(minX, maxZ, polygon)
+        || !pointInPolygonXY((minX + maxX) / 2, (minZ + maxZ) / 2, polygon)) return false;
+    for (let index = 0; index < polygon.length; index += 1) {
+      if (segmentCrossesRectInterior(polygon[index], polygon[(index + 1) % polygon.length], minX, minZ, maxX, maxZ)) return false;
+    }
   }
   return true;
 }
@@ -259,28 +298,14 @@ function staticObstacleIndexes(face, parcels, roadEdges, faceBounds, parcelPolyg
   return indexes;
 }
 
-/**
- * Rasterizes the A13 residual-ground mask and compresses safe cells to
- * world-space rectangles. The default requires a whole cell clear of all
- * boundaries; center-sampled mode matches the A13 audit mask while downstream
- * planting placement still validates full footprints against those obstacles.
- */
-export function planUrbanA13MeadowCover(face, {
-  parcels = [], pathQuads = [], plantedSurfaces = [], roadEdges = [], cellSize = 2, maxCells = 50000,
-  safetyMode = 'full-footprint',
-} = {}) {
+function validateStaticInputs(face, parcels, roadEdges) {
   const roadSegmentCount = Array.isArray(roadEdges)
     ? roadEdges.reduce((sum, edge) => sum + Math.max(0, (edge?.points?.length ?? 0) - 1), 0) : Infinity;
   if (!face || !validPolygon(face.polygon) || face.polygon.length > MAX_FACE_VERTICES
       || !Array.isArray(face.boundarySegments) || face.boundarySegments.length > MAX_BOUNDARY_SEGMENTS
-      || !Array.isArray(parcels) || !Array.isArray(pathQuads) || !Array.isArray(plantedSurfaces)
-      || !Array.isArray(roadEdges) || roadEdges.length > MAX_ROAD_EDGES || roadSegmentCount > MAX_ROAD_SEGMENTS
-      || !['full-footprint', 'center-sampled'].includes(safetyMode)
-      || parcels.length + pathQuads.length + plantedSurfaces.length > MAX_POLYGONS
-      || !Number.isFinite(cellSize) || cellSize <= 0
-      || cellSize > MAX_RECT_SIDE_M
-      || !Number.isInteger(maxCells) || maxCells < 1 || maxCells > 1_000_000
-      || pathQuads.some(polygon => !validPolygon(polygon))
+      || !Array.isArray(parcels) || !Array.isArray(roadEdges) || roadEdges.length > MAX_ROAD_EDGES
+      || roadSegmentCount > MAX_ROAD_SEGMENTS
+      || parcels.length > MAX_POLYGONS
       || roadEdges.some(edge => !Array.isArray(edge?.points) || edge.points.length < 2 || edge.points.length > MAX_ROAD_POINTS
         || edge.points.some(point => !Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite))
         || (Object.hasOwn(edge, 'pavedWidthM') && (!Number.isFinite(edge.pavedWidthM) || edge.pavedWidthM <= 0))
@@ -290,28 +315,96 @@ export function planUrbanA13MeadowCover(face, {
         || !segment.b.every(Number.isFinite))) {
     throw new TypeError('A13 meadow cover needs bounded face, parcel, path, and planting inputs');
   }
+}
 
+/**
+ * Prepare a snapshot of the static parcel and road obstacles for repeated
+ * meadow-cover passes on the same face. The returned opaque handle owns copied
+ * polygon data; rebuild it if the source parcels, roads, or face are changed.
+ * Dynamic paths and planted surfaces remain per-call inputs to the planner.
+ */
+export function prepareUrbanA13MeadowCoverStaticQuery(face, {
+  parcels = [], roadEdges = [],
+} = {}) {
+  validateStaticInputs(face, parcels, roadEdges);
   const faceBounds = polygonBounds(face.polygon);
+  const parcelPolygons = parcels
+    .filter(parcel => parcel?.hub === undefined || parcel.hub === face.regionId)
+    .map(parcelPolygon).filter(Boolean)
+    .map(polygon => polygon.map(([x, z]) => [x, z]));
+  const roadPolygons = face.boundarySegments.flatMap(boundaryRoadPolygons)
+    .concat(roadEdges.flatMap(roadEdgePolygons))
+    .map(polygon => polygon.map(([x, z]) => [x, z]));
+  const query = Object.freeze({
+    face,
+    parcels,
+    roadEdges,
+    regionId: face.regionId,
+    faceBounds: Object.freeze({ ...faceBounds }),
+    parcelIndex: createPolygonIndex(parcelPolygons, faceBounds),
+    roadIndex: createPolygonIndex(roadPolygons, faceBounds),
+  });
+  const handle = Object.freeze({});
+  preparedStaticQueryData.set(handle, query);
+  return handle;
+}
+
+/**
+ * Rasterizes the A13 residual-ground mask and compresses safe cells to
+ * world-space rectangles. The default requires a whole cell clear of all
+ * boundaries; center-sampled mode matches the A13 audit mask while downstream
+ * planting placement still validates full footprints against those obstacles.
+ */
+export function planUrbanA13MeadowCover(face, {
+  parcels, pathQuads = [], plantedSurfaces = [], roadEdges, cellSize = 2, maxCells = 50000,
+  safetyMode = 'full-footprint', preparedStaticQuery,
+} = {}) {
+  const prepared = preparedStaticQuery ? preparedStaticQueryData.get(preparedStaticQuery) : null;
+  const effectiveParcels = parcels ?? prepared?.parcels ?? [];
+  const effectiveRoadEdges = roadEdges ?? prepared?.roadEdges ?? [];
+  const faceBounds = face && validPolygon(face.polygon) ? polygonBounds(face.polygon) : null;
+  if (!face || !validPolygon(face.polygon) || face.polygon.length > MAX_FACE_VERTICES
+      || !Array.isArray(face.boundarySegments) || face.boundarySegments.length > MAX_BOUNDARY_SEGMENTS
+      || !Array.isArray(pathQuads) || !Array.isArray(plantedSurfaces)
+      || !['full-footprint', 'center-sampled'].includes(safetyMode)
+      || effectiveParcels.length + pathQuads.length + plantedSurfaces.length > MAX_POLYGONS
+      || !Number.isFinite(cellSize) || cellSize <= 0
+      || cellSize > MAX_RECT_SIDE_M
+      || !Number.isInteger(maxCells) || maxCells < 1 || maxCells > 1_000_000
+      || pathQuads.some(polygon => !validPolygon(polygon))
+      || (preparedStaticQuery !== undefined && !prepared)
+      || (prepared && (prepared.face !== face || prepared.parcels !== effectiveParcels
+        || prepared.roadEdges !== effectiveRoadEdges || prepared.regionId !== face.regionId
+        || prepared.faceBounds.minX !== faceBounds.minX
+        || prepared.faceBounds.minZ !== faceBounds.minZ
+        || prepared.faceBounds.maxX !== faceBounds.maxX
+        || prepared.faceBounds.maxZ !== faceBounds.maxZ))) {
+    throw new TypeError('A13 meadow cover needs bounded face, parcel, path, and planting inputs');
+  }
+
+  if (!prepared) validateStaticInputs(face, effectiveParcels, effectiveRoadEdges);
+
   const columns = Math.ceil((faceBounds.maxX - faceBounds.minX) / cellSize);
   const rows = Math.ceil((faceBounds.maxZ - faceBounds.minZ) / cellSize);
   if (!Number.isSafeInteger(columns * rows) || columns * rows > maxCells) {
     throw new RangeError(`A13 meadow cover mask exceeds maxCells (${maxCells})`);
   }
 
-  const parcelPolygons = parcels.filter(parcel => parcel?.hub === undefined || parcel.hub === face.regionId)
+  const parcelPolygons = prepared ? null : effectiveParcels
+    .filter(parcel => parcel?.hub === undefined || parcel.hub === face.regionId)
     .map(parcelPolygon).filter(Boolean);
   const plantPolygons = plantedSurfaces.map(surfacePolygon).filter(validPolygon);
-  const roadPolygons = face.boundarySegments.flatMap(boundaryRoadPolygons);
-  for (const road of roadEdges) {
-    roadPolygons.push(...roadEdgePolygons(road));
-  }
-  const staticIndexes = staticObstacleIndexes(face, parcels, roadEdges, faceBounds, parcelPolygons, roadPolygons);
+  const roadPolygons = prepared ? null : face.boundarySegments.flatMap(boundaryRoadPolygons)
+    .concat(effectiveRoadEdges.flatMap(roadEdgePolygons));
+  const staticIndexes = prepared ?? staticObstacleIndexes(face, effectiveParcels, effectiveRoadEdges,
+    faceBounds, parcelPolygons, roadPolygons);
   const dynamicIndex = createPolygonIndex([...pathQuads, ...plantPolygons], faceBounds);
   // Preserve obstacle order without allocating candidate arrays per raster
   // cell. Static parcel and road buckets are reused for repeated face calls.
   const obstacleIndex = createCompositePolygonIndex([
     staticIndexes.parcelIndex, dynamicIndex, staticIndexes.roadIndex,
   ], faceBounds);
+  const faceEdges = preparePolygonEdges(face.polygon);
   const maxColumnsPerQuad = Math.max(1, Math.floor(MAX_RECT_SIDE_M / cellSize + EPSILON));
   const maxRowsPerQuad = maxColumnsPerQuad;
 
@@ -332,9 +425,9 @@ export function planUrbanA13MeadowCover(face, {
       let safe;
       if (safetyMode === 'center-sampled') {
         const blocked = obstacleIndex.hasPointMatchXY(centerX, centerZ);
-        safe = pointInPolygonXY(centerX, centerZ, face.polygon) && !blocked;
+        safe = pointInPreparedPolygonXY(centerX, centerZ, faceEdges) && !blocked;
       } else {
-        safe = rectInsidePolygonXY(x0, z0, x1, z1, face.polygon)
+        safe = rectInsidePolygonXY(x0, z0, x1, z1, face.polygon, faceEdges)
           && !obstacleIndex.hasMatchingPolygonXY(x0, z0, x1, z1);
       }
       if (safe && runStart < 0) runStart = column;

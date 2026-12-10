@@ -30,14 +30,22 @@ export function createBuildingFacadePanels(parcel, offset = 0.075) {
   }));
 }
 
-export function buildFacadePanelGeometryData(panels, tileWidth = 8, tileHeight = 12) {
+export function* buildFacadePanelGeometryDataIncrementally(panels, {
+  tileWidth = 8,
+  tileHeight = 12,
+  batchSize = 16,
+} = {}) {
   if (!Array.isArray(panels)) throw new TypeError('Facade panels must be an array');
   if (!Number.isFinite(tileWidth) || tileWidth <= 0 || !Number.isFinite(tileHeight) || tileHeight <= 0) {
     throw new RangeError('Facade texture tile dimensions must be positive');
   }
+  if (!Number.isSafeInteger(batchSize) || batchSize <= 0) {
+    throw new RangeError('Facade geometry batch size must be a positive safe integer');
+  }
 
   const positions = [], uvs = [], indices = [];
-  for (const panel of panels) {
+  for (let panelIndex = 0; panelIndex < panels.length; panelIndex += 1) {
+    const panel = panels[panelIndex];
     const { x, y, z, yaw, width, height } = panel;
     if (![x, y, z, yaw, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
       throw new RangeError('Facade panel dimensions and transform must be finite and positive');
@@ -54,6 +62,19 @@ export function buildFacadePanelGeometryData(panels, tileWidth = 8, tileHeight =
       uvs.push(u, v);
     }
     indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+
+    const completed = panelIndex + 1;
+    if (completed % batchSize === 0) yield { completed, total: panels.length, batchSize };
+  }
+  if (panels.length % batchSize !== 0 && panels.length > 0) {
+    yield { completed: panels.length, total: panels.length, batchSize };
   }
   return Object.freeze({ positions, uvs, indices });
+}
+
+export function buildFacadePanelGeometryData(panels, tileWidth = 8, tileHeight = 12) {
+  const builder = buildFacadePanelGeometryDataIncrementally(panels, { tileWidth, tileHeight });
+  let step;
+  do { step = builder.next(); } while (!step.done);
+  return step.value;
 }

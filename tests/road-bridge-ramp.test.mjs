@@ -4,6 +4,7 @@ import { ROAD_EDGES, legacyToWorld, worldElevation, worldToLegacy } from '../src
 import { BRIDGE_DECK_OFFSET, bridgeDeckHeightAtPoint, bridgeDeckOffsetAtPoint, bridgeDeckOffsetAtStation, carTravelDirectionFromYaw, carTravelDirectionInWorldFromYaw, createBridgeDeckSurfaceSampler, resolveCameraBelowBridgeDecks } from '../src/world/road-surface.mjs';
 import { ackermannSteeringAngles, sampleVehicleSurfacePose, vehicleHasSupportSurface } from '../src/gameplay/vehicle-surface-pose.mjs';
 import { VEHICLE_CLASSES, getVehicleClass, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
+import { resolveCameraObstruction, resolveCameraObstructionWithOrbit } from '../src/systems/camera-collision.mjs';
 
 test('bridge decks rise smoothly from terrain and return to terrain at both endpoints', () => {
   const offset = station => bridgeDeckOffsetAtStation(station, 300, 4.2, 100);
@@ -299,6 +300,51 @@ test('follow camera stays below an overhead bridge when its anchor is on the sur
   resolveCameraBelowBridgeDecks(bridgeTopAnchor, bridgeTopCamera, [bridge], (x, z) => ({ x, z }), () => 0);
   assert.equal(bridgeTopCamera.y, 8);
   assert.throws(() => resolveCameraBelowBridgeDecks(anchor, desired, [bridge], null, () => 0), RangeError);
+});
+
+test('third-person camera clears a tight alley and remains outside a blocking rear wall', () => {
+  const anchor = { x: 0, y: 1.25, z: 0 };
+  const desired = { x: 0, y: 3.6, z: -8.4 };
+  const alleyWalls = [
+    { id: 'alley-left', x: -2.2, z: -.5, w: .35, d: 4, y: 0, h: 9, rotation: 0 },
+    { id: 'alley-right', x: 2.2, z: -.5, w: .35, d: 4, y: 0, h: 9, rotation: 0 },
+  ];
+  const clearAlley = resolveCameraObstruction(anchor, desired, () => 0, alleyWalls);
+  assert.equal(clearAlley.fraction, 1, 'a centered camera keeps the full 8.4 m follow offset between visible walls');
+  const preferredOrbit = resolveCameraObstructionWithOrbit(anchor, desired, () => 0, alleyWalls);
+  assert.equal(preferredOrbit.orbitOffsetDegrees, 0,
+    'an unobstructed rear view keeps the player-controlled camera bearing');
+
+  const blockedAlley = resolveCameraObstruction(anchor, desired, () => 0, [
+    ...alleyWalls,
+    { id: 'alley-rear-wall', x: 0, z: -7.4, w: 4.5, d: .4, y: 0, h: 9, rotation: 0 },
+  ]);
+  assert.ok(blockedAlley.fraction > 0 && blockedAlley.fraction < 1);
+  assert.ok(blockedAlley.z > -7.15,
+    'the camera is clipped before the rear wall instead of crossing it');
+  assert.ok(Math.hypot(blockedAlley.x - anchor.x, blockedAlley.y - anchor.y, blockedAlley.z - anchor.z) > 1,
+    'a valid clearance remains between the camera and the on-foot actor');
+
+  const orbitClearance = resolveCameraObstructionWithOrbit(anchor, desired, () => 0, [
+    ...alleyWalls,
+    { id: 'alley-rear-wall', x: 0, z: -7.4, w: 4.5, d: .4, y: 0, h: 9, rotation: 0 },
+  ]);
+  assert.equal(orbitClearance.fraction, 1);
+  assert.ok(orbitClearance.orbitOffsetDegrees > 0,
+    'the smallest clear side bearing is selected before reducing camera distance');
+  assert.equal(orbitClearance.orbitOffsetDegrees, 30,
+    'the fan prefers the first viable angle instead of a wider orbit');
+  assert.ok(Math.abs(orbitClearance.orbitOffsetDegrees) <= 45,
+    'orbit adjustment stays inside the bounded rear-camera fan');
+  assert.ok(Math.hypot(orbitClearance.x - anchor.x, orbitClearance.z - anchor.z) >= 8.39,
+    'the clear orbit keeps nearly the full horizontal follow distance');
+
+  const fullRearWall = [{ id: 'wide-rear-wall', x: 0, z: -4.2, w: 24, d: .5, y: 0, h: 9, rotation: 0 }];
+  const originalClip = resolveCameraObstruction(anchor, desired, () => 0, fullRearWall);
+  const noOrbit = resolveCameraObstructionWithOrbit(anchor, desired, () => 0, fullRearWall);
+  assert.equal(noOrbit.orbitOffsetDegrees, 0);
+  assert.deepEqual({ x: noOrbit.x, y: noOrbit.y, z: noOrbit.z, fraction: noOrbit.fraction, hit: noOrbit.hit },
+    originalClip, 'when every fan ray is blocked, retain the original clipped camera result');
 });
 
 test('the authored Starfish causeway transitions between shore heights without following the water mask', () => {

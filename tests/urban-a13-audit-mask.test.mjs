@@ -141,4 +141,3 @@ test('scanline rasterization exactly matches cell-center classification for conc
     assert.deepEqual([...actual.labels], [...expected.labels], `case ${index}, cell size ${cellSizeM}: blocker labels`);
   }
 });
-

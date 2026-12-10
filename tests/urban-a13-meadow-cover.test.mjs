@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planUrbanA13MeadowCover } from '../src/world/urban-a13-meadow-cover.mjs';
+import {
+  planUrbanA13MeadowCover,
+  prepareUrbanA13MeadowCoverStaticQuery,
+} from '../src/world/urban-a13-meadow-cover.mjs';
 
 const cacheBaseline = JSON.parse(readFileSync(new URL('./fixtures/urban-a13-meadow-cover-cache-baseline.json', import.meta.url), 'utf8'));
 
@@ -155,6 +158,61 @@ test('indexed scalar raster checks preserve serialized pre-cache output in both 
   assert.deepEqual(fullFootprint, cacheBaseline.fullFootprint);
   assert.equal(JSON.stringify(fullFootprint), JSON.stringify(cacheBaseline.fullFootprint),
     'full-footprint cover geometry must serialize identically to the pre-optimization baseline');
+});
+
+test('prepared per-face parcel and road queries preserve output bytes and candidate order', () => {
+  const polygon = square(0, 0, 240, 240);
+  const input = face(polygon, [{ a: [0, 0], b: [240, 0], roads: [{ pavedWidthM: 8, sidewalk: true }] }]);
+  input.regionId = 'r';
+  const parcels = Array.from({ length: 64 }, (_, index) => ({
+    hub: 'r', center: [(index % 8) * 30 + 15, Math.floor(index / 8) * 30 + 15],
+    width: 8, depth: 10, rotation: (index % 4) * .13,
+  }));
+  const roadEdges = Array.from({ length: 8 }, (_, index) => ({
+    points: [[30 + index * 24, 0], [30 + index * 24, 240]],
+    pavedWidthM: 4, sidewalk: index % 3 === 0, sidewalkWidthM: 2,
+  }));
+  const preparedStaticQuery = prepareUrbanA13MeadowCoverStaticQuery(input, { parcels, roadEdges });
+  const firstDynamic = {
+    pathQuads: [square(3, 0, 5, 240)],
+    plantedSurfaces: [square(12, 12, 18, 18)],
+  };
+  const finalDynamic = {
+    pathQuads: [square(3, 0, 5, 240), square(225, 0, 227, 240)],
+    plantedSurfaces: [square(12, 12, 18, 18), square(180, 180, 188, 188)],
+  };
+
+  for (const safetyMode of ['center-sampled', 'full-footprint']) {
+    for (const dynamic of [firstDynamic, finalDynamic]) {
+      const options = {
+        ...dynamic, parcels, roadEdges, cellSize: safetyMode === 'center-sampled' ? 1 : 2,
+        maxCells: 100_000, safetyMode,
+      };
+      const expected = planUrbanA13MeadowCover(input, options);
+      const actual = planUrbanA13MeadowCover(input, { ...options, preparedStaticQuery });
+      assert.deepEqual(actual, expected);
+      assert.equal(JSON.stringify(actual), JSON.stringify(expected),
+        `${safetyMode} rectangles retain byte-for-byte order with prepared static inputs`);
+      assert.equal(actual.length, expected.length);
+      assert.equal(actual.reduce((sum, quad) => sum + quad.areaM2, 0),
+        expected.reduce((sum, quad) => sum + quad.areaM2, 0));
+    }
+  }
+});
+
+test('prepared static queries are scoped to the face and exact source arrays', () => {
+  const input = face(square(0, 0, 24, 24));
+  const parcels = [{ hub: 'downtown', center: [12, 12], width: 4, depth: 4, rotation: 0 }];
+  const roadEdges = [{ points: [[6, 0], [6, 24]], pavedWidthM: 2 }];
+  const preparedStaticQuery = prepareUrbanA13MeadowCoverStaticQuery(input, { parcels, roadEdges });
+  assert.throws(() => planUrbanA13MeadowCover(input, {
+    parcels: [...parcels], roadEdges, preparedStaticQuery,
+  }), TypeError, 'a different parcel source must require a fresh static query');
+  assert.throws(() => planUrbanA13MeadowCover(face(square(0, 0, 24, 24)), {
+    parcels, roadEdges, preparedStaticQuery,
+  }), TypeError, 'a different face must require a fresh static query');
+  assert.throws(() => planUrbanA13MeadowCover(input, { preparedStaticQuery: {} }), TypeError,
+    'opaque prepared handles cannot be forged');
 });
 
 test('cached parcel and road polygons invalidate when mutable geometry changes', () => {
