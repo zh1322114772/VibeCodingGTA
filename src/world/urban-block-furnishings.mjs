@@ -69,7 +69,7 @@ function createPolygonSpatialIndex(polygon, bandSize = 16) {
     const b = polygon[(index + 1) % polygon.length];
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     maximumEdgeLength = Math.max(maximumEdgeLength, length);
-    const edge = { index, a, b, bounds: segmentBounds(a, b) };
+    const edge = { index, a, b, bounds: segmentBounds(a, b), boundaryTolerance: 1e-7 * (length + 1) };
     const tolerance = Math.max(1e-7, length * 1e-7 + 1e-7);
     const minBand = Math.floor((Math.min(a[1], b[1]) - tolerance) / bandSize);
     const maxBand = Math.floor((Math.max(a[1], b[1]) + tolerance) / bandSize);
@@ -93,7 +93,10 @@ function createPolygonSpatialIndex(polygon, bandSize = 16) {
           || z < bounds.minZ - boundaryTolerance || z > bounds.maxZ + boundaryTolerance) return false;
       let inside = false;
       for (const edge of edgeBands.get(Math.floor(z / bandSize)) ?? []) {
-        if (pointOnSegment(point, edge.a, edge.b)) return true;
+        const { minX, maxX, minZ, maxZ } = edge.bounds;
+        if (x >= minX - edge.boundaryTolerance && x <= maxX + edge.boundaryTolerance
+            && z >= minZ - edge.boundaryTolerance && z <= maxZ + edge.boundaryTolerance
+            && pointOnSegment(point, edge.a, edge.b)) return true;
         if ((edge.a[1] > z) !== (edge.b[1] > z)
             && x < (edge.b[0] - edge.a[0]) * (z - edge.a[1]) / (edge.b[1] - edge.a[1]) + edge.a[0]) inside = !inside;
       }
