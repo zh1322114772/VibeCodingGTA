@@ -1,0 +1,50 @@
+{
+  "cycle": 326,
+  "date": "2026-12-10",
+  "baseCommit": "e73f81ee9cabeb6ce83789310b4d9b2251fba556",
+  "server": "http://127.0.0.1:4178/",
+  "viewport": { "width": 1920, "height": 1080, "devicePixelRatio": 1 },
+  "quality": "high",
+  "weather": "clear",
+  "hour": 12,
+  "view": "first person, on foot; gameplay started before each capture",
+  "sites": [
+    { "district": "Downtown Old Market Lane", "localPosition": [-480, 178], "yawRadians": 1.73, "collision": "walkable, unblocked", "image": "downtown-old-market-1.png" },
+    { "district": "Downtown Old Market Lane", "localPosition": [-440, 172], "yawRadians": -1.46, "collision": "walkable, unblocked", "image": "downtown-old-market-2.png" },
+    { "district": "Downtown Old Market Lane", "localPosition": [-400, 168.31], "yawRadians": 1.49, "collision": "walkable, unblocked", "image": "downtown-old-market-3.png" },
+    { "district": "Neon Mile Lantern Row", "localPosition": [866.1, -598.7], "yawRadians": -2.68, "collision": "walkable, unblocked", "image": "neon-lantern-row-1.png" },
+    { "district": "Neon Mile Lantern Row", "localPosition": [853.44, -625], "yawRadians": 0.39, "collision": "walkable, unblocked", "image": "neon-lantern-row-2.png" },
+    { "district": "Neon Mile Lantern Row", "localPosition": [840, -670], "yawRadians": 3.03, "collision": "walkable, unblocked", "image": "neon-lantern-row-3.png" }
+  ],
+  "roofFix": {
+    "cause": "full-detail office-tower and art-deco crown boxes used most of the base parcel footprint, creating broad dark slabs above the narrower final massing tier",
+    "change": "crown tiers now scale from the final tier and stack flush above the roof cap",
+    "profiles": { "office-tower": [0.94, 0.68], "art-deco": [0.94, 0.68, 0.46] },
+    "validation": "all six High-quality views were recaptured; the oversized sheets are gone from the reviewed towers",
+    "preserved": "building shells, facades, shadows, LOD, view distance, and draw-call count"
+  },
+  "a13": {
+    "geometryGate": "pass per the Cycle 324 authoritative 1 m audit",
+    "visualGate": "partial; repeated facades, sparse ornamental planting, and unfinished open/shoreline areas remain",
+    "review": "roads and sidewalks are coherent, but street-level frontage and layered planting still fall short of the six-view visual bar"
+  },
+  "readiness": {
+    "firstFrameMs": 5816.6,
+    "workerPlanningMs": 16022.9,
+    "workerResponseMs": 20759.7,
+    "activeChunksAfterResponse": 9,
+    "playReadyTargetMs": 15000,
+    "targetPassed": false,
+    "note": "the first frame appeared before active world chunks were ready; the full planner response remains the startup bottleneck"
+  },
+  "tests": {
+    "urbanRoofCap": "4/4 passed",
+    "urbanBuildingMassing": "10/10 passed",
+    "mainSyntax": "passed",
+    "productionBuild": "passed; existing Vite warning for the 1,327.19 kB JavaScript chunk"
+  },
+  "session": {
+    "savedProfile": "original 755-character High-quality save restored and verified; savedAt 1796931671629",
+    "openPlaywrightTabs": 1
+  }
+}
