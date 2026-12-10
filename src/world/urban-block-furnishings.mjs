@@ -156,14 +156,9 @@ function rectangleAt(x, z, width, depth, rotation) {
 
 function footprintInsidePolygon(footprint, polygonIndex) {
   if (!footprint.every(point => polygonIndex.contains(point))) return false;
-  for (let edge = 0; edge < footprint.length; edge += 1) {
-    const a = footprint[edge], b = footprint[(edge + 1) % footprint.length];
-    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .5));
-    for (let step = 1; step < steps; step += 1) {
-      const t = step / steps;
-      if (!polygonIndex.contains([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])) return false;
-    }
-  }
+  // Corner containment plus boundary crossing/enclosed-vertex checks below
+  // fully characterize a rectangle inside a simple polygon. Sampling each
+  // footprint edge here repeated the same polygon lookups many times per site.
   const footprintBounds = polygonBounds(footprint);
   if (polygonIndex.verticesInBounds(footprintBounds).some(point => pointInRectangle(point, footprint))) return false;
   for (const { a, b } of polygonIndex.edgesInBounds(footprintBounds)) {

@@ -72,12 +72,12 @@ function pointSegmentDistance(point, a, b) {
   return Math.hypot(point[0] - a[0] - dx * t, point[1] - a[1] - dz * t);
 }
 
-function pointPolygonDistance(point, points) {
-  if (pointInPolygon(point, points)) return 0;
-  let distance = Infinity;
-  for (let index = 0; index < points.length; index += 1)
-    distance = Math.min(distance, pointSegmentDistance(point, points[index], points[(index + 1) % points.length]));
-  return distance;
+function pointWithinPolygonDistance(point, points, maximumDistance) {
+  if (pointInPolygon(point, points)) return true;
+  for (let index = 0; index < points.length; index += 1) {
+    if (pointSegmentDistance(point, points[index], points[(index + 1) % points.length]) <= maximumDistance) return true;
+  }
+  return false;
 }
 
 function featurePolygon(feature) {
@@ -425,15 +425,15 @@ export function planA13GapPlanting(faceId, raster, {
     for (let index = 0; index < samples.length; index += 1) {
       for (const feature of nearbyExistingLayers.bed)
         if (pointToBoundsDistance(samples[index], feature.bounds) <= PLANTING_EVIDENCE_DISTANCE_M
-            && pointPolygonDistance(samples[index], feature.polygon) <= PLANTING_EVIDENCE_DISTANCE_M)
+            && pointWithinPolygonDistance(samples[index], feature.polygon, PLANTING_EVIDENCE_DISTANCE_M))
           existingBedCounts[index] += 1;
       for (const feature of nearbyExistingLayers.groundcover)
         if (pointToBoundsDistance(samples[index], feature.bounds) <= PLANTING_EVIDENCE_DISTANCE_M
-            && pointPolygonDistance(samples[index], feature.polygon) <= PLANTING_EVIDENCE_DISTANCE_M)
+            && pointWithinPolygonDistance(samples[index], feature.polygon, PLANTING_EVIDENCE_DISTANCE_M))
           existingFlowerCounts[index] += 1;
       for (const feature of nearbyExistingLayers.canopy)
         if (pointToBoundsDistance(samples[index], feature.bounds) <= PLANTING_EVIDENCE_DISTANCE_M
-            && pointPolygonDistance(samples[index], feature.polygon) <= PLANTING_EVIDENCE_DISTANCE_M)
+            && pointWithinPolygonDistance(samples[index], feature.polygon, PLANTING_EVIDENCE_DISTANCE_M))
           existingCanopyCounts[index] += 1;
     }
     const initiallyCovered = samples.reduce((sum, _, index) => sum + Number(isLayered({

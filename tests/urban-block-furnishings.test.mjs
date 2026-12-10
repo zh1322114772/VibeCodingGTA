@@ -32,8 +32,7 @@ const executablePlannerSource = plannerSource.replace(
   `from '${surfaceModuleUrl}';`,
 );
 const exhaustivePlannerSource = executablePlannerSource.replace(
-  `const faceParcels = parcelFootprints.filter(parcel => boundsOverlap(parcel.bounds, faceBounds)
-      && polygonsOverlap(parcel.polygon, face.polygon));`,
+  /const faceParcels = parcelFootprints\.filter\(parcel => boundsOverlap\(parcel\.bounds, faceBounds\)\s*&& polygonsOverlap\(parcel\.polygon, face\.polygon\)\);/,
   'const faceParcels = parcelFootprints.filter(parcel => polygonsOverlap(parcel.polygon, face.polygon));',
 );
 assert.notEqual(exhaustivePlannerSource, executablePlannerSource, 'the exhaustive reference must bypass only the AABB prefilter');

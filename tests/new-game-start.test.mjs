@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
-import { DEFAULT_NEW_GAME_START } from '../src/world/new-game-start.mjs';
+import { DEFAULT_NEW_GAME_START, findSafeNewGameSpawn } from '../src/world/new-game-start.mjs';
 import { isWorldLand, legacyToWorld, ROAD_EDGES, worldToLegacy } from '../src/world/manifest.mjs';
 import { renderedLocalOffsetToWorld, worldYawToLegacy } from '../src/world/map-geometry.mjs';
 import { carTravelDirectionFromYaw, roadHalfWidth } from '../src/world/road-surface.mjs';
 import { createStorefrontPlanters } from '../src/world/storefront-planters.mjs';
+import { blocksWalking } from '../src/world/building-collision.mjs';
 
 function nearestRoad(x, z) {
   let best = null;
@@ -55,6 +56,20 @@ function boxesOverlap(a, b) {
   }
   return true;
 }
+
+test('Continue moves a saved spawn blocked by the generated landscape bed', () => {
+  const origin = { x: -337, z: 106 };
+  const landscapeBed = {
+    id: 'urban-block-7e7b1c8b:gap-planting:0:landscapeBed:0',
+    x: -337.49, z: 106.36, w: 2, d: 1.8, width: 2, depth: 1.8,
+    h: .4, y: 0, rotation: 0,
+  };
+  const isSafe = (x, z) => !blocksWalking(landscapeBed, x, z, .48, { y: 0, height: 1.8 });
+
+  assert.equal(isSafe(origin.x, origin.z), false, 'the probed saved point overlaps the generated bed');
+  assert.deepEqual(findSafeNewGameSpawn(origin, isSafe), { x: -335, z: 106 },
+    'Continue should choose the first clear neighbor using its established search order');
+});
 
 test('new games start on a walkable urban frontage beside a reachable road vehicle', () => {
   const { player, vehicle } = DEFAULT_NEW_GAME_START;
