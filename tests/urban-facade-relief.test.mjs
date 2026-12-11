@@ -34,6 +34,24 @@ test('facade relief follows each of the four deterministic massing variants', ()
   assert.deepEqual(seen, new Set([0, 1, 2, 3]));
 });
 
+test('Neon Mile pilaster rhythms vary deterministically while retaining facade relief', () => {
+  const parcels = Array.from({ length: 64 }, (_, index) => ({
+    id: `neon-rhythm-${index}`, hub: 'neon-mile', kit: 'art-deco',
+    width: 18, depth: 16, height: 24,
+  }));
+  const rhythms = new Set();
+  for (const parcel of parcels) {
+    const details = createUrbanFacadeRelief(parcel);
+    const piers = details.filter(detail => detail.kind === 'pier' && detail.yaw === 0);
+    rhythms.add(piers.map(detail => `${detail.localX.toFixed(2)}:${detail.sx.toFixed(2)}:${detail.sz.toFixed(2)}`).join('|'));
+    assert.deepEqual(details, createUrbanFacadeRelief(parcel));
+    assert.equal(details.filter(detail => detail.kind === 'floor-band').length, 4 * Math.floor((parcel.height - 1 - 3.2) / 3.2 + 1));
+    assert.ok(piers.length >= urbanBuildingProfile(parcel.kit, urbanBuildingVariantForParcel(parcel)).length * 3,
+      'each eligible front tier retains at least three pilasters');
+  }
+  assert.ok(rhythms.size >= 8, `frontage pilaster rhythms vary across parcels (${rhythms.size})`);
+});
+
 test('facade relief is limited to Downtown and Neon Mile urban building kits', () => {
   assert.deepEqual(createUrbanFacadeRelief({ hub: 'port-azure', kit: 'office-tower', width: 20, depth: 16, height: 30 }), []);
   assert.deepEqual(createUrbanFacadeRelief({ hub: 'neon-mile', kit: 'detached-house', width: 12, depth: 10, height: 8 }), []);

@@ -1,0 +1,137 @@
+{
+  "cycle": 327,
+  "date": "2026-12-10",
+  "baseSha": "ea3e088b53fd6dc10d916c27ade733917cd971ff",
+  "branch": "master",
+  "browser": {
+    "url": "http://127.0.0.1:4178/",
+    "viewport": [1920, 1080],
+    "devicePixelRatio": 1,
+    "quality": "high",
+    "weather": "sunny",
+    "cameraYawRadians": 0,
+    "localMapBackingPixels": [316, 316],
+    "localMapDisplayedCssPixels": [158, 158],
+    "save": {
+      "guardedDuringPlaytest": true,
+      "unchangedAfterPlaytest": true,
+      "length": 755,
+      "savedAt": 1796931671629,
+      "player": { "x": -337, "z": 106 },
+      "savedQuality": "high"
+    }
+  },
+  "sites": [
+    {
+      "name": "Downtown intersection",
+      "sourceWorld": [1500, 1430],
+      "gamePosition": [500, -130],
+      "teleportSucceeded": true,
+      "collisionProbe": { "walkable": true, "blocked": false },
+      "gameTime": "17:07",
+      "screenshots": ["downtown-map-alignment.png", "downtown-atlas.png"],
+      "visualNotes": "Broad dark pavement and a large green open area remain visible beside the downtown buildings. The one view is not the six-view A13 gate."
+    },
+    {
+      "name": "Angled Westbrook neighborhood street",
+      "sourceWorld": [-1110, 1050],
+      "gamePosition": [-2110, 250],
+      "teleportSucceeded": true,
+      "collisionProbe": { "walkable": true, "blocked": false },
+      "gameTime": "12:00",
+      "screenshots": ["westbrook-angled.png"],
+      "visualNotes": "The rotated houses and road appear near the local radar marker; broad green lawn around the houses is only lightly planted."
+    },
+    {
+      "name": "Neon Mile / legacy boundary",
+      "sourceWorld": [1915, 1866],
+      "gamePosition": [915, -566],
+      "teleportSucceeded": true,
+      "collisionProbe": { "walkable": true, "blocked": false },
+      "gameTime": "12:00",
+      "screenshots": ["neon-boundary.png"],
+      "visualNotes": "Detailed facades line the streets, while the intersection has a broad unmarked asphalt area and angular pavement islands."
+    },
+    {
+      "name": "Golden Valley rural road",
+      "sourceWorld": [-2780, -360],
+      "gamePosition": [-3780, 1660],
+      "teleportSucceeded": true,
+      "collisionProbe": { "walkable": true, "blocked": false },
+      "gameTime": "12:00",
+      "screenshots": ["golden-valley-road.png"],
+      "farmAudit": { "plannedFields": 975, "plannedOrchardTrees": 931 },
+      "visualNotes": "Crop-row ground patterns and farm buildings are visible; the road junction surface appears unusually broad in this view."
+    }
+  ],
+  "liveReadiness": {
+    "beforeFaceWorkerPool": {
+      "firstFrameMs": 5192.3,
+      "urbanLayoutWorkerPlanningMs": 15613.1,
+      "urbanLayoutWorkerResponseMs": 20019.9,
+      "urbanLayoutInstallMs": 318.8
+    },
+    "afterFaceWorkerPool": {
+      "firstFrameMs": 5109,
+      "urbanLayoutWorkerPlanningMs": 11301,
+      "urbanLayoutWorkerResponseMs": 15728,
+      "urbanLayoutInstallMs": 386.6,
+      "totalResponsePlusInstallMs": 16114.6,
+      "measurement": "single local High-quality sample; not a paired benchmark or RTX 3080 measurement"
+    },
+    "parallelPlanner": {
+      "workerLimit": 2,
+      "canonicalSha256": "8c6cee0e7b17d46ed5366934b38c6c7f9270247d8888203b6ad9057686a4454b",
+      "faces": 67,
+      "features": 8367,
+      "surfaces": 57,
+      "portDetails": 212,
+      "assemblyOrder": "original face order",
+      "fallback": "synchronous on worker unavailable or error"
+    },
+    "activeFullDetailChunks": 9,
+    "plannedUrbanFeatures": 8367,
+    "renderCalls": 756,
+    "renderTriangles": 2712927,
+    "geometries": 281,
+    "textures": 34,
+    "frameWorkMsAtSample": 10.1,
+    "maximumObservedFrameWorkMs": 203.9,
+    "maximumSpikeContext": "initial shader compilation while zero terrain chunks were active; not a driving sample",
+    "slowestObservedTerrainActivationMs": 12.2,
+    "qualityReduced": false
+  },
+  "checks": {
+    "command": "node tests/map-render-parity.test.mjs",
+    "result": "18 passed, 0 failed",
+    "scope": "Source-level atlas painter parity at four authored sites; not live one-pixel browser parity.",
+    "otherValidation": {
+      "commands": [
+        "node tests/urban-a13-face-layout-pool.test.mjs",
+        "node tests/urban-block-layout-worker-regression.test.mjs",
+        "npm.cmd test",
+        "npm.cmd run build"
+      ],
+      "facadeTests": "4 passed",
+      "roofCrownTests": "6 passed",
+      "fullSuite": "passed",
+      "productionBuild": "passed"
+    },
+    "u02Acceptance": "Partial; live one-displayed-pixel comparison, heading/route interactions, and complete map acceptance remain open.",
+    "a13Acceptance": "Partial; large open pavement/turf and the six-view visual gate remain open.",
+    "overallEstimatePercent": 50,
+    "evidenceWeightedPercent": 48
+  },
+  "screenshots": [
+    "downtown-map-alignment.png",
+    "downtown-atlas.png",
+    "westbrook-angled.png",
+    "neon-boundary.png",
+    "golden-valley-road.png",
+    "neon-boundary-after.png"
+  ],
+  "visualFollowup": {
+    "screenshot": "neon-boundary-after.png",
+    "notes": "After the facade/crown variation pass, the Neon Mile boundary still has a very broad unmarked asphalt area and angular pavement islands; facade patterns remain visually repetitive. A13 remains Partial."
+  }
+}

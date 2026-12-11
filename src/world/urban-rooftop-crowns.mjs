@@ -25,10 +25,11 @@ export function createUrbanRooftopCrown(parcel) {
   const hash = stableHash(`${id}:${palette}:urban-crown`);
   if ((hash >>> 8) % 4 === 0 || height < 10) return Object.freeze([]);
   const allowance = roofSilhouetteAllowance(parcel);
-  const profile = (hash >>> 2) % 3;
+  const profileCount = parcel.kit === 'art-deco' || parcel.kit === 'office-tower' ? 4 : 3;
+  const profile = (hash >>> 2) % profileCount;
   const maximumHeight = Math.min(allowance - .34,
-    parcel.kit === 'art-deco' ? [2.18, 2.42, 2.3][profile]
-      : parcel.kit === 'office-tower' ? [1.58, 1.7, 1.64][profile] : .42);
+    parcel.kit === 'art-deco' ? [2.18, 2.42, 2.3, 2.34][profile]
+      : parcel.kit === 'office-tower' ? [1.58, 1.7, 1.64, 1.66][profile] : .42);
   if (maximumHeight < .2) return Object.freeze([]);
 
   const variant = urbanBuildingVariantForParcel(parcel);
@@ -36,8 +37,8 @@ export function createUrbanRooftopCrown(parcel) {
   const roofWidth = width * roofDimensions.width;
   const roofDepth = depth * roofDimensions.depth;
   const profiles = parcel.kit === 'art-deco'
-    ? [[.86, .68, .48], [.92, .78, .62, .4], [.78, .57, .36]]
-    : parcel.kit === 'office-tower' ? [[.82, .58], [.88, .68, .45], [.72, .52]]
+    ? [[.86, .68, .48], [.92, .78, .62, .4], [.78, .57, .36], [.9, .67, .47, .29]]
+    : parcel.kit === 'office-tower' ? [[.82, .58], [.88, .68, .45], [.72, .52], [.9, .62, .36]]
       : [[.78], [.78], [.78]];
   const ratios = profiles[profile];
   const tierHeight = maximumHeight / ratios.length;

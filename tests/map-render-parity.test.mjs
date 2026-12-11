@@ -524,5 +524,20 @@ test('four representative sites keep rendered roads and building corners within 
       return match ? [] : [polygon];
     });
     assert.deepEqual(unmatched, [], `${site.name}: every rendered corner maps within ${maxErrorPx} pixel`);
+
+    // Exercise the atlas painter at the same acceptance sites. This compares
+    // the polygons it actually emits with the visible shell/collision parts,
+    // rather than only checking the shared footprint helper in isolation.
+    const atlasPolygons = captureAtlasBuildingPolygons(bound);
+    const atlasRendered = renderedComponentPolygons(bound, atlasPoint);
+    const atlasUnmatched = atlasRendered.flatMap(polygon => {
+      const match = atlasPolygons.find(candidate => candidate.length === polygon.length
+        && polygon.every(point => candidate.some(other => distance(point, other) <= maxErrorPx)));
+      return match ? [] : [polygon];
+    });
+    assert.equal(atlasPolygons.length, atlasRendered.length,
+      `${site.name}: atlas paints every visible rendered building component`);
+    assert.deepEqual(atlasUnmatched, [],
+      `${site.name}: atlas rendered corners stay within ${maxErrorPx} pixel`);
   }
 });

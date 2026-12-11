@@ -3,6 +3,15 @@ import { urbanBuildingProfile, urbanBuildingDimensionsAt, urbanBuildingVariantFo
 const CITY_CORE_HUBS = new Set(['downtown', 'neon-mile']);
 const DETAIL_KITS = new Set(['office-tower', 'midrise-commercial', 'art-deco', 'apartment']);
 
+function stableHash(value) {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
 /** Return deterministic physical facade bands and piers for urban-core parcels. */
 export function createUrbanFacadeRelief(parcel) {
   if (!parcel || !CITY_CORE_HUBS.has(parcel.hub) || !DETAIL_KITS.has(parcel.kit)) return [];
@@ -47,11 +56,16 @@ export function createUrbanFacadeRelief(parcel) {
       const face = faceAt(frame, section);
       const sectionHeight = (section.end - section.start) * height;
       if (sectionHeight < .5) continue;
-      const pierCount = Math.max(2, Math.floor(face.length / 7.5));
+      // A stable parcel/side rhythm gives neighboring fronts a different
+      // pilaster cadence without dropping the minimum three piers per tier.
+      const rhythm = stableHash(`${parcel.id}:${frame.yaw}:${section.start}`);
+      const spacing = 4.8 + ((rhythm >>> 5) % 6) * .7;
+      const pierCount = Math.max(2, Math.floor(face.length / spacing));
       for (let index = 0; index <= pierCount; index += 1) {
         const along = -face.length * .42 + face.length * .84 * index / pierCount;
         add(face, along, (section.start + section.end) * height / 2,
-          .13, Math.max(.24, sectionHeight - .24), .19, 'pier');
+          .13 + ((rhythm >>> 11) % 3) * .025,
+          Math.max(.24, sectionHeight - .24), .2 + ((rhythm >>> 14) % 3) * .025, 'pier');
       }
     }
   }

@@ -79,6 +79,22 @@ test('roof crowns fit the top footprint for all four massing variants', () => {
   assert.deepEqual(covered, new Set([0, 1, 2, 3]));
 });
 
+test('Neon Mile crown silhouettes add a fourth repeatable profile without losing tiers', () => {
+  const profiles = new Set();
+  const parcels = Array.from({ length: 128 }, (_, index) => ({
+    id: `neon-roof-rhythm-${index}`, hub: 'neon-mile', kit: 'art-deco',
+    width: 20, depth: 18, height: 30, palette: index % 4,
+  }));
+  for (const parcel of parcels) {
+    const tiers = createUrbanRooftopCrown(parcel);
+    assert.deepEqual(tiers, createUrbanRooftopCrown(parcel));
+    if (!tiers.length) continue;
+    assert.ok(tiers.length >= 3, 'eligible Deco fronts retain a three-tier minimum crown');
+    profiles.add(tiers.map(tier => `${(tier.width / parcel.width).toFixed(3)}:${(tier.depth / parcel.depth).toFixed(3)}`).join('|'));
+  }
+  assert.ok(profiles.size >= 4, `crown silhouettes vary across eligible parcels (${profiles.size})`);
+});
+
 test('urban roof-crown layout rejects invalid supported parcels', () => {
   assert.throws(() => createUrbanRooftopCrown({ id: 'bad', kit: 'office-tower',
     width: 0, depth: 12, height: 30 }), RangeError);
