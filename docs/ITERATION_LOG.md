@@ -9,7 +9,7 @@
 - **Playwright:** Local preview, 1920×1080 High, sunny/noon, first-person at Neon Mile `(963.6, -671.9)`. Latest screenshot: `artifacts/playtests/cycle331/neon-mile-06-court-extension.png`. The planted islands and approach path are visible, building detail remains, and broad turf still dominates. Console errors/warnings: 0/0. The isolated tab was closed; the preview server remains available on port 4178.
 - **Validation:** `node tests/urban-courtyard-park.test.mjs` (11/11); `npm.cmd test` (exit 0); `npm.cmd run build` (exit 0, 156 modules; existing bundle advisory); `git -c core.whitespace=cr-at-eol diff --check` (pass).
 - **Acceptance:** The latest capture is one view and does not pass A13's six-view visual gate. The earlier 1 m A13 audit reports the geometry subgate true and visual gate false; it does not include this regional court. No rows advance; overall 50%, weighted 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). The barrier issue still has no reproducible location and remains unverified; bridge/slope, map parity, traffic, five-minute drive, and soak checks remain open.
-- **Git:** Documentation and implementation checkpoint pending review/commit/push.
+- **Git:** Checkpoint `d47bce4afedc8ad133c36a7bbfdd1f2d2a3653b4` was pushed non-forced to `origin/master` and verified at the same remote SHA. The first push attempt failed through the sandbox proxy (`127.0.0.1:9`); the authorized retry succeeded.
 
 ## Cycle 329 — 2026-12-11 — Recover streamed courtyard detail and verify A13 route
 
