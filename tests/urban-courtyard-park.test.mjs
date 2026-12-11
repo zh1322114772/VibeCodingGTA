@@ -115,11 +115,12 @@ test('Lantern Court is a connected, road-clear and parcel-clear public space', (
   assert.equal(court.id, 'neon-mile-approach-court');
   assert.deepEqual(court.center, [956, -696]);
   assert.equal(court.excludeUrbanFaces, true);
-  assert.equal(court.beds.length, 5);
-  assert.equal(court.trees.length, 3);
-  assert.equal(court.benches.length, 3);
-  assert.equal(court.lamps.length, 3);
+  assert.equal(court.beds.length, 8);
+  assert.equal(court.trees.length, 5);
+  assert.equal(court.benches.length, 4);
+  assert.equal(court.lamps.length, 4);
   assert.equal(court.plaza.radius, 5);
+  assert.deepEqual(court.landscapeExtensions, [{ center: [22, -2], width: 8, depth: 14 }]);
 
   const worldCenter = legacyToWorld(...court.center);
   const plot = {
@@ -154,10 +155,37 @@ test('Lantern Court is a connected, road-clear and parcel-clear public space', (
     }, .5), false, `${landmark.name} remains clear of Lantern Court`);
   }
 
+  const extension = court.landscapeExtensions[0];
+  const extensionScene = parkPoint(court, ...extension.center);
+  const extensionPlot = {
+    x: extensionScene.x,
+    z: extensionScene.z,
+    width: extension.width,
+    depth: extension.depth,
+    rotation: court.rotation,
+  };
+  for (const parcel of BUILDING_PARCELS) {
+    const center = worldToLegacy(...parcel.center);
+    assert.equal(rectanglesOverlap(extensionPlot, {
+      x: center.x + Math.sin(parcel.rotation) * 1.4,
+      z: center.z + Math.cos(parcel.rotation) * 1.4,
+      width: parcel.width,
+      depth: parcel.depth + 2.8,
+      rotation: parcel.rotation,
+    }, .5), false, `${parcel.id} rendered frontage envelope clears the approach extension`);
+  }
+  for (const landmark of LANDMARKS) {
+    const center = worldToLegacy(...landmark.center);
+    assert.equal(rectanglesOverlap(extensionPlot, {
+      x: center.x, z: center.z, width: landmark.width,
+      depth: landmark.depth, rotation: 0,
+    }, .5), false, `${landmark.name} clears the approach extension`);
+  }
+
   const garden = createNeonMileGardenPlan();
   const approach = garden.paths.find(path => path.id === 'arterial-garden-approach');
   const sidewalkLink = court.paths.find(path => path.id === 'lantern-court-sidewalk-connector');
-  const linkEnd = parkPoint(court, ...sidewalkLink.points.at(-1));
+  const linkEnd = parkPoint(court, ...sidewalkLink.points[1]);
   const routeSegments = approach.points.slice(1).map((point, index) => ({
     a: parkPoint(garden, ...approach.points[index]),
     b: parkPoint(garden, ...point),
@@ -224,6 +252,13 @@ test('Lantern Court is a connected, road-clear and parcel-clear public space', (
         const t = sample / samples;
         const x = a[0] + (b[0] - a[0]) * t;
         const z = a[1] + (b[1] - a[1]) * t;
+        const scene = parkPoint(court, x, z);
+        const world = legacyToWorld(scene.x, scene.z);
+        for (const road of ROAD_EDGES) {
+          assert.ok(distanceToRoadCenterline(world.x, world.z, road)
+            >= roadHalfWidth(road) + path.width / 2 + .2,
+          `${path.id} keeps a pedestrian-width road clearance from ${road.id}`);
+        }
         for (const collider of court.colliders) {
           const yaw = collider.yaw || 0;
           const dx = x - collider.x, dz = z - collider.z;
