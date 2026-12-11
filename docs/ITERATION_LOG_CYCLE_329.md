@@ -2,6 +2,8 @@
 
 ## Streamed courtyard retry and A13 retest
 
+Implementation/evidence checkpoint `0317773cd7d874cabcd2a3788224a8b177fc120b` was pushed to `origin/master` and the remote branch API confirmed the exact SHA. The push was non-forced.
+
 The Neon Mile Lantern Garden now has a connected pedestrian approach from the reviewed arterial route through its existing signalized junction. Layered beds, varied trees, lamps and benches extend the public-space treatment. Its rendered stage is anchored to the entry-side chunk so it can stream while the player is on the approach, without changing geometry transforms.
 
 The live failure was in streaming state: active chunk `27:27` owned the Lantern Garden plan and was at full detail, but reported `courtyardBuilt: false`, no build target and zero meshes/geometries after settling. A nearby active chunk had completed its courtyard. The build queue can cancel staged detail during chunk/LOD transitions; previously, a full-detail chunk with no remaining target did not retry until another LOD transition. A per-frame retry now requeues eligible full-detail courtyard stages and avoids duplicate work through the existing target flag.
