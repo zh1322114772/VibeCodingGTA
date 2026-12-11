@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
+import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, hasLocalTrafficLead, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
 import { createRuralStopPlan, createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
 import { bridgeDeckOffsetAtStation } from '../src/world/road-surface.mjs';
@@ -57,6 +57,30 @@ test('lane position and heading remain continuous at a turn', () => {
   advanceLocalTraffic(car, 7);
   const finished = sampleLocalTrafficPose(car);
   assert.ok(Math.abs(finished.dx) < 1e-8 && Math.abs(finished.dz - 1) < 1e-8);
+});
+
+test('same-lane traffic follows a stopped lead vehicle and releases when it moves clear', () => {
+  const segment = { id: 'eastbound' };
+  const follower = { route: { segment }, g: { position: { x: 0, z: 0 } } };
+  const leader = { route: { segment }, g: { position: { x: 8, z: 0 } }, stopped: true };
+
+  assert.equal(hasLocalTrafficLead(follower, [follower, leader], 1, 0), true,
+    'the follower brakes while a stopped leader is inside the 9 m headway');
+  leader.g.position.x = 9;
+  assert.equal(hasLocalTrafficLead(follower, [follower, leader], 1, 0), false,
+    'the follower releases once the leader clears the strict 9 m headway');
+});
+
+test('traffic headway ignores vehicles in adjacent or opposing lanes and on other segments', () => {
+  const segment = { id: 'eastbound' };
+  const follower = { route: { segment }, g: { position: { x: 0, z: 0 } } };
+  const adjacentLane = { route: { segment }, g: { position: { x: 5, z: 3.2 } } };
+  const opposingLane = { route: { segment }, g: { position: { x: 5, z: -3.2 } } };
+  const otherSegment = { route: { segment: { id: 'cross-street' } }, g: { position: { x: 5, z: 0 } } };
+
+  assert.equal(hasLocalTrafficLead(follower, [adjacentLane], 1, 0), false);
+  assert.equal(hasLocalTrafficLead(follower, [opposingLane], 1, 0), false);
+  assert.equal(hasLocalTrafficLead(follower, [otherSegment], 1, 0), false);
 });
 
 test('shared road coordinates connect and separate roads stay separate', () => {

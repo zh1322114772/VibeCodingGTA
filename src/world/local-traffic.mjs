@@ -192,6 +192,22 @@ export function sampleLocalTraffic(state) {
     dx: (to.x - from.x) / segment.length, dz: (to.z - from.z) / segment.length };
 }
 
+/** Keep a traffic vehicle braking behind a same-lane lead vehicle within the current headway. */
+export function hasLocalTrafficLead(vehicle, peers, forwardX, forwardZ) {
+  const position = vehicle?.g?.position, segment = vehicle?.route?.segment;
+  if (!position || !segment || !Array.isArray(peers)
+      || ![position.x, position.z, forwardX, forwardZ].every(Number.isFinite)) return false;
+  return peers.some(other => {
+    const otherPosition = other?.g?.position;
+    if (other === vehicle || other?.route?.segment !== segment || !otherPosition
+        || ![otherPosition.x, otherPosition.z].every(Number.isFinite)) return false;
+    const offsetX = otherPosition.x - position.x, offsetZ = otherPosition.z - position.z;
+    const gap = offsetX * forwardX + offsetZ * forwardZ;
+    const lateral = Math.abs(offsetX * forwardZ - offsetZ * forwardX);
+    return gap > 0 && gap < 9 && lateral < 2.2;
+  });
+}
+
 // Yield to a vehicle already leaving this junction, or to the closest approach.
 // IDs break equal-distance ties so two cars never both decide to wait.
 export function shouldYieldAtJunction(state, peers) {
