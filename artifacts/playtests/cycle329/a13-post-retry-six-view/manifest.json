@@ -1,0 +1,52 @@
+{
+  "cycle": 329,
+  "acceptance": "A13",
+  "route": "neon-mile",
+  "capturedAt": "2026-12-11",
+  "sourceUrl": "http://127.0.0.1:4178/",
+  "browser": {
+    "isolatedContext": "cycle329-a13-post-retry",
+    "userSaveTouched": false,
+    "viewport": [1920, 1080],
+    "devicePixelRatio": 1,
+    "rendererPixelRatio": 1.25,
+    "quality": "high",
+    "shadows": true,
+    "weather": "sunny",
+    "hour": 12,
+    "camera": "on-foot first-person",
+    "yaw": 2.82,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "settlement": {
+    "allViewsSettled": true,
+    "teleportAccepted": "6/6",
+    "activeChunks": 12,
+    "pendingChunks": 0,
+    "pendingTerrainActivations": 0,
+    "pendingIncrementalJobs": 0,
+    "settleWaitMs": [2050, 1021, 1030, 1006, 1021, 1021]
+  },
+  "gardenChunk": {
+    "chunk": "27:27",
+    "built": true,
+    "meshes": 41,
+    "geometries": 9,
+    "lodLevel": "full"
+  },
+  "captures": [
+    {"index": 1, "position": [932, -577], "yaw": 2.82, "image": "neon-mile-01.png", "observation": "Patterned frontage paving, planters and street trees are visible, alongside a wide arterial and open green plots."},
+    {"index": 2, "position": [938.32, -595.98], "yaw": 2.82, "image": "neon-mile-02.png", "observation": "Broad asphalt junction with crosswalk and planted sidewalk islands; extensive turf remains beyond the roads."},
+    {"index": 3, "position": [944.64, -614.96], "yaw": 2.82, "image": "neon-mile-03.png", "observation": "Intersection view shows patterned sidewalk and one planted tree island, but a large open lawn continues beside the road."},
+    {"index": 4, "position": [950.96, -633.94], "yaw": 2.82, "image": "neon-mile-04.png", "observation": "Wide asphalt and crosswalk foreground; turf parcel remains mostly open with scattered planting beds."},
+    {"index": 5, "position": [957.28, -652.92], "yaw": 2.82, "image": "neon-mile-05.png", "observation": "Large unprogrammed turf foreground with small paved/planting islands and a detached sidewalk edge."},
+    {"index": 6, "position": [963.6, -671.9], "yaw": 2.82, "image": "neon-mile-06.png", "observation": "Lantern Garden approach path leads forward; palm and layered bed visible. Broad turf still fills both sides and remains dominant beyond the immediate approach."}
+  ],
+  "verdict": {
+    "a13": "Partial",
+    "visualSubgate": "Fail",
+    "reason": "The retry fixes the missing courtyard build, and the intended path/bed/palm are visible at the final route point. Across the six views, however, broad turf parcels remain dominant at points 3-6 and wide asphalt/crosswalk areas persist at points 2-4. The route does not demonstrate that open areas are consistently programmed as connected public space within the six-view and area gates.",
+    "areaMeasurement": "Visual review only; no authoritative raster area measurement was performed."
+  }
+}

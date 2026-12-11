@@ -1,5 +1,16 @@
 # Playtest Iteration Log
 
+## Cycle 329 — 2026-12-11 — Recover streamed courtyard detail and verify A13 route
+
+- **Base SHA:** `dbb5773` (`master`, `origin/master` at start).
+- **Implementation:** Added a signalized-junction approach, nearby layered planting, and varied trees to the Neon Mile Lantern Garden plan. The rendered stage uses an entry-side chunk anchor while preserving existing world transforms. Added a retry for full-detail courtyard stages whose cancellation leaves them unbuilt with no target. No building geometry/material, facade, shadow, LOD, or quality setting was reduced.
+- **Root-cause evidence:** In settled High-quality view 6, chunk `27:27` contained Lantern Garden, was full detail, and had no queued build target, 0 courtyard meshes and 0 geometries; nearby chunk `27:29` had completed its courtyard build. The one-view post-fix probe reports chunk `27:27` built with 41 meshes and 9 geometries. The visible path, planted bed and palm now appear.
+- **Six-view A13 review:** All six 1920×1080 High-quality first-person views settled in 1.006–2.05 s, with 12 active chunks and no pending jobs. The path treatment is visible at point 6 and planted frontage at point 1, but turf remains dominant in points 3–6 and broad asphalt/crosswalk areas remain in points 2–4. The visual subgate is **Fail** and A13 remains **Partial**. This was visual review only; no authoritative raster-area audit was performed.
+- **Worker benchmark:** Four Node workers were about 25% faster than two in paired samples but raised peak RSS by about 0.33 GiB. Canonical geometry hashes matched in six samples; production remains capped at two workers. The Node benchmark is a proxy, not a browser DedicatedWorker measurement.
+- **Validation:** Focused garden tests pass 10/10; full `npm.cmd test` and `npm.cmd run build` pass (155 transformed modules; existing >500 kB advisory). CRLF-aware `git diff --check` passes. Browser console errors/warnings were 0/0. The isolated user save was untouched and all review tabs were closed.
+- **Acceptance/Git:** No acceptance rows advance: overall 50%, evidence-weighted 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). User suspects the earlier barrier issue is fixed but has no reproducible location, so it remains unverified. The user-directed active-work stop remains `2026-12-15 23:59 America/New_York`.
+- **Evidence:** `artifacts/playtests/cycle329/a13-courtyard-build-probe/`, `artifacts/playtests/cycle329/a13-courtyard-retry-verification/`, `artifacts/playtests/cycle329/a13-post-retry-six-view/`, `artifacts/playtests/cycle329/a13-worker-count-benchmark.json`.
+
 ## Cycle 307 — 2026-12-09 — A13 exact coverage, planner hot paths, and live High-quality check
 
 - **Base SHA:** `348be81121d2b6965c837dc5e605c163d1c28b21` (`master`, `origin/master` at start).

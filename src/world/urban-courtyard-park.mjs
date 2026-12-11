@@ -62,7 +62,33 @@ function createBed(id, x, z, width, depth, palette) {
 
 /** Authored public garden in a large Neon Mile open block. Coordinates use scene-local metres. */
 export function createNeonMileGardenPlan() {
+  const approachStart = [31.321, -140.12];
+  const parkCosine = Math.cos(NEON_MILE_GARDEN.rotation);
+  const parkSine = Math.sin(NEON_MILE_GARDEN.rotation);
+  const renderAnchor = Object.freeze([
+    NEON_MILE_GARDEN.center[0] + parkCosine * approachStart[0] + parkSine * approachStart[1],
+    NEON_MILE_GARDEN.center[1] - parkSine * approachStart[0] + parkCosine * approachStart[1],
+  ]);
+  const approachLocalYaw = 2.82 - NEON_MILE_GARDEN.rotation;
+  const cameraAlignedPoint = [
+    approachStart[0] + 20 * Math.sin(approachLocalYaw),
+    approachStart[1] + 20 * Math.cos(approachLocalYaw),
+  ];
   const paths = Object.freeze([
+    Object.freeze({
+      id: 'arterial-garden-approach',
+      width: 2.8,
+      role: 'approach',
+      // This reaches the existing signalized Neon Mile junction, then follows
+      // the public-space edge to the garden's north entry sidewalk.
+      points: freezePoints([
+        approachStart,
+        cameraAlignedPoint,
+        [42.218, -117.584], [39.432, -111.967],
+        [35.015, -106.144], [30.825, -100.198],
+        [28.716, -94.209], [25, -22], [22, -24],
+      ]),
+    }),
     Object.freeze({
       id: 'main-promenade',
       width: 3.4,
@@ -96,6 +122,10 @@ export function createNeonMileGardenPlan() {
   ]);
 
   const beds = Object.freeze([
+    createBed('approach-bed-viewpoint', 31.603, -128.662, 3.4, 4.4, 7),
+    createBed('approach-bed-west-mid', 16, -88, 4.2, 5.6, 4),
+    createBed('approach-bed-west-south', 16, -60, 4.8, 5.4, 5),
+    createBed('approach-bed-east-north', 70, -116, 4.2, 5.6, 6),
     createBed('coral-bed-nw', -6.8, -8.2, 4.4, 5.8, 0),
     createBed('fern-bed-ne', 6.8, -8.2, 4.4, 5.8, 1),
     createBed('fern-bed-sw', -6.8, 8.2, 4.4, 5.8, 2),
@@ -105,6 +135,8 @@ export function createNeonMileGardenPlan() {
   ]);
 
   const trees = Object.freeze([
+    [44, -130, 'fan-palm', 2], [39, -103, 'flowering-tree', 1],
+    [39, -76, 'broadleaf-shade', 0], [39, -49, 'ornamental-palm', 3],
     [-17.5, -27, 'fan-palm', 0], [-17.5, -10, 'flowering-tree', 1],
     [-17.5, 10, 'broadleaf-shade', 2], [-17.5, 27, 'ornamental-palm', 3],
     [17.5, -27, 'ornamental-palm', 1], [17.5, -10, 'broadleaf-shade', 2],
@@ -112,6 +144,8 @@ export function createNeonMileGardenPlan() {
   ].map(([x, z, species, variant]) => Object.freeze({ x, z, species, variant })));
 
   const benches = Object.freeze([
+    Object.freeze({ x: 49, z: -102, yaw: 0.28 }),
+    Object.freeze({ x: 49, z: -74, yaw: -0.24 }),
     Object.freeze({ x: -7.6, z: -4.5, yaw: 1.03 }),
     Object.freeze({ x: 7.6, z: -4.5, yaw: -2.11 }),
     Object.freeze({ x: -7.6, z: 4.5, yaw: 2.11 }),
@@ -119,6 +153,9 @@ export function createNeonMileGardenPlan() {
   ]);
 
   const lamps = Object.freeze([
+    Object.freeze({ x: 46, z: -130 }),
+    Object.freeze({ x: 46, z: -100 }),
+    Object.freeze({ x: 46, z: -70 }),
     Object.freeze({ x: 19.2, z: -15 }),
     Object.freeze({ x: 19.2, z: 15 }),
     Object.freeze({ x: -19.2, z: -15 }),
@@ -155,6 +192,9 @@ export function createNeonMileGardenPlan() {
 
   return Object.freeze({
     ...NEON_MILE_GARDEN,
+    // The mesh stage is owned by one streamed chunk. Anchor it at the approach
+    // so the long approach remains available while the player is on the route.
+    renderAnchor,
     outline,
     boundarySegments,
     paths,

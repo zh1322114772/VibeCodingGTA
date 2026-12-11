@@ -1,0 +1,36 @@
+{
+  "benchmark": "A13 face planner worker count",
+  "date": "2026-12-10",
+  "method": "Six fresh Node processes, paired order 1/2/4 then 4/2/1. Each process derives the same production A13 paths and furnishings, then runs all eight current A13 face jobs through node:worker_threads. RSS baseline is sampled immediately before worker startup and peak RSS during planning.",
+  "scope": "A13 face planning only; Node worker_threads approximate dedicated module workers. Excludes full urban layout, browser startup and renderer.",
+  "input": {
+    "faces": 8,
+    "plannedFeatures": 7148,
+    "serializedPayloadBytes": 1562360,
+    "faceAreasM2": [29224.5, 18705.3, 22705.3, 32361.3, 8115.3, 34190.6, 26920.9, 14242.4]
+  },
+  "comparison": [
+    { "workers": 1, "round": 1, "wallMs": 7837.5, "baselineRssMiB": 364.6, "peakRssMiB": 614.2, "addedRssMiB": 249.6 },
+    { "workers": 2, "round": 1, "wallMs": 4825.7, "baselineRssMiB": 353.9, "peakRssMiB": 793.2, "addedRssMiB": 439.3 },
+    { "workers": 4, "round": 1, "wallMs": 3624.7, "baselineRssMiB": 354.4, "peakRssMiB": 1045.1, "addedRssMiB": 690.7 },
+    { "workers": 4, "round": 2, "wallMs": 3638.9, "baselineRssMiB": 347.4, "peakRssMiB": 1121.4, "addedRssMiB": 774.1 },
+    { "workers": 2, "round": 2, "wallMs": 4827.6, "baselineRssMiB": 338.3, "peakRssMiB": 760.3, "addedRssMiB": 422.0 },
+    { "workers": 1, "round": 2, "wallMs": 7855.4, "baselineRssMiB": 355.1, "peakRssMiB": 618.5, "addedRssMiB": 263.4 }
+  ],
+  "canonicalGeometrySha256": "b24b392158c1f3a9307eefbaddde38e8ab7fcfb025cad1c3f7f5a666bbe5ad37",
+  "hashScope": "Ordered pathPlan, addedFeatures and faceFeatures, excluding timing metrics. Identical at all six worker-count samples.",
+  "finding": "Four workers consistently reduced face-planning wall time by about 25% versus two (3.63 s vs 4.83 s), but peak RSS rose by 0.33 GiB over two workers to 1.02–1.10 GiB. Keep production cap at two because the memory increase is sharp.",
+  "commands": [
+    "node VibeCodingGTA/scripts/benchmark-urban-a13-face-workers.mjs --sample 1 1",
+    "node VibeCodingGTA/scripts/benchmark-urban-a13-face-workers.mjs --sample 2 1",
+    "node VibeCodingGTA/scripts/benchmark-urban-a13-face-workers.mjs --sample 4 1",
+    "node VibeCodingGTA/scripts/benchmark-urban-a13-face-workers.mjs --sample 4 2",
+    "node VibeCodingGTA/scripts/benchmark-urban-a13-face-workers.mjs --sample 2 2",
+    "node VibeCodingGTA/scripts/benchmark-urban-a13-face-workers.mjs --sample 1 2"
+  ],
+  "limitations": [
+    "Node worker_threads are a proxy, not a browser DedicatedWorker measurement.",
+    "Planner setup is production-shaped, but this benchmark excludes non-A13 world-layout stages and does not establish full startup improvement.",
+    "The pool cap remains unchanged; no production code or tests were modified."
+  ]
+}

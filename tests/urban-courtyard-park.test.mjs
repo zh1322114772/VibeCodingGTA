@@ -8,6 +8,8 @@ import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { streetTreeHeight } from '../src/world/street-trees.mjs';
 import { TREE_ARCHETYPES } from '../src/world/vegetation.mjs';
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
+import { createTrafficSignalPlan } from '../src/world/intersection-controls.mjs';
+import { retryMissingCourtyardBuilds } from '../src/world/courtyard-build-retry.mjs';
 import {
   DOWNTOWN_CIVIC_CENTER,
   DOWNTOWN_CIVIC_EXITS,
@@ -25,6 +27,23 @@ function parkPoint(park, x, z) {
   const cosine = Math.cos(park.rotation), sine = Math.sin(park.rotation);
   return { x: park.center[0] + cosine * x + sine * z, z: park.center[1] - sine * x + cosine * z };
 }
+
+test('full-detail streamed courtyards retry after cancellation until their stage is built', () => {
+  const chunks = [
+    { userData: { lodLevel: 'full', fullDetailRequested: true, courtyardBuilt: false, courtyardBuildTarget: null } },
+    { userData: { lodLevel: 'full', fullDetailRequested: true, courtyardBuilt: false, courtyardBuildTarget: 'full' } },
+    { userData: { lodLevel: 'full', fullDetailRequested: true, courtyardBuilt: true, courtyardBuildTarget: null } },
+    { userData: { lodLevel: 'mid', fullDetailRequested: true, courtyardBuilt: false, courtyardBuildTarget: null } },
+    { userData: { lodLevel: 'full', fullDetailRequested: false, courtyardBuilt: false, courtyardBuildTarget: null } },
+  ];
+  const queued = [];
+  assert.equal(retryMissingCourtyardBuilds(chunks, group => queued.push(group)), 1);
+  assert.deepEqual(queued, [chunks[0]]);
+  chunks[0].userData.courtyardBuildTarget = 'full';
+  assert.equal(retryMissingCourtyardBuilds(chunks, group => queued.push(group)), 0,
+    'a retry target prevents duplicate courtyard jobs');
+  assert.throws(() => retryMissingCourtyardBuilds(null, () => {}), /iterable/);
+});
 
 function rectangleAxes(rectangle) {
   return [
@@ -60,21 +79,145 @@ function distanceToRoadCenterline(x, z, road) {
   )));
 }
 
+function pointInPolygon(x, z, polygon) {
+  let inside = false;
+  for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+    const [xi, zi] = polygon[index], [xj, zj] = polygon[previous];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
 test('Lantern Garden is a deterministic, connected public space with more than 100 m² of programmed land', () => {
   const park = createNeonMileGardenPlan();
   assert.deepEqual(park, createNeonMileGardenPlan());
   assert.equal(park.id, 'neon-mile-lantern-garden');
   assert.deepEqual(park.center, [1090, -740]);
+  assert.ok(Math.hypot(park.renderAnchor[0] - 963.6, park.renderAnchor[1] + 671.9) < 0.02,
+    'the streamed courtyard stage is anchored at the visible approach start');
   assert.ok(park.width * park.depth > 100);
-  assert.equal(park.trees.length, 8);
-  assert.equal(park.beds.length, 6);
+  assert.equal(park.trees.length, 12);
+  assert.equal(park.beds.length, 10);
   assert.ok(park.beds.every(bed => bed.shrubs.length >= 6 && bed.flowers.length >= 3));
   assert.deepEqual(park.paths.map(path => path.id), [
-    'main-promenade', 'garden-loop', 'north-entry', 'south-entry', 'outer-sidewalk',
+    'arterial-garden-approach', 'main-promenade', 'garden-loop', 'north-entry', 'south-entry', 'outer-sidewalk',
   ]);
+  assert.equal(park.paths[0].role, 'approach');
   assert.equal(park.paths.find(path => path.id === 'outer-sidewalk').role, 'sidewalk');
   assert.ok(park.colliders.some(collider => collider.id === 'fountain'));
   assert.ok(park.gates.length >= 3);
+});
+
+test('Lantern Garden approach connects the arterial route through its existing signalized junction', () => {
+  const park = createNeonMileGardenPlan();
+  const approach = park.paths.find(path => path.id === 'arterial-garden-approach');
+  const scenePoints = approach.points.map(([x, z]) => parkPoint(park, x, z));
+  assert.ok(Math.hypot(scenePoints[0].x - 963.6, scenePoints[0].z + 671.9) < 0.02,
+    'the approach reaches the reviewed Neon Mile route endpoint');
+  const firstStep = Math.hypot(scenePoints[1].x - scenePoints[0].x, scenePoints[1].z - scenePoints[0].z);
+  const firstBearing = Math.atan2(scenePoints[1].x - scenePoints[0].x, scenePoints[1].z - scenePoints[0].z);
+  assert.ok(Math.abs(firstStep - 20) < 0.02, 'the camera-aligned lead-in is 20 m long');
+  assert.ok(Math.abs(Math.atan2(Math.sin(firstBearing - 2.82), Math.cos(firstBearing - 2.82))) < 0.002,
+    'the lead-in matches the capture camera yaw');
+  const junctionIndex = scenePoints.findIndex(point => Math.hypot(point.x - 1000, point.z + 700) < 0.02);
+  assert.ok(junctionIndex > 1, 'the route curves after its camera-aligned lead-in');
+  const junctionScene = scenePoints[junctionIndex];
+  assert.ok(Math.hypot(junctionScene.x - 1000, junctionScene.z + 700) < 0.02,
+    'the road crossing is at the existing arterial junction');
+  assert.ok(Math.hypot(approach.points.at(-1)[0] - 22, approach.points.at(-1)[1] + 24) < 0.02,
+    'the approach joins the existing north garden gate');
+
+  const junctionWorld = legacyToWorld(junctionScene.x, junctionScene.z);
+  const controls = createTrafficSignalPlan(ROAD_EDGES);
+  assert.ok(controls.some(control => Math.hypot(control.x - junctionWorld.x, control.z - junctionWorld.z) < 0.02),
+    'the existing road junction is signal controlled');
+
+  const segments = ROAD_EDGES.flatMap(edge => edge.points.slice(1).map((point, index) => {
+    const a = worldToLegacy(...edge.points[index]), b = worldToLegacy(...point);
+    return { edge, a: [a.x, a.z], b: [b.x, b.z] };
+  }));
+  let cameraLeadInRoadClearance = Infinity;
+  for (let index = 1; index < scenePoints.length; index += 1) {
+    const start = scenePoints[index - 1], end = scenePoints[index];
+    const length = Math.hypot(end.x - start.x, end.z - start.z);
+    const samples = Math.ceil(length / 0.5);
+    for (let sample = 0; sample <= samples; sample += 1) {
+      const t = sample / samples;
+      const x = start.x + (end.x - start.x) * t, z = start.z + (end.z - start.z) * t;
+      const localStart = approach.points[index - 1], localEnd = approach.points[index];
+      assert.equal(pointInPolygon(
+        localStart[0] + (localEnd[0] - localStart[0]) * t,
+        localStart[1] + (localEnd[1] - localStart[1]) * t,
+        park.outline,
+      ), false, 'the arterial approach remains outside the courtyard outline');
+      for (const { edge, a, b } of segments) {
+        const roadClearance = roadHalfWidth(edge) + approach.width / 2 + 0.2;
+        const clearance = distanceToSegment(x, z, ...a, ...b) - roadClearance;
+        if (index === 1) cameraLeadInRoadClearance = Math.min(cameraLeadInRoadClearance, clearance);
+        if (clearance < 0) {
+          assert.ok(Math.hypot(x - junctionScene.x, z - junctionScene.z) <= 32,
+            `${edge.id} is crossed only within the controlled junction area (${x.toFixed(1)}, ${z.toFixed(1)})`);
+        }
+      }
+      for (const parcel of BUILDING_PARCELS) {
+        const center = worldToLegacy(...parcel.center);
+        const buildingX = center.x + Math.sin(parcel.rotation) * 1.4;
+        const buildingZ = center.z + Math.cos(parcel.rotation) * 1.4;
+        const dx = x - buildingX, dz = z - buildingZ;
+        const localX = Math.cos(parcel.rotation) * dx - Math.sin(parcel.rotation) * dz;
+        const localZ = Math.sin(parcel.rotation) * dx + Math.cos(parcel.rotation) * dz;
+        assert.ok(Math.abs(localX) >= parcel.width / 2 + approach.width / 2 + 0.2
+          || Math.abs(localZ) >= (parcel.depth + 2.8) / 2 + approach.width / 2 + 0.2,
+        `the approach clears ${parcel.id}`);
+      }
+      for (const landmark of LANDMARKS) {
+        const center = worldToLegacy(...landmark.center);
+        assert.ok(Math.abs(x - center.x) >= landmark.width / 2 + approach.width / 2 + 0.2
+          || Math.abs(z - center.z) >= landmark.depth / 2 + approach.width / 2 + 0.2,
+        `the approach clears ${landmark.name}`);
+      }
+    }
+  }
+  assert.ok(cameraLeadInRoadClearance > 0,
+    `the camera-aligned lead-in clears every road by ${cameraLeadInRoadClearance.toFixed(2)} m`);
+
+  const cameraBearingTo = (point) => Math.atan2(point.x - scenePoints[0].x, point.z - scenePoints[0].z);
+  const viewpointBed = park.beds.find(bed => bed.id === 'approach-bed-viewpoint');
+  const bedScene = parkPoint(park, viewpointBed.x, viewpointBed.z);
+  assert.ok(Math.abs(Math.atan2(Math.sin(cameraBearingTo(bedScene) - 2.82),
+    Math.cos(cameraBearingTo(bedScene) - 2.82))) < 0.6,
+  'the near path bed sits inside the capture camera cone');
+  const nearTree = park.trees.find(tree => tree.species === 'fan-palm' && tree.z < -120);
+  const treeScene = parkPoint(park, nearTree.x, nearTree.z);
+  assert.ok(Math.abs(Math.atan2(Math.sin(cameraBearingTo(treeScene) - 2.82),
+    Math.cos(cameraBearingTo(treeScene) - 2.82))) < 0.6,
+  'the near palm sits inside the capture camera cone');
+
+  const approachTrees = park.trees.filter(tree => tree.z < -40);
+  assert.equal(approachTrees.length, 4);
+  assert.equal(new Set(approachTrees.map(tree => tree.species)).size, 4,
+    'the approach uses varied tree silhouettes');
+  const archetypes = new Map(TREE_ARCHETYPES.map(archetype => [archetype.id, archetype]));
+  const crownRatios = { palm: .64, round: .56, conifer: .42, desert: .55 };
+  for (const tree of approachTrees) {
+    const archetype = archetypes.get(tree.species);
+    const radius = streetTreeHeight(archetype.height, park.regionId, tree.variant)
+      * crownRatios[archetype.shape] * .52;
+    const scene = parkPoint(park, tree.x, tree.z);
+    for (const path of park.paths) {
+      const segmentCount = path.role === 'loop' ? path.points.length : path.points.length - 1;
+      for (let index = 0; index < segmentCount; index += 1) {
+        const start = parkPoint(park, ...path.points[index]);
+        const end = parkPoint(park, ...path.points[(index + 1) % path.points.length]);
+        assert.ok(distanceToSegment(scene.x, scene.z, start.x, start.z, end.x, end.z)
+          >= radius + path.width / 2 + 0.2, `${tree.species} canopy clears ${path.id}`);
+      }
+    }
+    for (const road of ROAD_EDGES) {
+      assert.ok(distanceToRoadCenterline(scene.x, scene.z, road) >= roadHalfWidth(road) + radius + 0.5,
+        `${tree.species} canopy clears ${road.id}`);
+    }
+  }
 });
 
 test('the garden fits the open Neon Mile block and its frontage walkway clears road and building footprints', () => {

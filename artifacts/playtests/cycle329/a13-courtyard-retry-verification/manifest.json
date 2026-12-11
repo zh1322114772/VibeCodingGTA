@@ -1,0 +1,58 @@
+{
+  "cycle": 329,
+  "acceptance": "A13 courtyard retry verification",
+  "capturedAt": "2026-12-11",
+  "sourceUrl": "http://127.0.0.1:4178/",
+  "browser": {
+    "isolatedContext": "cycle329-courtyard-retry-verify",
+    "userSaveTouched": false,
+    "viewport": [1920, 1080],
+    "devicePixelRatio": 1,
+    "quality": "high",
+    "rendererPixelRatio": 1.25,
+    "shadows": true,
+    "camera": "on-foot first-person",
+    "weather": "sunny",
+    "hour": 12,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "position": [963.6, -671.9],
+  "yaw": 2.82,
+  "settlement": {
+    "teleportAccepted": true,
+    "settled": true,
+    "waitMs": 2056,
+    "activeChunks": 12,
+    "pendingChunks": 0,
+    "pendingTerrainActivations": 0,
+    "pendingIncrementalJobs": 0
+  },
+  "courtyardChunkAudit": {
+    "chunk": "27:27",
+    "chunkId": "world-v1-4e434f41-r-r",
+    "planIds": [
+      "neon-mile-lantern-garden",
+      "parcel-v2-local-neon-mile-studio-row-5-1-public-space",
+      "parcel-v2-local-neon-mile-cinema-street-8--1-public-space",
+      "parcel-v2-local-neon-mile-arts-market-esplanade-6-1-public-space",
+      "parcel-v2-local-neon-mile-lantern-row-4--1-public-space"
+    ],
+    "urbanCourtyardCount": 5,
+    "lodLevel": "full",
+    "fullDetailRequested": true,
+    "courtyardBuilt": true,
+    "courtyardBuildTarget": null,
+    "courtyardMeshCount": 41,
+    "courtyardGeometryCount": 9
+  },
+  "visual": {
+    "image": "neon-mile-final.png",
+    "approachPathVisible": true,
+    "nearPlantingBedVisible": true,
+    "palmVisible": true,
+    "broadTurfStillSurroundsApproach": true,
+    "observation": "The path now reaches forward from the camera; an ornamental planting bed with a palm and layered plants is visible to the right, with a tall palm also close on the left. Broad turf remains around the route, so this point alone does not satisfy the six-view or area gates."
+  },
+  "verdict": "Render-anchor courtyard now builds and the intended approach is visible at point 6; A13 still requires the remaining route and area gates."
+}

@@ -1,0 +1,61 @@
+{
+  "cycle": 329,
+  "acceptance": "A13 courtyard build probe",
+  "capturedAt": "2026-12-11",
+  "sourceUrl": "http://127.0.0.1:4178/",
+  "browser": {
+    "isolatedContext": "cycle329-courtyard-build-probe",
+    "userSaveTouched": false,
+    "viewport": [1920, 1080],
+    "devicePixelRatio": 1,
+    "quality": "high",
+    "rendererPixelRatio": 1.25,
+    "camera": "first-person",
+    "weather": "sunny",
+    "hour": 12,
+    "consoleErrors": 0,
+    "consoleWarnings": 0
+  },
+  "position": [963.6, -671.9],
+  "yaw": 2.82,
+  "settlement": {
+    "teleportAccepted": true,
+    "settled": true,
+    "waitMs": 2044,
+    "activeChunks": 12,
+    "pendingChunks": 0,
+    "pendingTerrainActivations": 0,
+    "pendingIncrementalJobs": 0,
+    "lastCourtyardBuildMs": 0
+  },
+  "courtyardChunkAudit": {
+    "chunk": "27:27",
+    "chunkId": "world-v1-4e434f41-r-r",
+    "planIds": [
+      "neon-mile-lantern-garden",
+      "parcel-v2-local-neon-mile-studio-row-5-1-public-space",
+      "parcel-v2-local-neon-mile-cinema-street-8--1-public-space",
+      "parcel-v2-local-neon-mile-arts-market-esplanade-6-1-public-space",
+      "parcel-v2-local-neon-mile-lantern-row-4--1-public-space"
+    ],
+    "urbanCourtyardCount": 5,
+    "lodLevel": "full",
+    "fullDetailRequested": true,
+    "courtyardBuilt": false,
+    "courtyardBuildTarget": null,
+    "courtyardMeshCount": 0,
+    "courtyardGeometryCount": 0
+  },
+  "comparison": {
+    "chunk": "27:29",
+    "chunkId": "world-v1-4e434f41-r-t",
+    "courtyardBuilt": true,
+    "courtyardMeshCount": 30,
+    "courtyardGeometryCount": 9
+  },
+  "image": null,
+  "captureImageValid": false,
+  "observation": "The browser screenshot was blank and is not visual evidence; the missing path/bed/palm determination comes from the separately captured camera-aligned six-view run.",
+  "diagnosis": "The anchor chunk is active at full detail and owns the Lantern Garden plan, but after all work settles it remains courtyardBuilt=false, courtyardBuildTarget=null, with zero courtyard meshes/geometries. This is a missing courtyard build/attachment state, not a camera-angle or LOD explanation. Another active chunk builds courtyard meshes successfully.",
+  "limitations": "The probe establishes the missing settled state but does not determine why its courtyard build target was never retained or committed."
+}
