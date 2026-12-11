@@ -2,7 +2,12 @@
 // cross-slopes from tipping the rigid car model into an implausible pose.
 const MAX_VEHICLE_SURFACE_ROLL = 10 * Math.PI / 180;
 
-/** Fit a vehicle's body plane to the height below its four tire contact points. */
+/**
+ * Fit a vehicle's body plane to the height below its four tire contact points.
+ * `pitch` and `roll` are relative to the vehicle's heading; consumers that
+ * apply both to a yawed Three.js object must compose them in vehicle-local
+ * axes (YXZ Euler order or an equivalent quaternion).
+ */
 export function sampleVehicleSurfacePose({
   x,
   z,
@@ -37,13 +42,16 @@ export function sampleVehicleSurfacePose({
   const left = (frontLeft + rearLeft) / 2;
   const right = (frontRight + rearRight) / 2;
   const crossSlope = (right - left) / track;
+  const pitch = Math.atan2(front - rear, wheelbase);
+  // For a YXZ vehicle Euler, the local up vector after pitch and roll is
+  // (-sin(roll), cos(pitch)cos(roll), sin(pitch)cos(roll)). Account for that
+  // coupling so both angles describe the same fitted four-contact plane.
+  const rawRoll = Math.atan(crossSlope * Math.cos(pitch));
   return Object.freeze({
     y: heights.reduce((sum, height) => sum + height, 0) / heights.length,
-    pitch: Math.atan2(front - rear, wheelbase),
-    // Clamp slope rather than angle so the limit has a direct, symmetric
-    // interpretation in the sampled tire plane. Pitch remains fully sampled.
-    roll: Math.atan(Math.max(-Math.tan(MAX_VEHICLE_SURFACE_ROLL),
-      Math.min(Math.tan(MAX_VEHICLE_SURFACE_ROLL), crossSlope))),
+    pitch,
+    roll: Math.max(-MAX_VEHICLE_SURFACE_ROLL,
+      Math.min(MAX_VEHICLE_SURFACE_ROLL, rawRoll)),
     contacts: Object.freeze({ frontLeft, frontRight, rearLeft, rearRight }),
   });
 }

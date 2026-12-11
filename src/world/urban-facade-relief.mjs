@@ -28,6 +28,15 @@ export function createUrbanFacadeRelief(parcel) {
     { yaw: -Math.PI / 2, alongX: false, outward: -1 },
   ];
   const trim = parcel.kit === 'art-deco' ? '#e8d7b7' : '#d7d1c5';
+  const neonDeco = parcel.hub === 'neon-mile' && parcel.kit === 'art-deco';
+  const rhythmStyle = parcel.kit === 'art-deco'
+    ? (neonDeco ? { spacing: 3.8, spacingStep: .35, width: .38, widthStep: .045, depth: .3, depthStep: .05 }
+      : { spacing: 4.5, spacingStep: .4, width: .32, widthStep: .03, depth: .27, depthStep: .035 })
+    : parcel.kit === 'midrise-commercial'
+      ? { spacing: 5.2, spacingStep: .55, width: .29, widthStep: .03, depth: .24, depthStep: .03 }
+      : parcel.kit === 'office-tower'
+        ? { spacing: 7.2, spacingStep: .65, width: .22, widthStep: .03, depth: .22, depthStep: .03 }
+        : { spacing: 5.6, spacingStep: .6, width: .24, widthStep: .03, depth: .22, depthStep: .03 };
   const details = [];
   const add = (face, along, y, sx, sy, sz, kind) => details.push(Object.freeze({
     localX: face.centerX + (face.alongX ? along : 0),
@@ -56,16 +65,16 @@ export function createUrbanFacadeRelief(parcel) {
       const face = faceAt(frame, section);
       const sectionHeight = (section.end - section.start) * height;
       if (sectionHeight < .5) continue;
-      // A stable parcel/side rhythm gives neighboring fronts a different
-      // pilaster cadence without dropping the minimum three piers per tier.
+      // Stable kit and district profiles give each frontage a legible vertical
+      // rhythm; parcel hashing changes its spacing and pier proportions.
       const rhythm = stableHash(`${parcel.id}:${frame.yaw}:${section.start}`);
-      const spacing = 4.8 + ((rhythm >>> 5) % 6) * .7;
+      const spacing = rhythmStyle.spacing + ((rhythm >>> 5) % 5) * rhythmStyle.spacingStep;
       const pierCount = Math.max(2, Math.floor(face.length / spacing));
       for (let index = 0; index <= pierCount; index += 1) {
         const along = -face.length * .42 + face.length * .84 * index / pierCount;
         add(face, along, (section.start + section.end) * height / 2,
-          .13 + ((rhythm >>> 11) % 3) * .025,
-          Math.max(.24, sectionHeight - .24), .2 + ((rhythm >>> 14) % 3) * .025, 'pier');
+          rhythmStyle.width + ((rhythm >>> 11) % 4) * rhythmStyle.widthStep,
+          Math.max(.24, sectionHeight - .24), rhythmStyle.depth + ((rhythm >>> 14) % 4) * rhythmStyle.depthStep, 'pier');
       }
     }
   }

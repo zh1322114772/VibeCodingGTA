@@ -71,6 +71,34 @@ test('Continue moves a saved spawn blocked by the generated landscape bed', () =
     'Continue should choose the first clear neighbor using its established search order');
 });
 
+test('Continue moves a saved spawn from a narrow alley to open nearby ground', () => {
+  const origin = { x: -337, z: 106 };
+  const alleyWalls = [-339, -335].map((x, index) => ({
+    id: `narrow-alley-building-${index}`, x, z: 106, w: 1.6, d: 20,
+    width: 1.6, depth: 20, h: 8, y: 0, rotation: 0,
+  }));
+  const isSafe = (x, z) => alleyWalls.every(wall =>
+    !blocksWalking(wall, x, z, 1.35, { y: 0, height: 1.8 }));
+
+  assert.equal(alleyWalls.every(wall =>
+    !blocksWalking(wall, origin.x, origin.z, .48, { y: 0, height: 1.8 })), true,
+  'the saved point is technically collision-clear for the player capsule');
+  assert.equal(isSafe(origin.x, origin.z), false,
+    'nearby building clearance must reject the narrow gap as a spawn');
+  const safe = findSafeNewGameSpawn(origin, isSafe);
+  assert.deepEqual(safe, { x: -331, z: 106 },
+    'Continue should leave the alley and choose open nearby ground');
+  assert.equal(isSafe(safe.x, safe.z), true, 'the selected point clears neighboring buildings');
+  assert.deepEqual(findSafeNewGameSpawn(origin, isSafe), safe,
+    'the open-space search order must remain deterministic');
+});
+
+test('Continue preserves an already safe saved spawn exactly', () => {
+  const origin = { x: -337, z: 106 };
+  assert.equal(findSafeNewGameSpawn(origin, () => true), origin,
+    'safe saved progress must retain its original coordinate object');
+});
+
 test('new games start on a walkable urban frontage beside a reachable road vehicle', () => {
   const { player, vehicle } = DEFAULT_NEW_GAME_START;
   assert.ok(Number.isFinite(DEFAULT_NEW_GAME_START.cameraYaw), 'the first city view has a defined camera heading');
