@@ -8,6 +8,7 @@ import { roadHalfWidth } from '../src/world/road-surface.mjs';
 import { streetTreeHeight } from '../src/world/street-trees.mjs';
 import { TREE_ARCHETYPES } from '../src/world/vegetation.mjs';
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
+import { createNeonMileApproachCourtPlan } from '../src/world/neon-mile-approach-court.mjs';
 import { createTrafficSignalPlan } from '../src/world/intersection-controls.mjs';
 import { retryMissingCourtyardBuilds } from '../src/world/courtyard-build-retry.mjs';
 import {
@@ -106,6 +107,135 @@ test('Lantern Garden is a deterministic, connected public space with more than 1
   assert.equal(park.paths.find(path => path.id === 'outer-sidewalk').role, 'sidewalk');
   assert.ok(park.colliders.some(collider => collider.id === 'fountain'));
   assert.ok(park.gates.length >= 3);
+});
+
+test('Lantern Court is a connected, road-clear and parcel-clear public space', () => {
+  const court = createNeonMileApproachCourtPlan();
+  assert.deepEqual(court, createNeonMileApproachCourtPlan());
+  assert.equal(court.id, 'neon-mile-approach-court');
+  assert.deepEqual(court.center, [956, -696]);
+  assert.equal(court.excludeUrbanFaces, true);
+  assert.equal(court.beds.length, 5);
+  assert.equal(court.trees.length, 3);
+  assert.equal(court.benches.length, 3);
+  assert.equal(court.lamps.length, 3);
+  assert.equal(court.plaza.radius, 5);
+
+  const worldCenter = legacyToWorld(...court.center);
+  const plot = {
+    x: court.center[0],
+    z: court.center[1],
+    width: court.width,
+    depth: court.depth,
+    rotation: court.rotation,
+  };
+  assert.equal(parcelIntersectsRoads({
+    center: [worldCenter.x, worldCenter.z],
+    width: plot.width,
+    depth: plot.depth,
+    rotation: court.rotation,
+  }, ROAD_EDGES, 5), false, 'the public-space footprint clears every road corridor');
+
+  for (const parcel of BUILDING_PARCELS) {
+    const center = worldToLegacy(...parcel.center);
+    assert.equal(rectanglesOverlap(plot, {
+      x: center.x + Math.sin(parcel.rotation) * 1.4,
+      z: center.z + Math.cos(parcel.rotation) * 1.4,
+      width: parcel.width,
+      depth: parcel.depth + 2.8,
+      rotation: parcel.rotation,
+    }, .5), false, `${parcel.id} rendered frontage envelope remains clear of Lantern Court`);
+  }
+  for (const landmark of LANDMARKS) {
+    const center = worldToLegacy(...landmark.center);
+    assert.equal(rectanglesOverlap(plot, {
+      x: center.x, z: center.z, width: landmark.width,
+      depth: landmark.depth, rotation: 0,
+    }, .5), false, `${landmark.name} remains clear of Lantern Court`);
+  }
+
+  const garden = createNeonMileGardenPlan();
+  const approach = garden.paths.find(path => path.id === 'arterial-garden-approach');
+  const sidewalkLink = court.paths.find(path => path.id === 'lantern-court-sidewalk-connector');
+  const linkEnd = parkPoint(court, ...sidewalkLink.points.at(-1));
+  const routeSegments = approach.points.slice(1).map((point, index) => ({
+    a: parkPoint(garden, ...approach.points[index]),
+    b: parkPoint(garden, ...point),
+  }));
+  const distanceToApproach = Math.min(...routeSegments.map(segment => distanceToSegment(
+    linkEnd.x, linkEnd.z, segment.a.x, segment.a.z, segment.b.x, segment.b.z,
+  )));
+  assert.ok(Math.abs(distanceToApproach - sidewalkLink.width / 2) < 0.04,
+    'the new walkway meets the existing sidewalk edge without overlapping its pavement');
+  assert.ok(Math.hypot(court.paths.find(path => path.id === 'lantern-court-entry').points.at(-1)[0] - 5,
+    court.paths.find(path => path.id === 'lantern-court-entry').points.at(-1)[1]) < 0.01,
+  'the entry walk reaches the paved fountain plaza');
+
+  for (const feature of court.colliders) {
+    const point = parkPoint(court, feature.x, feature.z);
+    const world = legacyToWorld(point.x, point.z);
+    const rotation = worldYawToLegacy(court.rotation + (feature.yaw ?? 0));
+    assert.equal(parcelIntersectsRoads({
+      center: [world.x, world.z],
+      width: feature.width,
+      depth: feature.depth,
+      rotation,
+    }, ROAD_EDGES, 0.5), false, `${feature.id} clears every road corridor`);
+  }
+  const archetypes = new Map(TREE_ARCHETYPES.map(archetype => [archetype.id, archetype]));
+  const crownRatios = { palm: .64, round: .56, conifer: .42, desert: .55 };
+  for (const tree of court.trees) {
+    const archetype = archetypes.get(tree.species);
+    const radius = streetTreeHeight(archetype.height, court.regionId, tree.variant)
+      * crownRatios[archetype.shape] * .52;
+    const scene = parkPoint(court, tree.x, tree.z);
+    for (const parcel of BUILDING_PARCELS) {
+      const center = worldToLegacy(...parcel.center);
+      assert.equal(rectanglesOverlap({
+        x: scene.x, z: scene.z, width: radius * 2, depth: radius * 2, rotation: 0,
+      }, {
+        x: center.x + Math.sin(parcel.rotation) * 1.4,
+        z: center.z + Math.cos(parcel.rotation) * 1.4,
+        width: parcel.width,
+        depth: parcel.depth + 2.8,
+        rotation: parcel.rotation,
+      }, .5), false, `${tree.species} canopy clears ${parcel.id}`);
+    }
+    for (const path of court.paths) {
+      for (let index = 1; index < path.points.length; index += 1) {
+        const a = parkPoint(court, ...path.points[index - 1]);
+        const b = parkPoint(court, ...path.points[index]);
+        assert.ok(distanceToSegment(scene.x, scene.z, a.x, a.z, b.x, b.z)
+          >= radius + path.width / 2 + .2, `${tree.species} canopy clears ${path.id}`);
+      }
+    }
+    const world = legacyToWorld(scene.x, scene.z);
+    for (const road of ROAD_EDGES) {
+      assert.ok(distanceToRoadCenterline(world.x, world.z, road)
+        >= roadHalfWidth(road) + radius + .5, `${tree.species} canopy clears ${road.id}`);
+    }
+  }
+  for (const path of court.paths) {
+    for (let index = 1; index < path.points.length; index += 1) {
+      const a = path.points[index - 1], b = path.points[index];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const samples = Math.max(1, Math.ceil(length / 0.5));
+      for (let sample = 0; sample <= samples; sample += 1) {
+        const t = sample / samples;
+        const x = a[0] + (b[0] - a[0]) * t;
+        const z = a[1] + (b[1] - a[1]) * t;
+        for (const collider of court.colliders) {
+          const yaw = collider.yaw || 0;
+          const dx = x - collider.x, dz = z - collider.z;
+          const localX = Math.cos(yaw) * dx - Math.sin(yaw) * dz;
+          const localZ = Math.sin(yaw) * dx + Math.cos(yaw) * dz;
+          assert.ok(Math.abs(localX) >= collider.width / 2 + path.width / 2
+            || Math.abs(localZ) >= collider.depth / 2 + path.width / 2,
+          `${path.id} clears ${collider.id} at ${x.toFixed(1)},${z.toFixed(1)}`);
+        }
+      }
+    }
+  }
 });
 
 test('Lantern Garden approach connects the arterial route through its existing signalized junction', () => {

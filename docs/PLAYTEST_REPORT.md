@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 331 — Neon Mile Lantern Court placement and visual spot check
+
+- **Setup:** Local preview at `http://127.0.0.1:4178/`, 1920×1080, High quality, sunny/noon, first-person. The settled scene had 12 active full-detail chunks and no pending chunks; chunk `27:27` reports Lantern Court built. Browser console errors/warnings: 0/0. I used one isolated Playwright tab and closed it after capture; the preview server remains running.
+- **Change:** Added a detailed 14×18 m public court beside the Neon Mile approach, with a fountain plaza, five layered beds, three trees, benches, lamps, boundary edges, and a connector to the existing sidewalk. Renderer support handles multiple plaza surfaces and the new plan is included in the urban-face exclusion list. The first placement was rejected after a corrected rotation-frame check found a parcel overlap; the final center is legacy `(956, -696)`. Clearance checks now model the rendered building frontage shift and depth allowance, plus roads, landmarks, tree canopies, paths, and obstacles.
+- **Visual review:** `artifacts/playtests/cycle330/neon-mile-06-court-final.png` shows the court amenities and connected path while retaining detailed building shells and facades. A large, uninterrupted foreground lawn still dominates. This is one Neon Mile viewpoint; the six required Downtown and Neon Mile views are not complete, so A13 visual acceptance remains open.
+- **Audit and validation:** The fresh 1 m² `artifacts/playtests/cycle330/a13-gap-audit.json` reports `meets100m2GapLimit: true` on all eight audited faces and `visualGatePassed: false`. Focused courtyard tests pass 11/11; full `npm.cmd test` and `npm.cmd run build` exit 0 (156 modules; existing Vite advisory for the >500 kB JavaScript bundle). Building geometry, facade detail, materials, High quality, shadows and LOD were not reduced.
+- **Status:** No acceptance rows advance. Overall remains 50%; evidence-weighted progress remains 48% (8 Pass, 45 Partial, 9 Not run, 1 Fail). The barrier concern has no reproducible location and remains unverified; map parity, full bridge/slope driving, traffic behavior, five-minute drive, and soak remain open. Active-work cutoff: December 15, 2026 at 23:59 America/New_York.
+
 ## Cycle 307 — A13 planner, public-surface performance, and High-quality runtime check
 
 - **Setup:** Fresh High-quality local preview at 1920×1080. A Playwright review page was isolated from the user's default browser context. The screenshot was recaptured at Neon Mile `(870, -756)` with the first-person camera after removing the player-blocked capture from the evidence set. Console report: zero errors and zero warnings.
