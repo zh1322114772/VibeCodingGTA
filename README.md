@@ -51,7 +51,7 @@ Vehicles use quiet, original procedural engine tones that fade in while driving,
 - `src/systems/pulse.js` manages pulse charges, assisted aiming, projectile collisions, and temporary stuns.
 - `src/systems/mission.js` manages the coast survey, streetcar stop, lighthouse visit, mountain outlook, Port Azure harbor delivery, East Channel boat run, and Coastal Air Mail activities.
 - `assets/textures/` contains the original asphalt, water, and Art Deco facade textures.
-- `docs/` contains the map plan and the dated playtest log.
+- `docs/` contains the specifications, map plans, current progress and playtest summaries, and archived cycle logs.
 - `docs/spec/INDEX.md` is the entry point for the project specification, split into linked topic files.
 
 See [docs/CITY_PLAN.md](docs/CITY_PLAN.md) for the district layout and roadmap, and [docs/ITERATION_LOG.md](docs/ITERATION_LOG.md) for Playwright observations and fixes.
