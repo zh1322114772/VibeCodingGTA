@@ -1,6 +1,6 @@
 # Iteration Log — Cycle 317
 
-**Date:** 2026-12-10
+**Date:** 2026-12-10  
 **Base:** local `master` at `6be1bb3950fbad6bc4c6b5901bd16358afc41834`; publication targets current `master` content without replacing later remote history.
 
 ## Path clearance and quality
