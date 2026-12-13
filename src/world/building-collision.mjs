@@ -57,7 +57,7 @@ export function buildingCollisionVolumes(building) {
     }]);
   }
 
-  if (building.kind === 'roundabout-island') {
+  if (building.kind === 'roundabout-island' || building.kind === 'tree-trunk') {
     const radius = Number.isFinite(building.radius) && building.radius > 0
       ? building.radius : Math.min(building.w, building.d) / 2;
     if (!Number.isFinite(radius) || radius <= 0) return [];

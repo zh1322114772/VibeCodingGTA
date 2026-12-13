@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 339 — Neon Mile contact and geometry audit
+
+Production preview on port 4196, isolated session. Probed parcel-v2-local-neon-mile-lantern-row-14--1 at legacy X 882, yaw 0. The car contact boundary was Z -849.636 m. A diagnostic start at -848.936 m and 3.6 m/s reached -849.172 m at 100% condition. Resetting to the start at 6 m/s stopped the car at -849.614 m with 86% condition. No page exceptions. The preview was closed.
+
+Full npm tests, syntax check, production build and alignment audit passed. The audit checked 3,315 parcels, 8,021 components, 32,084 inset corners, 229 roads and 65,578 source trees. This checks static data and index coverage. Streamed visibility, screen pixels, aircraft flight and extended driving need separate evidence.
+
 ## Cycle 338 — Patrol and layout fallback
 
 On local port 4196 a traffic witness near legacy (892, -891) triggered one star after Q. Six distance samples were 63, 52, 41, 30, 21 and 21 m. Relocation to the lake led to search, then zero stars and zero active patrols. No page exceptions were reported. Diagnostic relocation does not test driving escape.

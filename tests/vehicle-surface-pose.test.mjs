@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ackermannSteeringAngles, sampleVehicleSurfacePose, vehicleHasSupportSurface } from '../src/gameplay/vehicle-surface-pose.mjs';
 import { getVehicleClass, roadSteeringAuthority, stepRoadVehicle } from '../src/gameplay/vehicle-classes.mjs';
-import { sweptVehiclePathBlocked } from '../src/gameplay/vehicle-sweep.mjs';
+import { firstVehicleContact, sweptVehiclePathBlocked } from '../src/gameplay/vehicle-sweep.mjs';
 
 const ramp = sampleVehicleSurfacePose({
   x: 0,
@@ -153,12 +153,16 @@ assert.throws(() => sweptVehiclePathBlocked({ x: 0, z: 0 }, { x: 1, z: 0 }, null
 const mainSource = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 assert.equal((mainSource.match(/setFrontWheelSteering\(/g) ?? []).length, 3,
   'front wheel steering has one writer in the driving path plus the helper and recenter call');
-assert.match(mainSource,
-  /sweptVehiclePathBlocked\(\{x:car\.position\.x,z:car\.position\.z\},\{x:nx,z:nz\},\(px,pz\)=>/,
-  'car movement runs its whole frame displacement through the swept collision helper');
-assert.match(mainSource,
-  /sweptCollision\|\|blocked\(nx,nz,nextSurface\.y\)\|\|trafficImpact/,
-  'car position advances only when the swept path and endpoint are clear');
+const start = { x: 0, z: 0 }, end = { x: 2, z: 0 };
+assert.equal(firstVehicleContact(start, end, x => x > 2 && 'static'), null,
+  'near misses beyond the endpoint cannot cause damage');
+assert.equal(firstVehicleContact(start, end, x => x === 2 && 'traffic'), 'traffic');
+assert.equal(firstVehicleContact(start, end, x => x > 1 ? 'traffic' : x > .3 && 'unsupported'), 'unsupported',
+  'an earlier support boundary stops the vehicle before any impact');
+assert.equal(firstVehicleContact(end, start, x => x > .9 && x < 1.1 && 'static', .25), 'static');
+assert.match(mainSource, /firstVehicleContact\(car.position, \{x:nx, z:nz\}/);
+assert.match(mainSource, /if \(!contact\) \{\s*car.position.x/);
+assert.doesNotMatch(mainSource, /closingOnBuilding|closingOnTraffic/);
 assert.match(mainSource,
   /steer=\(keys\.KeyA\|\|keys\.ArrowLeft\?1:0\)-\(keys\.KeyD\|\|keys\.ArrowRight\?1:0\)/,
   'A/left and D/right inputs keep their expected steering signs in the driving path');

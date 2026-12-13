@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 339 — 2026-12-13 — Contact damage and trunk clearance
+
+The driving sweep returns the first obstacle, traffic contact or loss of support, including the exact endpoint. Removed separate car and aircraft proximity damage. Unsupported ground stops the car without impact damage. Ground actors now use circular trunks scaled from the same base and height as the mesh. Aircraft retain the full tree height. Aircraft exit checks use walking geometry and elevation.
+
+Run `npm run audit:alignment` to check horizontal parcel components against roads, the collision grid, radar candidates and actor overlap. The tree check covers the source catalogue before visibility filtering. Only 11 of 65,578 had diameters below the old minimum, but every square had excess corner area. The cylinder approximates the taper using the widest section. No visual settings changed.
+
 ## Cycle 338 — 2026-12-13 — Dispatch and production loading
 
 The patrol pool holds four vehicles outside the scene until needed. Dispatch searches backwards from the reported road position through legal turns, then checks the starting lane against the camera frustum, player, cars, terrain and static blockers. Patrols use the traffic update and retain the last reported position after sight is lost. Routes beyond the local search radius and bridge dispatch remain limitations.

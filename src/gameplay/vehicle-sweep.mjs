@@ -1,5 +1,5 @@
-/** Return true when a vehicle's frame displacement intersects an obstacle. */
-export function sweptVehiclePathBlocked(start, end, isBlocked, maxStepMeters = 0.45) {
+/** Return the first contact type along the attempted displacement, including the endpoint. */
+export function firstVehicleContact(start, end, isBlocked, maxStepMeters = 0.45) {
   if (!start || !end || !Number.isFinite(start.x) || !Number.isFinite(start.z)
       || !Number.isFinite(end.x) || !Number.isFinite(end.z)
       || typeof isBlocked !== 'function' || !Number.isFinite(maxStepMeters) || maxStepMeters <= 0) {
@@ -10,7 +10,13 @@ export function sweptVehiclePathBlocked(start, end, isBlocked, maxStepMeters = 0
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / maxStepMeters));
   for (let step = 1; step <= steps; step += 1) {
     const fraction = step / steps;
-    if (isBlocked(start.x + dx * fraction, start.z + dz * fraction, fraction, step, steps)) return true;
+    const contact = isBlocked(step === steps ? end.x : start.x + dx * fraction,
+      step === steps ? end.z : start.z + dz * fraction, fraction, step, steps);
+    if (contact) return contact;
   }
-  return false;
+  return null;
+}
+
+export function sweptVehiclePathBlocked(...args) {
+  return Boolean(firstVehicleContact(...args));
 }

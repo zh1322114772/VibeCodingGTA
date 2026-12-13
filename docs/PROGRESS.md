@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 339 (December 13, 2026) removed proximity damage, corrected square trunk collisions and verified a short approach and impact in Neon Mile. The new alignment audit passed. The reported barrier location remains unknown. Extended drives, live map comparisons, A13 visual review and the soak remain open.
+
 Cycle 338 (December 13, 2026) started from 88bb83c. A production run installed the precomputed city layout in 4.94 s versus 16.88 s with the fallback. The full npm test suite and build passed. A live patrol approached from 63 m to 21 m before a diagnostic relocation triggered search and decay. Uninterrupted escape, bridge routing, visual acceptance and sustained performance remain open. Earlier percentage summaries are historical.
 
 ## Cycle 333 — live vegetation recovery and High-quality review
