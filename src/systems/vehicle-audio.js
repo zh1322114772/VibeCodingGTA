@@ -18,6 +18,27 @@ export class VehicleAudioSystem {
     this.master = this.context.createGain();
     this.master.gain.value = .72 * this.volume;
     this.master.connect(this.context.destination);
+    const ctx = this.context;
+    const noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const samples = noise.getChannelData(0);
+    let seed = 2837;
+    for (let i = 0; i < samples.length; i++) {
+      seed = Math.imul(seed, 1664525) + 1013904223 | 0;
+      samples[i] = seed / 2147483648;
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    const channel = () => {
+      const filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      filter.type = 'bandpass';
+      gain.gain.value = 0;
+      source.connect(filter).connect(gain).connect(this.master);
+      return { frequency:filter.frequency, gain:gain.gain };
+    };
+    this.ambience = channel();
+    this.contact = channel();
+    source.start();
     this.voices.car = this.createVoice('sawtooth', 220, 42, 1.85, .045);
     this.voices.plane = this.createVoice('sawtooth', 620, 92, 3.2, .028);
     this.voices.boat = this.createVoice('triangle', 300, 55, 1.7, .032);
@@ -101,6 +122,36 @@ export class VehicleAudioSystem {
     return true;
   }
 
+  environment({ rain, inside, water, paved, speed, driving, airborne }) {
+    if (!this.ambience || this.context.state !== 'running') return;
+    const now = this.context.currentTime;
+    if (now < this.nextMix) return;
+    this.nextMix = now + .075;
+    const scene = inside ? 'inside' : rain ? 'rain' : water ? 'water' : paved ? 'street' : 'wind';
+    if (scene !== this.scene) {
+      this.scene = scene;
+      const [frequency, level] = {inside:[180,.018],rain:[2900,.064],water:[660,.08],
+        street:[250,.05],wind:[460,.042]}[scene];
+      this.ambience.frequency.setTargetAtTime(frequency,now,.3);
+      this.ambience.gain.setTargetAtTime(level,now,.3);
+    }
+    const surface = airborne ? 'air' : water ? 'wake' : inside || paved ? 'hard' : 'soft';
+    if (surface !== this.surface) {
+      this.surface = surface;
+      this.contact.frequency.setTargetAtTime({air:100,wake:1400,hard:430,soft:1850}[surface],now,.04);
+    }
+    const gain = this.contact.gain;
+    if (driving || water || airborne || speed < .4) {
+      gain.setTargetAtTime(airborne ? 0 : Math.min(.10,speed*.004),now,.04);
+    } else if (!(now < this.nextStep)) {
+      this.nextStep = now + Math.max(.24,1.6/speed);
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(0,now);
+      gain.linearRampToValueAtTime(surface === 'hard' ? .22 : .09,now+.012);
+      gain.exponentialRampToValueAtTime(.0001,now+.145);
+    }
+  }
+
   update({ inCar, inPlane, inBoat, carSpeed, planeSpeed, boatSpeed }) {
     if (!this.context || this.context.state !== 'running') return;
     const active = inCar ? 'car' : inPlane ? 'plane' : inBoat ? 'boat' : null;
@@ -123,6 +174,7 @@ export class VehicleAudioSystem {
   get state() {
     return {
       supported: Boolean(this.AudioContextType),
+      ambience:this.scene, surface:this.surface, volume:this.volume,
       context: this.context?.state || (this.AudioContextType ? 'not-created' : 'unavailable'),
       active: Object.entries(this.voices).filter(([, voice]) => voice.active).map(([name]) => name),
       hornReady: Boolean(this.horn),

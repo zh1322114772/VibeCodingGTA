@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, hasLocalTrafficLead, selectRoadsBySourceIds, shouldYieldAtJunction } from '../src/world/local-traffic.mjs';
-import { createRuralStopPlan, createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
+import { createRoundaboutYieldPlan, createRuralStopPlan, createTrafficSignalPlan, shouldStopForTrafficSignal, trafficNodeKey, trafficSignalPhase } from '../src/world/intersection-controls.mjs';
 import { ROAD_EDGES } from '../src/world/manifest.mjs';
 import { bridgeDeckOffsetAtStation } from '../src/world/road-surface.mjs';
+import { DOWNTOWN_CIVIC_ROUNDABOUT_ID } from '../src/world/downtown-civic-plaza.mjs';
 
 function exhaustiveTrafficSegments(roads) {
   const lines = [];
@@ -537,6 +538,25 @@ test('urban collector and neighborhood T junctions receive signals while rural T
     'the busy urban neighborhood T receives a control even without an arterial approach');
 });
 
+test('signal warrants skip a private/local T while retaining multi-road safety controls', () => {
+  const roads = [
+    { id: 'arterial-west', sourceRoadId: 'arterial', from: 'downtown', roadClass: 'arterial', points: [[-40, 0], [0, 0]] },
+    { id: 'arterial-east', sourceRoadId: 'arterial', from: 'downtown', roadClass: 'arterial', points: [[0, 0], [40, 0]] },
+    { id: 'private-drive', from: 'downtown', roadClass: 'local', points: [[0, 0], [0, 28]] },
+    { id: 'local-west', from: 'downtown', roadClass: 'local', points: [[60, 0], [100, 0]] },
+    { id: 'local-east', from: 'downtown', roadClass: 'local', points: [[100, 0], [140, 0]] },
+    { id: 'local-south', from: 'downtown', roadClass: 'local', points: [[100, 0], [100, 40]] },
+    { id: 'local-north', from: 'downtown', roadClass: 'local', points: [[100, 0], [100, -40]] },
+    { id: 'boulevard-west', from: 'downtown', roadClass: 'boulevard', points: [[160, 0], [200, 0]] },
+    { id: 'boulevard-east', from: 'downtown', roadClass: 'boulevard', points: [[200, 0], [240, 0]] },
+    { id: 'main-crossing', from: 'downtown', roadClass: 'main-street', points: [[200, -40], [200, 40]] },
+  ];
+
+  const plan = createTrafficSignalPlan(roads, { regionIds: ['downtown'] });
+  assert.deepEqual(plan.map(control => control.key), ['100,0', '200,0'],
+    'the private driveway is skipped, while four-way knots and two busy streets retain safety controls');
+});
+
 test('the shared Neon Mile main-street junction receives a two-axis signal plan', () => {
   const urbanRoads = ROAD_EDGES.filter(road => ['downtown', 'neon-mile', 'port-azure'].includes(road.from));
   const plan = createTrafficSignalPlan(urbanRoads);
@@ -564,6 +584,41 @@ test('Downtown avoids five-way knots and signalizes four-approach junctions', ()
   assert.equal(civicCrossing.approaches.length, 4);
   assert.ok(museumCrossing, 'the all-collector four-approach museum junction should also be signalized');
   assert.equal(museumCrossing.approaches.length, 4);
+});
+
+test('Downtown civic roundabout has controlled entries and one-way circulation', () => {
+  const ring = ROAD_EDGES.find(road => road.id === DOWNTOWN_CIVIC_ROUNDABOUT_ID);
+  assert.ok(ring);
+  assert.equal(ring.roundaboutId, DOWNTOWN_CIVIC_ROUNDABOUT_ID);
+  assert.equal(ring.roundaboutDirection, 1);
+
+  const { nodes, segments } = createLocalTrafficGraph(ROAD_EDGES);
+  const ringSegments = segments.filter(segment => segment.roundaboutId === DOWNTOWN_CIVIC_ROUNDABOUT_ID);
+  const entryNodes = [...nodes.values()].filter(node => node.edges.some(edge =>
+    edge.roundaboutId === DOWNTOWN_CIVIC_ROUNDABOUT_ID)
+    && node.edges.some(edge => edge.roundaboutId !== DOWNTOWN_CIVIC_ROUNDABOUT_ID));
+  const controls = createRoundaboutYieldPlan(ROAD_EDGES).filter(control =>
+    entryNodes.some(node => trafficNodeKey(node) === control.key));
+  assert.equal(controls.length, entryNodes.length, 'every approach into the ring receives a yield control');
+  assert.ok(entryNodes.length > 0);
+
+  for (const segment of ringSegments) {
+    const route = createLocalTrafficState(segment, 0.999, 17);
+    advanceLocalTraffic(route, segment.length * 0.002);
+    assert.equal(route.from, segment.b, 'positive circulation proceeds from each segment start to its end');
+    if (route.segment.roundaboutId === DOWNTOWN_CIVIC_ROUNDABOUT_ID) {
+      assert.equal(route.segment.a, route.from,
+        'traffic that stays on the ring follows its authored direction and never reverses');
+    }
+  }
+  for (const node of entryNodes) for (const approach of node.edges.filter(edge =>
+    edge.roundaboutId !== DOWNTOWN_CIVIC_ROUNDABOUT_ID && edge.b === node)) {
+    const route = createLocalTrafficState(approach, 0.999, 23);
+    advanceLocalTraffic(route, approach.length * 0.002);
+    assert.equal(route.segment.roundaboutId, DOWNTOWN_CIVIC_ROUNDABOUT_ID,
+      'approaches enter the roundabout instead of driving against its flow');
+    assert.equal(route.segment.a, node);
+  }
 });
 
 test('every non-bridge, non-roundabout five-plus approach urban node has a signal safety fallback', () => {

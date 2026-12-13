@@ -1,7 +1,7 @@
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
-import { extractUrbanBlockFaces } from '../src/world/urban-block-faces.mjs';
+import { extractUrbanBlockFaceVariants } from '../src/world/urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from '../src/world/urban-block-furnishings.mjs';
-import { planUrbanA13AccessPaths } from '../src/world/urban-a13-layout.mjs';
+import { planUrbanA13AccessPaths, URBAN_A13_REVIEW_FACE_IDS } from '../src/world/urban-a13-layout.mjs';
 import {
   planUrbanA13MeadowCover,
   prepareUrbanA13MeadowCoverStaticQuery,
@@ -11,6 +11,7 @@ import { planUrbanA13GapAmenities } from '../src/world/urban-a13-gap-amenities.m
 import { planUrbanA13GapConnectors } from '../src/world/urban-a13-gap-connectors.mjs';
 import { urbanA13GapConnectorTargetsForFace } from '../src/world/urban-a13-gap-connector-targets.mjs';
 import { planA13GapPlanting } from '../src/world/urban-a13-gap-planting.mjs';
+import { planNeonMileMarqueePromenade } from '../src/world/neon-mile-marquee-promenade.mjs';
 import {
   A13_RESIDUAL_GARDEN_CELL_SIZE,
   A13_RESIDUAL_GARDEN_MAX_OPEN_AREA_M2,
@@ -21,7 +22,7 @@ import {
   DOWNTOWN_A13_INTERIOR_PATH_SPACING,
   DOWNTOWN_A13_INTERIOR_PATH_WIDTH,
   NEON_MILE_A13_INTERIOR_PATH_SPACING,
-  URBAN_A13_LANDSCAPE_FACE_IDS,
+  MARQUEE_SQUARE_FACE_ID,
   planUrbanPublicAccessPaths,
   planUrbanPublicSurfaceTiles,
 } from '../src/world/urban-public-surface.mjs';
@@ -180,8 +181,8 @@ function gridMask(face, blockingLayers, includeAscii = false, programEvidence = 
   return result;
 }
 
-const faces = extractUrbanBlockFaces(ROAD_EDGES, { parcels: BUILDING_PARCELS, designAccessibleEmptyFaces: true });
-const targetIds = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
+const { designedFaces: faces } = extractUrbanBlockFaceVariants(ROAD_EDGES, { parcels: BUILDING_PARCELS });
+const targetIds = new Set(URBAN_A13_REVIEW_FACE_IDS);
 const targetFaces = faces.filter(face => targetIds.has(face.id));
 const preparedMeadowQueriesByFace = new Map(targetFaces.map(face => [face.id,
   prepareUrbanA13MeadowCoverStaticQuery(face, { parcels: BUILDING_PARCELS, roadEdges: ROAD_EDGES })]));
@@ -192,16 +193,49 @@ const a13 = planUrbanA13AccessPaths(targetFaces, {
   maxFeaturesPerFace: 128,
   residualAreaPerFeature: 360,
 });
-let features = planUrbanBlockFurnishings(faces, {
+const pathPlansByFace = a13.pathPlansByFace;
+const pavedUses = new Set(['forecourt', 'ground-hardscape', 'civic', 'service']);
+const publicFaceCandidates = faces.filter(face => pavedUses.has(face.use) || face.use === 'park'
+  || (face.use === 'building' && face.parcelCount > 0));
+for (const face of publicFaceCandidates) {
+  if (!pathPlansByFace.has(face.id))
+    pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS }));
+}
+let features = [
+  ...[...a13.preservedFeaturesByFace.values()].flat(),
+  ...planUrbanBlockFurnishings(faces, {
   parcels: BUILDING_PARCELS,
   roadEdges: ROAD_EDGES,
   groundHeightAt: worldElevation,
   includeOccupiedResiduals: true,
   maxFeaturesPerFace: 128,
   residualAreaPerFeature: 360,
-  pathPlansByFace: a13.pathPlansByFace,
+  pathPlansByFace,
   reservedFeaturesByFace: a13.reservedFeaturesByFace,
-});
+  }),
+];
+const marqueeFace = faces.find(face => face.id === MARQUEE_SQUARE_FACE_ID);
+if (marqueeFace) {
+  const baseMarqueePathPlan = pathPlansByFace.get(marqueeFace.id);
+  const marqueePromenade = planNeonMileMarqueePromenade(marqueeFace, {
+    parcels: BUILDING_PARCELS,
+    features,
+  });
+  if (baseMarqueePathPlan && marqueePromenade.pathQuads.length) {
+    const promenadeSegments = marqueePromenade.pathRoutes.map(route => ({
+      id: route.id,
+      a: route.points[0],
+      b: route.points.at(-1),
+      width: route.width,
+    }));
+    pathPlansByFace.set(marqueeFace.id, Object.freeze({
+      ...baseMarqueePathPlan,
+      connectorRoutes: Object.freeze([...(baseMarqueePathPlan.connectorRoutes ?? []), ...marqueePromenade.pathRoutes]),
+      networkSegments: Object.freeze([...(baseMarqueePathPlan.networkSegments ?? []), ...promenadeSegments]),
+      quads: Object.freeze([...(baseMarqueePathPlan.quads ?? []), ...marqueePromenade.pathQuads]),
+    }));
+  }
+}
 const initialMeadowCoverByFace = new Map();
 const finalMeadowCoverByFace = new Map();
 let initialMeadowCoverPlanningMs = 0;
@@ -229,7 +263,7 @@ const roadSurfaces = ROAD_EDGES.flatMap(edge => {
   return points.slice(1).map((point, index) => roadCorridor(points[index], point, width));
 });
 for (const face of targetFaces) {
-  const pathPlan = a13.pathPlansByFace.get(face.id);
+  const pathPlan = pathPlansByFace.get(face.id);
   const existingFaceFeatures = features.filter(feature => feature.id.startsWith(`${face.id}:`));
   const plantedSurfaces = existingFaceFeatures
     .filter(feature => ['landscapeBed', 'gardenIsland', 'raisedBed'].includes(feature.kind))

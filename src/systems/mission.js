@@ -1,3 +1,4 @@
+import { routes } from './regional-activities.mjs';
 export class MissionSystem {
   constructor({ element, state, title, detail, distance, onToast, onComplete }) {
     this.element = element;
@@ -16,6 +17,83 @@ export class MissionSystem {
     this.destination = { x: 286, z: 620 };
     this.objectiveName = 'Palm Heights';
     this.kind = 'coast';
+  }
+
+  startRoute(kind) {
+    if (!routes.has(kind) || (this.started && !this.completed)) return false;
+    this.kind = kind;
+    this.started = true;
+    this.completed = false;
+    this.stage = 0;
+    this.element.classList.add('show');
+    return this.retry();
+  }
+
+  retry() {
+    if (!this.started || this.completed || !routes.has(this.kind)) return false;
+    this.failed = false;
+    this.elapsedSeconds = 0;
+    this.lastTick = null;
+    this.showStop();
+    return true;
+  }
+
+  cancel() {
+    if (!this.started || this.completed) return false;
+    this.started = false;
+    this.failed = false;
+    this.element.classList.remove('show');
+    this.onTarget?.(null);
+    return true;
+  }
+
+  showStop() {
+    const route = routes.get(this.kind);
+    const stop = route.stops[this.stage];
+    this.destination = { ...stop.position };
+    this.objectiveName = stop.name;
+    this.title.textContent = route.title;
+    this.state.textContent = this.failed ? 'TIME UP · ESC TO RETRY' : 'STOP ' + (this.stage + 1) + ' / ' + route.stops.length;
+    this.detail.textContent = stop.task + ' · ' + stop.name;
+    if (this.distance) this.distance.textContent = '';
+    this.onTarget?.(stop);
+  }
+
+  updateRoute(position, {inBoat, inPlane, inCar, now, photo}) {
+    if (this.failed) return;
+    const route = routes.get(this.kind);
+    const stop = route.stops[this.stage];
+    const distance = Math.hypot(position.x - this.destination.x, position.z - this.destination.z);
+    const foot = !inBoat && !inPlane && !inCar;
+    if (this.lastTick != null) this.elapsedSeconds += Math.max(0, now - this.lastTick);
+    this.lastTick = now;
+    const left = Math.ceil(stop.seconds - this.elapsedSeconds);
+    if (stop.seconds && left <= 0) {
+      this.failed = true;
+      this.showStop();
+      this.onToast?.('Time up · retry this stop from Pause');
+      this.onCheckpoint?.();
+      return;
+    }
+    const close = distance <= (this.kind === 'lake' && foot ? 5 : 20);
+    const ready = {foot, car:inCar, boat:inBoat, land:foot || inCar, photo:foot && photo}[stop.mode];
+    if (this.distance) this.distance.textContent = close && foot && stop.mode === 'photo'
+      ? 'P · TAKE PHOTO' : Math.round(distance) + ' M' + (stop.seconds ? ' · ' + left + ' S' : '');
+    if (!close || !ready) return;
+    if (stop.mode === 'photo') this.onPhoto?.();
+    if (this.stage + 1 < route.stops.length) {
+      this.stage++;
+      this.retry();
+      this.onToast?.(stop.mode === 'photo' ? 'Photo logged · ' + stop.name : 'Checkpoint · ' + stop.name);
+      this.onCheckpoint?.();
+      return;
+    }
+    this.completed = true;
+    this.onTarget?.(null);
+    this.state.textContent = 'ACTIVITY COMPLETE';
+    this.detail.textContent = 'Earned $' + route.reward;
+    if (this.distance) this.distance.textContent = '';
+    this.onComplete?.({kind:this.kind, amount:route.reward});
   }
 
   onTalk(npc) {
@@ -111,6 +189,7 @@ export class MissionSystem {
   serialize() {
     if (!this.started) return null;
     return {
+      ...(routes.has(this.kind) ? {stage:this.stage, failed:this.failed} : {}),
       kind: this.kind,
       started: this.started,
       completed: this.completed,
@@ -125,6 +204,25 @@ export class MissionSystem {
 
   restore(saved) {
     if (!saved || !saved.started || !saved.destination) return false;
+    if (routes.has(saved.kind)) {
+      const route = routes.get(saved.kind);
+      if (!Number.isInteger(saved.stage) || saved.stage < 0 || saved.stage >= route.stops.length) return false;
+      this.kind = saved.kind;
+      this.started = true;
+      this.completed = Boolean(saved.completed);
+      this.stage = saved.stage;
+      this.failed = Boolean(saved.failed);
+      this.elapsedSeconds = Number.isFinite(saved.elapsedSeconds) ? Math.max(0,saved.elapsedSeconds) : 0;
+      this.lastTick = null;
+      this.showStop();
+      if (this.completed) {
+        this.onTarget?.(null);
+        this.state.textContent = 'ACTIVITY COMPLETE';
+        this.detail.textContent = 'Earned $' + route.reward;
+      }
+      this.element.classList.add('show');
+      return true;
+    }
     const kinds = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail', 'footTrial', 'carTrial', 'boatTrial']);
     if (!kinds.has(saved.kind) || !Number.isFinite(saved.destination.x) || !Number.isFinite(saved.destination.z)) return false;
     this.kind = saved.kind;
@@ -142,8 +240,9 @@ export class MissionSystem {
     return true;
   }
 
-  update(position, { inBoat = false, inPlane = false, inCar = false, now = performance.now() / 1000 } = {}) {
+  update(position, { inBoat = false, inPlane = false, inCar = false, photo = false, now = performance.now() / 1000 } = {}) {
     if (!this.started || this.completed) return;
+    if (routes.has(this.kind)) return this.updateRoute(position,{inBoat,inPlane,inCar,now,photo});
     if (this.kind === 'boatRun' && !inBoat) {
       if (this.distance) this.distance.textContent = 'BOAT ROUTE REQUIRED';
       return;

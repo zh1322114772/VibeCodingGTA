@@ -115,10 +115,10 @@ test('Lantern Court is a connected, road-clear and parcel-clear public space', (
   assert.equal(court.id, 'neon-mile-approach-court');
   assert.deepEqual(court.center, [956, -696]);
   assert.equal(court.excludeUrbanFaces, true);
-  assert.equal(court.beds.length, 8);
-  assert.equal(court.trees.length, 5);
-  assert.equal(court.benches.length, 4);
-  assert.equal(court.lamps.length, 4);
+  assert.equal(court.beds.length, 13);
+  assert.equal(court.trees.length, 9);
+  assert.equal(court.benches.length, 6);
+  assert.equal(court.lamps.length, 6);
   assert.equal(court.plaza.radius, 5);
   assert.deepEqual(court.landscapeExtensions, [{ center: [22, -2], width: 8, depth: 14 }]);
 
@@ -198,6 +198,18 @@ test('Lantern Court is a connected, road-clear and parcel-clear public space', (
   assert.ok(Math.hypot(court.paths.find(path => path.id === 'lantern-court-entry').points.at(-1)[0] - 5,
     court.paths.find(path => path.id === 'lantern-court-entry').points.at(-1)[1]) < 0.01,
   'the entry walk reaches the paved fountain plaza');
+  const crossPath = court.paths.find(path => path.id === 'lantern-court-approach-cross-path');
+  const northPromenade = court.paths.find(path => path.id === 'lantern-court-north-promenade');
+  const northGardenLoop = court.paths.find(path => path.id === 'lantern-court-north-garden-loop');
+  assert.deepEqual(northPromenade.points[0], crossPath.points.at(-1),
+    'the new park walk starts on the existing connected approach path');
+  const promenadeEnd = parkPoint(court, ...northPromenade.points.at(-1));
+  assert.ok(Math.hypot(promenadeEnd.x - 957, promenadeEnd.z + 655) < .5,
+    'the new promenade reaches the previously bare Neon Mile camera sample');
+  assert.deepEqual(northGardenLoop.points[0], northPromenade.points.at(-2),
+    'the garden loop branches at the promenade junction');
+  assert.deepEqual(northGardenLoop.points.at(-1), northPromenade.points.at(-1),
+    'the loop reconnects at the reviewed Neon Mile approach endpoint');
 
   for (const feature of court.colliders) {
     const point = parkPoint(court, feature.x, feature.z);

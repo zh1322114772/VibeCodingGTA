@@ -172,6 +172,34 @@ test('four tire samples retain the selected deck at a grade-separated bridge cro
   }
 });
 
+test('bridge sampling without a preferred edge follows heading and reports alignment for the previous deck', () => {
+  const lowerDeck = {
+    id: 'lower-east-west', bridge: true, pavedWidthM: 9.6, deckOffsetM: 4.2,
+    points: [[-200, 0], [200, 0]],
+  };
+  const upperDeck = {
+    id: 'upper-north-south', bridge: true, pavedWidthM: 9.6, deckOffsetM: 9.2,
+    points: [[0, -200], [0, 200]],
+  };
+  const sampleDeck = createBridgeDeckSurfaceSampler([lowerDeck, upperDeck], () => 0);
+  const eastbound = { x: 1, z: 0 };
+  const northbound = { x: 0, z: 1 };
+
+  assert.equal(sampleDeck(0, 0, eastbound, .8, null)?.edgeId, lowerDeck.id,
+    'an elevated perpendicular deck must not override the road matching travel');
+  assert.equal(sampleDeck(0, 0, northbound, .8, null)?.edgeId, upperDeck.id);
+  assert.equal(sampleDeck.forEdge(lowerDeck.id, 0, 0, eastbound)?.alignment, 1);
+  assert.equal(sampleDeck.forEdge(upperDeck.id, 0, 0, eastbound)?.alignment, 0);
+  assert.equal(sampleDeck.forEdge(lowerDeck.id, 0, 0, northbound, 5)?.alignment, 0,
+    'a previous deck can be measured for latch decisions after the vehicle turns across it');
+  assert.equal(sampleDeck.forEdge(lowerDeck.id, 0, 12, eastbound, 8), null,
+    'a stale bridge identity cannot provide surface support outside its bounded corridor');
+  assert.equal(sampleDeck(0, 12, eastbound, .8, null), null,
+    'fresh surface acquisition also rejects the unsupported bridge position');
+  assert.equal(sampleDeck.forEdge(lowerDeck.id, 0, 0, eastbound, NaN), null,
+    'invalid distance bounds fail closed');
+});
+
 test('initial surface acquisition follows an aligned at-grade road under an overpass', () => {
   const bridge = ROAD_EDGES.find(edge => edge.id === 'port-azure-terminal-expressway-overpass');
   const groundRoad = ROAD_EDGES.find(edge => edge.id === 'local-port-azure-container-terminal-loop');

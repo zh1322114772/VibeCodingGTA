@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMinimapBuildingIndex } from '../src/ui/minimap-building-index.mjs';
+import { rotatedFootprintCorners } from '../src/world/map-geometry.mjs';
 
 test('local radar query covers its full radius on both sides of a cell boundary', () => {
   const bounds = [
@@ -42,6 +43,27 @@ test('local radar index includes visible component footprints beyond the parent 
 
   assert.deepEqual(index.query(0, 12.96, 6.5).map(item => item.id), ['deep-porch'],
     'the porch reaches the query even though the aggregate AABB stops short');
+});
+
+test('rotated regional footprint corners stay queryable across a spatial cell boundary', () => {
+  const building = {
+    id: 'regional-boundary-corner', x: 63.5, z: 0, w: 20, d: 20,
+    mapFootprints: [{ x: 63.5, z: 0, width: 10, depth: 2, rotation: Math.PI / 4 }],
+  };
+  // Regional bounds are authored in the reflected legacy scene. Convert every
+  // corner to source-world coordinates just as the atlas/minimap integration does.
+  const localToWorld = (x, z) => ({ x, z: 500 - z });
+  const index = createMinimapBuildingIndex([building], { localToWorld, cellSize: 64 });
+  const localCorner = rotatedFootprintCorners(63.5, 0, 10, 2, Math.PI / 4)
+    .find(point => point.x > 64 && point.z < 0);
+  assert.ok(localCorner, 'the rotated corner crosses the local grid boundary');
+  const worldCorner = localToWorld(localCorner.x, localCorner.z);
+
+  assert.deepEqual(index.query(worldCorner.x, worldCorner.z, 0.25).map(item => item.id),
+    ['regional-boundary-corner'],
+    'the transformed rotated corner is present in the adjacent source-world cell');
+  assert.deepEqual(index.query(worldCorner.x + 0.5, worldCorner.z + 0.5, 0.1), [],
+    'a point outside the transformed footprint AABB is excluded');
 });
 
 test('local radar skips invalid bounds and rejects invalid query values', () => {

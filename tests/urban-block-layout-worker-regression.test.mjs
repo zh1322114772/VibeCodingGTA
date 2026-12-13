@@ -6,6 +6,7 @@ import { legacyToWorld, worldToLegacy } from '../src/world/manifest.mjs';
 import { createDowntownCivicPlazaPlan } from '../src/world/downtown-civic-plaza.mjs';
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
 import { createDowntownMarketCommonsPlan } from '../src/world/downtown-market-commons.mjs';
+import { MARQUEE_SQUARE_FACE_ID } from '../src/world/urban-public-surface.mjs';
 
 const marketCommonsCenter = worldToLegacy(627.1261623835549, 696.0544373099686);
 const marketCommonsEntrances = [
@@ -48,10 +49,18 @@ await onMessage({ data: { courtyardCenters: courtyardWorldCenters } });
 const layout = globalThis.workerResult;
 assert.equal(layout?.error, undefined, layout?.error);
 assert.equal(layout.urbanBlockFaces.length, 67);
-assert.equal(layout.urbanBlockFurnishingPlan.length, 8_367);
+assert.equal(layout.urbanBlockFurnishingPlan.length, 8_542);
 assert.equal(layout.urbanPublicSurfacePlans.length, 57);
 assert.equal(layout.portYardDetailPlan.length, 212);
+const marqueeFeatures = layout.urbanBlockFurnishingPlan.filter(feature => feature.id.startsWith(`${MARQUEE_SQUARE_FACE_ID}:`));
+assert.ok(marqueeFeatures.some(feature => feature.kind === 'landscapeBed'),
+  'Marquee Square runs its A13 bed pass after the fixture-aware promenade');
+assert.ok(marqueeFeatures.some(feature => feature.kind === 'flowerCluster'),
+  'Marquee Square receives layered low planting after its original fixtures are planned');
+const marqueeSurfacePlan = layout.urbanPublicSurfacePlans.find(plan => plan.faceId === MARQUEE_SQUARE_FACE_ID);
+assert.ok(marqueeSurfacePlan?.pathRoutes.some(route => route.role === 'interior-promenade'),
+  'the worker surfaces the same connected promenade that the A13 face pass uses');
 
 const hash = createHash('sha256').update(JSON.stringify(canonicalize(layout))).digest('hex');
-assert.equal(hash, '8c6cee0e7b17d46ed5366934b38c6c7f9270247d8888203b6ad9057686a4454b');
+assert.equal(hash, 'a84dceddeaff469f86942f2588b459a5b9decf139f8e1313b9330eacef341697');
 console.log(`urban block worker output matches deterministic baseline (${hash})`);

@@ -1,3 +1,4 @@
+import { routes } from './regional-activities.mjs';
 import { VEHICLE_CLASSES } from '../gameplay/vehicle-classes.mjs';
 
 export const SAVE_VERSION = 1;
@@ -9,7 +10,7 @@ export const DEFAULT_SETTINGS = Object.freeze({ vehicleVolume: 75, cameraSensiti
 const MAX_COLLECTION_ITEMS = 500;
 const MAX_TEXT_LENGTH = 160;
 const MAX_CASH = 99_999_999;
-const MISSION_KINDS = new Set(['coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail', 'footTrial', 'carTrial', 'boatTrial']);
+const MISSION_KINDS = new Set([...routes.keys(), 'coast', 'streetcar', 'lighthouse', 'harbor', 'boatRun', 'range', 'airMail', 'footTrial', 'carTrial', 'boatTrial']);
 const CONTROL_ACTIONS = Object.keys(DEFAULT_CONTROLS);
 const CONTROL_CODE = /^(?:Key[A-Z]|Arrow(?:Up|Down|Left|Right))$/;
 const RESERVED_CONTROL_CODES = new Set(['KeyC','KeyE','KeyF','KeyG','KeyH','KeyM','KeyQ','KeyR','KeyT','KeyV','KeyX']);
@@ -25,10 +26,13 @@ function cleanNames(value) {
 function cleanMission(value) {
   if (value == null) return null;
   if (!value || typeof value !== 'object' || !MISSION_KINDS.has(value.kind)) return null;
+  if (routes.has(value.kind) && (!Number.isInteger(value.stage) || value.stage < 0
+      || value.stage >= routes.get(value.kind).stops.length)) return null;
   const destination = value.destination;
   if (!destination || !Number.isFinite(destination.x) || !Number.isFinite(destination.z)) return null;
   const text = key => typeof value[key] === 'string' ? value[key].slice(0, MAX_TEXT_LENGTH) : '';
   return {
+    ...(routes.has(value.kind) ? {stage:value.stage,failed:Boolean(value.failed)} : {}),
     kind: value.kind,
     started: Boolean(value.started),
     completed: Boolean(value.completed),

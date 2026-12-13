@@ -394,10 +394,31 @@ export function createBridgeDeckSurfaceSampler(bridges, endpointHeightAt, {
     }
     return preferred ?? selected;
   };
-  sampleBridgeDeck.forEdge = (edgeId, x, z) => {
+  sampleBridgeDeck.forEdge = (edgeId, x, z, travelDirection = null, maxDistance = Infinity) => {
     if (typeof edgeId !== 'string' || !Number.isFinite(x) || !Number.isFinite(z)) return null;
+    if (!(maxDistance === Infinity || (Number.isFinite(maxDistance) && maxDistance >= 0))) return null;
     const path = paths.find(candidate => candidate.edge.id === edgeId);
-    return path ? sampleBridgePathHeight(path, x, z) : null;
+    if (!path) return null;
+    const sample = sampleBridgePathHeight(path, x, z);
+    if (sample.distance > maxDistance) return null;
+    if (!travelDirection) return sample;
+    if (![travelDirection.x, travelDirection.z].every(Number.isFinite)
+        || Math.hypot(travelDirection.x, travelDirection.z) < 1e-8) return null;
+    let nearestSegment = null, nearestDistance = Infinity;
+    for (const segment of path.segments) {
+      const t = Math.max(0, Math.min(1,
+        ((x - segment.ax) * segment.dx + (z - segment.az) * segment.dz) / (segment.length * segment.length)));
+      const distance = Math.hypot(x - segment.ax - segment.dx * t, z - segment.az - segment.dz * t);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestSegment = segment;
+      }
+    }
+    const directionLength = Math.hypot(travelDirection.x, travelDirection.z);
+    const alignment = nearestSegment
+      ? Math.abs((nearestSegment.dx * travelDirection.x + nearestSegment.dz * travelDirection.z)
+        / (nearestSegment.length * directionLength)) : 0;
+    return { ...sample, alignment };
   };
   return sampleBridgeDeck;
 }

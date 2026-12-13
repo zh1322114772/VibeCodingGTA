@@ -160,6 +160,14 @@ export function advanceLocalTraffic(state, distance) {
       candidates = candidates.filter(edge => edge.roundaboutId
         && (edge.roundaboutDirection > 0 ? edge.a === junction : edge.b === junction));
     }
+    if (state.destination && candidates.length > 1) {
+      const distance = edge => {
+        const node = edge.a === junction ? edge.b : edge.a;
+        return Math.hypot(node.x - state.destination.x, node.z - state.destination.z);
+      };
+      candidates.sort((a,b) => distance(a) - distance(b));
+      candidates.length = 1;
+    }
     const next = candidates.length ? candidates[(state.id + state.turns++) % candidates.length] : state.segment;
     state.from = junction;
     state.to = next.a === junction ? next.b : next.a;

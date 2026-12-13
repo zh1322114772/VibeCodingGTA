@@ -1,6 +1,7 @@
 import { withRoadClass } from './road-classes.mjs';
 import {
   DOWNTOWN_CIVIC_EXITS,
+  DOWNTOWN_CIVIC_ROUNDABOUT_ID,
   DOWNTOWN_CIVIC_ROUNDABOUT_POINTS,
 } from './downtown-civic-plaza.mjs';
 import {
@@ -116,7 +117,11 @@ function culDeSacTurnaround(id, region, endpoint, tangentToward, radius = 15) {
 function downtownRoads() {
   const region = 'downtown';
   return [
-    road('civic-roundabout', region, DOWNTOWN_CIVIC_ROUNDABOUT_POINTS, 'collector'),
+    Object.freeze({
+      ...road('civic-roundabout', region, DOWNTOWN_CIVIC_ROUNDABOUT_POINTS, 'collector'),
+      roundaboutId: DOWNTOWN_CIVIC_ROUNDABOUT_ID,
+      roundaboutDirection: 1,
+    }),
     curvedRoad('city-hall-crescent', region, [DOWNTOWN_CIVIC_EXITS.cityHall,[850,1400],[810,1080],[830,940],[950,830],[1110,790],[1270,850],[1380,980],[1360,1130],[1210,1250],[1100,1440],DOWNTOWN_CIVIC_EXITS.cityHall], 6, 'collector'),
     curvedRoad('waterfront-parkway', region, [[470,1450],[650,1480],[820,1435],[930,1340],DOWNTOWN_CIVIC_EXITS.waterfront,[1160,1370],[1330,1460]], 7, 'boulevard'),
     curvedRoad('market-avenue', region, [DOWNTOWN_CIVIC_EXITS.marketAvenue,[850,1210],[720,1080],[650,920],[700,760],[850,640]], 7, 'boulevard'),

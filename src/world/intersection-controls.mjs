@@ -156,6 +156,7 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
     if (node.edges.some(edge => edge.bridge && !isLevelBridgeEndpoint(edge, node, roadById))) continue;
     const regions = [...new Set(sourceRoads.map(road => road.from).filter(Boolean))];
     const majorEdges = node.edges.filter(edge => SIGNAL_ROAD_CLASSES.has(edge.roadClass));
+    const majorRoadIds = new Set(majorEdges.map(edge => edge.sourceRoadId));
     if (!regions.some(region => allowedRegions.has(region))) continue;
     // A three-arm collector junction is still a busy urban crossing even when
     // no arterial reaches it. Keep this narrow: local streets and rural roads
@@ -165,7 +166,15 @@ export function createTrafficSignalPlan(roads, { regionIds = ['downtown', 'neon-
     const urbanNeighborhoodT = node.edges.length === 3
       && regions.some(region => allowedRegions.has(region))
       && node.edges.every(edge => ['street', 'collector'].includes(edge.roadClass));
-    if (!majorEdges.length && node.edges.length < 4 && !collectorT && !urbanNeighborhoodT) continue;
+    // A local driveway or cul-de-sac meeting a through arterial is not a
+    // signal warrant by itself. Three-arm nodes need multiple public roads or
+    // the explicit busy urban T policy. Keep a safety controller on larger
+    // urban knots even when all approaches are local streets.
+    const signalWarrant = node.edges.length === 3
+      ? collectorT || urbanNeighborhoodT || majorRoadIds.size >= 2 || (majorEdges.length > 0
+        && node.edges.some(edge => ['street', 'collector'].includes(edge.roadClass)))
+      : node.edges.length >= 4;
+    if (!signalWarrant) continue;
     const primaryEdge = majorEdges[0] ?? node.edges.reduce((best, edge) =>
       (ROAD_PRIORITY[edge.roadClass] ?? 1) > (ROAD_PRIORITY[best.roadClass] ?? 1) ? edge : best);
     const primaryNeighbor = primaryEdge.a === node ? primaryEdge.b : primaryEdge.a;

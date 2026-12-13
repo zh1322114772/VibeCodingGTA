@@ -157,7 +157,7 @@ assert.match(mainSource,
   /sweptVehiclePathBlocked\(\{x:car\.position\.x,z:car\.position\.z\},\{x:nx,z:nz\},\(px,pz\)=>/,
   'car movement runs its whole frame displacement through the swept collision helper');
 assert.match(mainSource,
-  /sweptCollision\|\|blocked\(nx,nz\)\|\|trafficImpact/,
+  /sweptCollision\|\|blocked\(nx,nz,nextSurface\.y\)\|\|trafficImpact/,
   'car position advances only when the swept path and endpoint are clear');
 assert.match(mainSource,
   /steer=\(keys\.KeyA\|\|keys\.ArrowLeft\?1:0\)-\(keys\.KeyD\|\|keys\.ArrowRight\?1:0\)/,

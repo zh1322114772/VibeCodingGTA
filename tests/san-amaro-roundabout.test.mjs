@@ -155,7 +155,8 @@ test('remaining airfield at-grade crossings receive stop control, while roundabo
 });
 
 test('traffic enters in the authored direction and yields to circulating vehicles', () => {
-  const controls = createRoundaboutYieldPlan(ROAD_EDGES);
+  const controls = createRoundaboutYieldPlan(ROAD_EDGES)
+    .filter(item => item.roundaboutId === SAN_AMARO_ROUNDABOUT_ID);
   assert.equal(controls.length, 6);
   const control = controls.find(item => item.key === `${SAN_AMARO_ROUNDABOUT_GATES.pinewood[0]},${SAN_AMARO_ROUNDABOUT_GATES.pinewood[1]}`);
   assert.ok(control);

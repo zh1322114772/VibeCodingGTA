@@ -1,13 +1,18 @@
 import { extractUrbanBlockFaceVariants, selectFurnishedEmptyBlockFaces } from './urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
-import { planUrbanA13AccessPaths } from './urban-a13-layout.mjs';
+import {
+  planUrbanA13AccessPaths,
+  URBAN_A13_LAYOUT_FACE_IDS,
+  URBAN_A13_REVIEW_FACE_IDS,
+} from './urban-a13-layout.mjs';
 import { BUILDING_PARCELS } from './buildings.mjs';
 import { ROAD_EDGES, worldElevation } from './manifest.mjs';
 import { planPortYardDetails } from './port-yard-details.mjs';
 import { indexUrbanFeaturesByFace } from './urban-features-by-face.mjs';
 import { planUrbanA13Faces } from './urban-a13-face-layout-pool.mjs';
+import { planNeonMileMarqueePromenade } from './neon-mile-marquee-promenade.mjs';
 import {
-  URBAN_A13_LANDSCAPE_FACE_IDS,
+  MARQUEE_SQUARE_FACE_ID,
   planUrbanPublicAccessPaths,
   planUrbanPublicSurfaceTiles,
 } from './urban-public-surface.mjs';
@@ -39,11 +44,16 @@ self.addEventListener('message', async ({ data }) => {
         || (face.use === 'building' && face.parcelCount > 0)));
     const classificationMs = performance.now() - classificationStartedAt;
     const pathPlanningStartedAt = performance.now();
-    const urbanA13Faces = new Set(URBAN_A13_LANDSCAPE_FACE_IDS);
+    const urbanA13Faces = new Set(URBAN_A13_LAYOUT_FACE_IDS);
     const pathPlansByFace = new Map(publicFaceCandidates.filter(face => !urbanA13Faces.has(face.id)).map(face => [face.id,
       planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS })]));
-    const urbanA13FacesForLayout = designedFaces.filter(face => urbanA13Faces.has(face.id));
-    const a13Layout = planUrbanA13AccessPaths(urbanA13FacesForLayout, {
+    const urbanA13AccessFaces = designedFaces.filter(face => urbanA13Faces.has(face.id));
+    // Marquee Square keeps its established 55 fixture placements and routes
+    // the added interior promenade around them first. Run the common A13
+    // residual garden/amenity pass on that completed path plan below.
+    const reviewFaceIds = new Set(URBAN_A13_REVIEW_FACE_IDS);
+    const urbanA13FacesForLayout = designedFaces.filter(face => reviewFaceIds.has(face.id));
+    const a13Layout = planUrbanA13AccessPaths(urbanA13AccessFaces, {
       parcels: BUILDING_PARCELS,
       roadEdges: ROAD_EDGES,
       groundHeightAt: worldElevation,
@@ -53,7 +63,8 @@ self.addEventListener('message', async ({ data }) => {
     for (const [faceId, pathPlan] of a13Layout.pathPlansByFace) pathPlansByFace.set(faceId, pathPlan);
     const pathPlanningMs = performance.now() - pathPlanningStartedAt;
     const furnishingStartedAt = performance.now();
-    const urbanBlockFurnishingPlan = [...planUrbanBlockFurnishings(designedFaces, {
+    const preservedA13Features = [...a13Layout.preservedFeaturesByFace.values()].flat();
+    const urbanBlockFurnishingPlan = [...preservedA13Features, ...planUrbanBlockFurnishings(designedFaces, {
       parcels: BUILDING_PARCELS,
       roadEdges: ROAD_EDGES,
       excludedFaceIds: authoredCourtyardFaceIds,
@@ -66,6 +77,28 @@ self.addEventListener('message', async ({ data }) => {
     })];
     const furnishingFeaturesByFace = indexUrbanFeaturesByFace(urbanBlockFurnishingPlan);
     const furnishingPlanningMs = performance.now() - furnishingStartedAt;
+    const marqueePromenadeStartedAt = performance.now();
+    const marqueeFace = designedFaces.find(face => face.id === MARQUEE_SQUARE_FACE_ID);
+    const marqueePromenade = marqueeFace ? planNeonMileMarqueePromenade(marqueeFace, {
+      parcels: BUILDING_PARCELS,
+      features: urbanBlockFurnishingPlan,
+    }) : null;
+    const baseMarqueePathPlan = marqueeFace ? pathPlansByFace.get(marqueeFace.id) : null;
+    if (baseMarqueePathPlan && marqueePromenade?.pathQuads.length) {
+      const promenadeSegments = marqueePromenade.pathRoutes.map(route => ({
+        id: route.id,
+        a: route.points[0],
+        b: route.points.at(-1),
+        width: route.width,
+      }));
+      pathPlansByFace.set(marqueeFace.id, Object.freeze({
+        ...baseMarqueePathPlan,
+        connectorRoutes: Object.freeze([...(baseMarqueePathPlan.connectorRoutes ?? []), ...marqueePromenade.pathRoutes]),
+        networkSegments: Object.freeze([...(baseMarqueePathPlan.networkSegments ?? []), ...promenadeSegments]),
+        quads: Object.freeze([...(baseMarqueePathPlan.quads ?? []), ...marqueePromenade.pathQuads]),
+      }));
+    }
+    const marqueePromenadePlanningMs = performance.now() - marqueePromenadeStartedAt;
     let a13MeadowCoverPlanningMs = 0;
     let a13ResidualGardenPlanningMs = 0;
     let a13ResidualGardenBeds = 0;
@@ -164,6 +197,9 @@ self.addEventListener('message', async ({ data }) => {
       a13GroundcoverClusters,
       a13GroundcoverPlanningMs,
       furnishingPlanningMs,
+      marqueePromenadePlanningMs,
+      marqueePromenadeRoutes: marqueePromenade?.pathRoutes.length ?? 0,
+      marqueePromenadeQuads: marqueePromenade?.pathQuads.length ?? 0,
       surfacePlanningMs,
       portYardPlanningMs,
     };

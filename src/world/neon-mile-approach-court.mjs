@@ -109,6 +109,18 @@ export function createNeonMileApproachCourtPlan() {
       role: 'secondary',
       points: freezePoints([[22, -8], [22, 4.8]]),
     }),
+    Object.freeze({
+      id: 'lantern-court-north-promenade',
+      width: 2.8,
+      role: 'approach',
+      points: freezePoints([[22, 4.8], [22, 11.3], [25, 19], [29.7, 28.3]]),
+    }),
+    Object.freeze({
+      id: 'lantern-court-north-garden-loop',
+      width: 2.2,
+      role: 'secondary',
+      points: freezePoints([[25, 19], [24.8, 22.4], [24.5, 26.5], [25.8, 30], [29.7, 28.3]]),
+    }),
   ]);
 
   const beds = Object.freeze([
@@ -120,6 +132,11 @@ export function createNeonMileApproachCourtPlan() {
     createBed('court-approach-bed-northwest', 18.5, -7.3, 4.2, 2.6, 4),
     createBed('court-approach-bed-southwest', 18.5, 3.3, 4.2, 2.6, 7),
     createBed('court-approach-bed-southeast', 24.7, 3.3, 2.4, 2.6, 2),
+    createBed('court-approach-bed-grove-entry', 11, 11, 4.4, 3, 3),
+    createBed('court-approach-bed-grove-mid', 12.5, 19.5, 5.6, 3.6, 6),
+    createBed('court-approach-bed-grove-north', 13, 28.5, 4.8, 3.2, 1),
+    createBed('court-approach-bed-loop-west', 18.5, 27.5, 3.4, 2.6, 5),
+    createBed('court-approach-bed-loop-north', 25.5, 34, 4.2, 2.8, 2),
   ]);
 
   const trees = Object.freeze([
@@ -128,18 +145,26 @@ export function createNeonMileApproachCourtPlan() {
     Object.freeze({ x: -5.25, z: 6.45, species: 'broadleaf-shade', variant: 0 }),
     Object.freeze({ x: 17.2, z: -7.3, species: 'flowering-tree', variant: 3 }),
     Object.freeze({ x: 17.2, z: 3.3, species: 'broadleaf-shade', variant: 1 }),
+    Object.freeze({ x: 15, z: 10, species: 'cypress', variant: 2 }),
+    Object.freeze({ x: 19, z: 16, species: 'flowering-tree', variant: 1 }),
+    Object.freeze({ x: 17, z: 23, species: 'broadleaf-shade', variant: 2 }),
+    Object.freeze({ x: 17, z: 30, species: 'fan-palm', variant: 3 }),
   ]);
   const benches = Object.freeze([
     Object.freeze({ x: 0, z: -4.05, yaw: 0 }),
     Object.freeze({ x: -4.05, z: 0, yaw: Math.PI / 2 }),
     Object.freeze({ x: 0, z: 4.05, yaw: Math.PI }),
     Object.freeze({ x: 24.7, z: 0.2, yaw: Math.PI / 2 }),
+    Object.freeze({ x: 18, z: 13, yaw: Math.PI / 2 }),
+    Object.freeze({ x: 18, z: 27, yaw: Math.PI / 2 }),
   ]);
   const lamps = Object.freeze([
     Object.freeze({ x: 0, z: -8.3 }),
     Object.freeze({ x: -6.35, z: 0 }),
     Object.freeze({ x: 0, z: 8.3 }),
     Object.freeze({ x: 24.7, z: -4.8 }),
+    Object.freeze({ x: 19, z: 8 }),
+    Object.freeze({ x: 21, z: 22 }),
   ]);
   const colliders = Object.freeze([
     Object.freeze({ id: 'court-fountain', x: 0, z: 0, width: 4.8, depth: 4.8, height: 2.4 }),
