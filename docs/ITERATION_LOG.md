@@ -1,5 +1,9 @@
 # Playtest Iteration Log
 
+## Cycle 341 — 2026-12-13 — GPS routing and custom pins
+
+GPS retains the most recent destination search on the shared graph. A new origin still snaps to current roads and selects the shortest legal path. Directed arcs respect roundabout circulation even for two points on the same segment. On bridges the current deck takes priority within its retention distance. Atlas taps can select a named destination or place a custom waypoint. Tapping the manual pin again clears it and restores any active regional objective.
+
 ## Cycle 340 — 2026-12-13 — Junctions, crossings, pursuit and activity history
 
 Traffic now makes decisions from the same pre-movement positions. A reusable 48 m grid supplies local vehicle and character candidates. Drivers adjust speed to queues across segment boundaries, wait for crossing pedestrians and stop upstream of marked signals. The 120 sidewalk walkers keep their original batches. Additional walkers use clear painted crossings and wait at the curb for approaching traffic.

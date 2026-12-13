@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 341 (December 13, 2026) added custom atlas pins, respected one-way roundabouts and reused GPS searches. A live pin produced a 10.2 km route and cleared on the next tap. Visual alignment across modes and regions still needs review.
+
 Cycle 340 (December 13, 2026) added active crosswalks, queue braking, deck-aware patrol routing and saved activity history. The production sample saw seven crossings and a driver yielding. Congestion recovery, extended escape drives, urban visual acceptance, live map comparisons and performance testing remain open.
 
 Cycle 339 (December 13, 2026) removed proximity damage, corrected square trunk collisions and verified a short approach and impact in Neon Mile. The new alignment audit passed. The reported barrier location remains unknown. Extended drives, live map comparisons, A13 visual review and the soak remain open.

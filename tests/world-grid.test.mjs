@@ -822,3 +822,24 @@ test('interior room transforms round-trip, clamp at walls, and expose a usable e
     assert.equal(isAtInteriorDoor(interior, ...interior.entrance), false);
   }
 });
+
+test('GPS respects both circulation directions, including turns back to the same segment',()=>{
+  const regions=[{id:'test',entry:[0,0]}];
+  for(const direction of [1,-1]){
+    const roads=[{id:'ring',roundaboutId:'test',roundaboutDirection:direction,
+      points:[[0,0],[100,0],[100,100],[0,100],[0,0]]}];
+    const route=(x,to)=>planRegionalRoute({x,z:0},{center:[to,0],regionId:'test'},roads,regions);
+    assert.ok(Math.abs(route(80,20).distanceMeters-(direction===1?340:60))<1e-6);
+    assert.ok(Math.abs(route(20,80).distanceMeters-(direction===1?60:340))<1e-6);
+  }
+});
+
+test('changing waypoint or moving off route never reuses stale origin or destination snaps',()=>{
+  const [a,b]=DESTINATIONS;
+  const [x,z]=REGIONS[0].entry;
+  const before=planRegionalRoute({x,z},a);
+  const shifted=planRegionalRoute({x:x+100,z:z+50},a);
+  assert.deepEqual(shifted.origin,[x+100,z+50]);
+  assert.deepEqual(planRegionalRoute({x,z},b).destinationCenter,b.center);
+  assert.deepEqual(planRegionalRoute({x,z},a),before);
+});

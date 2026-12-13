@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 341 — Custom pin and GPS cost
+
+In a fresh production session on 4196 a click at 43% across and 36% down the atlas canvas selected a custom pin. The route measured 10.2 km across 19 distinct road IDs. A second click cleared it. No page errors. Syntax, production build and 123 focused road, mission, world and map tests passed after the Cycle 340 full suite.
+
+Node benchmark with 240 consecutive origins spaced 0.5 m east from the Neon Mile entry toward West Cape Lighthouse took 395, 367, 362 ms before and 25, 15, 15 ms after. Total route distance matched to within 0.000001 m. This isolates route planning and does not measure render performance.
+
 ## Cycle 340 — Traffic and activity board
 
 One isolated production session on 4196 sampled 105 traffic vehicles and nine crossing sites. Across six snapshots the completed crossing count rose from zero to seven. One driver yielded at a crossing, up to three reported following a queue and all sampled vehicle positions and speeds were finite. The pause board read 0/8 regional routes complete on a fresh save. No page exceptions were observed.

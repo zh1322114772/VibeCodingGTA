@@ -1,6 +1,6 @@
 import { REGIONS, ROAD_EDGES } from './manifest.mjs';
 
-function nearestRegionId(point, regions) {
+export function nearestRegionId(point, regions) {
   let nearest = null;
   let nearestDistance = Infinity;
   for (const region of regions) {
@@ -27,6 +27,7 @@ function buildRoadGraph(roads) {
       if (Math.hypot(x2 - x1, z2 - z1) < 1e-6) continue;
       sourceSegments.push({
         roadId: edge.id,
+        direction: edge.roundaboutId ? (edge.roundaboutDirection === -1 ? -1 : 1) : 0,
         bridge: Boolean(edge.bridge),
         // Vehicle movement only accepts positions within 8 m of a road
         // centerline, so bridge guidance must keep steering inward until the
@@ -65,13 +66,13 @@ function buildRoadGraph(roads) {
   }
 
   const nodes = new Map();
-  const adjacency = new Map();
+  const incoming = new Map();
   const segments = [];
   const nodeAt = (x, z) => {
     const key = `${Math.round(x * 1000)}:${Math.round(z * 1000)}`;
     if (!nodes.has(key)) {
       nodes.set(key, { x, z });
-      adjacency.set(key, []);
+      incoming.set(key, []);
     }
     return key;
   };
@@ -87,13 +88,14 @@ function buildRoadGraph(roads) {
       const from = nodeAt(segment.x1 + dx * fromT, segment.z1 + dz * fromT);
       const to = nodeAt(segment.x1 + dx * toT, segment.z1 + dz * toT);
       const pieceLength = length * (toT - fromT);
-      const roadSegment = { from, to, roadId: segment.roadId, accessToleranceMeters: segment.accessToleranceMeters, length: pieceLength };
+      const roadSegment = { from, to, a:nodes.get(from), b:nodes.get(to),
+        direction:segment.direction, roadId: segment.roadId, accessToleranceMeters: segment.accessToleranceMeters, length: pieceLength };
       segments.push(roadSegment);
-      adjacency.get(from).push({ node: to, roadId: segment.roadId, length: pieceLength });
-      adjacency.get(to).push({ node: from, roadId: segment.roadId, length: pieceLength });
+      if (segment.direction !== 1) incoming.get(from).push({ node: to, roadId: segment.roadId, length: pieceLength });
+      if (segment.direction !== -1) incoming.get(to).push({ node: from, roadId: segment.roadId, length: pieceLength });
     }
   }
-  return { nodes, adjacency, segments };
+  return { nodes, incoming, segments };
 }
 
 function nearestRoadPoint(point, graph, { preferredRoadId = null, hysteresisMeters = 0, maxPreferredDistance = Infinity } = {}) {
@@ -102,14 +104,16 @@ function nearestRoadPoint(point, graph, { preferredRoadId = null, hysteresisMete
   let preferred = null;
   let preferredDistance = Infinity;
   for (const segment of graph.segments) {
-    const a = graph.nodes.get(segment.from);
-    const b = graph.nodes.get(segment.to);
+    const { a, b } = segment;
     const dx = b.x - a.x;
     const dz = b.z - a.z;
     const lengthSquared = dx * dx + dz * dz;
+    if (!lengthSquared) continue;
     const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.z - a.z) * dz) / lengthSquared));
     const x = a.x + dx * t;
     const z = a.z + dz * t;
+    const squared = (point.x - x) ** 2 + (point.z - z) ** 2;
+    if (squared >= distance ** 2 && (segment.roadId !== preferredRoadId || squared >= preferredDistance ** 2)) continue;
     const candidateDistance = Math.hypot(point.x - x, point.z - z);
     const candidate = { x, z, t, segment };
     if (segment.roadId === preferredRoadId && candidateDistance < preferredDistance) {
@@ -167,6 +171,32 @@ class MinHeap {
 
 const DEFAULT_GRAPH = buildRoadGraph(ROAD_EDGES);
 
+// One reverse search serves every moving origin for the active waypoint.
+// Custom graphs are per call. The shared graph retains only its latest destination.
+function pathsTo(graph, point) {
+  if (graph.last?.x === point.x && graph.last.z === point.z) return graph.last;
+  const snap = nearestRoadPoint(point, graph);
+  if (!snap) return null;
+  const {segment, t} = snap;
+  const paths = new Map(), heap = new MinHeap();
+  function offer(node, distance, next, roadId) {
+    if (distance >= (paths.get(node)?.distance ?? Infinity)) return;
+    const path = {node, distance, next, roadId};
+    paths.set(node, path);
+    heap.push(path);
+  }
+  if (segment.direction !== -1 || t === 0) offer(segment.from, t * segment.length, null, segment.roadId);
+  if (segment.direction !== 1 || t === 1) offer(segment.to, (1-t) * segment.length, null, segment.roadId);
+  while (heap.values.length) {
+    const current = heap.pop();
+    if (paths.get(current.node) !== current) continue;
+    for (const link of graph.incoming.get(current.node)) {
+      offer(link.node, current.distance + link.length, current, link.roadId);
+    }
+  }
+  return graph.last = {...point, snap, paths};
+}
+
 /** Straight-line guidance for transport modes that do not use the road network. */
 export function planDirectRoute(origin, destination) {
   if (!origin || !Number.isFinite(origin.x) || !Number.isFinite(origin.z) || !destination?.center || !Number.isFinite(destination.center[0]) || !Number.isFinite(destination.center[1])) return null;
@@ -191,79 +221,29 @@ export function planRegionalRoute(origin, destination, roads = ROAD_EDGES, regio
     hysteresisMeters: options.originSnapHysteresisMeters ?? 3,
     maxPreferredDistance: options.maxPreferredOriginDistanceMeters ?? 36,
   });
-  const destinationSnap = nearestRoadPoint(destinationPoint, graph);
-  if (!originSnap || !destinationSnap) return null;
-
-  const startSegment = originSnap.segment;
-  const endSegment = destinationSnap.segment;
-  const startSeeds = [
-    { node: startSegment.from, distance: originSnap.t * startSegment.length },
-    { node: startSegment.to, distance: (1 - originSnap.t) * startSegment.length },
-  ];
-  const endOffsets = new Map([
-    [endSegment.from, destinationSnap.t * endSegment.length],
-    [endSegment.to, (1 - destinationSnap.t) * endSegment.length],
-  ]);
-  const distances = new Map();
-  const previous = new Map();
-  const heap = new MinHeap();
-  for (const seed of startSeeds) {
-    if (seed.distance >= (distances.get(seed.node) ?? Infinity)) continue;
-    distances.set(seed.node, seed.distance);
-    previous.set(seed.node, null);
-    heap.push({ node: seed.node, distance: seed.distance });
-  }
-
-  let goalNode = null;
-  let roadDistance = Infinity;
-  const directSameSegment = startSegment === endSegment
-    ? Math.abs(originSnap.t - destinationSnap.t) * startSegment.length
-    : Infinity;
-  if (Number.isFinite(directSameSegment)) roadDistance = directSameSegment;
-  while (heap.values.length) {
-    const current = heap.pop();
-    if (current.distance !== distances.get(current.node)) continue;
-    if (current.distance >= roadDistance) break;
-    const endOffset = endOffsets.get(current.node);
-    if (endOffset !== undefined && current.distance + endOffset < roadDistance) {
-      roadDistance = current.distance + endOffset;
-      goalNode = current.node;
-    }
-    for (const link of graph.adjacency.get(current.node) ?? []) {
-      const nextDistance = current.distance + link.length;
-      if (nextDistance >= (distances.get(link.node) ?? Infinity)) continue;
-      distances.set(link.node, nextDistance);
-      previous.set(link.node, { node: current.node, roadId: link.roadId });
-      heap.push({ node: link.node, distance: nextDistance });
+  const goal = pathsTo(graph, destinationPoint);
+  if (!originSnap || !goal) return null;
+  const {snap:destinationSnap, paths} = goal;
+  const {segment, t} = originSnap;
+  const delta = destinationSnap.t - t;
+  const direct = segment === destinationSnap.segment && segment.direction * delta >= 0;
+  let roadDistance = direct ? Math.abs(delta) * segment.length : Infinity;
+  let first = null;
+  function startVia(node, access) {
+    const path = paths.get(node);
+    if (path && path.distance + access < roadDistance) {
+      roadDistance = path.distance + access;
+      first = path;
     }
   }
-
-  let roadPoints;
-  let usedRoadIds = [];
-  if (Number.isFinite(directSameSegment) && directSameSegment <= roadDistance) {
-    roadPoints = [[originSnap.x, originSnap.z], [destinationSnap.x, destinationSnap.z]];
-    usedRoadIds = [startSegment.roadId];
-    roadDistance = directSameSegment;
-  } else {
-    if (!goalNode) return null;
-    const reversedNodes = [goalNode];
-    const reversedRoadIds = [];
-    let current = goalNode;
-    while (previous.get(current)) {
-      const step = previous.get(current);
-      reversedRoadIds.push(step.roadId);
-      current = step.node;
-      reversedNodes.push(current);
-    }
-    reversedNodes.reverse();
-    reversedRoadIds.reverse();
-    roadPoints = reversedNodes.map(node => {
-      const point = graph.nodes.get(node);
-      return [point.x, point.z];
-    });
-    usedRoadIds = reversedRoadIds;
-    usedRoadIds.push(endSegment.roadId);
-    if (reversedNodes[0] === startSegment.from || reversedNodes[0] === startSegment.to) usedRoadIds.unshift(startSegment.roadId);
+  if (segment.direction !== 1 || t === 0) startVia(segment.from, t * segment.length);
+  if (segment.direction !== -1 || t === 1) startVia(segment.to, (1-t) * segment.length);
+  if (!Number.isFinite(roadDistance)) return null;
+  const roadPoints = [], usedRoadIds = [segment.roadId];
+  for (let step = first; step; step = step.next) {
+    const point = graph.nodes.get(step.node);
+    roadPoints.push([point.x,point.z]);
+    usedRoadIds.push(step.roadId);
   }
 
   const points = [[origin.x, origin.z], [originSnap.x, originSnap.z], ...roadPoints, [destinationSnap.x, destinationSnap.z], [destinationPoint.x, destinationPoint.z]];

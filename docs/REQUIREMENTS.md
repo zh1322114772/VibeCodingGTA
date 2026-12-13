@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 341 evidence (December 13, 2026) covers custom pin creation and removal, route recomputation, and one-way guidance. U02 remains partial pending live comparison of rendered landmarks, roads and both maps around regional boundaries.
+
 Cycle 340 evidence (December 13, 2026) includes sampled traffic yielding, simulated queue release and stop-line tests, bridge routing tests and saved activity history. S02 still needs extended congestion and conflict testing. The short production run does not certify the full living-world or progression requirements.
 
 Cycle 339 evidence (December 13, 2026) covers a production near miss and wall impact, circular trunk regressions, and road, radar and collision index checks for 8,021 parcel components. P01 remains unverified at the original location. U02 still requires live map comparisons. No acceptance status changed.
