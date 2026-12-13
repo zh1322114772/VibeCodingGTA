@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+import { appendGardenBed, courtBorders, meadowPlants, gardenFlowerGeometry } from '../src/world/urban-planting.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_HUBS, BUILDING_PARCELS, districtLots, parcelIntersectsRoads } from '../src/world/buildings.mjs';
@@ -646,6 +648,67 @@ test('park furnishings and boundaries stay outside every paved road corridor', (
         depth: feature.depth,
         rotation,
       }, ROAD_EDGES, .5), false, `${park.id}-${feature.id} must clear the road lanes`);
+    }
+  }
+});
+
+import { createRoadCorridorIndex, isRoadCorridorClear } from '../src/world/road-surface.mjs';
+
+test('Lantern Court ground planting clears paths, paving, benches and trees without new collisions',()=>{
+  const park=createNeonMileApproachCourtPlan(), index=createRoadCorridorIndex(ROAD_EDGES);
+  const clear=(x,z,r)=>{
+    const p=parkPoint(park,x,z), w=legacyToWorld(p.x,p.z);
+    return isRoadCorridorClear(ROAD_EDGES,w.x,w.z,r,index);
+  };
+  const plants=courtBorders(park,clear);
+  assert.deepEqual(courtBorders(park,clear),plants);
+  assert.ok(plants.length>50 && plants.some(p=>p.grass) && plants.some(p=>!p.grass));
+  assert.ok(plants.some(p=>p.z>25),'north loop receives planting');
+  assert.equal(courtBorders(park,()=>false).length,0);
+  for(const p of plants){
+    assert.ok(clear(p.x,p.z,.55));
+    for(const path of park.paths)for(let i=1;i<path.points.length;i++)
+      assert.ok(distanceToSegment(p.x,p.z,...path.points[i-1],...path.points[i])>=path.width/2+.55);
+    for(const tree of park.trees)assert.ok(Math.hypot(p.x-tree.x,p.z-tree.z)>1);
+    for(const bench of park.benches)assert.ok(Math.hypot(p.x-bench.x,p.z-bench.z)>1.1);
+  }
+});
+
+test('meadow clusters stay inside merged cells and preserve open breaks',()=>{
+  const quad={points:[[-6,-6],[6,-6],[6,6],[-6,6]]};
+  const plants=meadowPlants(quad);
+  assert.deepEqual(plants,meadowPlants(quad));
+  assert.ok(plants.length>5 && plants.length<72);
+  for(const p of plants){
+    assert.ok(Math.abs(p.x)<5.5 && Math.abs(p.z)<5.5);
+    assert.ok(p.scale>0 && p.scale<.5);
+  }
+});
+
+test('courtyard flowers retain vertex colours and fit the planned clearance',()=>{
+  const geometry=gardenFlowerGeometry(THREE);
+  const {position,color,normal}=geometry.attributes;
+  assert.equal(position.count,color.count);
+  assert.equal(position.count,normal.count);
+  for(let i=0;i<position.count;i++){
+    assert.ok(Math.hypot(position.getX(i),position.getZ(i))*.22*1.6 < .55);
+    assert.ok(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))>.99);
+  }
+  geometry.dispose();
+});
+
+test('merged raised beds have outward walls and upward rims and soil for either winding',()=>{
+  const walls={positions:[],indices:[]},soil={positions:[],indices:[]};
+  const ring=[{x:1,z:1},{x:-1,z:1},{x:-1,z:-1},{x:1,z:-1}];
+  for(const points of [ring,ring.slice().reverse()]){
+    appendGardenBed(walls,soil,{x:0,z:0},points,.5,(x,z)=>.04*x+.08*z);
+  }
+  for(const data of [walls,soil]){
+    for(let i=0;i<data.indices.length;i+=3){
+      const [a,b,c]=data.indices.slice(i,i+3).map(j=>new THREE.Vector3().fromArray(data.positions,j*3));
+      const n=THREE.Triangle.getNormal(a,b,c,new THREE.Vector3());
+      if(data===soil || Math.floor(i/6)%3===1)assert.ok(n.y>.98);
+      else assert.ok((a.x*n.x+a.z*n.z)*(Math.floor(i/6)%3===0?1:-1)>.7);
     }
   }
 });

@@ -100,4 +100,5 @@
 #route-board #route-cancel{background:transparent;color:#ffc4ae}
 #route-board small{line-height:1.45}
 
-#field-print{position:fixed;left:4vw;bottom:18vh;width:min(32vw,360px);height:auto;border:8px solid #fff9e5;border-bottom-width:24px;box-shadow:0 8px 32px #0008;pointer-events:none;transform:rotate(-3deg);z-index:9}
+#field-print[hidden]{display:none}
+#field-print{position:fixed;inset:auto;left:4vw;bottom:18vh;width:min(32vw,360px);height:auto;border:8px solid #fff9e5;border-bottom-width:24px;box-shadow:0 8px 32px #0008;pointer-events:none;transform:rotate(-3deg);z-index:9}

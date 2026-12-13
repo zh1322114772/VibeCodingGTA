@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 342 evidence (December 13, 2026) covers two High-quality Lantern Court views and 44 focused tests. A13 remains partial pending the complete visual review. The impact of additional planting on sustained frame times remains unmeasured.
+
 Cycle 341 evidence (December 13, 2026) covers custom pin creation and removal, route recomputation, and one-way guidance. U02 remains partial pending live comparison of rendered landmarks, roads and both maps around regional boundaries.
 
 Cycle 340 evidence (December 13, 2026) includes sampled traffic yielding, simulated queue release and stop-line tests, bridge routing tests and saved activity history. S02 still needs extended congestion and conflict testing. The short production run does not certify the full living-world or progression requirements.

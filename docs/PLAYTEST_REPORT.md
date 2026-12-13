@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 342 — Lantern Court follow-up
+
+Production preview on 4196, High with shadows, sunny noon, 1920×1080 first person. Repeated Neon Mile views 5 and 6 at (957, -655) yaw 2.618 and (964, -672) yaw 2.007. Captures are local in artifacts/playtests/cycle342/lantern-05.png and lantern-06.png. Both reported 1,224 meadow flower clusters, 1,298 grass clusters, 153 court clusters and no page or console errors. View 6 shows the repaired bed walls and rims. The foreground tree at view 5 remains. The photo frame was hidden outside photo mode.
+
+Syntax check, production build and 44 focused tests passed. No full-suite rerun or sustained performance measurement this cycle. Two views leave the wider Downtown and Neon Mile visual gate open.
+
 ## Cycle 341 — Custom pin and GPS cost
 
 In a fresh production session on 4196 a click at 43% across and 36% down the atlas canvas selected a custom pin. The route measured 10.2 km across 19 distinct road IDs. A second click cleared it. No page errors. Syntax, production build and 123 focused road, mission, world and map tests passed after the Cycle 340 full suite.

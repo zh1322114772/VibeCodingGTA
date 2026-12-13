@@ -1,5 +1,9 @@
 # Playtest Iteration Log
 
+## Cycle 342 — 2026-12-13 — Lantern Court and urban planting
+
+Added 153 walk-through planting clusters along Lantern Court paths and 2,522 flower and grass clusters on cleared meadow cells across ten review faces. The court uses its existing streamed batches. Meadow rendering adds 24 instanced batches. Raised beds now have outward walls, inset soil, and stone rims. Soil geometry is merged per courtyard. The hidden field camera canvas no longer covers the HUD.
+
 ## Cycle 341 — 2026-12-13 — GPS routing and custom pins
 
 GPS retains the most recent destination search on the shared graph. A new origin still snaps to current roads and selects the shortest legal path. Directed arcs respect roundabout circulation even for two points on the same segment. On bridges the current deck takes priority within its retention distance. Atlas taps can select a named destination or place a custom waypoint. Tapping the manual pin again clears it and restores any active regional objective.
