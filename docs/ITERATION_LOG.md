@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 338 — 2026-12-13 — Dispatch and production loading
+
+The patrol pool holds four vehicles outside the scene until needed. Dispatch searches backwards from the reported road position through legal turns, then checks the starting lane against the camera frustum, player, cars, terrain and static blockers. Patrols use the traffic update and retain the last reported position after sight is lost. Routes beyond the local search radius and bridge dispatch remain limitations.
+
+In an isolated production session, a diagnostic relocation beside traffic near legacy (892, -891) followed by Q triggered one star. The patrol closed from 63 to 21 metres. A second relocation to Silver Lake produced search and then clear with zero units. This verifies the transition, while an uninterrupted escape drive remains open.
+
+Production builds generate a content-addressed compressed city plan. The browser decompresses it in a worker. Development and failed downloads use the original planner. A fresh calculation matched the serialized geometry of all 67 faces, 8,542 furnishings, 2 courtyard exclusions, 57 public surface plans and 212 port details. The asset is 958 KB and building now includes the planning cost.
+
+Two isolated 1920×1080 local browser runs measured layout response and installation from planner launch. The production asset returned at 3.974 s and installed at 4.937 s. With the asset request blocked, the fallback returned at 16.488 s and installed at 16.877 s. First frame times were 5.935 and 5.212 s respectively. Neither run reported page exceptions. The two local samples do not establish hardware performance or sustained driving frame times.
+
 ## Cycle 337 — Regional activities, pedestrian routes and audio
 
 Final validation passed the full npm test sequence and production build (161 modules, existing bundle size advisory). The isolated live rerun confirmed GPS returned to West landing after leaving the boat. At Fern Hollow, P displayed the photo preview and advanced the Pinewood route to stop 3. With the player in Pinewood the background instance counts were 120 at noon, 78 at 23:00 and 120 on returning to noon. These are global counts. The preview process was stopped. No complete drive or soak is claimed.

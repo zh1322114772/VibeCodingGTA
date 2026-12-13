@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 338 — Patrol and layout fallback
+
+On local port 4196 a traffic witness near legacy (892, -891) triggered one star after Q. Six distance samples were 63, 52, 41, 30, 21 and 21 m. Relocation to the lake led to search, then zero stars and zero active patrols. No page exceptions were reported. Diagnostic relocation does not test driving escape.
+
+Two fresh 1920×1080 contexts reached layout readiness at 4.94 s with the generated asset and 16.88 s when the asset was deliberately blocked. No page exceptions occurred. The build and full npm suite passed. Test contexts and preview processes were closed.
+
 ## Cycle 335 — final integrated spot check
 
 - Entered the local preview on port 4178 at 1920×1080, High quality, then waited 30 seconds for streaming before capture. Screenshot: `artifacts/playtests/cycle335/final-integrated-1920x1080.png`.
