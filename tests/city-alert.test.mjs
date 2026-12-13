@@ -70,3 +70,34 @@ test('patrol sites respect one-way circulation and remote incidents produce no s
   }
   assert.equal(responsePlan(segments,{x:900,z:900}).sites.length,0);
 });
+
+test('dispatch distinguishes the overpass from its underpass and joins at landings',()=>{
+  const {segments}=createLocalTrafficGraph([
+    {id:'deck',bridge:true,points:[[-100,0],[100,0]]},
+    {id:'approach',points:[[-300,0],[-100,0]]},
+    {id:'street',points:[[0,-200],[0,200]]},
+  ]);
+  const ground=responsePlan(segments,{x:0,z:0});
+  assert.ok(ground.sites.length);
+  assert.ok(ground.sites.every(s=>s.route.segment.roadId==='street'));
+  const upper=responsePlan(segments,{x:0,z:0,bridgeEdgeId:'deck'});
+  assert.ok(upper.sites.every(s=>s.route.segment.roadId!=='street'));
+  const site=upper.sites.find(s=>s.route.segment.roadId==='approach');
+  site.route.responsePlan=upper;
+  advanceLocalTraffic(site.route,site.range);
+  assert.equal(site.route.segment.roadId,'deck');
+  assert.equal(site.route.distance,100);
+});
+
+test('search countdown disappears on reacquisition and resets per star',()=>{
+  const alert=createCityAlert(), point={x:0,z:0};
+  alert.report(point); alert.report(point);
+  alert.tick(6,null);
+  assert.equal(alert.secondsToDecay,9);
+  alert.tick(1,point);
+  assert.equal(alert.secondsToDecay,null);
+  alert.tick(16,null);
+  assert.equal(alert.secondsToDecay,14);
+  alert.tick(14,null);
+  assert.equal(alert.secondsToDecay,null);
+});

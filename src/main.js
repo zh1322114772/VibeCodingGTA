@@ -1,5 +1,8 @@
+import { activitySummary, recordFinish } from './systems/activity-records.mjs';
 import { authoredCourtyards, courtyardWorldCenters } from './world/authored-courtyards.mjs';
 import { responsePlan } from './systems/response-plan.mjs';
+import { planCrossingWalks, canEnterCrossing, stepCrossing } from './world/crossing-walks.mjs';
+import { createTrafficNeighborhood, createSignalStopOffsets, trafficPace } from './world/traffic-pace.mjs';
 import { sidewalkWalks } from './world/sidewalk-walks.mjs';
 import { routes as regionalActivities } from './systems/regional-activities.mjs';
 import { createCityAlert } from './systems/city-alert.mjs';
@@ -56,7 +59,7 @@ import { cameraRelativeFootMovement, footYawFromDisplacement, resolveFootMovemen
 import { pedestrianObstacleRefreshSeconds } from './world/ai-scheduling.mjs';
 import { isWalkableWorldPoint } from './world/walkability.mjs';
 import { buildRenderedTerrainHeightGrid, findLandSideBoundaryPoint, sampleClippedTriangulatedGridHeight } from './world/terrain-surface.mjs';
-import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTraffic, sampleLocalTrafficPose, hasLocalTrafficLead, selectRoadsBySourceIds, shouldYieldAtJunction } from './world/local-traffic.mjs';
+import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from './world/local-traffic.mjs';
 import { createTrafficInstanceBatches } from './world/traffic-instance-batches.mjs';
 import { selectVisibleTrafficSignals } from './world/traffic-signal-culling.mjs';
 import { createTrafficSignalPlan, createRuralStopPlan, createRoundaboutYieldPlan, ruralStopSignPlacement, shouldStopForRuralControl, shouldStopForTrafficSignal, shouldYieldForRoundabout, trafficNodeKey, trafficSignalPhase } from './world/intersection-controls.mjs';
@@ -1555,11 +1558,19 @@ for(const bed of park.beds){
     const dockGuide=person('#f1cf8a','#42504a','#ba8060');dockGuide.group.position.set(188,0,-438);dockGuide.group.rotation.y=Math.PI;scene.add(dockGuide.group);npcs.push({p:dockGuide,name:'Rafael Torres',lines:['The east channel stays clear if you keep outside the island reef.','Bring the boat around the palms and check the green buoy.'],origin:dockGuide.group.position.clone(),phase:5.2,speed:.42,dir:1,stunnedUntil:0});
     const ferryAgent=person('#dec28f','#355866','#b57c61');ferryAgent.group.position.set(-120,0,-264);ferryAgent.group.rotation.y=Math.PI;scene.add(ferryAgent.group);npcs.push({p:ferryAgent,name:'Noah Bennett',lines:['The Bay Line loops past Port Azure and the island channel.','Last boat comes through after the streetlights switch on.'],origin:ferryAgent.group.position.clone(),phase:9.1,speed:.28,dir:1,stunnedUntil:0});
     window.__ferryPierProbe=()=>({agent:{name:'Noah Bennett',position:ferryAgent.group.position.toArray(),walkable:walkableLand(ferryAgent.group.position.x,ferryAgent.group.position.z)},deck:{walkable:walkableLand(-120,-278),approach:walkableLand(-120,-256),waterEdge:boatInWater(-120,-300)},discovery:scenicSpots.find(s=>s.name==='Port Azure Bay Line')?.found===true,distance:Math.hypot(avatar.group.position.x+120,avatar.group.position.z+278)});
-    const walks=sidewalkWalks(nearRoadJunction,(x,z)=>clearPedestrianPoint(x,z)
-      && !nearbyTreeBounds(x,z).some(b=>blocksWalking(b,x,z,.35)));
-    const backgroundPedestrians=Array.from({length:walks.length?120:0},(_,i)=>({
-      bin:i%walks.length,slot:Math.floor(i/walks.length),phase:i*.67,active:true,
-    })),backgroundWalkerDummy=new THREE.Object3D(),backgroundWalkerBodyMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerSkinMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerPantMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.96}),backgroundWalkerBody=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.2,.58,2,6),backgroundWalkerBodyMaterial,backgroundPedestrians.length),backgroundWalkerHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.14,7,6),backgroundWalkerSkinMaterial,backgroundPedestrians.length),backgroundWalkerArms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.06,.42,2,5),backgroundWalkerBodyMaterial,backgroundPedestrians.length*2),backgroundWalkerLegs=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.075,.52,2,5),backgroundWalkerPantMaterial,backgroundPedestrians.length*2),walkerShirtPalette=['#768d7b','#a2765d','#73899a','#b9a273','#8d778e','#637f74','#b67d67','#7c8d9c'].map(color=>new THREE.Color(color)),walkerSkinPalette=['#c58a67','#9b624c','#deb18a','#744d3f'].map(color=>new THREE.Color(color));backgroundWalkerBody.castShadow=backgroundWalkerHeads.castShadow=backgroundWalkerArms.castShadow=backgroundWalkerLegs.castShadow=false;for(let i=0;i<backgroundPedestrians.length;i++){const shirt=walkerShirtPalette[i%walkerShirtPalette.length],skin=walkerSkinPalette[i%walkerSkinPalette.length];backgroundWalkerBody.setColorAt(i,shirt);backgroundWalkerHeads.setColorAt(i,skin);backgroundWalkerArms.setColorAt(i*2,shirt);backgroundWalkerArms.setColorAt(i*2+1,shirt);backgroundWalkerLegs.setColorAt(i*2,new THREE.Color('#343b3c'));backgroundWalkerLegs.setColorAt(i*2+1,new THREE.Color('#343b3c'))}scene.add(backgroundWalkerBody,backgroundWalkerHeads,backgroundWalkerArms,backgroundWalkerLegs);
+    const clearWalk = (x,z) => clearPedestrianPoint(x,z)
+      && !nearbyTreeBounds(x,z).some(b=>blocksWalking(b,x,z,.35));
+    const signalOffset = createSignalStopOffsets([...westbrookCrosswalks,...cityCrosswalks]);
+    const sidewalks = sidewalkWalks(nearRoadJunction, clearWalk);
+    const crossings = [...crosswalksByRoadPrefix.values()].flatMap(sites =>
+      planCrossingWalks(sites, ROAD_EDGES, worldToLegacy, roadHalfWidth, clearWalk));
+    const walks = [...sidewalks, ...crossings], neighborhood = createTrafficNeighborhood();
+    const sidewalkCount = sidewalks.length ? 120 : 0;
+    const backgroundPedestrians = Array.from({length:sidewalkCount + crossings.length}, (_,i)=>({
+      bin:i < sidewalkCount ? i % sidewalks.length : sidewalks.length + i - sidewalkCount,
+      slot:i < sidewalkCount ? Math.floor(i / sidewalks.length) : 0, phase:i*.67, active:true,
+    }));
+    const backgroundWalkerDummy=new THREE.Object3D(),backgroundWalkerBodyMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerSkinMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerPantMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.96}),backgroundWalkerBody=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.2,.58,2,6),backgroundWalkerBodyMaterial,backgroundPedestrians.length),backgroundWalkerHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.14,7,6),backgroundWalkerSkinMaterial,backgroundPedestrians.length),backgroundWalkerArms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.06,.42,2,5),backgroundWalkerBodyMaterial,backgroundPedestrians.length*2),backgroundWalkerLegs=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.075,.52,2,5),backgroundWalkerPantMaterial,backgroundPedestrians.length*2),walkerShirtPalette=['#768d7b','#a2765d','#73899a','#b9a273','#8d778e','#637f74','#b67d67','#7c8d9c'].map(color=>new THREE.Color(color)),walkerSkinPalette=['#c58a67','#9b624c','#deb18a','#744d3f'].map(color=>new THREE.Color(color));backgroundWalkerBody.castShadow=backgroundWalkerHeads.castShadow=backgroundWalkerArms.castShadow=backgroundWalkerLegs.castShadow=false;for(let i=0;i<backgroundPedestrians.length;i++){const shirt=walkerShirtPalette[i%walkerShirtPalette.length],skin=walkerSkinPalette[i%walkerSkinPalette.length];backgroundWalkerBody.setColorAt(i,shirt);backgroundWalkerHeads.setColorAt(i,skin);backgroundWalkerArms.setColorAt(i*2,shirt);backgroundWalkerArms.setColorAt(i*2+1,shirt);backgroundWalkerLegs.setColorAt(i*2,new THREE.Color('#343b3c'));backgroundWalkerLegs.setColorAt(i*2+1,new THREE.Color('#343b3c'))}scene.add(backgroundWalkerBody,backgroundWalkerHeads,backgroundWalkerArms,backgroundWalkerLegs);
     const backgroundWalkerPools=walks.map((walk,bin)=>{
       const pool=bin===0?{body:backgroundWalkerBody,heads:backgroundWalkerHeads,arms:backgroundWalkerArms,legs:backgroundWalkerLegs}:{body:new THREE.InstancedMesh(backgroundWalkerBody.geometry,backgroundWalkerBodyMaterial,backgroundPedestrians.length),heads:new THREE.InstancedMesh(backgroundWalkerHeads.geometry,backgroundWalkerSkinMaterial,backgroundPedestrians.length),arms:new THREE.InstancedMesh(backgroundWalkerArms.geometry,backgroundWalkerBodyMaterial,backgroundPedestrians.length*2),legs:new THREE.InstancedMesh(backgroundWalkerLegs.geometry,backgroundWalkerPantMaterial,backgroundPedestrians.length*2)};
       const center=new THREE.Vector3(walk.x,terrainHeight(walk.x,walk.z)+1,walk.z);
@@ -1607,7 +1618,14 @@ for(const bed of park.beds){
     const movingTrafficVehicles=[...traffic,...westbrookTraffic,...cityTraffic];
     const trafficContactPlayer={x:0,z:0,y:0,yaw:0,halfWidth:1,halfLength:1,height:1},trafficContactOther={x:0,z:0,y:0,yaw:0,halfWidth:1,halfLength:1,height:1};
     function overlapsMovingTraffic(x,z,y,yaw,vehicle){trafficContactPlayer.x=x;trafficContactPlayer.z=z;trafficContactPlayer.y=y;trafficContactPlayer.yaw=yaw;trafficContactPlayer.halfWidth=1.025*vehicle.widthScale;trafficContactPlayer.halfLength=2.05*vehicle.lengthScale;trafficContactPlayer.height=2.2*vehicle.heightScale;for(const movingVehicle of movingTrafficVehicles){if(!movingVehicle.g.parent)continue;const g=movingVehicle.g;trafficContactOther.x=g.position.x;trafficContactOther.z=g.position.z;trafficContactOther.y=g.position.y;trafficContactOther.yaw=g.rotation.y;trafficContactOther.halfWidth=1.06*g.scale.x;trafficContactOther.halfLength=2.05*g.scale.z;trafficContactOther.height=1.55*g.scale.y;if(vehicleBodiesOverlap(trafficContactPlayer,trafficContactOther,.06))return true}return false}
-    function positionWestbrookTraffic(vehicle){const p=sampleLocalTrafficPose(vehicle.route),local=worldToLegacy(p.x,p.z);vehicle.g.position.set(local.x,terrainHeight(local.x,local.z)+.08,local.z);vehicle.g.rotation.y=Math.atan2(-p.dx,p.dz)}
+    function positionWestbrookTraffic(vehicle){
+      const p=sampleLocalTrafficPose(vehicle.route), local=worldToLegacy(p.x,p.z);
+      const edge=vehicle.route.segment;
+      const deck=edge.bridge ? bridgeDeckSampler.forEdge(edge.roadId,p.x,p.z,null,deckLimits.get(edge.roadId)) : null;
+      vehicle.onDeck=Boolean(deck);
+      vehicle.g.position.set(local.x,deck?.y ?? regionalRoadSurfaceHeight(local.x,local.z,terrainHeight(local.x,local.z)),local.z);
+      vehicle.g.rotation.y=Math.atan2(-p.dx,p.dz);
+    }
     for(const segment of westbrookTrafficGraph.segments)segment.inWestbrook=[segment.a,segment.b].every(p=>p.x>=-2800&&p.x<=-400&&p.z>=-200&&p.z<=2200);for(const vehicle of roadTraffic)positionWestbrookTraffic(vehicle);
     const patrols=Array.from({length:4},(_,index)=>{
       const unit=trafficCar(0,0,1,200+index,'x',false);
@@ -1653,7 +1671,21 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     function updateTouchControls(){const mode=inPlane?'plane':inCar?'car':inBoat?'boat':'foot';document.querySelector('#horn-hint').style.display=mode==='car'?'flex':'none';document.querySelector('#run-hint').style.display=mode==='foot'?'flex':'none';document.querySelector('#sprint-hint').style.display=mode==='foot'?'flex':'none';if(mode===touchMode)return;touchMode=mode;const foot=mode==='foot';for(const code of ['ShiftLeft','ControlLeft','KeyF','KeyQ','KeyR','KeyV'])touchButtons[code].style.display=foot?'':'none';touchButtons.KeyX.style.display=mode==='plane'?'':'none';touchButtons.KeyH.style.display=mode==='car'?'':'none';touchButtons.Space.textContent=mode==='plane'?'LIFT':foot?'JUMP':'BRAKE'}
     function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1500)}
     let cashBalance=loadedSave?.cash??0;const cashBalanceElement=document.querySelector('#cash-balance');cashBalanceElement.textContent=cashBalance.toLocaleString('en-US');
-    const mission=new MissionSystem({element:document.querySelector('#objective'),state:document.querySelector('#objective-state'),title:document.querySelector('#objective-title'),detail:document.querySelector('#objective-detail'),distance:document.querySelector('#objective-distance'),onToast:say,onComplete:({amount})=>{cashBalance=Math.min(99_999_999,cashBalance+amount);cashBalanceElement.textContent=cashBalance.toLocaleString('en-US');say(`ACTIVITY REWARD · $${amount}`);saveProgress()}});
+    const records = loadedSave?.records ?? {};
+    let lastSafeSave = loadedSave;
+    const mission=new MissionSystem({element:document.querySelector('#objective'),state:document.querySelector('#objective-state'),title:document.querySelector('#objective-title'),detail:document.querySelector('#objective-detail'),distance:document.querySelector('#objective-distance'),onToast:say,onComplete:reward=>{
+      const result = recordFinish(records,reward);
+      cashBalance=Math.min(99_999_999,cashBalance+reward.amount);
+      cashBalanceElement.textContent=cashBalance.toLocaleString('en-US');
+      say(result+' · $'+reward.amount);
+      // Keep the last safe spawn and vehicles for completions in the air or at sea.
+      if (!saveProgress() && lastSafeSave) {
+        const saved = saveSystem.write({...lastSafeSave, records, cash:cashBalance, health:playerHealth,
+          mission:mission.serialize(),settings:currentSettings});
+        if (saved.ok) lastSafeSave=saved.save;
+        else say('Activity finished · progress could not be saved');
+      }
+    }});
     const missionMarker=new THREE.Group();missionMarker.visible=false;scene.add(missionMarker);const missionRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,.14,8,24),new THREE.MeshStandardMaterial({color:'#c8ff70',emissive:'#91ca38',emissiveIntensity:.8,roughness:.42}));missionRing.rotation.x=Math.PI/2;missionRing.position.y=.35;missionMarker.add(missionRing);const missionBeam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.16,12,8),new THREE.MeshBasicMaterial({color:'#c8ff70',transparent:true,opacity:.42,depthWrite:false}));missionBeam.position.y=6;missionMarker.add(missionBeam);window.__missionMarkerProbe=()=>({visible:missionMarker.visible,position:missionMarker.position.toArray()});
     const dialogue=new DialogueSystem({npcs,player:avatar.group,prompt:document.querySelector('#npc-prompt'),panel:document.querySelector('#npc-dialogue'),title:document.querySelector('#npc-name'),text:document.querySelector('#npc-line'),onToast:say,onInteract:npc=>mission.onTalk(npc)});
     const pulse=new PulseSystem({scene,player:avatar.group,npcs,ammoLabel:document.querySelector('#ammo-count'),onToast:say,isBlocked:point=>nearbyBuildingBounds(point.x,point.z).some(b=>Math.abs(point.x-b.x)<b.w/2&&Math.abs(point.z-b.z)<b.d/2)});
@@ -1680,7 +1712,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
         n.honkedUntil=elapsed+.85;n.honkLean=dx<0?-1:1;
       }
       if(witnesses.length||roadTraffic.some(v=>v.g.parent&&canSeePlayer(v.g.position,point,35)))
-        cityAlert.report(legacyToWorld(point.x,point.z));
+        cityAlert.report({...legacyToWorld(point.x,point.z),bridgeEdgeId:currentFootBridgeEdgeId});
     }
     let alertStep=0, patrolGraph, plan;
     const patrolFrustum=new THREE.Frustum(), patrolMatrix=new THREE.Matrix4();
@@ -1692,7 +1724,8 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       const world=legacyToWorld(player.x,player.z);
       const units=patrols.filter(v=>v.g.parent&&v.responding);
       const seen=!inInterior&&units.some(v=>canSeePlayer(v.g.position,player,65));
-      cityAlert.tick(alertStep,seen?world:null);
+      const bridgeEdgeId = inCar ? currentCarBridgeEdgeId : inPlane || inBoat ? null : currentFootBridgeEdgeId;
+      cityAlert.tick(alertStep,seen?{...world,bridgeEdgeId}:null);
       alertStep=0;
       const target=cityAlert.target;
       const distance=v=>Math.hypot(v.g.position.x-player.x,v.g.position.z-player.z);
@@ -1700,8 +1733,8 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       const hidden=v=>distance(v)>42&&!patrolFrustum.intersectsSphere(new THREE.Sphere(v.g.position,4));
       const cap=Math.min(cityAlert.level,patrols.length);
       if(!target)plan=null;
-      else if(!plan||Math.hypot(plan.target.x-target.x,plan.target.z-target.z)>12){
-        patrolGraph??=createLocalTrafficGraph(ROAD_EDGES.filter(edge=>!edge.bridge));
+      else if(!plan||plan.target.bridgeEdgeId!==target.bridgeEdgeId||Math.hypot(plan.target.x-target.x,plan.target.z-target.z)>12){
+        patrolGraph??=createLocalTrafficGraph(ROAD_EDGES);
         plan=responsePlan(patrolGraph.segments,target);
       }
       if(units.length<cap){
@@ -1710,7 +1743,9 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
           unit.route={...site.route,id:unit.patrolId};
           positionWestbrookTraffic(unit);
           const {x,z}=unit.g.position;
-          if(!hidden(unit)||!walkableLand(x,z)||movingTrafficVehicles.some(v=>Math.hypot(v.g.position.x-x,v.g.position.z-z)<10)
+          if(!hidden(unit)||(unit.route.segment.bridge
+              ? !unit.onDeck
+              : !walkableLand(x,z))||movingTrafficVehicles.some(v=>Math.hypot(v.g.position.x-x,v.g.position.z-z)<10)
             ||nearbyBuildingBounds(x,z).some(b=>blocksWalking(b,x,z,2.4))
             ||nearbyTreeBounds(x,z).some(b=>blocksWalking(b,x,z,2.4))
             ||parkedVehicleBlocks(x,z,2.4))continue;
@@ -1741,7 +1776,8 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
         v.route.responsePlan=v.responding?plan:null;
       }
       alertLabel.hidden=!cityAlert.level;
-      alertLabel.textContent='★'.repeat(cityAlert.level)+' '+cityAlert.phase.toUpperCase();
+      alertLabel.textContent='★'.repeat(cityAlert.level)+' '+cityAlert.phase.toUpperCase()
+        +(cityAlert.secondsToDecay ? ' · '+cityAlert.secondsToDecay+' s' : '');
     }
     function rechargePulse(){pulse.recharge()}
     function startlePedestriansFromHorn(){let count=0;for(const n of npcs){const dx=n.p.group.position.x-car.position.x,dz=n.p.group.position.z-car.position.z;if(Math.hypot(dx,dz)>21)continue;const distance=Math.max(.001,Math.hypot(dx,dz));n.honkAwayX=dx/distance;n.honkAwayZ=dz/distance;n.honkedUntil=elapsed+.85;n.honkLean=dx<0?-1:1;count++}window.__lastHornReaction=count}
@@ -1801,7 +1837,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     addEventListener('keyup',event=>{if(movementPhysicalCodes.has(event.code)){const logicalCode=movementKeyMap.get(event.code);if(logicalCode)keys[logicalCode]=false;if(logicalCode==='KeyW'||event.code==='KeyW'||event.code==='ArrowUp')planeInputLock=false;event.stopImmediatePropagation()}},true);
     function saveProgress(){const lakeCheckpoint=inBoat&&mission.started&&mission.kind==='lake'&&!mission.completed;
       if(!started||inInterior||inPlane||(inBoat&&!lakeCheckpoint))return false;
-      const exit=inCar?carExitPosition():null,player=lakeCheckpoint?lakeLanding:inCar?exit:avatar.group.position;if(!player)return false;const floor=terrainHeight(player.x,player.z);if(!walkableLand(player.x,player.z)||(!inCar&&player.y>floor+.08)||inCar&&!walkableLand(car.position.x,car.position.z))return false;const vehicle={x:car.position.x,z:car.position.z,yaw:car.rotation.y,classId:activeVehicleClass.id,condition:vehicleHealth.car,owner:activeVehicleOwner,sourceId:activeNpcVehicleId??activeParkedVehicleId,sourceSite:activeParkedVehicleId?(()=>{const site=parkedVehicleSites.find(s=>s.id===activeParkedVehicleId);return site?{x:site.x,z:site.z}:null})():null},planeState=plane.position.y<2.2&&planeLandingSafe(plane.position.x,plane.position.z)?{x:plane.position.x,z:plane.position.z,yaw:plane.rotation.y,condition:vehicleHealth.plane}:loadedSave?.transports?.plane??null,boatState=boatInWater(playerBoat.position.x,playerBoat.position.z)?{x:playerBoat.position.x,z:playerBoat.position.z,yaw:playerBoat.rotation.y,condition:vehicleHealth.boat}:loadedSave?.transports?.boat??null,transports={plane:planeState,boat:boatState};const result=saveSystem.write({worldId:WORLD_MANIFEST.id,worldSeed:WORLD_MANIFEST.seed,player:{x:player.x,z:player.z},vehicle,transports,cash:cashBalance,health:playerHealth,discoveries:[...savedDiscoveries],visitedInteriors:[...visitedPublicInteriors],mission:mission.serialize(),settings:currentSettings});if(!result.ok&&elapsed-lastSaveWarningAt>10){say(result.issue==='quota'?'Progress storage is full':'Progress could not be saved');lastSaveWarningAt=elapsed}return result.ok}
+      const exit=inCar?carExitPosition():null,player=lakeCheckpoint?lakeLanding:inCar?exit:avatar.group.position;if(!player)return false;const floor=terrainHeight(player.x,player.z);if(!walkableLand(player.x,player.z)||(!inCar&&player.y>floor+.08)||inCar&&!walkableLand(car.position.x,car.position.z))return false;const vehicle={x:car.position.x,z:car.position.z,yaw:car.rotation.y,classId:activeVehicleClass.id,condition:vehicleHealth.car,owner:activeVehicleOwner,sourceId:activeNpcVehicleId??activeParkedVehicleId,sourceSite:activeParkedVehicleId?(()=>{const site=parkedVehicleSites.find(s=>s.id===activeParkedVehicleId);return site?{x:site.x,z:site.z}:null})():null},planeState=plane.position.y<2.2&&planeLandingSafe(plane.position.x,plane.position.z)?{x:plane.position.x,z:plane.position.z,yaw:plane.rotation.y,condition:vehicleHealth.plane}:loadedSave?.transports?.plane??null,boatState=boatInWater(playerBoat.position.x,playerBoat.position.z)?{x:playerBoat.position.x,z:playerBoat.position.z,yaw:playerBoat.rotation.y,condition:vehicleHealth.boat}:loadedSave?.transports?.boat??null,transports={plane:planeState,boat:boatState};const result=saveSystem.write({worldId:WORLD_MANIFEST.id,worldSeed:WORLD_MANIFEST.seed,player:{x:player.x,z:player.z},vehicle,transports,records,cash:cashBalance,health:playerHealth,discoveries:[...savedDiscoveries],visitedInteriors:[...visitedPublicInteriors],mission:mission.serialize(),settings:currentSettings});if(result.ok)lastSafeSave=result.save;if(!result.ok&&elapsed-lastSaveWarningAt>10){say(result.issue==='quota'?'Progress storage is full':'Progress could not be saved');lastSaveWarningAt=elapsed}return result.ok}
     function releaseInputs(){for(const key in keys)keys[key]=false;planeInputLock=false;mouseDown=false;jumpQueued=false;walkSpeed=0;renderer.domElement._lookTouchId=undefined;renderer.domElement._tx=undefined;renderer.domElement._ty=undefined;for(const button of document.querySelectorAll('#touch-controls button.held'))button.dispatchEvent(new PointerEvent('pointercancel'))}
     const choice=document.querySelector('#route-choice');
     const routeStart=document.querySelector('#route-start');
@@ -1811,6 +1847,11 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     function refreshBoard(){
       const busy=mission.started&&!mission.completed;
       const route=regionalActivities.get(choice.value);
+      for (const option of choice.options) {
+        const wins = records[option.value]?.wins ?? 0;
+        option.textContent = regionalActivities.get(option.value).title + (wins ? ' · ✓ '+wins : '');
+      }
+      document.querySelector('#route-records').textContent=activitySummary(records);
       choice.hidden=routeStart.hidden=busy;
       cancelRoute.hidden=!busy;
       retryStop.hidden=!busy||!regionalActivities.has(mission.kind);
@@ -2008,28 +2049,48 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
         }
         target.copy(car.position);document.querySelector('#speed strong').textContent=String(Math.round(Math.abs(carSpeed)*3.6)).padStart(3,'0');
       }else{const throttle=keys.KeyW||keys.ArrowUp,braking=keys.KeyS||keys.ArrowDown;const planePerformance=engineVehiclePerformance(vehicleHealth.plane,'plane');planeSpeed+=(throttle?12*planePerformance.acceleration:braking?-18:0)*dt;if(!throttle&&!braking)planeSpeed*=Math.pow(.92,dt);if(keys.Space)planeSpeed*=Math.pow(.9,dt);planeSpeed=THREE.MathUtils.clamp(planeSpeed,0,58*planePerformance.topSpeed);const steer=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0);plane.rotation.y+=steer*dt*(.22+planeSpeed*.009);plane.rotation.z=THREE.MathUtils.damp(plane.rotation.z,steer*.14,3,dt);const priorPlaneX=plane.position.x,priorPlaneZ=plane.position.z,attemptedPlaneX=plane.position.x-Math.sin(plane.rotation.y)*planeSpeed*dt,attemptedPlaneZ=plane.position.z-Math.cos(plane.rotation.y)*planeSpeed*dt,planeAtEdge=attemptedPlaneX<LEGACY_WORLD_BOUNDS.minX||attemptedPlaneX>LEGACY_WORLD_BOUNDS.maxX||attemptedPlaneZ<LEGACY_WORLD_BOUNDS.minZ||attemptedPlaneZ>LEGACY_WORLD_BOUNDS.maxZ;plane.position.x=attemptedPlaneX;plane.position.z=attemptedPlaneZ;plane.position.y=stepAircraftAltitude(plane.position.y,dt,{lifting:keys.Space,descending:keys.KeyX,throttle,braking,speed:planeSpeed});plane.position.x=THREE.MathUtils.clamp(plane.position.x,LEGACY_WORLD_BOUNDS.minX,LEGACY_WORLD_BOUNDS.maxX);plane.position.z=THREE.MathUtils.clamp(plane.position.z,LEGACY_WORLD_BOUNDS.minZ,LEGACY_WORLD_BOUNDS.maxZ);const aircraftCollisionPose={...AIRCRAFT_COLLISION_FOOTPRINT,x:plane.position.x,z:plane.position.z,y:plane.position.y,yaw:plane.rotation.y},impactBuilding=nearbyBuildingBounds(plane.position.x,plane.position.z).find(building=>aircraftOverlapsCollisionVolumes(aircraftCollisionPose,buildingCollisionVolumes(building))),impactTree=impactBuilding?null:nearbyTreeBounds(plane.position.x,plane.position.z).find(tree=>aircraftOverlapsCollisionVolumes(aircraftCollisionPose,[{x:tree.x,z:tree.z,y:tree.y,h:tree.crownHeight??tree.h,shape:'circle',radius:Math.min(tree.w,tree.d)/2}])),impact=impactBuilding||impactTree;if(impact){if(planeSpeed>8)damageVehicle('plane',18,t);plane.position.x=priorPlaneX;plane.position.z=priorPlaneZ;planeSpeed=0;if(t-collisionToastAt>2){say('AIRCRAFT IMPACT · CLIMB OR BANK AWAY');collisionToastAt=t}}else if(plane.position.y<2){if(planeLandingSafe(plane.position.x,plane.position.z)){lastPlaneLand={x:plane.position.x,z:plane.position.z,yaw:plane.rotation.y}}else{damageVehicle('plane',25,t);plane.position.set(lastPlaneLand.x,0,lastPlaneLand.z);plane.rotation.y=lastPlaneLand.yaw;plane.rotation.z=0;planeSpeed=0;keys.KeyW=false;keys.ArrowUp=false;say('WATER IMPACT · RECOVERED TO LAST SAFE LAND');collisionToastAt=t}}else if(planeAtEdge){planeSpeed=16;if(throttle){keys.KeyW=false;keys.ArrowUp=false}if(t-collisionToastAt>2){say('FLIGHT BOUNDARY · TURN AROUND');collisionToastAt=t}}target.copy(plane.position);document.querySelector('#speed strong').textContent=String(Math.round(planeSpeed*3.6)).padStart(3,'0');document.querySelector('#altitude-count').textContent=String(Math.round(plane.position.y)).padStart(3,'0');document.querySelector('#heading-count').textContent=String(Math.round(THREE.MathUtils.euclideanModulo(180+THREE.MathUtils.radToDeg(plane.rotation.y),360))).padStart(3,'0');}
-      if(inCar){const yieldingPedestrian=npcs.some(n=>{const before=Math.hypot(n.p.group.position.x-priorCarX,n.p.group.position.z-priorCarZ),after=Math.hypot(n.p.group.position.x-car.position.x,n.p.group.position.z-car.position.z);return after<2.7&&after<before});if(yieldingPedestrian){car.position.x=priorCarX;car.position.z=priorCarZ;carSpeed=0;if(t-collisionToastAt>2){say('Pedestrian crossing · yield');collisionToastAt=t}}}
+      if(inCar){const yieldingPedestrian=crossings.some(w=>{
+        if(!w.moving)return false;
+        const x=w.x+w.dx*w.along,z=w.z+w.dz*w.along;
+        const after=Math.hypot(x-car.position.x,z-car.position.z);
+        return after<3.2&&after<Math.hypot(x-priorCarX,z-priorCarZ);
+      })||npcs.some(n=>{const before=Math.hypot(n.p.group.position.x-priorCarX,n.p.group.position.z-priorCarZ),after=Math.hypot(n.p.group.position.x-car.position.x,n.p.group.position.z-car.position.z);return after<2.7&&after<before});if(yieldingPedestrian){car.position.x=priorCarX;car.position.z=priorCarZ;carSpeed=0;if(t-collisionToastAt>2){say('Pedestrian crossing · yield');collisionToastAt=t}}}
       updateVehicleCondition();const smokeActive=inCar&&vehicleHealth.car<55&&Math.abs(carSpeed)>3;damageSmoke.forEach((p,i)=>{const phase=(t*1.25+i*.73)%2;p.visible=smokeActive;p.position.y=1.15+phase*1.2;p.position.z=2.25+phase*.5;p.scale.setScalar(.45+phase*.48);p.material.opacity=.2*(1-phase/2)});const planeSmokeActive=inPlane&&vehicleHealth.plane<55&&planeSpeed>3;planeDamageSmoke.forEach((p,i)=>{const phase=(t*1.15+i*.67)%2;p.visible=planeSmokeActive;p.position.y=1.15+phase*1.25;p.position.z=2.45+phase*.55;p.scale.setScalar(.42+phase*.52);p.material.opacity=.18*(1-phase/2)});const closeCar=Math.hypot(avatar.group.position.x-car.position.x,avatar.group.position.z-car.position.z),serviceTarget=nearbyServiceCandidate(),servicePrice=serviceTarget?getVehicleServicePrice(vehicleHealth[serviceTarget.type]):null;const healthShopOpen=!inCar&&!inPlane&&!inBoat&&!inInterior&&nearbyInteriorEntrance()?.service==='first-aid'&&playerHealth<MAX_PLAYER_HEALTH;serviceButton.style.display=healthShopOpen||serviceTarget&&serviceTarget.d<11&&servicePrice>0?'block':'none';if(healthShopOpen){serviceButton.textContent='FIRST AID · $60';serviceButton.setAttribute('aria-label','Buy first-aid health kit')}else if(servicePrice>0){serviceButton.textContent=`SERVICE · ${servicePrice}`;serviceButton.setAttribute('aria-label','Repair nearby vehicle')}if(!inCar&&!inPlane&&!inBoat&&closeCar<11&&vehicleHealth.car<100&&prompt.style.display!=='none')prompt.innerHTML=`<b>E</b>&nbsp; &nbsp; GET IN ${activeVehicleClass.label.toUpperCase()}<br><small>C&nbsp; CHANGE CLASS · G&nbsp; SERVICE</small>`;if(!inCar&&!inPlane&&!inBoat&&!inInterior&&!dialogue.isOpen&&nearbyInteriorEntrance()?.service==='first-aid'&&playerHealth<MAX_PLAYER_HEALTH){prompt.innerHTML='<b>H</b>&nbsp; &nbsp; FIRST AID · $60';prompt.style.display='block'}
       for(const n of npcs){const q=n.p.group;if(t>=n.stunnedUntil){const wanderX=n.origin.x+Math.sin(t*n.speed+n.phase)*2.7,wanderZ=n.origin.z+Math.cos(t*n.speed+n.phase)*.55,interval=pedestrianObstacleRefreshSeconds(Math.hypot(q.position.x-target.x,q.position.z-target.z));if(!Number.isFinite(n.nextObstacleCheckAt)||t>=n.nextObstacleCheckAt){n.wanderBlocked=nearbyBuildingBounds(wanderX,wanderZ).some(b=>Math.abs(wanderX-b.x)<b.w/2+.35&&Math.abs(wanderZ-b.z)<b.d/2+.35)||!walkableLand(wanderX,wanderZ);const stagger=n.collisionCheckStaggered?0:((n.phase%1)+1)%1*interval;n.nextObstacleCheckAt=t+interval+stagger;n.collisionCheckStaggered=true}q.position.x=n.wanderBlocked?n.origin.x:wanderX;q.position.z=n.wanderBlocked?n.origin.z:wanderZ;q.position.y=terrainHeight(q.position.x,q.position.z);q.rotation.x=0;q.rotation.y=Math.cos(t*n.speed+n.phase)>0?Math.PI/2:-Math.PI/2;n.p.legs[0].rotation.x=Math.sin(t*n.speed*5+n.phase)*.3;n.p.legs[1].rotation.x=-n.p.legs[0].rotation.x;n.p.arms[0].rotation.x=Math.sin(t*n.speed*5+n.phase+Math.PI)*.25;n.p.arms[1].rotation.x=-n.p.arms[0].rotation.x;}else{n.p.legs[0].rotation.x=0;n.p.legs[1].rotation.x=0;}}
       for(const n of npcs){const remaining=(n.honkedUntil||0)-t,startled=remaining>0&&t>=n.stunnedUntil,pulse=startled?Math.sin((.85-remaining)/.85*Math.PI):0,q=n.p.group,step=pulse*.65,nextX=q.position.x+(n.honkAwayX||0)*step,nextZ=q.position.z+(n.honkAwayZ||0)*step;n.honkStep=startled&&clearPedestrianPoint(nextX,nextZ)?step:0;if(n.honkStep){q.position.x=nextX;q.position.z=nextZ}q.rotation.z=n.honkLean*pulse*.12;n.p.arms[0].rotation.z=-pulse*.6;n.p.arms[1].rotation.z=pulse*.6}
       for(let bin=0;bin<backgroundWalkerPools.length;bin++){
         const pool=backgroundWalkerPools[bin],body=backgroundWalkerDummy,walk=walks[bin];
-        const slots=Math.ceil((backgroundPedestrians.length-bin)/walks.length);
+        const slots = walk.crossing ? 1 : Math.ceil((sidewalkCount-bin)/sidewalks.length);
+        if (walk.crossing) {
+          const gap = walk.moving || walk.wait > dt || (
+            (!inCar || canEnterCrossing(walk,car.position,car.rotation.y,carSpeed))
+            && roadTraffic.every(v=>canEnterCrossing(walk,v.g.position,v.g.rotation.y,v.currentSpeed))
+            && traffic.every(v=>canEnterCrossing(walk,v.g.position,v.g.rotation.y,v.currentSpeed)));
+          stepCrossing(walk,dt,gap);
+        }
         const distant=Math.hypot(target.x-walk.x,target.z-walk.z)>400;
         let count=0;
-        for(let i=bin;i<backgroundPedestrians.length;i+=walks.length){
+        for(let slot=0;slot<slots;slot++){
+          const i = walk.crossing ? sidewalkCount+bin-sidewalks.length : bin+slot*sidewalks.length;
           const walker=backgroundPedestrians[i];
-          if(distant)walker.active=night<.7||walker.slot%3!==0;
+          if(distant&&!walk.crossing)walker.active=night<.7||walker.slot%3!==0;
           if(!walker.active)continue;
           const phase=(walker.slot/slots+t*(1.1+.07*(bin%4))/(2*walk.span))%1;
-          const dir=phase<.5?1:-1,along=(.5-Math.abs(phase*2-1))*walk.span;
-          const x=walk.x+walk.dx*along-walk.dz*dir*.34;
-          const z=walk.z+walk.dz*along+walk.dx*dir*.34;
-          const yBob=terrainHeight(x,z)+.1+Math.sin(t*5+walker.phase)*.025;
-          const yaw=Math.atan2(-walk.dx*dir,-walk.dz*dir),shirt=walkerShirtPalette[i%walkerShirtPalette.length];
+          const dir=walk.crossing ? walk.dir : phase<.5?1:-1;
+          const along=walk.crossing ? walk.along : (.5-Math.abs(phase*2-1))*walk.span;
+          const lateral=walk.crossing ? 0 : dir*.34*Math.min(1,(walk.span/2-Math.abs(along))*1.5);
+          const x=walk.x+walk.dx*along-walk.dz*lateral;
+          const z=walk.z+walk.dz*along+walk.dx*lateral;
+          const stride=walk.crossing&&!walk.moving ? 0 : 1;
+          const yBob=terrainHeight(x,z)+.1+Math.sin(t*5+walker.phase)*.025*stride;
+          const heading=Math.atan2(-walk.dx*dir,-walk.dz*dir);
+          walker.yaw ??= heading;
+          const turn=heading-walker.yaw;
+          walker.yaw+=THREE.MathUtils.clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-dt*6,dt*6);
+          const yaw=walker.yaw,shirt=walkerShirtPalette[i%walkerShirtPalette.length];
           body.position.set(x,.96+yBob,z);body.rotation.set(0,yaw,0);body.scale.set(1,1,1);body.updateMatrix();pool.body.setMatrixAt(count,body.matrix);pool.body.setColorAt(count,shirt);
           body.position.set(x,1.51+yBob,z);body.scale.set(1,1,1);body.updateMatrix();pool.heads.setMatrixAt(count,body.matrix);pool.heads.setColorAt(count,walkerSkinPalette[i%walkerSkinPalette.length]);
-          for(let side=0;side<2;side++){const swing=Math.sin(t*5+walker.phase+side*Math.PI)*.18;body.position.set(x+Math.cos(yaw)*(side?-.26:.26),.91+yBob,z-Math.sin(yaw)*(side?-.26:.26));body.rotation.set(side?swing:-swing,yaw,0,"YXZ");body.scale.set(1,1,1);body.updateMatrix();pool.arms.setMatrixAt(count*2+side,body.matrix);pool.arms.setColorAt(count*2+side,shirt);body.position.set(x+Math.cos(yaw)*(side?-.12:.12),.34+yBob,z-Math.sin(yaw)*(side?-.12:.12));body.rotation.set(side?-swing:swing,yaw,0,"YXZ");body.updateMatrix();pool.legs.setMatrixAt(count*2+side,body.matrix);pool.legs.setColorAt(count*2+side,walkerPantColor)}
+          for(let side=0;side<2;side++){const swing=Math.sin(t*5+walker.phase+side*Math.PI)*.18*stride;body.position.set(x+Math.cos(yaw)*(side?-.26:.26),.91+yBob,z-Math.sin(yaw)*(side?-.26:.26));body.rotation.set(side?swing:-swing,yaw,0,"YXZ");body.scale.set(1,1,1);body.updateMatrix();pool.arms.setMatrixAt(count*2+side,body.matrix);pool.arms.setColorAt(count*2+side,shirt);body.position.set(x+Math.cos(yaw)*(side?-.12:.12),.34+yBob,z-Math.sin(yaw)*(side?-.12:.12));body.rotation.set(side?-swing:swing,yaw,0,"YXZ");body.updateMatrix();pool.legs.setMatrixAt(count*2+side,body.matrix);pool.legs.setColorAt(count*2+side,walkerPantColor)}
           count++;
         }
         pool.body.count=pool.heads.count=count;pool.arms.count=pool.legs.count=count*2;
@@ -2044,7 +2105,35 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       {const yaw=bayFerry.rotation.y,aftX=Math.sin(yaw),aftZ=Math.cos(yaw),sideX=Math.cos(yaw),sideZ=-Math.sin(yaw),point=(distance,side,width)=>[bayFerry.position.x+aftX*distance+sideX*side*width,-.16,bayFerry.position.z+aftZ*distance+sideZ*side*width],verts=[point(4,-1,.18),point(24,-1,5.3),point(24,-1,3.9),point(4,-1,.18),point(24,-1,3.9),point(4,-1,.42),point(4,1,.18),point(24,1,3.9),point(24,1,5.3),point(4,1,.18),point(4,1,.42),point(24,1,3.9)];for(let i=0;i<12;i++)ferryWakePositions.set(verts[i],i*3);ferryWakeGeometry.attributes.position.needsUpdate=true;ferryWakeGeometry.computeVertexNormals();ferryWakeGeometry.computeBoundingSphere();}
       for(const crane of portCranes){const loadY=-8+(Math.sin(t*.33+crane.phase)*.5+.5)*3.2,cableLength=-1.75-loadY;crane.trolley.position.x=14+Math.sin(t*.11+crane.phase)*8;crane.load.position.y=loadY;crane.cable.scale.y=cableLength/5.8;crane.cable.position.y=(-.45+loadY+1.3)/2;}
       for(const b of boats){b.g.position.y=b.baseY+Math.sin(t*1.5+b.phase)*.12;if(b.g!==playerBoat)b.g.rotation.y=Math.sin(t*.23+b.phase)*.025}windsock.rotation.z=Math.sin(t*1.7)*.11;lighthouseBeacon.rotation.y=t*.45;
-      for(const vehicle of roadTraffic)vehicle.stoppingAtSignal=shouldStopForTrafficSignal(citySignalControls.get(trafficNodeKey(vehicle.route.to)),vehicle.route,t)||shouldStopForRuralControl(ruralStopControls.get(trafficNodeKey(vehicle.route.to)),vehicle.route,t,vehicle)||shouldYieldForRoundabout(roundaboutYieldControls.get(trafficNodeKey(vehicle.route.to)),vehicle.route,roadTraffic);const localTrafficRoutes=roadTraffic.filter(vehicle=>!vehicle.stoppingAtSignal).map(vehicle=>vehicle.route);for(const vehicle of roadTraffic){const p=sampleLocalTraffic(vehicle.route),forwardX=p.dx,forwardZ=-p.dz,player=inCar?car.position:avatar.group.position,dx=player.x-vehicle.g.position.x,dz=player.z-vehicle.g.position.z,ahead=dx*forwardX+dz*forwardZ,side=Math.abs(dx*forwardZ-dz*forwardX),playerAhead=!inPlane&&!inBoat&&ahead>0&&ahead<9&&side<2.4,leadAhead=hasLocalTrafficLead(vehicle,roadTraffic,forwardX,forwardZ);vehicle.yieldingAtJunction=shouldYieldAtJunction(vehicle.route,localTrafficRoutes);vehicle.braking=playerAhead||leadAhead||vehicle.yieldingAtJunction||vehicle.stoppingAtSignal;vehicle.currentSpeed=vehicle.braking?Math.max(0,vehicle.currentSpeed-12*dt):Math.min(vehicle.speed,vehicle.route.segment.speedLimitKph*.72/3.6,vehicle.currentSpeed+3*dt);vehicle.stopped=vehicle.currentSpeed<.06;vehicle.brakes.emissiveIntensity=vehicle.braking?1.8:.08;advanceLocalTraffic(vehicle.route,vehicle.currentSpeed*dt);positionWestbrookTraffic(vehicle);for(const wheel of vehicle.wheels)wheel.rotateY(vehicle.currentSpeed*dt/.31)}
+      neighborhood.rebuild(roadTraffic,npcs);
+      for (const vehicle of roadTraffic) {
+        const route = vehicle.route, key = trafficNodeKey(route.to);
+        const light = citySignalControls.get(key);
+        const offset = light ? signalOffset(route) : 7;
+        const beforeLine = route.segment.length-route.distance >= offset-.5;
+        const red = light && beforeLine && shouldStopForTrafficSignal(light,route,t,{
+          stopDistance:offset+Math.max(12,vehicle.currentSpeed**2/12+1),
+          yellowCommitDistance:offset+vehicle.currentSpeed**2/16,
+        });
+        vehicle.signalStopOffset = red ? offset : 7;
+        vehicle.stoppingAtSignal = red
+          || shouldStopForRuralControl(ruralStopControls.get(key),route,t,vehicle)
+          || (roundaboutYieldControls.has(key) && shouldYieldForRoundabout(roundaboutYieldControls.get(key),route,neighborhood.query(vehicle.g.position).peers));
+      }
+      const trafficPlayer = inPlane || inBoat || inInterior ? null : inCar ? car.position : avatar.group.position;
+      for (const vehicle of roadTraffic) {
+        const {peers,routes,walkers} = neighborhood.query(vehicle.g.position);
+        vehicle.yieldingAtJunction = shouldYieldAtJunction(vehicle.route,routes);
+        vehicle.nextSpeed = trafficPace(vehicle,peers,crossings,trafficPlayer,walkers,dt);
+      }
+      for (const vehicle of roadTraffic) {
+        vehicle.currentSpeed=vehicle.nextSpeed;
+        vehicle.stopped=vehicle.currentSpeed<.06;
+        vehicle.brakes.emissiveIntensity=vehicle.braking?1.8:.08;
+        advanceLocalTraffic(vehicle.route,vehicle.currentSpeed*dt);
+        positionWestbrookTraffic(vehicle);
+        for(const wheel of vehicle.wheels)wheel.rotateY(vehicle.currentSpeed*dt/.31);
+      }
       for(const v of traffic){v.stopped=false;v.braking=false;const next= v.axis==="z"?signals.filter(s=>Math.abs(s.x-v.g.position.x)<6.5&&(v.dir>0?s.z>v.g.position.z:s.z<v.g.position.z)).sort((a,b)=>Math.abs(a.z-v.g.position.z)-Math.abs(b.z-v.g.position.z))[0]:null,stopZ=next?next.z-v.dir*10:0,distance=next?(stopZ-v.g.position.z)*v.dir:Infinity,redApproach=Boolean(next&&(t+next.offset)%16>=9.5&&distance>=0&&distance<8),nextX=v.g.position.x+(v.axis==="x"?v.dir*v.currentSpeed*dt:0),nextZ=v.g.position.z+(v.axis==="z"?v.dir*v.currentSpeed*dt:0),playerInStreet=!inCar&&!inPlane&&!inBoat&&Math.hypot(nextX-avatar.group.position.x,nextZ-avatar.group.position.z)<2.6,pedestrianInStreet=npcs.some(n=>Math.hypot(nextX-n.p.group.position.x,nextZ-n.p.group.position.z)<2.6),followingVehicle=traffic.some(other=>{if(other===v||other.axis!==v.axis||other.dir!==v.dir)return false;const sameLane=v.axis==="x"?Math.abs(other.g.position.z-v.g.position.z)<1.5:Math.abs(other.g.position.x-v.g.position.x)<1.5,gap=v.axis==="x"?(other.g.position.x-v.g.position.x)*v.dir:(other.g.position.z-v.g.position.z)*v.dir;return sameLane&&gap>0&&gap<9}),yielding=playerInStreet||pedestrianInStreet||followingVehicle;if(yielding||redApproach){v.currentSpeed=Math.max(0,v.currentSpeed-(yielding?12:3.6)*dt);v.braking=true}else v.currentSpeed=Math.min(v.speed,v.currentSpeed+4*dt);if(v.currentSpeed<.06&&(yielding||redApproach))v.stopped=true;if(v.axis==="x"){v.g.position.x+=v.dir*v.currentSpeed*dt;if(v.g.position.x>540)v.g.position.x=-540;if(v.g.position.x< -540)v.g.position.x=540}else{const step=v.dir*v.currentSpeed*dt;if(redApproach&&distance>=0&&step*v.dir>distance)v.g.position.z=stopZ;else v.g.position.z+=step;if(v.g.position.z>620)v.g.position.z=120;if(v.g.position.z<120)v.g.position.z=620}v.brakes.emissiveIntensity=v.braking?1.8:.08;if(v.wheels)for(const wheel of v.wheels)wheel.rotateY(v.currentSpeed*dt/.31)}
 
       if(inCar){const vx=-Math.sin(car.rotation.y)*carSpeed,vz=-Math.cos(car.rotation.y)*carSpeed,atEdge=(car.position.x>=LEGACY_WORLD_BOUNDS.maxX-.01&&vx>.02)||(car.position.x<=LEGACY_WORLD_BOUNDS.minX+.01&&vx<-.02)||(car.position.z>=LEGACY_WORLD_BOUNDS.maxZ-.01&&vz>.02)||(car.position.z<=LEGACY_WORLD_BOUNDS.minZ+.01&&vz<-.02);if(atEdge){carSpeed=0;keys.KeyW=false;keys.ArrowUp=false;keys.KeyS=false;keys.ArrowDown=false;if(t-collisionToastAt>2){say('End of the road · turn around');collisionToastAt=t}}}
@@ -2079,7 +2168,10 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       return {visible:true,center:{x,z},radius,queriedBounds:candidates.length,colliderCount:data.colliderIds.length,
         colliderIds:data.colliderIds,segmentCount:data.segmentCount,invalidCount:data.invalidCount,truncatedCount:data.truncatedCount};
     }
-    if(location.hostname==='localhost'||location.hostname==='127.0.0.1'||new URLSearchParams(location.search).has('debug'))window.__VIBE_DEBUG__={vehicleInputProbe(){return {started,inCar,paused,settingsScreenOpen,planeInputLock,controls:{...currentSettings.controls},keys:{forward:Boolean(keys.KeyW),back:Boolean(keys.KeyS),left:Boolean(keys.KeyA),right:Boolean(keys.KeyD)},carCondition:vehicleHealth.car,bridgeEdgeId:currentCarBridgeEdgeId,frontSteering:carFrontWheelPivots.map(({pivot,side})=>({side,angle:+pivot.rotation.y.toFixed(3)})),speed:carSpeed,position:{x:car.position.x,y:car.position.y,z:car.position.z,pitch:car.rotation.x,roll:car.rotation.z,yaw:car.rotation.y}}},setVehiclePose({x,z,yaw=car.rotation.y,speed=0,bridgeEdgeId=null}={}){if(!started||![x,z,yaw,speed].every(Number.isFinite))return false;for(const key in keys)keys[key]=false;jumpQueued=false;jumpVelocity=0;walkSpeed=0;inCar=true;inPlane=false;inBoat=false;inInterior=false;planeInputLock=false;carSpeed=speed;cameraYaw=yaw;currentCarBridgeEdgeId=typeof bridgeEdgeId==='string'?bridgeEdgeId:null;car.position.set(x,terrainHeight(x,z)+ROAD_SURFACE_LIFT,z);car.rotation.set(0,yaw,0);updateCarSurfacePose(1/60);updateTreeVisibility(x,z,true);return true},footInputProbe(){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);return {cameraYaw,cameraRight:{x:right.x,z:right.z},cameraForward:{x:forward.x,z:forward.z},position:{x:avatar.group.position.x,z:avatar.group.position.z,yaw:avatar.group.rotation.y},bridgeEdgeId:currentFootBridgeEdgeId,inCar,inPlane,inBoat,started}},setCameraYaw(value){if(Number.isFinite(value))cameraYaw=value},trafficSignalProbe(){return {junctions:citySignalPlan.length,roadPavementPatches:roadJunctionPavementPatches.length,approaches:citySignalLights.length,ruralStopJunctions:ruralStopPlan.length,ruralStopApproaches:ruralStopPlan.reduce((sum,control)=>sum+control.approaches.length,0),states:citySignalLights.reduce((counts,light)=>{counts[light.state]=(counts[light.state]||0)+1;return counts},{})}},collisionProbe(x,z,mode='onFoot'){
+    if(location.hostname==='localhost'||location.hostname==='127.0.0.1'||new URLSearchParams(location.search).has('debug'))window.__VIBE_DEBUG__={vehicleInputProbe(){return {started,inCar,paused,settingsScreenOpen,planeInputLock,controls:{...currentSettings.controls},keys:{forward:Boolean(keys.KeyW),back:Boolean(keys.KeyS),left:Boolean(keys.KeyA),right:Boolean(keys.KeyD)},carCondition:vehicleHealth.car,bridgeEdgeId:currentCarBridgeEdgeId,frontSteering:carFrontWheelPivots.map(({pivot,side})=>({side,angle:+pivot.rotation.y.toFixed(3)})),speed:carSpeed,position:{x:car.position.x,y:car.position.y,z:car.position.z,pitch:car.rotation.x,roll:car.rotation.z,yaw:car.rotation.y}}},setVehiclePose({x,z,yaw=car.rotation.y,speed=0,bridgeEdgeId=null}={}){if(!started||![x,z,yaw,speed].every(Number.isFinite))return false;for(const key in keys)keys[key]=false;jumpQueued=false;jumpVelocity=0;walkSpeed=0;inCar=true;inPlane=false;inBoat=false;inInterior=false;planeInputLock=false;carSpeed=speed;cameraYaw=yaw;currentCarBridgeEdgeId=typeof bridgeEdgeId==='string'?bridgeEdgeId:null;car.position.set(x,terrainHeight(x,z)+ROAD_SURFACE_LIFT,z);car.rotation.set(0,yaw,0);updateCarSurfacePose(1/60);updateTreeVisibility(x,z,true);return true},footInputProbe(){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);return {cameraYaw,cameraRight:{x:right.x,z:right.z},cameraForward:{x:forward.x,z:forward.z},position:{x:avatar.group.position.x,z:avatar.group.position.z,yaw:avatar.group.rotation.y},bridgeEdgeId:currentFootBridgeEdgeId,inCar,inPlane,inBoat,started}},setCameraYaw(value){if(Number.isFinite(value))cameraYaw=value},trafficFlowProbe(){
+      return {crossings:crossings.map(({roadId,x,z,moving,trips,along,wait})=>({roadId,x,z,moving,trips,along,wait})),
+        vehicles:roadTraffic.map(v=>({id:v.route.id,x:v.g.position.x,z:v.g.position.z,speed:v.currentSpeed,reason:v.waitReason}))};
+    },trafficSignalProbe(){return {junctions:citySignalPlan.length,roadPavementPatches:roadJunctionPavementPatches.length,approaches:citySignalLights.length,ruralStopJunctions:ruralStopPlan.length,ruralStopApproaches:ruralStopPlan.reduce((sum,control)=>sum+control.approaches.length,0),states:citySignalLights.reduce((counts,light)=>{counts[light.state]=(counts[light.state]||0)+1;return counts},{})}},collisionProbe(x,z,mode='onFoot'){
       const vehicleProfile=mode==='car'?activeVehicleClass:null,yaw=mode==='car'?car.rotation.y:null,halfExtents=vehicleProfile?{x:1.025*vehicleProfile.widthScale,z:2.05*vehicleProfile.lengthScale}:null;
       const y=vehicleProfile?resolveCollisionProbeActorY({x,z,carPosition:car.position,carYaw:yaw,bridgeEdgeId:currentCarBridgeEdgeId,vehicleSurfaceHeightAt:vehicleSurfaceHeight,terrainHeightAt:terrainHeight}):terrainHeight(x,z);
       const actor={y,height:mode==='car'?2.2*vehicleProfile.heightScale:1.8};

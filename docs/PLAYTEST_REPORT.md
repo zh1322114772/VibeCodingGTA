@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 340 — Traffic and activity board
+
+One isolated production session on 4196 sampled 105 traffic vehicles and nine crossing sites. Across six snapshots the completed crossing count rose from zero to seven. One driver yielded at a crossing, up to three reported following a queue and all sampled vehicle positions and speeds were finite. The pause board read 0/8 regional routes complete on a fresh save. No page exceptions were observed.
+
+The full npm test suite, syntax check and production build passed. Deterministic tests cover a three-car queue stopping and restarting, adjacent and elevated lanes, a painted stop bar, pedestrian gap selection, a bridge and underpass dispatch graph, search countdowns and an activity record round trip. No extended escape, full mission playthrough or sustained performance claim follows from this short session.
+
 ## Cycle 339 — Neon Mile contact and geometry audit
 
 Production preview on port 4196, isolated session. Probed parcel-v2-local-neon-mile-lantern-row-14--1 at legacy X 882, yaw 0. The car contact boundary was Z -849.636 m. A diagnostic start at -848.936 m and 3.6 m/s reached -849.172 m at 100% condition. Resetting to the start at 6 m/s stopped the car at -849.614 m with 86% condition. No page exceptions. The preview was closed.

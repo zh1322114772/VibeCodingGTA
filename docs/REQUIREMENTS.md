@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 340 evidence (December 13, 2026) includes sampled traffic yielding, simulated queue release and stop-line tests, bridge routing tests and saved activity history. S02 still needs extended congestion and conflict testing. The short production run does not certify the full living-world or progression requirements.
+
 Cycle 339 evidence (December 13, 2026) covers a production near miss and wall impact, circular trunk regressions, and road, radar and collision index checks for 8,021 parcel components. P01 remains unverified at the original location. U02 still requires live map comparisons. No acceptance status changed.
 
 Cycle 333 status: A13's 1 m geometry subgate now passes for the expanded 10-face audit, but the required eye-level visual gate remains Fail: two updated Neon Mile views still show large open turf, and the full 12-view review is incomplete. A live High-quality replay exposed and fixed missing streamed tree meshes after delayed chunk activation; runtime state confirms 12 full-detail tree chunks. The fresh startup still misses its 15 s target at 18.43 s. Full tests, production build, and syntax check pass. No requirement status advances; A13 and U02 remain Partial, overall stays 50%, and weighted traceability stays 48%. The barrier location is unknown and the user suspects it may already be fixed, so P01 remains unverified. The Dec 15, 2026 stop remains in effect.

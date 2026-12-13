@@ -1,0 +1,51 @@
+/** Crossing axes are in scene coordinates. Walkers start on the pavement. */
+export function planCrossingWalks(crossings, roads, toScene, halfWidth, clear, limit = 3) {
+  const byId = new Map(roads.map(road => [road.id, road]));
+  const result = [];
+  for (const site of crossings) {
+    const road = byId.get(site.roadId);
+    if (!road?.sidewalk || road.bridge) continue;
+    const { x, z } = toScene(site.x, site.z);
+    if (result.some(w => Math.hypot(w.x - x, w.z - z) < 85)) continue;
+    const dx = -site.dz, dz = -site.dx;
+    const span = 2 * (halfWidth(road) + Math.min(1.1, (road.sidewalkWidthM ?? 2.5) / 2));
+    const steps = Math.ceil(span / .45);
+    let safe = true;
+    for (let i = 0; i <= steps; i++) {
+      const offset = span * (i / steps - .5);
+      if (!clear(x + dx * offset, z + dz * offset)) { safe = false; break; }
+    }
+    if (!safe) continue;
+    const dir = result.length % 2 ? -1 : 1;
+    result.push({ x, z, dx, dz, span, roadId: road.id, crossing: true,
+      along: -dir * span / 2, dir, moving: false, wait: 1 + result.length * 2, trips: 0 });
+    if (result.length === limit) break;
+  }
+  return result;
+}
+
+// Ignore receding traffic. A slow or stopped car over the stripes still blocks entry.
+export function canEnterCrossing(walk, position, yaw, speed) {
+  const x = walk.x - position.x, z = walk.z - position.z;
+  const along = x * walk.dx + z * walk.dz;
+  const across = x * walk.dz - z * walk.dx;
+  if (Math.abs(along) > walk.span / 2 + 1.5) return true;
+  if (Math.abs(across) < 3.8) return false;
+  const approach = (-Math.sin(yaw) * walk.dz + Math.cos(yaw) * walk.dx) * speed * Math.sign(across);
+  return approach <= .1 || Math.abs(across) > 4.8 + approach * 1.6 + approach ** 2 / 16;
+}
+
+export function stepCrossing(walk, dt, gapAvailable) {
+  if (!walk.moving) {
+    walk.wait = Math.max(0, walk.wait - dt);
+    if (walk.wait || !gapAvailable) return;
+    walk.moving = true;
+  }
+  walk.along += walk.dir * 1.55 * dt;
+  if (walk.dir * walk.along < walk.span / 2) return;
+  walk.along = walk.dir * walk.span / 2;
+  walk.dir *= -1;
+  walk.moving = false;
+  walk.trips++;
+  walk.wait = 6 + walk.trips % 5;
+}

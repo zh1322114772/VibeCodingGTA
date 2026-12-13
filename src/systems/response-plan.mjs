@@ -14,6 +14,9 @@ export function responsePlan(segments, target, maxDistance = 650) {
   }
   let nearest = Infinity, goal, station;
   for (const edge of segments) {
+    // A report under an overpass belongs to the surface street, even if
+    // the deck centerline is closer in plan view.
+    if (target.bridgeEdgeId ? edge.roadId !== target.bridgeEdgeId : edge.bridge) continue;
     const {a,b,length} = edge;
     const dx=(b.x-a.x)/length, dz=(b.z-a.z)/length;
     const along=Math.max(0,Math.min(length,(target.x-a.x)*dx+(target.z-a.z)*dz));

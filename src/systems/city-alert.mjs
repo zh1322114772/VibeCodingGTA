@@ -3,6 +3,7 @@ export function createCityAlert() {
   return {
     get level() { return level; },
     get phase() { return phase; },
+    get secondsToDecay() { return level && phase === 'search' ? Math.ceil(15 - unseen) : null; },
     get target() { return target; },
     report(point) {
       level = Math.min(5, level + 1);

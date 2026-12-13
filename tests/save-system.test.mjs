@@ -151,3 +151,17 @@ test('quota and unavailable storage fail without throwing', () => {
   assert.deepEqual(new SaveSystem({ storage: quotaStorage }).write(state), { ok: false, issue: 'quota' });
   assert.equal(new SaveSystem({ storage: null }).load(context).issue, 'unavailable');
 });
+
+test('route completions and fastest trial persist and malformed records are discarded',async()=>{
+  const {recordFinish,activitySummary}=await import('../src/systems/activity-records.mjs');
+  const records={invalid:{wins:2},photo:{wins:-1},boatTrial:{wins:1,best:-2}};
+  for(const elapsedSeconds of [40,28,36])recordFinish(records,{kind:'footTrial',elapsedSeconds});
+  recordFinish(records,{kind:'rescue'});
+  const storage=new MemoryStorage(), writer=new SaveSystem({storage});
+  assert.ok(writer.write({...state,records}).ok);
+  const loaded=writer.load(context).save.records;
+  assert.deepEqual(loaded,{rescue:{wins:1},footTrial:{wins:3,best:28},boatTrial:{wins:1}});
+  assert.equal(activitySummary(loaded),'1/8 regional routes complete · Foot 28.0 s');
+  assert.ok(writer.write(state).ok);
+  assert.deepEqual(writer.load(context).save.records,{});
+});

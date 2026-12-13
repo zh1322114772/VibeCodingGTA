@@ -1,5 +1,13 @@
 # Playtest Iteration Log
 
+## Cycle 340 — 2026-12-13 — Junctions, crossings, pursuit and activity history
+
+Traffic now makes decisions from the same pre-movement positions. A reusable 48 m grid supplies local vehicle and character candidates. Drivers adjust speed to queues across segment boundaries, wait for crossing pedestrians and stop upstream of marked signals. The 120 sidewalk walkers keep their original batches. Additional walkers use clear painted crossings and wait at the curb for approaching traffic.
+
+Dispatch distinguishes bridge reports from street reports and uses the connected road graph including deck segments. Vehicles sample their assigned deck. The search HUD shows time until the next star expires.
+
+Save version 1 now accepts optional activity records. The board lists regional wins and the fastest positive times for foot, car and boat trials. Completions away from a valid save location preserve the previous safe position. Existing payouts and free access to activities are unchanged.
+
 ## Cycle 339 — 2026-12-13 — Contact damage and trunk clearance
 
 The driving sweep returns the first obstacle, traffic contact or loss of support, including the exact endpoint. Removed separate car and aircraft proximity damage. Unsupported ground stops the car without impact damage. Ground actors now use circular trunks scaled from the same base and height as the mesh. Aircraft retain the full tree height. Aircraft exit checks use walking geometry and elevation.

@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 340 (December 13, 2026) added active crosswalks, queue braking, deck-aware patrol routing and saved activity history. The production sample saw seven crossings and a driver yielding. Congestion recovery, extended escape drives, urban visual acceptance, live map comparisons and performance testing remain open.
+
 Cycle 339 (December 13, 2026) removed proximity damage, corrected square trunk collisions and verified a short approach and impact in Neon Mile. The new alignment audit passed. The reported barrier location remains unknown. Extended drives, live map comparisons, A13 visual review and the soak remain open.
 
 Cycle 338 (December 13, 2026) started from 88bb83c. A production run installed the precomputed city layout in 4.94 s versus 16.88 s with the fallback. The full npm test suite and build passed. A live patrol approached from 63 m to 21 m before a diagnostic relocation triggered search and decay. Uninterrupted escape, bridge routing, visual acceptance and sustained performance remain open. Earlier percentage summaries are historical.
