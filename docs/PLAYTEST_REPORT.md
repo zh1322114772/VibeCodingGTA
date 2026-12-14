@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 353 — December 14, 2026
+
+Fresh Chrome production preview at 1400 × 788. Used diagnostic placement between actors, checked approach collisions and pressed F to speak and close each conversation. The [survey](MARKETS_353.json) completed 42 steps across 14 markets with no page errors, blocked approaches or wrong contacts. Cash reached $630. Reload and Continue restored the same amount and all completions. Repeating finished conversations in the pilot did not increase cash.
+
+After adding contextual dialogue, staged near Lantern Market and walked forward with W. F started the shakers errand. A second conversation in rain produced a weather line without advancing the objective. Local captures include artifacts/playtests/street353-day.jpg and street353-wet.jpg. The market sits in a still sparse lawn. Earlier live views at Pinewood and North Range showed both deer sizes and butterflies. Pinewood recorded alert 1 within 7 m. See artifacts/playtests/deerPine353.jpg. Night insects and drum audio were not independently reviewed.
+
 ## Cycle 352 — December 14, 2026
 
 1920 × 1080 production preview at sunny noon, sedan pose (-88.31, 447.84), yaw 4.09, camera yaw 4.09 minus pi. Local comparison in artifacts/playtests/signals351-lit.jpg and artifacts/playtests/paving352.jpg shows the near right and far left strips trimmed at the lane boundaries and the near left walk connected. The sedan reached 21.07 m/s with W and no page errors. Angular grass cutouts remain along the outside of the sidewalk.

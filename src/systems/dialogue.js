@@ -17,11 +17,17 @@ export class DialogueSystem {
     this.nearest = null;
     let nearestDistance = 4.8;
     for (const npc of this.npcs) {
+      if (npc.p.group.visible === false) continue;
       const distance = this.player.position.distanceTo(npc.p.group.position);
       if (distance < nearestDistance) {
         nearestDistance = distance;
         this.nearest = npc;
       }
+    }
+    const label=this.nearest?.favour ? 'MARKET FAVOUR' : 'TALK';
+    if(this.promptLabel!==label){
+      this.promptLabel=label;
+      this.prompt.lastChild.textContent='\u00a0 \u00a0 '+label;
     }
     this.prompt.style.display = !this.active && this.nearest ? 'block' : 'none';
   }

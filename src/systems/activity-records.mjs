@@ -1,7 +1,10 @@
 import { routes } from './regional-activities.mjs';
+import { REGIONS } from '../world/manifest.mjs';
+import { marketKey } from './street-life.mjs';
 
 const trials = {footTrial:'Foot', carTrial:'Car', boatTrial:'Boat'};
 const kinds = new Set([...routes.keys(), 'coast','streetcar','lighthouse','harbor','boatRun','range','airMail', ...Object.keys(trials)]);
+for (const region of REGIONS) kinds.add(marketKey(region.id));
 export const knownActivity = kind => kinds.has(kind);
 
 export function cleanActivityRecords(records) {
@@ -32,5 +35,7 @@ export function activitySummary(records) {
   const completed = [...routes.keys()].filter(kind => records[kind]).length;
   const bests = Object.entries(trials).flatMap(([kind,label]) =>
     records[kind]?.best ? [label + ' ' + records[kind].best.toFixed(1) + ' s'] : []);
+  const visits=REGIONS.filter(region=>records[marketKey(region.id)]).length;
+  if(visits)bests.push(visits+'/'+REGIONS.length+' market favours');
   return [completed + '/' + routes.size + ' regional routes complete', ...bests].join(' · ');
 }

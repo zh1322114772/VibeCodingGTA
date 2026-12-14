@@ -1,0 +1,83 @@
+{
+  "viewport": [
+    1400,
+    788
+  ],
+  "setup": "Production preview, fresh storage. Used debug placement between actors, checked approach collisions and pressed F for each interaction. Recorded before contextual prompts were added.",
+  "pageErrors": [],
+  "sites": [
+    {
+      "site": "Lantern Market",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Palm Court Hotel",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Seabreeze Cafe",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Harbor Exchange",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Terrace Gardens",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Coral Point Cabins",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Runway View Cafe",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Suburbia Park",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Golden Valley Farmstand",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Dry Creek Camp",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "North Range Trailhead",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Fern Hollow Picnic Area",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "Silver Lake Marina",
+      "step": 3,
+      "failures": []
+    },
+    {
+      "site": "West Cape Fishing Village",
+      "step": 3,
+      "failures": []
+    }
+  ],
+  "cash": 630,
+  "restoredCash": 630,
+  "restoredCompletions": 14
+}

@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 353 — December 14, 2026 — Regional markets and woodland life
+
+Starting from 290d2c2, added one regional market per district. Zoom in on the atlas and look for a gold exclamation mark. Approach the local under the diamond and press F. Follow the next diamond to help with a performance, picnic or missing key. Each site pays $45 once, independently of mission progress. Completed favours persist. Partially finished errands reset on reload. A shared cast and three stall palettes keep the active scene bounded. The drummer uses the existing audio master bus.
+
+The first placement pass found ten sites and missed Pinewood wildlife. Broader clearing searches, slope-aware orientation and a fallback near Silver Lake Marina brought the market count to fourteen. A collision probe found that quarter-turned fixtures retained unrotated volumes. Swapping their dimensions cleared all sampled approaches. Six focused tests cover contacts, dialogue, per-region cast and payments, pooling, bounded search and wildlife movement. The full test suite and build passed with the existing bundle size advisory.
+
 ## Cycle 352 — December 14, 2026 — Sidewalk edges at intersections
 
 The previous midpoint filter could leave one end of a sidewalk inside a lane or discard the usable portion of a longer strip. Reused the road paving clipper for regional and Westbrook sidewalks and intersection aprons before generating geometry and indexing support. Uncut tiles retain their original vertices. Bounds checks skip unrelated road shapes in the same grid cell. The temporary clipper index is released after the last apron.

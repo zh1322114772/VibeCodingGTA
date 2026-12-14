@@ -1,5 +1,9 @@
 # Acceptance requirement traceability
 
+## Cycle 353 — S03, S04, S05, G05, U01 and U03, December 14, 2026
+
+The [market survey](MARKETS_353.json) covers optional encounters across fourteen regions, first rewards and reload. Five locals per site share one nearby scene with a shopping cycle, drumming, reading and conversation. Ambient dialogue changes during rain and at night. Woodland deer move within checked clearings, lift their heads near visitors and share the scene with daytime butterflies or evening lights. Movement honours reduced motion. This does not establish general crowd navigation, twelve distinct human archetypes, complete weather and population scaling, or normal-input route completion.
+
 ## Cycle 352 — Intersection paving, December 14, 2026
 
 Checked the approach near (-88, 448) before and after clipping. Crosswalk markings remain visible, projecting sidewalk ends have cleared the asphalt, and the clipped surface is also used for foot support. This check does not certify all intersections, curb segments or elevated bridge decks.

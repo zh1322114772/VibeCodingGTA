@@ -128,7 +128,7 @@ export function regionalAtlasRoadWidthPixels(edge, pixelsPerMeter, minimum) {
 
 export function drawRegionalAtlas(ctx, {
   width, height, envelope, regions, roads, terrainImage, localToWorld,
-  buildingBounds, scenicSpots, destinations, player, playerMarker = { mode: 'onFoot', yaw: 0, speed: 0 },
+  buildingBounds, scenicSpots, markets = [], destinations, player, playerMarker = { mode: 'onFoot', yaw: 0, speed: 0 },
   car, plane, boat, mission, destinationRoute, destinationName, view,
 }) {
   const projection = createRegionalAtlasProjection(width, height, envelope, undefined, view);
@@ -266,6 +266,21 @@ export function drawRegionalAtlas(ctx, {
     ctx.arc(p[0], p[1], 2.1, 0, Math.PI * 2);
   }
   ctx.fill();
+
+  if (projection.zoom > REGIONAL_ATLAS_MIN_ZOOM) {
+    ctx.save();
+    ctx.font='bold 12px monospace';
+    for(const site of markets) {
+      if(!site.event.target)continue;
+      const world=localToWorld(site.x,site.z);
+      const [x,z]=point(world.x,world.z);
+      if(x<bounds.x+8 || x>bounds.x+bounds.width-8 || z<bounds.y+8 || z>bounds.y+bounds.height-8)continue;
+      ctx.fillStyle='#ffcb48';
+      ctx.beginPath();ctx.arc(x,z,7,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#302415';ctx.fillText('!',x-3.5,z);
+    }
+    ctx.restore();
+  }
 
   if (destinationRoute?.points?.length) {
     const [x, z] = destinationRoute.points[destinationRoute.points.length - 1];
