@@ -84,8 +84,8 @@ const COMPONENTS_BY_KIND = Object.freeze({
     return [
       part('foliage', 'flowerBase', [-.18, .18, .04], [.62, .28, .52]),
       part('foliage', 'flowerBase', [.17, .2, -.08], [.54, .26, .56]),
-      ...offsets.map(([x, z], index) => part('foliage', flowers[(seed + index * 7) % flowers.length],
-        [x * feature.width, .56 + (index % 2) * .055, z * feature.depth], [.19, .23, .19])),
+      ...offsets.map(([x, z], index) => part('bloom', flowers[(seed + index * 7) % flowers.length],
+        [x * feature.width, 0, z * feature.depth], [.19, .56 + (index % 2) * .055, .19])),
     ];
   },
   tree: feature => {

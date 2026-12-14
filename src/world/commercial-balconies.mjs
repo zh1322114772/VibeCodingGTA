@@ -47,3 +47,13 @@ export function createCommercialBalconies(parcel) {
     });
   }));
 }
+
+/** Anchor each pair to its own floor, including slim tower setbacks. */
+export function apartmentBalconyLevel(parcel, level) {
+  const y = level * 3.2;
+  const variant = urbanBuildingVariantForParcel(parcel);
+  const wall = urbanBuildingDimensionsAt('apartment', y / parcel.height, variant);
+  const width = parcel.width * wall.width;
+  const deckWidth = Math.min(3, width * .4);
+  return { y, front: parcel.depth * wall.depth / 2, center: width * .27, deckWidth };
+}

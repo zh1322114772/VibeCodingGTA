@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 343 — 2026-12-13 — Twelve street views and render batching
+
+Started at b4ed8cc. The Market Avenue review exposed balconies suspended beyond the City Hall Crescent apartment. Decks now follow each storey's actual width and depth with side rails and a small wall overlap. Urban flowers use stem, leaf and petal geometry with per-instance tint. Opaque props with matching roughness and shadow settings share draws within a cell. Courtyard flowers share a batch across colour variants.
+
+The full test suite, syntax check and production build passed. The repeatable viewpoint list in `scripts/urban-review-views.mjs` covers 100 m per district. All twelve after views rendered at High with shadows, nine active chunks each, and no pending chunk or LOD jobs. Mean calls fell by 75 per view. Facade details remain the largest source of submitted triangles. No graphics settings were reduced.
+
 ## Cycle 342 — 2026-12-13 — Lantern Court and urban planting
 
 Added 153 walk-through planting clusters along Lantern Court paths and 2,522 flower and grass clusters on cleared meadow cells across ten review faces. The court uses its existing streamed batches. Meadow rendering adds 24 instanced batches. Raised beds now have outward walls, inset soil, and stone rims. Soil geometry is merged per courtyard. The hidden field camera canvas no longer covers the HUD.

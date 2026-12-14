@@ -1,5 +1,28 @@
 # Playtest report
 
+## Cycle 343 — Market Avenue and Cinema Street
+
+Six first-person views per street spaced 20 m apart, sunny noon, pitch 0.19, 1920×1080 High. The positions use the block-facing sidewalk and yaw values exported by `scripts/urban-review-views.mjs`. Each capture used diagnostic relocation followed by a streaming check. All twelve on-foot probes were clear. The first contact sheet replaced the game DOM after capture, causing null-element errors. The final run assembled thumbnails in a separate page and reported no errors. Local files are in `artifacts/playtests/cycle343/` including overview.jpg, after.jpg, individual views and gaps.json.
+
+| Street | Station m | Calls before | Calls after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Market Avenue | 38 | 947 | 867 | 2957850 | 2824910 |
+| Market Avenue | 58 | 888 | 814 | 2664072 | 2559370 |
+| Market Avenue | 78 | 878 | 832 | 1987916 | 1956568 |
+| Market Avenue | 98 | 926 | 837 | 3511911 | 3378965 |
+| Market Avenue | 118 | 858 | 793 | 2647604 | 2572336 |
+| Market Avenue | 138 | 891 | 821 | 2740874 | 2658074 |
+| Cinema Street | 145 | 907 | 827 | 2625565 | 2556855 |
+| Cinema Street | 165 | 923 | 833 | 2521386 | 2450900 |
+| Cinema Street | 185 | 840 | 769 | 2049791 | 1996583 |
+| Cinema Street | 205 | 966 | 884 | 2567653 | 2524193 |
+| Cinema Street | 225 | 918 | 834 | 2747908 | 2678400 |
+| Cinema Street | 245 | 825 | 756 | 2072075 | 2012697 |
+
+Mean draw calls fell from 897.25 to 822.25. Mean submitted triangles fell from 2,591,217 to 2,514,154. These are single frames at fixed viewpoints, not sustained frame rates. Neither average meets the suggested budget. Dynamic traffic can change the exact totals.
+
+Downtown view 6 shows the apartment decks attached after the fix. Views 1–3 still show broad dark surfaces mixed with planting. Neon Mile has connected walks, benches, lamps and beds, with trees obstructing parts of the first two views. The 1 m audit reported zero unprogrammed gap area on all ten faces after its programming credits. The visual gate remains open.
+
 ## Cycle 342 — Lantern Court follow-up
 
 Production preview on 4196, High with shadows, sunny noon, 1920×1080 first person. Repeated Neon Mile views 5 and 6 at (957, -655) yaw 2.618 and (964, -672) yaw 2.007. Captures are local in artifacts/playtests/cycle342/lantern-05.png and lantern-06.png. Both reported 1,224 meadow flower clusters, 1,298 grass clusters, 153 court clusters and no page or console errors. View 6 shows the repaired bed walls and rims. The foreground tree at view 5 remains. The photo frame was hidden outside photo mode.

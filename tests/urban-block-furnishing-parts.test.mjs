@@ -119,3 +119,23 @@ test('furnishing component planner rejects unsupported and dimensionless feature
   assert.throws(() => urbanBlockFurnishingParts(feature('unknown')), TypeError);
   assert.throws(() => urbanBlockFurnishingParts(feature('tree', 0)), TypeError);
 });
+
+test('flower heads have grounded stems inside the original planting envelope',async()=>{
+  const THREE=await import('three');
+  const {urbanBloomGeometry}=await import('../src/world/urban-planting.mjs');
+  const geometry=urbanBloomGeometry(THREE);
+  geometry.computeBoundingBox();
+  const {min,max}=geometry.boundingBox;
+  const flowers=urbanBlockFurnishingParts(feature('flowerCluster',1.8,1.8,.82))
+    .filter(p=>p.geometry==='bloom');
+  assert.equal(flowers.length,5);
+  assert.equal(new Set(flowers.map(f=>f.material)).size,3);
+  for(const flower of flowers){
+    const [x,y,z]=flower.position,[sx,sy,sz]=flower.scale;
+    assert.equal(y+min.y*sy,0);
+    assert.ok(y+max.y*sy<=.82);
+    assert.ok(Math.abs(x)+sx*Math.max(-min.x,max.x)<.9);
+    assert.ok(Math.abs(z)+sz*Math.max(-min.z,max.z)<.9);
+  }
+  geometry.dispose();
+});

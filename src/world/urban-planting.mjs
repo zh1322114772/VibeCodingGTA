@@ -135,3 +135,41 @@ export function appendGardenBed(walls, soil, center, points, height, terrain) {
     soil.indices.push(cap,cap+i+1,cap+j+1);
   }
 }
+
+// Replaces a detached sphere at each bloom site. Local Y runs from soil
+// level to the heart of the flower. The two crossed stem faces remain
+// visible edge-on and the material supplies the individual petal colour.
+export function urbanBloomGeometry(THREE) {
+  const vertices=[], colors=[];
+  function face(a,b,c,color) {
+    vertices.push(...a,...b,...c);
+    colors.push(...color,...color,...color);
+  }
+  const green=[.11,.64,.12];
+  for(const [dx,dz] of [[.06,0],[0,.06]]){
+    face([-dx,0,-dz],[dx,0,dz],[dx,1,dz],green);
+    face([-dx,0,-dz],[dx,1,dz],[-dx,1,-dz],green);
+  }
+  const radial=(a,r,h)=>[Math.cos(a)*r,h,Math.sin(a)*r];
+  for(let i=0;i<4;i++){
+    const angle=i*2.4, height=.26+i*.11;
+    const base=[0,height,0], tip=radial(angle,.98,height+.28);
+    face(base,radial(angle-.48,.55,height+.19),tip,[.18,.75,.12]);
+    face(base,tip,radial(angle+.48,.55,height+.19),green);
+  }
+  for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4;
+    const a=radial(angle-.393,.27,1), b=radial(angle+.393,.27,1);
+    const left=radial(angle-.28,.88,1.11), right=radial(angle+.28,.88,1.11);
+    const tip=radial(angle,1,1.16);
+    face([0,1.09,0],a,b,[1,.62,.08]);
+    face(a,left,tip,[1,.88,.91]);
+    face(a,tip,b,[1,1,1]);
+    face(b,tip,right,[1,.95,.93]);
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geometry.computeVertexNormals();
+  return geometry;
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDING_PARCELS } from '../src/world/buildings.mjs';
-import { createCommercialBalconies } from '../src/world/commercial-balconies.mjs';
+import { apartmentBalconyLevel, createCommercialBalconies } from '../src/world/commercial-balconies.mjs';
 import { urbanBuildingDimensionsAt, urbanBuildingVariantForParcel } from '../src/world/urban-building-massing.mjs';
 
 const neonCommercial = BUILDING_PARCELS.filter(parcel => parcel.hub === 'neon-mile'
@@ -59,4 +59,22 @@ test('commercial balconies stay within all four deterministic wall profiles', ()
 test('commercial balcony layout rejects invalid parcel dimensions', () => {
   assert.throws(() => createCommercialBalconies({ id: 'bad', kit: 'midrise-commercial',
     width: 0, depth: 10, height: 18 }), RangeError);
+});
+
+test('apartment balconies attach to the actual stepped shell on every generated floor',()=>{
+  const variants=new Set();
+  let inset=0;
+  for(const parcel of BUILDING_PARCELS.filter(p=>p.kit==='apartment')){
+    const variant=urbanBuildingVariantForParcel(parcel);
+    variants.add(variant);
+    for(let level=1;level<=Math.min(4,Math.floor((parcel.height-2)/3.2));level++){
+      const {y,front,center,deckWidth}=apartmentBalconyLevel(parcel,level);
+      const wall=urbanBuildingDimensionsAt(parcel.kit,y/parcel.height,variant);
+      assert.equal(front,parcel.depth*wall.depth/2);
+      assert.ok(center>deckWidth/2 && center+deckWidth/2<=parcel.width*wall.width/2);
+      if(front<parcel.depth/2-1)inset++;
+    }
+  }
+  assert.equal(variants.size,4);
+  assert.ok(inset>0);
 });
