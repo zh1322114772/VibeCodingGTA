@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 347 evidence (December 13, 2026) covers the five-minute driving portion of T03 with 80 median FPS and 16.7/25 ms p95/p99. T03 remains partial until the mixed soak. The separate draw-call and triangle targets remain open.
+
 Cycle 346 evidence (December 13, 2026) adds an on-foot crossing-to-cinema approach and road clearance checks for the new paving and fixtures. This closes the specific sparse approach recorded in Cycle 345. A13 remains partial pending district-wide acceptance.
 
 Cycle 345 evidence (December 13, 2026) covers per-window visibility and twelve repeatable High views. Mean submissions of 820 draws and 2.35 million triangles exceed the suggested budgets. The five-minute hardware performance gate and A13 visual acceptance remain open.

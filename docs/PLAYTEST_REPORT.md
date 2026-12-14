@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 347 — Five-minute Downtown drive
+
+Production 5f07f5d, 1920×1080 High with shadows, sunny noon, browser-reported RTX 3080 via ANGLE D3D11 and Chrome 158 on Windows. The browser exposed 16 logical processors. The test used a fresh context, one initial sedan placement and keyboard events. Live traffic contact near the roundabout lowered vehicle condition to 86%. Peak centreline offset reached 5.07 m.
+
+After 15 seconds of warmup the car travelled 3,986.6 m in 300.005 seconds. All 25,152 frame intervals were recorded. Median 12.5 ms (80 FPS), p95 16.7 ms, p99 25 ms. One interval exceeded 100 ms, with no established cause. No page errors or WebGL context loss were observed. The 301 one-second snapshots averaged 939 calls and 2.65 million triangles. The peak triangle sample was 3.59 million at local (254, 87). Active chunks ranged from 8 to 14 and sampled heap peaked at 741 MB.
+
+The final sample was on the road at (113, −131). The local screenshot `artifacts/playtests/cycle347/finish.jpg` shows subsequent coasting onto the sidewalk and a possible roadside tree conflict. Recheck planting on the bend and traffic yielding at the roundabout. A seven-second follow-up on the instrumented build ended at zero speed, with 35 completed jobs reported and no page errors. The full suite and build passed, and the controller tests passed again after the braking change. Full summary in [CITY_DRIVE_347.json](CITY_DRIVE_347.json).
+
 ## Cycle 346 — Cinema Street to Sunset Cinema
 
 Production preview at sunny noon, first person, 1920×1080. Compared the Cycle 345 camera at (963, −619), then relocated to the far sidewalk at (973.025, −627.379). Used forward movement and sprint along the promenade, turned at the plaza and walked up to the exterior doors. All 234 on-foot collision probes were clear along three lines through the main walk. The exterior is the scope of this check.

@@ -349,3 +349,28 @@ test('clear keeps jobs enqueued reentrantly by a disposer reachable', () => {
   assert.equal(queue.processFrame(1, 1).steps[0].value, 'new');
   assert.equal(replacementSteps, 1);
 });
+
+test('completion latency includes queued frames, preparation and commit without retaining stale jobs', async () => {
+  let now = 0;
+  const queue = new IncrementalBuildQueue({ now: () => now });
+  queue.enqueue({ key: 'stale', iterator: iterator(0) });
+  queue.cancel('stale');
+  queue.enqueue({ key: 'roads', iterator: iterator(1), commit: () => { now += 2; } });
+  now = 5;
+  queue.processFrame(1, 1);
+  now = 12;
+  queue.processFrame(2, 1);
+  const before = queue.completionLatency;
+  assert.equal(before.meanMs, 14);
+  queue.enqueue({ key: 'trees', iterator: iterator(0), prepareBeforeCommit: () => Promise.resolve() });
+  queue.processFrame(3, 1);
+  now = 44;
+  await Promise.resolve();
+  assert.equal(before.count, 1);
+  assert.deepEqual(queue.completionLatency, {
+    count: 2, totalMs: 44, meanMs: 22, lastMs: 30, maxMs: 30, slowestKey: 'trees',
+  });
+  queue.enqueue({ key: 'failed', iterator: iterator(0), commit() { throw Error('failed'); } });
+  assert.throws(() => queue.processFrame(4, 1), /failed/);
+  assert.equal(queue.completionLatency.count, 2);
+});

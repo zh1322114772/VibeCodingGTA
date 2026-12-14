@@ -6,6 +6,32 @@
  */
 export class IncrementalBuildQueue {
   #jobs = new Map();
+  #now;
+  #latency = { count: 0, totalMs: 0, lastMs: 0, maxMs: 0, slowestKey: null };
+
+  constructor({ now = () => performance.now() } = {}) {
+    this.#now = now;
+  }
+
+  // Wall time includes time between slices and asynchronous preparation.
+  // Keep aggregate values only so completed chunks can be garbage collected.
+  get completionLatency() {
+    const { count, totalMs, lastMs, maxMs, slowestKey } = this.#latency;
+    return { count, totalMs, lastMs, maxMs, slowestKey, meanMs: count ? totalMs / count : 0 };
+  }
+
+  #commit(node) {
+    node.job.commit?.(node.job);
+    const elapsed = this.#now() - node.enqueuedAt;
+    const stats = this.#latency;
+    stats.count++;
+    stats.lastMs = elapsed;
+    stats.totalMs += elapsed;
+    if (stats.count === 1 || elapsed > stats.maxMs) {
+      stats.maxMs = elapsed;
+      stats.slowestKey = node.key;
+    }
+  }
   #completedSinceLastFrame = [];
   #errorsSinceLastFrame = [];
   #head = null;
@@ -81,7 +107,7 @@ export class IncrementalBuildQueue {
     node.preparing = false;
     if (prepareError) job.prepareError = prepareError;
     try {
-      job.commit?.(job);
+      this.#commit(node);
       this.#completedSinceLastFrame.push(job);
     } catch (error) {
       try { this.#dispose(job); }
@@ -96,7 +122,7 @@ export class IncrementalBuildQueue {
     }
     if (typeof priority !== 'boolean') throw new TypeError('Build job priority must be a boolean');
     this.cancel(job.key);
-    const node = { key: job.key, job, priority, previous: null, next: null, queued: false };
+    const node = { key: job.key, job, enqueuedAt: this.#now(), priority, previous: null, next: null, queued: false };
     this.#jobs.set(job.key, node);
     this.#append(node);
   }
@@ -186,7 +212,7 @@ export class IncrementalBuildQueue {
         } else {
           this.#jobs.delete(key);
           completed.push(job);
-          try { job.commit?.(job); }
+          try { this.#commit(node); }
           catch (error) {
             this.#dispose(job);
             throw error;

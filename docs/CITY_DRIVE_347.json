@@ -1,0 +1,166 @@
+{
+  "running": false,
+  "length": 2021.6035837049933,
+  "elapsed": 300.0049,
+  "distance": 3986.6182201727556,
+  "maxOffset": 5.0650073051458175,
+  "frames": {
+    "name": "city-drive",
+    "active": false,
+    "invalidSamples": 0,
+    "rafInterval": {
+      "count": 25152,
+      "totalRecorded": 25152,
+      "droppedSamples": 0,
+      "medianMs": 12.5,
+      "p95Ms": 16.70000000001164,
+      "p99Ms": 25,
+      "over50Ms": 1,
+      "over100Ms": 1
+    },
+    "cpuWork": {
+      "count": 25152,
+      "totalRecorded": 25152,
+      "droppedSamples": 0,
+      "medianMs": 11.300000071525574,
+      "p95Ms": 14.900000095367432,
+      "p99Ms": 22.5,
+      "over50Ms": 0,
+      "over100Ms": 0
+    },
+    "environment": {
+      "navigator": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hardwareConcurrency": 16,
+        "deviceMemoryGb": 32
+      },
+      "gpu": {
+        "status": "available",
+        "contextLost": false,
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (NVIDIA)",
+        "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 (0x00002206) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "classification": "unknown"
+      },
+      "quality": "high",
+      "pixelRatio": 1.0000000149011612,
+      "viewport": {
+        "cssWidth": 1920,
+        "cssHeight": 1080,
+        "devicePixelRatio": 1.0000000149011612,
+        "drawingBufferWidth": 1920,
+        "drawingBufferHeight": 1080
+      },
+      "renderer": {
+        "calls": 976,
+        "triangles": 2839031,
+        "geometries": 409,
+        "textures": 35,
+        "programs": 36,
+        "shadowsEnabled": true
+      },
+      "streaming": {
+        "activeChunks": 8,
+        "pendingChunks": 0,
+        "incrementalQueueDepth": 0
+      }
+    }
+  },
+  "reason": "complete",
+  "stats": {
+    "speed": {
+      "min": 0,
+      "mean": 13.315111457180995,
+      "max": 14.296496756752418
+    },
+    "calls": {
+      "min": 789,
+      "mean": 938.6843853820598,
+      "max": 1090
+    },
+    "triangles": {
+      "min": 1673420,
+      "mean": 2647822.0166112958,
+      "max": 3591952
+    },
+    "health": {
+      "min": 86,
+      "mean": 86.4186046511628,
+      "max": 100
+    },
+    "chunks": {
+      "min": 8,
+      "mean": 13.053156146179402,
+      "max": 14
+    },
+    "queue": {
+      "min": 0,
+      "mean": 0.22259136212624583,
+      "max": 6
+    },
+    "heap": {
+      "min": 243204408,
+      "mean": 427264217.0498339,
+      "max": 740956830
+    }
+  },
+  "errors": [],
+  "first": {
+    "t": 0,
+    "x": 54.38278165712317,
+    "z": -132.84102938007783,
+    "speed": 14.153094495968164,
+    "health": 100,
+    "offset": 1.7751694382298677,
+    "calls": 976,
+    "triangles": 2839031,
+    "chunks": 8,
+    "queue": 0,
+    "heap": 401938399
+  },
+  "last": {
+    "t": 300.0049,
+    "x": 113.18243246622488,
+    "z": -131.31897195429298,
+    "speed": 14.181055820276235,
+    "health": 86,
+    "offset": 1.520223238312671,
+    "calls": 925,
+    "triangles": 2459734,
+    "chunks": 13,
+    "queue": 0,
+    "heap": 470317808
+  },
+  "snapshots": 301,
+  "peak": {
+    "t": 125.0069,
+    "x": 254.20212834932536,
+    "z": 86.53065016466937,
+    "speed": 14.078980792764858,
+    "health": 86,
+    "offset": 1.5381046566297414,
+    "calls": 1064,
+    "triangles": 3591952,
+    "chunks": 14,
+    "queue": 0,
+    "heap": 315858504
+  },
+  "contacts": [
+    {
+      "t": 9.005700000000001,
+      "x": -37.71548845855547,
+      "z": -63.290754707837266,
+      "speed": 0.9845333333333334,
+      "health": 86,
+      "offset": 1.8139180570034132,
+      "calls": 909,
+      "triangles": 2616015,
+      "chunks": 11,
+      "queue": 0,
+      "heap": 462927777
+    }
+  ],
+  "slowFrames": []
+}

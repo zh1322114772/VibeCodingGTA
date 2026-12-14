@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 347 — 2026-12-13 — Sustained Downtown driving
+
+Started at 5f07f5d. Added a repeatable City Hall Crescent drive and a simulated sedan regression test. The first two attempts stopped in traffic at 906 m and 1,585 m. The completed run used right-lane steering, earlier anticipation of the roundabout and traffic probes. It recorded 300.005 seconds after a 15-second warmup with live traffic. The controller now brakes after the recorder closes to prevent coasting off the route.
+
+The incremental build queue now reports cumulative enqueue-to-commit latency, including asynchronous staging and waiting between slices. Cancelled and failed commits are excluded. This instrumentation was added after the long recording. See [benchmark instructions](CITY_DRIVE.md) and [the recorded summary](CITY_DRIVE_347.json).
+
 ## Cycle 346 — 2026-12-13 — Sunset Cinema approach
 
 Started at 5073ef4. The Cinema Street crossing near (963, −619) faced a vacant approach outside the enclosed street faces. A dedicated layout uses the existing crossing and landmark coordinates to join the sidewalk to a 32 × 16 m forecourt via a 5 m wide paved promenade. Six garden islands, seven benches, nine lamps and three planted beds leave the walk open. The cinema now has a SUNSET marquee and glazed doors below its canopy.
