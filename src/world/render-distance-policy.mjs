@@ -64,6 +64,17 @@ export function chooseFogDistances({
 }
 
 /**
+ * The chase camera follows 21 m behind the plane. Increasing its near clip
+ * in flight gives the depth buffer enough precision to separate beach and
+ * water layers hundreds of metres away. Keep the ground camera unchanged.
+ */
+export function chooseRenderCameraNear({ mode = 'ground', altitude = 0 } = {}) {
+  if (mode !== 'flight') return .1;
+  const blend = clamp01((finiteNonNegative(altitude) - 20) / 230);
+  return .1 + 4.9 * blend;
+}
+
+/**
  * Keep the camera frustum just beyond opaque fog and active content. At
  * altitude, retain an extended but bounded horizon.
  */

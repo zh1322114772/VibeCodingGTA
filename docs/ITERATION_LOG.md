@@ -1,5 +1,15 @@
 # Playtest Iteration Log
 
+## Cycle 348 — 2026-12-14 — Repeated flight and driving
+
+Started at 5cf17e9. A preliminary loop revealed that recovery uses the last safe runway location. The next flight must use the pilot's exit position. Two short loops validated this change. The [15-minute recording](MIXED_SOAK_348.json) includes elapsed movement windows, reset reasons, frame distributions, browser failures and four measurements at the same location.
+
+Seventeen original Downtown palm sites overlapped road pavement. Palm rows now try nearby sites along the strip and leave room at junctions. Street trees, yard plants and light poles now check full road widths. Layered folded fronds and low-poly fruit replace the box leaves and high-resolution sphere. The wind animation is retained.
+
+Regional traffic now checks its proposed position and orientation against the player's vehicle before accepting a turn. Rejected traffic movement preserves route and heading. A previously overlapping player can back out while both overlap depth and proximity decrease. The benchmark still saw five stops and restarted at different points on the route.
+
+Follow-up changes after the recording protect shared glazing geometry during eviction and increase near clipping distance at altitude to improve shoreline depth precision. Ground view stays at 0.1 m.
+
 ## Cycle 347 — 2026-12-13 — Sustained Downtown driving
 
 Started at 5f07f5d. Added a repeatable City Hall Crescent drive and a simulated sedan regression test. The first two attempts stopped in traffic at 906 m and 1,585 m. The completed run used right-lane steering, earlier anticipation of the roundabout and traffic probes. It recorded 300.005 seconds after a 15-second warmup with live traffic. The controller now brakes after the recorder closes to prevent coasting off the route.

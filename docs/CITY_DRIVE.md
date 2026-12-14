@@ -14,3 +14,19 @@ Compare the reciprocal of the median frame interval, p95 and p99 with the hardwa
 The streaming latency field added after the Cycle 347 drive reports cumulative successful job counts and enqueue-to-commit times in milliseconds, including asynchronous preparation. For a measurement window, subtract the first total from the last total and divide by the change in count. The maximum and slowest key cover the queue lifetime. Cancelled jobs and failed commits are excluded.
 
 The [Cycle 347 recording summary](CITY_DRIVE_347.json) covers build 5f07f5d. Its browser reported an NVIDIA GeForce RTX 3080 via ANGLE. The software-renderer detector labels every unrecognized renderer as unknown. The benchmark uses the unmasked device description for identification.
+
+## Mixed endurance test
+
+Use a fresh local session as above and run `node scripts/print-mixed-soak.mjs` to print the browser command. The test runs three rounds of 150 s flight and 150 s driving each. Each return goes through the same distant staging point and waits for Downtown queues to settle. Flights use the recovery control to return to the runway. A stopped drive retries with the remaining duration at another station. The ninth reset aborts the test. Record reset counts with the results.
+
+Read `window.mixedSoak` after its phase becomes complete or failed. Browser heap samples include uncollected garbage. To measure retained JS heap in a Chromium test context, expose this optional measurement callback on the isolated page before running the command.
+
+```js
+const session = await page.context().newCDPSession(page);
+await page.exposeFunction('measureRetainedHeap', async () => {
+  await session.send('HeapProfiler.collectGarbage');
+  return (await session.send('Runtime.getHeapUsage')).usedSize;
+});
+```
+
+Compare the first and last entries in `returns` after checking that the locations and active chunk counts match. Compare textures and geometries separately. Inspect page errors, failed requests and HTTP errors throughout the run. The [Cycle 348 measurements](MIXED_SOAK_348.json) include failures captured by the browser harness.

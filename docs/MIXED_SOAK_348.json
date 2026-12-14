@@ -1,0 +1,443 @@
+{
+  "phase": "complete",
+  "errors": [],
+  "browserFailures": [],
+  "resets": 5,
+  "returns": [
+    {
+      "position": {
+        "x": -189,
+        "y": 0.035,
+        "z": 200
+      },
+      "chunks": 9,
+      "render": {
+        "calls": 1035,
+        "triangles": 3463224,
+        "geometries": 382,
+        "textures": 37
+      },
+      "retainedBytes": 192358132,
+      "heap": 230878088,
+      "latency": {
+        "count": 84,
+        "totalMs": 18635.599999547005,
+        "lastMs": 78.29999995231628,
+        "maxMs": 2495.4000000953674,
+        "slowestKey": "22:24:terrain-activation",
+        "meanMs": 221.85238094698815
+      }
+    },
+    {
+      "position": {
+        "x": -189,
+        "y": 0.035,
+        "z": 200
+      },
+      "chunks": 9,
+      "render": {
+        "calls": 1036,
+        "triangles": 3466640,
+        "geometries": 488,
+        "textures": 40
+      },
+      "retainedBytes": 193234360,
+      "heap": 232443274,
+      "latency": {
+        "count": 2298,
+        "totalMs": 1055272.9999943972,
+        "lastMs": 78.29999995231628,
+        "maxMs": 17405.899999976158,
+        "slowestKey": "24:23:building-proxy",
+        "meanMs": 459.21366405326245
+      }
+    },
+    {
+      "position": {
+        "x": -189,
+        "y": 0.035,
+        "z": 200
+      },
+      "chunks": 9,
+      "render": {
+        "calls": 1043,
+        "triangles": 3468794,
+        "geometries": 488,
+        "textures": 40
+      },
+      "retainedBytes": 193748140,
+      "heap": 233617741,
+      "latency": {
+        "count": 4440,
+        "totalMs": 2184837.4999961853,
+        "lastMs": 80.10000002384186,
+        "maxMs": 17405.899999976158,
+        "slowestKey": "24:23:building-proxy",
+        "meanMs": 492.08051801715885
+      }
+    },
+    {
+      "position": {
+        "x": -189,
+        "y": 0.035,
+        "z": 200
+      },
+      "chunks": 9,
+      "render": {
+        "calls": 1042,
+        "triangles": 3466870,
+        "geometries": 507,
+        "textures": 41
+      },
+      "retainedBytes": 193536908,
+      "heap": 233770549,
+      "latency": {
+        "count": 6657,
+        "totalMs": 3131087.2999931574,
+        "lastMs": 95.70000004768372,
+        "maxMs": 17405.899999976158,
+        "slowestKey": "24:23:building-proxy",
+        "meanMs": 470.3450953872852
+      }
+    }
+  ],
+  "environment": {
+    "navigator": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "platform": "Win32",
+      "hardwareConcurrency": 16,
+      "deviceMemoryGb": 32
+    },
+    "gpu": {
+      "status": "available",
+      "contextLost": false,
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "unmaskedVendor": "Google Inc. (NVIDIA)",
+      "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 (0x00002206) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "classification": "unknown"
+    },
+    "quality": "high",
+    "pixelRatio": 1.0000000149011612,
+    "viewport": {
+      "cssWidth": 1920,
+      "cssHeight": 1080,
+      "devicePixelRatio": 1.0000000149011612,
+      "drawingBufferWidth": 1920,
+      "drawingBufferHeight": 1080
+    },
+    "renderer": {
+      "calls": 868,
+      "triangles": 2319065,
+      "geometries": 365,
+      "textures": 38,
+      "programs": 40,
+      "shadowsEnabled": true
+    },
+    "streaming": {
+      "activeChunks": 10,
+      "pendingChunks": 0,
+      "incrementalQueueDepth": 0
+    }
+  },
+  "legs": [
+    {
+      "mode": "flight",
+      "seconds": 150.00139999997617,
+      "distance": 8527.104444202638,
+      "altitude": 550.733333333341,
+      "boarding": {
+        "x": 514,
+        "z": 725.1989435499253
+      },
+      "intervals": {
+        "count": 13932,
+        "totalRecorded": 13932,
+        "droppedSamples": 0,
+        "medianMs": 8.39999999999418,
+        "p95Ms": 20.900000000001455,
+        "p99Ms": 29.19999999999709,
+        "over50Ms": 1,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 13932,
+        "totalRecorded": 13932,
+        "droppedSamples": 0,
+        "medianMs": 7.799999952316284,
+        "p95Ms": 20.299999952316284,
+        "p99Ms": 26.5,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 30.8715,
+      "distance": 336.96454897744945,
+      "reason": "off route or stopped",
+      "intervals": {
+        "count": 2605,
+        "totalRecorded": 2605,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 16.70000000001164,
+        "p99Ms": 25,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 2605,
+        "totalRecorded": 2605,
+        "droppedSamples": 0,
+        "medianMs": 11.299999952316284,
+        "p95Ms": 14.600000023841858,
+        "p99Ms": 22.299999952316284,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 115.58880000000002,
+      "distance": 1529.3802752387664,
+      "reason": "off route or stopped",
+      "intervals": {
+        "count": 9661,
+        "totalRecorded": 9661,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 16.70000000001164,
+        "p99Ms": 25,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 9661,
+        "totalRecorded": 9661,
+        "droppedSamples": 0,
+        "medianMs": 11.399999976158142,
+        "p95Ms": 15.299999952316284,
+        "p99Ms": 23.399999976158142,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 3.5462999999999885,
+      "distance": 42.96537383537605,
+      "reason": "complete",
+      "intervals": {
+        "count": 275,
+        "totalRecorded": 275,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 20.899999999965075,
+        "p99Ms": 29.20000000001164,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 275,
+        "totalRecorded": 275,
+        "droppedSamples": 0,
+        "medianMs": 12,
+        "p95Ms": 18.899999976158142,
+        "p99Ms": 25,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "flight",
+      "seconds": 150.01760000002383,
+      "distance": 8529.033417877608,
+      "altitude": 552.2000000000077,
+      "boarding": {
+        "x": 514,
+        "z": 708.3978870998505
+      },
+      "intervals": {
+        "count": 13707,
+        "totalRecorded": 13707,
+        "droppedSamples": 0,
+        "medianMs": 8.400000000023283,
+        "p95Ms": 20.900000000023283,
+        "p99Ms": 29.20000000001164,
+        "over50Ms": 1,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 13707,
+        "totalRecorded": 13707,
+        "droppedSamples": 0,
+        "medianMs": 7.899999976158142,
+        "p95Ms": 20.399999976158142,
+        "p99Ms": 26.899999976158142,
+        "over50Ms": 1,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 65.50190000000002,
+      "distance": 785.0725393721724,
+      "reason": "off route or stopped",
+      "intervals": {
+        "count": 5386,
+        "totalRecorded": 5386,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 16.70000000001164,
+        "p99Ms": 25,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 5386,
+        "totalRecorded": 5386,
+        "droppedSamples": 0,
+        "medianMs": 11.599999904632568,
+        "p95Ms": 14.599999904632568,
+        "p99Ms": 23.199999928474426,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 78.22040000000003,
+      "distance": 968.7053093396283,
+      "reason": "off route or stopped",
+      "intervals": {
+        "count": 6279,
+        "totalRecorded": 6279,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 16.70000000006985,
+        "p99Ms": 25,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 6279,
+        "totalRecorded": 6279,
+        "droppedSamples": 0,
+        "medianMs": 11.899999976158142,
+        "p95Ms": 14.5,
+        "p99Ms": 23.100000023841858,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 6.2885,
+      "distance": 80.77637620957351,
+      "reason": "complete",
+      "intervals": {
+        "count": 539,
+        "totalRecorded": 539,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 16.699999999953434,
+        "p99Ms": 25,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 539,
+        "totalRecorded": 539,
+        "droppedSamples": 0,
+        "medianMs": 11.200000047683716,
+        "p95Ms": 13.5,
+        "p99Ms": 22.5,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "flight",
+      "seconds": 150.02709999990464,
+      "distance": 8528.090621454066,
+      "altitude": 551.1000000000076,
+      "boarding": {
+        "x": 514,
+        "z": 691.5968306497758
+      },
+      "intervals": {
+        "count": 14012,
+        "totalRecorded": 14012,
+        "droppedSamples": 0,
+        "medianMs": 8.400000000023283,
+        "p95Ms": 20.900000000023283,
+        "p99Ms": 29.199999999953434,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 14012,
+        "totalRecorded": 14012,
+        "droppedSamples": 0,
+        "medianMs": 7.799999952316284,
+        "p95Ms": 19.299999952316284,
+        "p99Ms": 26,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 29.517099999999978,
+      "distance": 317.10875251556274,
+      "reason": "off route or stopped",
+      "intervals": {
+        "count": 2568,
+        "totalRecorded": 2568,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 16.699999999953434,
+        "p99Ms": 20.900000000023283,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 2568,
+        "totalRecorded": 2568,
+        "droppedSamples": 0,
+        "medianMs": 11.100000023841858,
+        "p95Ms": 13.799999952316284,
+        "p99Ms": 21.700000047683716,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    },
+    {
+      "mode": "drive",
+      "seconds": 120.4895,
+      "distance": 1656.030585002005,
+      "reason": "complete",
+      "intervals": {
+        "count": 10041,
+        "totalRecorded": 10041,
+        "droppedSamples": 0,
+        "medianMs": 12.5,
+        "p95Ms": 16.70000000006985,
+        "p99Ms": 25,
+        "over50Ms": 0,
+        "over100Ms": 0
+      },
+      "work": {
+        "count": 10041,
+        "totalRecorded": 10041,
+        "droppedSamples": 0,
+        "medianMs": 11.5,
+        "p95Ms": 14.699999928474426,
+        "p99Ms": 22.700000047683716,
+        "over50Ms": 0,
+        "over100Ms": 0
+      }
+    }
+  ]
+}

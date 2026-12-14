@@ -1,5 +1,13 @@
 # Playtest report
 
+## Cycle 348 — Downtown and airfield endurance
+
+Used the local production preview at 1920 × 1080 High, shadows on, noon and dry, on a browser-reported NVIDIA RTX 3080. Recorded three 150 s flights and 450 s of sedan driving. The same page stayed loaded. Each flight used keyboard throttle, climb and steering. Recovery and diagnostic relocation were used between legs. Five stopped or off-route drive attempts restarted with their recorded time and distance preserved. Vehicle placement jumps, loading and stationary checkpoint waits are excluded from route distance and timed legs. This run does not certify normal landings or traffic behaviour.
+
+Across 79,005 frame intervals none exceeded 100 ms. No browser failures, game errors, context losses or dropped frame samples were reported. At local (−189, 200) all four settled readings had nine active chunks. With forced collection via Chrome DevTools Protocol, retained JS heap went from 192,358,132 to 193,536,908 bytes (+0.61%). Geometry counts were 382, 488, 488, 507 and texture counts were 37, 40, 40, 41. The heap target passed. Long-term GPU counts remain open.
+
+See [raw measurements](MIXED_SOAK_348.json) and [instructions](CITY_DRIVE.md). Local evidence in `artifacts/playtests/cycle348/`. The initial camera at 552 m revealed patchy water near the bay. This recording precedes the camera precision and shared glazing lifetime changes. A 2 km follow-up flight observed zero disposals of the shared glazing geometry and reduced foreground striping at 550 m altitude. Distant coastline edges remain coarse. The full suite and production build passed.
+
 ## Cycle 347 — Five-minute Downtown drive
 
 Production 5f07f5d, 1920×1080 High with shadows, sunny noon, browser-reported RTX 3080 via ANGLE D3D11 and Chrome 158 on Windows. The browser exposed 16 logical processors. The test used a fresh context, one initial sedan placement and keyboard events. Live traffic contact near the roundabout lowered vehicle condition to 86%. Peak centreline offset reached 5.07 m.

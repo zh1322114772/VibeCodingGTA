@@ -1,6 +1,6 @@
 // Run in an isolated, foreground 1920x1080 browser after entering the city.
 // Pass the local-coordinate closed road polyline from cityDriveRoute().
-export function startCityDrive(points, { warmup = 15, seconds = 300 } = {}) {
+export function startCityDrive(points, { warmup = 15, seconds = 300, offset } = {}) {
   const game = window.__VIBE_DEBUG__;
   if (!game?.readiness().urbanBlockLayoutReady || window.cityDrive?.running) throw Error('City not ready or drive active');
   const segments = [];
@@ -17,7 +17,7 @@ export function startCityDrive(points, { warmup = 15, seconds = 300 } = {}) {
     const s = segments.find(s => station < s.start+s.size) ?? segments.at(-1);
     return { x:s.x+s.dx*(station-s.start)-1.65*s.dz, z:s.z+s.dz*(station-s.start)+1.65*s.dx, yaw:Math.atan2(-s.dx,-s.dz) };
   };
-  const initial = at(length-335);
+  const initial = at(offset ?? length-335);
   game.setHour(12);
   game.setRainy(false);
   if (!game.setVehiclePose(initial)) throw Error('Could not stage car');

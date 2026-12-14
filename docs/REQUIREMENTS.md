@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 348 evidence (December 14, 2026) covers T03 mixed flight and driving after Cycle 347's city benchmark. The 15-minute run required five drive resets. T04 meets the active-chunk and retained JS heap growth targets for these loops. GPU resource stability needs longer observation. V05 and V08 remain partial because staging and aircraft recovery were used.
+
 Cycle 347 evidence (December 13, 2026) covers the five-minute driving portion of T03 with 80 median FPS and 16.7/25 ms p95/p99. T03 remains partial until the mixed soak. The separate draw-call and triangle targets remain open.
 
 Cycle 346 evidence (December 13, 2026) adds an on-foot crossing-to-cinema approach and road clearance checks for the new paving and fixtures. This closes the specific sparse approach recorded in Cycle 345. A13 remains partial pending district-wide acceptance.

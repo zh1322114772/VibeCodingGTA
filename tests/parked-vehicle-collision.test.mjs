@@ -10,7 +10,7 @@ import { VEHICLE_CLASSES, getVehicleClass } from '../src/gameplay/vehicle-classe
 import { getVehicleMeshProfile } from '../src/gameplay/vehicle-mesh-profiles.mjs';
 import { getVehicleBodyStyle } from '../src/gameplay/vehicle-body-styles.mjs';
 import { VEHICLE_BODY_BEVEL_SIZE, VEHICLE_BODY_BEVEL_THICKNESS } from '../src/gameplay/vehicle-mesh-profiles.mjs';
-import { vehicleBodiesOverlap } from '../src/gameplay/vehicle-contact.mjs';
+import { vehicleBodiesOverlap, vehicleMoveBlocked } from '../src/gameplay/vehicle-contact.mjs';
 
 function volumeCenterInVehicleLocalSpace(site, volume) {
   const dx = volume.x - site.x, dz = volume.z - site.z;
@@ -99,4 +99,22 @@ test('moving car contact follows visible vehicle footprints and vertical clearan
     'overlapping bumpers still block');
   assert.equal(vehicleBodiesOverlap(player, { ...parallelTraffic, x: 0, z: 0, y: 3.0 }, 0.06), false,
     'cars on a vertically separated road do not block');
+});
+
+test('a touching sedan can reverse out without pushing through a stopped vehicle', () => {
+  const start = { x:0, z:0, yaw:0, y:0, height:2.2, halfWidth:1.025, halfLength:2.05 };
+  const other = { ...start, z:-4, halfWidth:1.06 };
+  assert.equal(vehicleMoveBlocked(start,{...start,z:.03},other,.06),false);
+  assert.equal(vehicleMoveBlocked(start,{...start,z:-.03},other,.06),true);
+  assert.equal(vehicleMoveBlocked(start,{...start,x:.03},other,.06),true);
+  assert.equal(vehicleMoveBlocked(start,start,other,.06),true);
+  assert.equal(vehicleMoveBlocked({...start,z:.4},start,other,.06),true);
+  assert.equal(vehicleMoveBlocked(start,start,{...other,y:4},.06),false);
+});
+
+test('a traffic turn cannot swing a corner through a player car', () => {
+  const stopped = {x:0,y:0,z:0,yaw:0,halfWidth:1,halfLength:2,height:2};
+  const traffic = {...stopped,x:2.2};
+  assert.equal(vehicleMoveBlocked(traffic,traffic,stopped,.06),false);
+  assert.equal(vehicleMoveBlocked(traffic,{...traffic,yaw:.2},stopped,.06),true);
 });

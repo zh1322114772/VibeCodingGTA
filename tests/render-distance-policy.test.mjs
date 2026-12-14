@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chooseFogDistances, chooseRenderCameraFar } from '../src/world/render-distance-policy.mjs';
+import { chooseFogDistances, chooseRenderCameraFar, chooseRenderCameraNear } from '../src/world/render-distance-policy.mjs';
 
 const standardChunkDiagonal = Math.SQRT2 * 125;
 const fogAt750 = chooseFogDistances({ activeRadius: 750, daylight: 1 });
@@ -58,3 +58,15 @@ assert.equal(chooseRenderCameraFar({ mode: 'flight', fogFar: -1, activeRadius: N
   'invalid inputs remain finite and bounded');
 
 console.log('render distance policy tests passed');
+
+assert.equal(chooseRenderCameraNear({ mode:'ground', altitude:900 }), .1);
+assert.equal(chooseRenderCameraNear({ mode:'flight', altitude:20 }), .1);
+assert.equal(chooseRenderCameraNear({ mode:'flight', altitude:NaN }), .1);
+const cruiseNear = chooseRenderCameraNear({ mode:'flight', altitude:552 });
+assert.ok(chooseRenderCameraNear({ mode:'flight', altitude:120 }) < cruiseNear);
+assert.ok(cruiseNear <= 5);
+assert.equal(cruiseNear, chooseRenderCameraNear({ mode:'flight', altitude:1100 }));
+// Project two surfaces 6 cm apart at the observed bay view into 24-bit depth.
+const depth = (distance, near, far=2300) =>
+  Math.round(0xffffff * (far/(far-near)) * (1-near/distance));
+assert.ok(depth(1300.06,cruiseNear) > depth(1300,cruiseNear));
