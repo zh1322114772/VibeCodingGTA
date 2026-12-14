@@ -1,5 +1,9 @@
 # Acceptance requirement traceability
 
+## Cycle 349 — U02 live checks, December 14, 2026
+
+[Four locations and eight heading samples](MAP_REVIEW_349.json) meet the one CSS pixel survey tolerance on the minimap and default atlas. Both markers agreed with W travel in each cardinal direction on foot and in a sedan. A and D moved to the expected sides on foot. This review covers zoom 1. It leaves pan, alternate zoom levels and route recalculation outside the measured results.
+
 Cycle 348 evidence (December 14, 2026) covers T03 mixed flight and driving after Cycle 347's city benchmark. The 15-minute run required five drive resets. T04 meets the active-chunk and retained JS heap growth targets for these loops. GPU resource stability needs longer observation. V05 and V08 remain partial because staging and aircraft recovery were used.
 
 Cycle 347 evidence (December 13, 2026) covers the five-minute driving portion of T03 with 80 median FPS and 16.7/25 ms p95/p99. T03 remains partial until the mixed soak. The separate draw-call and triangle targets remain open.

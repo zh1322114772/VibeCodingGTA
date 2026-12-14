@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 349 — December 14, 2026
+
+Production preview, 1920 × 1080 High, sunny noon. Surveyed Bayview Market Link, Ridge View Spur near the city boundary, Cinema Street and Golden Valley field lane 33. Maximum building corner errors stayed below 0.33 CSS pixels on radar and 0.045 on the atlas. Road midpoint errors stayed below 0.00004. Walked and drove from (510, 794) using W in four directions per mode. All eight travel headings agreed with both markers within 0.01 rad. No page errors. [Measurements](MAP_REVIEW_349.json)
+
+Local screenshots in artifacts/playtests/cycle349 include the paired radar and atlas views. Comparing boundary-before.jpg with boundary-radar.jpg shows the turquoise gap closed while a grass shade change remains. At the collision-free pose (100, -140), bend-road.jpg and bend-fix.jpg show the raised paving patches cleared from the asphalt. The bend check followed the map survey. The four survey locations lie outside the boardwalk.
+
 ## Cycle 348 — Downtown and airfield endurance
 
 Used the local production preview at 1920 × 1080 High, shadows on, noon and dry, on a browser-reported NVIDIA RTX 3080. Recorded three 150 s flights and 450 s of sedan driving. The same page stayed loaded. Each flight used keyboard throttle, climb and steering. Recovery and diagnostic relocation were used between legs. Five stopped or off-route drive attempts restarted with their recorded time and distance preserved. Vehicle placement jumps, loading and stationary checkpoint waits are excluded from route distance and timed legs. This run does not certify normal landings or traffic behaviour.

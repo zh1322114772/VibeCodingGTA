@@ -14,6 +14,44 @@ export const LEGACY_BOARDWALK_SURFACES = Object.freeze([
 const LEGACY_BOARDWALK_PAVEMENT_CLEARANCE = 0.02;
 const LEGACY_BOARDWALK_MARKING_CLEARANCE = 0.04;
 
+// A road quad can span an entire raised slab without any corner on it.
+// Insert vertices on the exact slab perimeter before sampling road heights.
+// Preserve winding and interpolate the original terrain lift at every cut.
+export function splitBoardwalkQuad(quad) {
+  const [a,b,c,d] = quad;
+  const minZ = Math.min(a[2],b[2],c[2],d[2]), maxZ = Math.max(a[2],b[2],c[2],d[2]);
+  const outer = LEGACY_BOARDWALK_SURFACES[0];
+  if (minZ >= outer.centerZ + outer.depth/2 || maxZ <= outer.centerZ - outer.depth/2) return null;
+  const minX = Math.min(a[0],b[0],c[0],d[0]), maxX = Math.max(a[0],b[0],c[0],d[0]);
+  let pieces = null;
+  for (const {centerX,centerZ,width,depth} of LEGACY_BOARDWALK_SURFACES) {
+    const left=centerX-width/2, right=centerX+width/2, back=centerZ-depth/2, front=centerZ+depth/2;
+    if (minX>=right || maxX<=left || minZ>=front || maxZ<=back) continue;
+    for (const [axis,edge] of [[0,left],[0,right],[2,back],[2,front]]) {
+      if (!quad.some(p=>p[axis]<edge) || !quad.some(p=>p[axis]>edge)) continue;
+      const next = [];
+      for (const poly of pieces ?? [quad]) {
+        const low=[], high=[];
+        for (let i=0;i<poly.length;i++) {
+          const p=poly[i], q=poly[(i+1)%poly.length];
+          const u=p[axis]-edge, v=q[axis]-edge;
+          if (u<=0) low.push(p);
+          if (u>=0) high.push(p);
+          if (u*v<0) {
+            const cut=p.map((value,j)=>j===axis ? edge : value+(q[j]-value)*u/(u-v));
+            low.push(cut);
+            high.push(cut);
+          }
+        }
+        if (low.length>=3) next.push(low);
+        if (high.length>=3) next.push(high);
+      }
+      pieces=next;
+    }
+  }
+  return pieces;
+}
+
 /** Return the highest legacy boardwalk slab under a local XZ point, if any. */
 function legacyBoardwalkTopAt(localX, localZ) {
   let top = -Infinity;

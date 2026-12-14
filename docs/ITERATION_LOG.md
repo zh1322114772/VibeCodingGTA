@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 349 — 2026-12-14 — Map alignment and surface gaps
+
+Starting from 83388d8, compared map drawing commands to the visible pavement edges and the four transformed corners of a nearby rotated building at each site. The [live review](MAP_REVIEW_349.json) records actual errors in CSS pixels and the marker angles during keyboard movement. To repeat, import runMapReview from scripts/live-map-audit.mjs and call it with a fresh Playwright page, production preview URL and existing screenshot folder. The caller owns the page and saves the returned report. The observer runs only in that page.
+
+Extended the lower grass plane 3 m under the terrain along the land edges while keeping the bay edge fixed. Split road and marking polygons at raised boardwalk edges before sampling height. Tests exercise a skewed crossing with every original corner outside the slab, a corner crossing and an unaffected road. The same camera now shows continuous pavement at the bend. Ground support still uses the original slab footprints. The full npm test suite and production build passed. The build retained the large chunk warning.
+
 ## Cycle 348 — 2026-12-14 — Repeated flight and driving
 
 Started at 5cf17e9. A preliminary loop revealed that recovery uses the last safe runway location. The next flight must use the pilot's exit position. Two short loops validated this change. The [15-minute recording](MIXED_SOAK_348.json) includes elapsed movement windows, reset reasons, frame distributions, browser failures and four measurements at the same location.

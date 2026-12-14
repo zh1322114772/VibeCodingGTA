@@ -7,6 +7,7 @@ import {
   regionalRoadMarkingHeight,
   regionalRoadSurfaceHeight,
   regionalWalkableSurfaceHeight,
+  splitBoardwalkQuad,
 } from '../src/world/road-surface.mjs';
 
 const close = (actual, expected, message) => {
@@ -27,6 +28,29 @@ close(regionalRoadSurfaceHeight(0, -146, 0), 0.095, 'inset slab pavement clearan
 close(regionalRoadMarkingHeight(0, -146, 0), 0.115, 'inset slab marking clearance');
 
 // Slab edges are inclusive, matching their BoxGeometry footprint.
+const across = [[100,0,-170],[112,0,-170],[130,50,-120],[118,50,-120]];
+const strips = splitBoardwalkQuad(across);
+assert.equal(strips.length,5);
+for (const poly of strips) {
+  for (const [x,y,z] of poly) {
+    close(y,z+170,'interpolated terrain');
+    if (z>=-166 && z<=-124) {
+      const top=z>=-150.5 && z<=-141.5 ? .075 : .055;
+      close(regionalRoadSurfaceHeight(x,z,0),top+.02,'cut pavement');
+      close(regionalRoadMarkingHeight(x,z,0),top+.04,'cut marking');
+    }
+  }
+}
+const signedArea = poly => poly.reduce((sum,[x,,z],i)=>{
+  const [u,,v]=poly[(i+1)%poly.length];
+  return sum+(x*v-z*u)/2;
+},0);
+for(const quad of [across,[[532,0,-132],[546,0,-129],[545,0,-121],[530,0,-122]]]) {
+  const areas=splitBoardwalkQuad(quad).map(signedArea);
+  assert.ok(areas.every(area=>area>0));
+  close(areas.reduce((a,b)=>a+b),signedArea(quad),'preserve asphalt area');
+}
+assert.equal(splitBoardwalkQuad(across.map(([x,y,z])=>[x+500,y,z])),null);
 for (const [x, z] of [[540, -145], [-540, -145], [0, -166], [0, -124]]) {
   close(regionalRoadSurfaceHeight(x, z, 0), 0.075, `outer boundary ${x},${z}`);
   close(regionalRoadMarkingHeight(x, z, 0), 0.095, `outer marking boundary ${x},${z}`);
