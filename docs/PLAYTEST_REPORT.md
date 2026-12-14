@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 346 — Cinema Street to Sunset Cinema
+
+Production preview at sunny noon, first person, 1920×1080. Compared the Cycle 345 camera at (963, −619), then relocated to the far sidewalk at (973.025, −627.379). Used forward movement and sprint along the promenade, turned at the plaza and walked up to the exterior doors. All 234 on-foot collision probes were clear along three lines through the main walk. The exterior is the scope of this check.
+
+Local evidence in `artifacts/playtests/cycle346/review.jpg`. The first run showed detached lamp heads and visible ground beneath the wall. Repeated the approach after the geometry fixes and checked the reverse view. Wider Neon Mile coverage and the timed drive remain open.
+
 ## Cycle 345 — Window visibility at High
 
 Repeated the twelve Cycle 344 street positions at sunny noon in the production preview, 1920×1080 with shadows. All settled with nine active chunks, zero pending jobs and clear on-foot probes. No browser errors. Every view submitted fewer triangles. The mean fell from 2,489,277 to 2,349,028 (5.6%). Draw calls averaged 819.75, previously 821.5. No missing window rows were apparent in the contact sheet or after walking forward and turning near the last Cinema Street position.

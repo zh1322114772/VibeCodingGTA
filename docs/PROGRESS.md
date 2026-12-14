@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 346 (December 13, 2026) connected Cinema Street to Sunset Cinema with a walkable promenade and furnished forecourt. The exterior entrance and signage are visible from the approach. Additional city coverage and sustained driving performance remain open.
+
 Cycle 345 (December 13, 2026) reduced submitted triangles by 5.6% across twelve High street views by filtering individual windows outside the camera view. The driving benchmark and a sparse cinema approach near (963, −619) remain open.
 
 Cycle 344 (December 13, 2026) cleared vegetation and paving from through roads in Downtown. The production layout passed road checks for 8,405 fixtures and 17,776 surface pieces. Next checks include driving the route, reviewing Cinema Street sightlines and measuring sustained performance.

@@ -67,8 +67,8 @@ for(const plan of layout.urbanPublicSurfacePlans){
     assert.ok(tile.every(clear),plan.faceId+' covers road pavement');
   }
 }
-assert.equal(fixtures.length,8_405);
-assert.equal(layout.urbanPublicSurfacePlans.length, 57);
+assert.equal(fixtures.length,8_430);
+assert.equal(layout.urbanPublicSurfacePlans.length, 58);
 assert.equal(layout.portYardDetailPlan.length, 212);
 const marqueeFeatures = layout.urbanBlockFurnishingPlan.filter(feature => feature.id.startsWith(`${MARQUEE_SQUARE_FACE_ID}:`));
 assert.ok(marqueeFeatures.some(feature => feature.kind === 'landscapeBed'),
@@ -80,5 +80,5 @@ assert.ok(marqueeSurfacePlan?.pathRoutes.some(route => route.role === 'interior-
   'the worker surfaces the same connected promenade that the A13 face pass uses');
 
 const hash = createHash('sha256').update(JSON.stringify(canonicalize(layout))).digest('hex');
-assert.equal(hash, 'a94c0ec8278c04354adf2210f7fa9a70191fd909a3b193f8cd115c8cc8344f1e');
+assert.equal(hash, 'fe4b86e342f6af450f53fa8ed7b3cd5be6c05cdb44e733f675f3ce8ecdd872d2');
 console.log(`urban block worker output matches deterministic baseline (${hash})`);

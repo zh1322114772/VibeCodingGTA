@@ -139,3 +139,9 @@ test('flower heads have grounded stems inside the original planting envelope',as
   }
   geometry.dispose();
 });
+
+test('lamp posts meet the lamp head without floating above grade', () => {
+  const [post, head] = urbanBlockFurnishingParts(feature('lamp'));
+  assert.equal(post.position[1] - post.scale[1]/2, 0);
+  assert.ok(post.position[1] + post.scale[1]/2 >= head.position[1] - head.scale[1]/2);
+});

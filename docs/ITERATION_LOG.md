@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 346 — 2026-12-13 — Sunset Cinema approach
+
+Started at 5073ef4. The Cinema Street crossing near (963, −619) faced a vacant approach outside the enclosed street faces. A dedicated layout uses the existing crossing and landmark coordinates to join the sidewalk to a 32 × 16 m forecourt via a 5 m wide paved promenade. Six garden islands, seven benches, nine lamps and three planted beds leave the walk open. The cinema now has a SUNSET marquee and glazed doors below its canopy.
+
+The first walk exposed detached lamps and a gap below the landmark on the sloped lot. Extended shared lamp posts into their heads, buried the garden edging and added a foundation skirt under the cinema. Regression checks sample both legs of the approach at half-metre intervals. Production layout totals are 8,430 unique fixtures and 17,834 path and plaza pieces with zero sampled road overlaps.
+
 ## Cycle 345 — 2026-12-13 — Window visibility
 
 Started at fdc7d10. A partially visible group submitted all 96 triangles of every window in the group. The renderer now tests individual bounding spheres after world matrices update. It retains full cell bounds and source transforms and colours so turning back can restore every visible window. The visible prefix stays in source order and unchanged entries skip buffer writes. Only static window detail meshes without shadow casting participate.

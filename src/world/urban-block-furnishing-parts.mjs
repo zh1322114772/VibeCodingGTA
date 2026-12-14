@@ -58,10 +58,10 @@ const COMPONENTS_BY_KIND = Object.freeze({
     const edge = .14, width = feature.width, depth = feature.depth;
     return [
       part('box', 'mulch', [0, .07, 0], [width - edge * 2, .14, depth - edge * 2]),
-      part('box', 'stone', [0, .12, -depth / 2 + edge / 2], [width, .24, edge]),
-      part('box', 'stone', [0, .12, depth / 2 - edge / 2], [width, .24, edge]),
-      part('box', 'stone', [-width / 2 + edge / 2, .12, 0], [edge, .24, depth - edge * 2]),
-      part('box', 'stone', [width / 2 - edge / 2, .12, 0], [edge, .24, depth - edge * 2]),
+      part('box', 'stone', [0, .02, -depth / 2 + edge / 2], [width, .44, edge]),
+      part('box', 'stone', [0, .02, depth / 2 - edge / 2], [width, .44, edge]),
+      part('box', 'stone', [-width / 2 + edge / 2, .02, 0], [edge, .44, depth - edge * 2]),
+      part('box', 'stone', [width / 2 - edge / 2, .02, 0], [edge, .44, depth - edge * 2]),
       part('cylinder', 'bronze', [0, 2.05, 0], [.42, 3.9, .42]),
       part('foliage', 'foliage', [0, 4.45, 0], [2.15, 2.2, 2.15]),
       part('foliage', 'foliageLight', [-1.15, 4.05, .48], [1.6, 1.7, 1.6]),
@@ -105,7 +105,7 @@ const COMPONENTS_BY_KIND = Object.freeze({
     ...[-.38, .38].map(x => part('box', 'metal', [x * feature.width, .14, 0], [.1, .28, feature.depth * .72])),
   ],
   lamp: feature => [
-    part('cylinder', 'metal', [0, feature.height * .43, 0], [.11, feature.height * .86, .11]),
+    part('cylinder', 'metal', [0, feature.height * .455, 0], [.11, feature.height * .91, .11]),
     part('box', 'lamp', [0, feature.height * .91, 0], [.42, .24, .34]),
   ],
 });

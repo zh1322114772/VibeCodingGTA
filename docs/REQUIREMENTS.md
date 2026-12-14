@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 346 evidence (December 13, 2026) adds an on-foot crossing-to-cinema approach and road clearance checks for the new paving and fixtures. This closes the specific sparse approach recorded in Cycle 345. A13 remains partial pending district-wide acceptance.
+
 Cycle 345 evidence (December 13, 2026) covers per-window visibility and twelve repeatable High views. Mean submissions of 820 draws and 2.35 million triangles exceed the suggested budgets. The five-minute hardware performance gate and A13 visual acceptance remain open.
 
 Cycle 344 evidence (December 13, 2026) adds road clearance tests and repeats the twelve High street views. All ten faces meet the 100 m² gap limit at 1 m sampling after credits. A13 remains partial pending wider visual review. Draw and triangle averages still exceed the suggested budgets.

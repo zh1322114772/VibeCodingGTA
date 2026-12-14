@@ -1,3 +1,5 @@
+import { planCinemaApproach } from './cinema-approach.mjs';
+import { LANDMARKS } from './landmarks.mjs';
 import { createRoadPavingClipper } from './road-paving-clipper.mjs';
 import { extractUrbanBlockFaceVariants, selectFurnishedEmptyBlockFaces } from './urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
@@ -158,6 +160,9 @@ export async function planUrbanBlockLayout(data) {
         pathQuads: clipPaving(pathPlansByFace.get(face.id)?.quads ?? []),
         landscapeQuads: pathPlansByFace.get(face.id)?.landscapeQuads ?? [],
       }));
+    const cinema = planCinemaApproach(ROAD_EDGES, LANDMARKS.find(site => site.name === 'Sunset Cinema'));
+    urbanBlockFurnishingPlan.push(...cinema.features);
+    urbanPublicSurfacePlans.push(cinema.surface);
     const surfacePlanningMs = performance.now() - surfacePlanningStartedAt;
     const portYardStartedAt = performance.now();
     const portYardDetailPlan = planPortYardDetails(urbanBlockFaces, {

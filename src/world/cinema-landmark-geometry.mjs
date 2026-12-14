@@ -12,7 +12,7 @@ const FACES = [
  * are normalized to the landmark's authored footprint and height, so the
  * caller can keep its existing bounds, instancing and collision profile.
  */
-export function createCinemaLandmarkGeometry(THREE) {
+export function createCinemaLandmarkGeometry(THREE, { skirt = 0 } = {}) {
   if (!THREE?.BufferGeometry || !THREE?.Float32BufferAttribute) {
     throw new TypeError('A Three.js namespace is required');
   }
@@ -51,7 +51,8 @@ export function createCinemaLandmarkGeometry(THREE) {
   box(0, .965, 0, .22, .04, .22, brass);
 
   // Deep base, corner piers and fluted vertical pilasters.
-  box(0, .075, 0, 1.005, .15, 1.005, shadowStone);
+  // Extend only the foundation below grade on sloped lots.
+  box(0, .075 - skirt / 2, 0, 1.005, .15 + skirt, 1.005, shadowStone);
   for (const x of [-.465, .465]) {
     for (const z of [-.465, .465]) box(x, .405, z, .055, .58, .055, paleStone);
   }
@@ -81,20 +82,33 @@ export function createCinemaLandmarkGeometry(THREE) {
   // Marquees and entrance canopies on both street-facing ends. The brass
   // border, dark sign field and bulb row read at normal driving distance.
   for (const side of [-1, 1]) {
-    box(0, .158, side * .527, .76, .13, .045, brass);
-    box(0, .158, side * .553, .72, .09, .012, oxblood);
+    box(0, .212, side * .527, .76, .118, .045, brass);
+    box(0, .212, side * .553, .72, .096, .012, oxblood);
     for (let i = -8; i <= 8; i += 1) {
       const bulb = i % 4 === 0 ? paleStone : brass;
-      box(i * .041, .158, side * .562, .012, .013, .008, bulb);
+      box(i * .041, .173, side * .562, .012, .009, .008, bulb);
     }
-    box(0, .105, side * .52, .48, .028, .045, shadowStone);
-    box(0, .12, side * .52, .44, .018, .045, paleStone);
+    // SUNSET in five rows of illuminated brass. Mirror the layout on the rear.
+    const letters = [[7,4,7,1,7],[5,5,5,5,7],[17,25,21,19,17],[7,4,7,1,7],[7,4,6,4,7],[7,2,2,2,2]];
+    let column = -11.5;
+    for (const rows of letters) {
+      const columns = rows[0] === 17 ? 5 : 3;
+      for (let row = 0; row < 5; row++) {
+        for (let i = 0; i < columns; i++) {
+          if (rows[row] & (1 << (columns - i - 1))) {
+            box(side * (column + i + .5) * .012, .244 - row * .013, side * .561, .012, .013, .004, paleStone);
+          }
+        }
+      }
+      column += columns + 1;
+    }
 
-    // Centered double-door entry with glazed panels and bronze framing.
-    box(0, .205, side * .518, .15, .22, .02, brass);
-    box(0, .205, side * .531, .115, .18, .012, tealGlass);
-    box(0, .205, side * .539, .008, .18, .008, brass);
-    box(0, .32, side * .522, .23, .025, .045, paleStone);
+    // Keep both glazed entrances below the canopy, at sidewalk level.
+    box(0, .148, side * .53, .48, .016, .06, shadowStone);
+    box(0, .07, side * .518, .15, .14, .032, brass);
+    box(0, .071, side * .535, .128, .126, .008, tealGlass);
+    box(0, .07, side * .54, .006, .14, .008, brass);
+    for (const x of [-.014,.014]) box(x, .053, side * .543, .003, .034, .005, brass);
   }
 
   // A projecting vertical blade sign, kept within the landmark footprint.
