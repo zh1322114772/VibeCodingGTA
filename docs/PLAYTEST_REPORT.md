@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 345 — Window visibility at High
+
+Repeated the twelve Cycle 344 street positions at sunny noon in the production preview, 1920×1080 with shadows. All settled with nine active chunks, zero pending jobs and clear on-foot probes. No browser errors. Every view submitted fewer triangles. The mean fell from 2,489,277 to 2,349,028 (5.6%). Draw calls averaged 819.75, previously 821.5. No missing window rows were apparent in the contact sheet or after walking forward and turning near the last Cinema Street position.
+
+Local evidence in `artifacts/playtests/cycle345/after.jpg` and `turn.jpg`. The turn near (963, −619) at yaw 2 shows a broad grassy area between the crosswalk and cinema. Investigate the block boundary and pedestrian connection before visual acceptance. The camera turn was a spot check, with no sustained frame timing measurement.
+
 ## Cycle 344 — Through roads at Market Avenue
 
 The twelve Cycle 343 production viewpoints settled with nine active chunks each, empty queues and no page errors. All on-foot probes were clear. At High with shadows the means were 821.5 draws and 2,489,277 triangles. Market Avenue views 1–3 now show uninterrupted lane markings where vegetation and paths crossed the roadway. A nearby trunk still obscures parts of two Cinema Street views. Local contact sheet in `artifacts/playtests/cycle344/after.jpg`.

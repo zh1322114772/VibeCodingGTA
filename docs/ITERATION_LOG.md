@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 345 — 2026-12-13 — Window visibility
+
+Started at fdc7d10. A partially visible group submitted all 96 triangles of every window in the group. The renderer now tests individual bounding spheres after world matrices update. It retains full cell bounds and source transforms and colours so turning back can restore every visible window. The visible prefix stays in source order and unchanged entries skip buffer writes. Only static window detail meshes without shadow casting participate.
+
+The production build and full npm test suite passed. The camera tests cover a rotated view with no visible windows, restoration, tint order, partial edge intersections, stationary buffer versions and exclusion of shadow casters. This trades extra CPU work and source storage for lower GPU submission. The five-minute performance drive is still needed.
+
 ## Cycle 344 — 2026-12-13 — Downtown road clearance
 
 Started at 8c5013e. Through roads crossed the interior of an extracted block. Eight trees and eight flower clusters sat on roads. The planner now considers nearby shared road segments and endpoints, and groundcover placement checks road polygons. The paving clipper subtracts at-grade corridors from path and plaza surfaces while retaining the authored routes and leaving elevated decks alone.

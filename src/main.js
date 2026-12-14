@@ -52,6 +52,7 @@ import { createUrbanRoofEquipment } from './world/urban-roof-equipment.mjs';
 import { urbanRoofCapDimensions, urbanRoofCrownTiers } from './world/urban-roof-cap.mjs';
 import { urbanBuildingDimensionsAt, urbanBuildingShellGeometryData, urbanBuildingVariantForParcel } from './world/urban-building-massing.mjs';
 import { facadeWindowGlazingPose, windowEmissiveIntensity } from './world/facade-window-glazing.mjs';
+import { createFacadeVisibilityPass } from './world/facade-visibility.mjs';
 import { groupFacadeDetailsByCell } from './world/facade-detail-cell-groups.mjs';
 import { createUrbanFacadeTexture, urbanFacadeSurfaceStyle } from './world/urban-facade-surface.mjs';
 import { DEFAULT_NEW_GAME_START, findSafeNewGameSpawn } from './world/new-game-start.mjs';
@@ -363,6 +364,11 @@ const REGIONAL_COURTYARD_PLANS = Object.freeze([
     const regionalWindowGlazingGeometry=new THREE.PlaneGeometry(1,1),regionalWindowGlazingMaterial=new THREE.MeshStandardMaterial({color:'#78949b',roughness:.28,metalness:.08,emissive:'#d18d4b',emissiveIntensity:0,side:THREE.DoubleSide});
     windowMaterials.push(regionalWindowGlazingMaterial);
     const FACADE_DETAIL_CELLS_PER_CHUNK=4;
+    const updateFacadeVisibility=createFacadeVisibilityPass();
+    // Three has updated camera and scene matrices before this callback.
+    scene.onBeforeRender=(_renderer,_scene,viewCamera)=>{
+      updateFacadeVisibility(viewCamera,activeTerrainChunks.values(),facadeDetailGeometry);
+    };
     function facadeDetailCellKey(item,column,row){const origin=WORLD_MANIFEST.legacyOrigin,worldX=origin.worldX+item.x-origin.localX,localZ=item.z-origin.localZ,worldZ=origin.worldZ+(origin.reflectZ?-localZ:localZ),cellSize=WORLD_MANIFEST.chunkSize/FACADE_DETAIL_CELLS_PER_CHUNK,chunkMinX=WORLD_MANIFEST.envelope.minX+column*WORLD_MANIFEST.chunkSize,chunkMinZ=WORLD_MANIFEST.envelope.minZ+row*WORLD_MANIFEST.chunkSize,lastCell=FACADE_DETAIL_CELLS_PER_CHUNK-1,cellColumn=Math.max(0,Math.min(lastCell,Math.floor((worldX-chunkMinX)/cellSize))),cellRow=Math.max(0,Math.min(lastCell,Math.floor((worldZ-chunkMinZ)/cellSize)));return `${cellColumn}:${cellRow}`}
     function* appendRegionalWindowGlazing(group,facadeCells,column,row){
       const dummy=new THREE.Object3D();

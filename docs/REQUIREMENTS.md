@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 345 evidence (December 13, 2026) covers per-window visibility and twelve repeatable High views. Mean submissions of 820 draws and 2.35 million triangles exceed the suggested budgets. The five-minute hardware performance gate and A13 visual acceptance remain open.
+
 Cycle 344 evidence (December 13, 2026) adds road clearance tests and repeats the twelve High street views. All ten faces meet the 100 m² gap limit at 1 m sampling after credits. A13 remains partial pending wider visual review. Draw and triangle averages still exceed the suggested budgets.
 
 Cycle 343 evidence (December 13, 2026) covers six High views each along 100 m of Market Avenue and Cinema Street. The ten-face geometry audit passes at 1 m. A13 remains partial due to unclear surface boundaries and obstructed sightlines. Renderer counts remain above the suggested budgets.
