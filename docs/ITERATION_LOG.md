@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 351 — December 14, 2026 — Signal placement and lens colors
+
+The closing view of Cycle 350 showed a pole on the road. The previous lane-count offset failed a 45 cm clearance check at 628 of 713 approaches. The new planner tests nearby positions against every road, including bridge approaches. It preserves approach order, directions and phase logic. All sites fit within 20 m of their nodes and stay at least 1.5 m apart. The independent exhaustive corridor check in tests/traffic-signal-culling.test.mjs covers all four urban regions.
+
+The lens material requested vertex colors on spheres without a color attribute. Removing that flag restores per-instance lens colors. Production build and full test suite passed. The existing large bundle warning remains.
+
 ## Cycle 350 — December 14, 2026 — City Hall turning conflict
 
 Starting from 54c0acd, reproduced a standstill 317 m into the Downtown drive. Predicting crossings from velocity alone still failed. Car 29 approached in the opposite lane, then turned onto the civic roundabout. Traffic now checks the projected player path against a preview of the selected junction exit. The preview leaves route state untouched and skips stateful response plans. The contact guard remains in place. Regression coverage includes an approach on the actual road graph, straight crossings, independent lanes and failure reporting.

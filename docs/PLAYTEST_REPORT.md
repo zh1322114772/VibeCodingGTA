@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 351 — December 14, 2026
+
+Production preview, 1920 × 1080, sunny noon, sedan at (-88.31, 447.84), yaw 4.09. The relocated support sits by the sidewalk. W accelerated the sedan through the junction. All 97 pole positions in the visible instance buffer passed an exhaustive road check using 0.4499 m for float precision.
+
+Local screenshots artifacts/playtests/signals351-front.jpg and signals351-lit.jpg show the same view before and after the lens correction. Previously dark lenses now visibly show the active light. In the final frame the three instance buffers contained 48 active red, 7 yellow and 42 green lights across 97 signals. No page errors. Several pale sidewalk ends protruding across the asphalt remain visible.
+
 ## Cycle 350 — December 14, 2026
 
 Fresh 1920 × 1080 production preview, sunny noon, City Hall Crescent at 335 m before the loop closes. Zero warmup, 90 s requested. The baseline stopped at (-36.8, -64.05) with car 29 directly ahead. A straight-line prediction alone also stalled. With turn prediction the sedan maintained 13.98 m/s as car 29 yielded at 0.7 m/s, then car 29 resumed, reaching 4.76 m/s at 24.97 s. The drive finished at 90.01 s with 1,048.54 m covered, maximum centerline offset 3.77 m, zero resets and no page errors. [Sampled traces](CITY_DRIVE_350.json) are rounded to two decimals.

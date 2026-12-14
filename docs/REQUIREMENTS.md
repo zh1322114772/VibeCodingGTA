@@ -1,5 +1,9 @@
 # Acceptance requirement traceability
 
+## Cycle 351 — Urban intersections, December 14, 2026
+
+All 713 urban signaled approaches retain a support with 0.45 m road clearance. Live instance positions verified at one Downtown junction. Further visual review should check building, sidewalk and street furniture conflicts beyond this pavement test.
+
 ## Cycle 350 — M7 traffic follow-up, December 14, 2026
 
 [City Hall replay](CITY_DRIVE_350.json) passed the previously blocked approach with normal traffic and player collisions enabled. This covers one turning conflict. Repeat the mixed endurance route to measure the remaining reset rate and resource usage.

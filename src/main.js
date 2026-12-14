@@ -64,6 +64,7 @@ import { isWalkableWorldPoint } from './world/walkability.mjs';
 import { buildRenderedTerrainHeightGrid, findLandSideBoundaryPoint, sampleClippedTriangulatedGridHeight } from './world/terrain-surface.mjs';
 import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from './world/local-traffic.mjs';
 import { createTrafficInstanceBatches } from './world/traffic-instance-batches.mjs';
+import { planTrafficSignalSites } from './world/traffic-signal-sites.mjs';
 import { selectVisibleTrafficSignals } from './world/traffic-signal-culling.mjs';
 import { createTrafficSignalPlan, createRuralStopPlan, createRoundaboutYieldPlan, ruralStopSignPlacement, shouldStopForRuralControl, shouldStopForTrafficSignal, shouldYieldForRoundabout, trafficNodeKey, trafficSignalPhase } from './world/intersection-controls.mjs';
 import { createSanAmaroRoundaboutMarkings, SAN_AMARO_ROUNDABOUT_CENTER, SAN_AMARO_ROUNDABOUT_ID, SAN_AMARO_ROUNDABOUT_ISLAND_POINTS, SAN_AMARO_ROUNDABOUT_ISLAND_RADIUS, SAN_AMARO_ISLAND_LANDSCAPING } from './world/san-amaro-roundabout.mjs';
@@ -1734,10 +1735,13 @@ for(const bed of park.beds){
       bucket.push({x:placement.x,z:placement.z,y:terrainHeight(placement.x,placement.z),yaw:placement.yaw});
       ruralStopSignsByChunk.set(key,bucket);
     }
-    const signalPoleGeometry=new THREE.CylinderGeometry(.075,.105,1,8),signalHeadGeometry=new THREE.BoxGeometry(.44,1.04,.52),signalLensGeometry=new THREE.SphereGeometry(.12,10,8),urbanSignalPoleMesh=new THREE.InstancedMesh(signalPoleGeometry,signalPost,citySignalPlan.reduce((sum,control)=>sum+control.approaches.length,0)),urbanSignalHeadMesh=new THREE.InstancedMesh(signalHeadGeometry,signalHousing,urbanSignalPoleMesh.count),signalLensColors=['#ff4b3e','#ffd05a','#55ed8a'].map(color=>new THREE.Color(color)),signalLensOffColors=['#281714','#28200e','#14251a'].map(color=>new THREE.Color(color)),signalLensMaterial=new THREE.MeshBasicMaterial({color:'#ffffff',vertexColors:true,toneMapped:false}),urbanSignalLensMeshes=signalLensColors.map(()=>new THREE.InstancedMesh(signalLensGeometry,signalLensMaterial,urbanSignalPoleMesh.count)),citySignalLights=[],signalDummy=new THREE.Object3D();
+    const signalPoleGeometry=new THREE.CylinderGeometry(.075,.105,1,8),signalHeadGeometry=new THREE.BoxGeometry(.44,1.04,.52),signalLensGeometry=new THREE.SphereGeometry(.12,10,8),urbanSignalPoleMesh=new THREE.InstancedMesh(signalPoleGeometry,signalPost,citySignalPlan.reduce((sum,control)=>sum+control.approaches.length,0)),urbanSignalHeadMesh=new THREE.InstancedMesh(signalHeadGeometry,signalHousing,urbanSignalPoleMesh.count),signalLensColors=['#ff4b3e','#ffd05a','#55ed8a'].map(color=>new THREE.Color(color)),signalLensOffColors=['#281714','#28200e','#14251a'].map(color=>new THREE.Color(color)),signalLensMaterial=new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),urbanSignalLensMeshes=signalLensColors.map(()=>new THREE.InstancedMesh(signalLensGeometry,signalLensMaterial,urbanSignalPoleMesh.count)),citySignalLights=[],signalDummy=new THREE.Object3D();
     urbanSignalPoleMesh.name='urban-traffic-signal-poles';urbanSignalHeadMesh.name='urban-traffic-signal-heads';
     let signalIndex=0;
-    for(const control of citySignalPlan)for(const approach of control.approaches){const legacyNode=worldToLegacy(control.x,control.z),legacyOut=worldToLegacy(control.x+approach.outward.x,control.z+approach.outward.z),outward={x:legacyOut.x-legacyNode.x,z:legacyOut.z-legacyNode.z},outLength=Math.hypot(outward.x,outward.z);if(outLength<1e-6)continue;outward.x/=outLength;outward.z/=outLength;const right={x:outward.z,z:-outward.x},sideOffset=Math.min(7.2,2.5+approach.laneCount*1.15),x=legacyNode.x+outward.x*5+right.x*sideOffset,z=legacyNode.z+outward.z*5+right.z*sideOffset,y=terrainHeight(x,z),yaw=Math.atan2(outward.x,outward.z);
+    for(const site of planTrafficSignalSites(citySignalPlan,ROAD_EDGES)){
+      const {control,approach}=site, {x,z}=worldToLegacy(site.x,site.z);
+      const outward={x:approach.outward.x,z:WORLD_MANIFEST.legacyOrigin.reflectZ ? -approach.outward.z : approach.outward.z};
+      const y=terrainHeight(x,z),yaw=Math.atan2(outward.x,outward.z);
       citySignalLights.push({control,outward,phaseDirection:approach.outward,x,y,z,yaw,index:signalIndex,renderIndex:-1,state:null});signalIndex++;
     }
     for(const [index,mesh] of [urbanSignalPoleMesh,urbanSignalHeadMesh,...urbanSignalLensMeshes].entries())registerWorldFrustumMesh(mesh,index===0?'traffic signal poles':index===1?'traffic signal heads':'traffic signal lenses','signals:dynamic');
