@@ -49,9 +49,11 @@ function subtract(poly, road) {
 export function createRoadPavingClipper(roads) {
   const index=new Map();
   function add(poly){
+    const xs=poly.map(p=>p[0]), zs=poly.map(p=>p[1]);
+    const cut={poly,minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)};
     cells(poly,key=>{
       if(!index.has(key))index.set(key,[]);
-      index.get(key).push(poly);
+      index.get(key).push(cut);
     });
   }
   for(const road of roads){
@@ -72,7 +74,14 @@ export function createRoadPavingClipper(roads) {
     const output=[];
     for(const tile of tiles){
       const cuts=new Set();
-      cells(tile,key=>{for(const poly of index.get(key)??[])cuts.add(poly)});
+      const xs=tile.map(p=>p[0]), zs=tile.map(p=>p[1]);
+      const minX=Math.min(...xs), maxX=Math.max(...xs), minZ=Math.min(...zs), maxZ=Math.max(...zs);
+      cells(tile,key=>{
+        for(const cut of index.get(key)??[]) {
+          if(cut.maxX<minX || cut.minX>maxX || cut.maxZ<minZ || cut.minZ>maxZ) continue;
+          cuts.add(cut.poly);
+        }
+      });
       let pieces=[tile];
       for(const cut of cuts){
         if(!pieces.length)break;

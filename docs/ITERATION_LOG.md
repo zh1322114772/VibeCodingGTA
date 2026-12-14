@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 352 — December 14, 2026 — Sidewalk edges at intersections
+
+The previous midpoint filter could leave one end of a sidewalk inside a lane or discard the usable portion of a longer strip. Reused the road paving clipper for regional and Westbrook sidewalks and intersection aprons before generating geometry and indexing support. Uncut tiles retain their original vertices. Bounds checks skip unrelated road shapes in the same grid cell. The temporary clipper index is released after the last apron.
+
+Added a regression for a strip crossing a grid boundary with its midpoint on asphalt. The full test suite and production build passed. Large bundle warning remains.
+
 ## Cycle 351 — December 14, 2026 — Signal placement and lens colors
 
 The closing view of Cycle 350 showed a pole on the road. The previous lane-count offset failed a 45 cm clearance check at 628 of 713 approaches. The new planner tests nearby positions against every road, including bridge approaches. It preserves approach order, directions and phase logic. All sites fit within 20 m of their nodes and stay at least 1.5 m apart. The independent exhaustive corridor check in tests/traffic-signal-culling.test.mjs covers all four urban regions.

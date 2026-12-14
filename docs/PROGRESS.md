@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 352 (December 14, 2026) removed sidewalk ends projecting into Downtown traffic lanes. Sidewalk strips and corner paving now follow road boundaries, with the same trimmed polygons used for walking support. The live comparison covers one junction. Longer drive and GPU measurements remain open.
+
 Cycle 351 (December 14, 2026) placed all 713 urban signal poles outside the road clearance margin and restored visible red, yellow and green lenses. Sidewalk strips still extend into the Downtown junction near (-88, 448).
 
 Cycle 350 (December 14, 2026) cleared the reproduced City Hall traffic deadlock. A 90-second keyboard drive covered 1,048.54 m without resets. The original five endurance resets lack individual traces, so the remaining causes are unconfirmed. Future failed drives retain nearby traffic and contact details.

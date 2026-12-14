@@ -1,5 +1,9 @@
 # Acceptance requirement traceability
 
+## Cycle 352 — Intersection paving, December 14, 2026
+
+Checked the approach near (-88, 448) before and after clipping. Crosswalk markings remain visible, projecting sidewalk ends have cleared the asphalt, and the clipped surface is also used for foot support. This check does not certify all intersections, curb segments or elevated bridge decks.
+
 ## Cycle 351 — Urban intersections, December 14, 2026
 
 All 713 urban signaled approaches retain a support with 0.45 m road clearance. Live instance positions verified at one Downtown junction. Further visual review should check building, sidewalk and street furniture conflicts beyond this pavement test.

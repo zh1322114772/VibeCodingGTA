@@ -1,5 +1,9 @@
 # Playtest report
 
+## Cycle 352 — December 14, 2026
+
+1920 × 1080 production preview at sunny noon, sedan pose (-88.31, 447.84), yaw 4.09, camera yaw 4.09 minus pi. Local comparison in artifacts/playtests/signals351-lit.jpg and artifacts/playtests/paving352.jpg shows the near right and far left strips trimmed at the lane boundaries and the near left walk connected. The sedan reached 21.07 m/s with W and no page errors. Angular grass cutouts remain along the outside of the sidewalk.
+
 ## Cycle 351 — December 14, 2026
 
 Production preview, 1920 × 1080, sunny noon, sedan at (-88.31, 447.84), yaw 4.09. The relocated support sits by the sidewalk. W accelerated the sedan through the junction. All 97 pole positions in the visible instance buffer passed an exhaustive road check using 0.4499 m for float precision.

@@ -258,3 +258,17 @@ test('through roads remove only the intersecting part of paving, even with all c
   assert.deepEqual(createRoadPavingClipper([{...road,bridge:true}])([tile]),[tile]);
   assert.deepEqual(clip([tile]),pieces);
 });
+
+test('sidewalks crossing a cell boundary keep the usable end when the midpoint is on asphalt',()=>{
+  const road={pavedWidthM:8,points:[[64,-30],[64,30]]};
+  const clip=createRoadPavingClipper([road]);
+  const sidewalk=[[57,1],[57,3],[66,3],[66,1]];
+  const [piece,...others]=clip([sidewalk]);
+  assert.equal(others.length,0);
+  assert.equal(piece.length,4);
+  assert.ok(piece.every(([x])=>x<=59.961));
+  assert.ok(piece.some(([x])=>Math.abs(x-59.96)<1e-6));
+  assert.ok(piece.some(([x])=>x===57));
+  const clear=[[72,1],[72,3],[74,3],[74,1]];
+  assert.equal(clip([clear])[0],clear);
+});
