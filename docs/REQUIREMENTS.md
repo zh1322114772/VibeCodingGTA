@@ -1,5 +1,9 @@
 # Acceptance requirement traceability
 
+## Cycle 354 — S01, S03 and S04, December 14, 2026
+
+The live daytime sample had 120 sidewalk walkers across 32 routes in Neon Mile, Downtown, Port Azure, Palm Heights, Redstone, Starfish Key, West Cape and Westbrook, plus nine crossing walkers. These are region-wide totals. They do not establish dense local population targets. Sidewalk walkers yield within their route. Full destination-based navigation across the city, dynamic rerouting around persistent obstacles and region-wide crowd acceptance remain open.
+
 ## Cycle 353 — S03, S04, S05, G05, U01 and U03, December 14, 2026
 
 The [market survey](MARKETS_353.json) covers optional encounters across fourteen regions, first rewards and reload. Five locals per site share one nearby scene with a shopping cycle, drumming, reading and conversation. Ambient dialogue changes during rain and at night. Woodland deer move within checked clearings, lift their heads near visitors and share the scene with daytime butterflies or evening lights. Movement honours reduced motion. This does not establish general crowd navigation, twelve distinct human archetypes, complete weather and population scaling, or normal-input route completion.

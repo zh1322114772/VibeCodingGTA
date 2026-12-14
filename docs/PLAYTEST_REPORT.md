@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 354 — December 14, 2026
+
+Production preview at 1400 × 788, sunny noon. Diagnostic placement 3 m ahead of a walker on the 24.5 m Port Azure loop. Across 28 half-second samples, all 3,360 active sidewalk positions matched rendered sidewalk support. Two walkers slowed to 0.00014 and 0.056 m/s near the player. A follower queued. Held D for 1.35 s to clear the lane. After 1.8 s all four walkers were moving at 1.11–1.26 m/s.
+
+Staged a collision-clear view of Arts District Avenue in Neon Mile. The crossing walker appeared on the painted stripes, followed a connected sidewalk for more than 1 m and completed two crossings during the review. No page errors. Local captures in artifacts/playtests include walk354-close.jpg and cross354-final.jpg. The first close-up showed shirt-tinted hands. The follow-up switched arms and hands to the same per-instance skin palette as the head. Confirmed the matching tint in walk354-skin.jpg. The low-poly shoulder joins remain visible.
+
 ## Cycle 353 — December 14, 2026
 
 Fresh Chrome production preview at 1400 × 788. Used diagnostic placement between actors, checked approach collisions and pressed F to speak and close each conversation. The [survey](MARKETS_353.json) completed 42 steps across 14 markets with no page errors, blocked approaches or wrong contacts. Cash reached $630. Reload and Continue restored the same amount and all completions. Repeating finished conversations in the pilot did not increase cash.

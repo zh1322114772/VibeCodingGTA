@@ -1,3 +1,4 @@
+import { pedestrianModels, walkerPool } from './world/pedestrian-model.mjs';
 import { createMarkets } from './world/market-scenes.mjs';
 import { createWoodlandLife } from './world/woodland-life.mjs';
 import { createRoadPavingClipper } from './world/road-paving-clipper.mjs';
@@ -6,9 +7,9 @@ import { urbanBloomGeometry, appendGardenBed, courtBorders, meadowPlants, garden
 import { activitySummary, recordFinish } from './systems/activity-records.mjs';
 import { authoredCourtyards, courtyardWorldCenters } from './world/authored-courtyards.mjs';
 import { responsePlan } from './systems/response-plan.mjs';
-import { planCrossingWalks, canEnterCrossing, stepCrossing } from './world/crossing-walks.mjs';
+import { connectCrossing, planCrossingWalks, canEnterCrossing, stepCrossing } from './world/crossing-walks.mjs';
 import { createTrafficNeighborhood, createSignalStopOffsets, trafficPace } from './world/traffic-pace.mjs';
-import { sidewalkWalks } from './world/sidewalk-walks.mjs';
+import { sidewalkWalks, populateSidewalk, stepSidewalk } from './world/sidewalk-walks.mjs';
 import { routes as regionalActivities } from './systems/regional-activities.mjs';
 import { createCityAlert } from './systems/city-alert.mjs';
 import * as THREE from 'three';
@@ -1711,25 +1712,6 @@ for(const bed of park.beds){
     const dockGuide=person('#f1cf8a','#42504a','#ba8060');dockGuide.group.position.set(188,0,-438);dockGuide.group.rotation.y=Math.PI;scene.add(dockGuide.group);npcs.push({p:dockGuide,name:'Rafael Torres',lines:['The east channel stays clear if you keep outside the island reef.','Bring the boat around the palms and check the green buoy.'],origin:dockGuide.group.position.clone(),phase:5.2,speed:.42,dir:1,stunnedUntil:0});
     const ferryAgent=person('#dec28f','#355866','#b57c61');ferryAgent.group.position.set(-120,0,-264);ferryAgent.group.rotation.y=Math.PI;scene.add(ferryAgent.group);npcs.push({p:ferryAgent,name:'Noah Bennett',lines:['The Bay Line loops past Port Azure and the island channel.','Last boat comes through after the streetlights switch on.'],origin:ferryAgent.group.position.clone(),phase:9.1,speed:.28,dir:1,stunnedUntil:0});
     window.__ferryPierProbe=()=>({agent:{name:'Noah Bennett',position:ferryAgent.group.position.toArray(),walkable:walkableLand(ferryAgent.group.position.x,ferryAgent.group.position.z)},deck:{walkable:walkableLand(-120,-278),approach:walkableLand(-120,-256),waterEdge:boatInWater(-120,-300)},discovery:scenicSpots.find(s=>s.name==='Port Azure Bay Line')?.found===true,distance:Math.hypot(avatar.group.position.x+120,avatar.group.position.z+278)});
-    const clearWalk = (x,z) => clearPedestrianPoint(x,z)
-      && !nearbyTreeBounds(x,z).some(b=>blocksWalking(b,x,z,.35));
-    const signalOffset = createSignalStopOffsets([...westbrookCrosswalks,...cityCrosswalks]);
-    const sidewalks = sidewalkWalks(nearRoadJunction, clearWalk);
-    const crossings = [...crosswalksByRoadPrefix.values()].flatMap(sites =>
-      planCrossingWalks(sites, ROAD_EDGES, worldToLegacy, roadHalfWidth, clearWalk));
-    const walks = [...sidewalks, ...crossings], neighborhood = createTrafficNeighborhood();
-    const sidewalkCount = sidewalks.length ? 120 : 0;
-    const backgroundPedestrians = Array.from({length:sidewalkCount + crossings.length}, (_,i)=>({
-      bin:i < sidewalkCount ? i % sidewalks.length : sidewalks.length + i - sidewalkCount,
-      slot:i < sidewalkCount ? Math.floor(i / sidewalks.length) : 0, phase:i*.67, active:true,
-    }));
-    const backgroundWalkerDummy=new THREE.Object3D(),backgroundWalkerBodyMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerSkinMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.94}),backgroundWalkerPantMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.96}),backgroundWalkerBody=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.2,.58,2,6),backgroundWalkerBodyMaterial,backgroundPedestrians.length),backgroundWalkerHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.14,7,6),backgroundWalkerSkinMaterial,backgroundPedestrians.length),backgroundWalkerArms=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.06,.42,2,5),backgroundWalkerBodyMaterial,backgroundPedestrians.length*2),backgroundWalkerLegs=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.075,.52,2,5),backgroundWalkerPantMaterial,backgroundPedestrians.length*2),walkerShirtPalette=['#768d7b','#a2765d','#73899a','#b9a273','#8d778e','#637f74','#b67d67','#7c8d9c'].map(color=>new THREE.Color(color)),walkerSkinPalette=['#c58a67','#9b624c','#deb18a','#744d3f'].map(color=>new THREE.Color(color));backgroundWalkerBody.castShadow=backgroundWalkerHeads.castShadow=backgroundWalkerArms.castShadow=backgroundWalkerLegs.castShadow=false;for(let i=0;i<backgroundPedestrians.length;i++){const shirt=walkerShirtPalette[i%walkerShirtPalette.length],skin=walkerSkinPalette[i%walkerSkinPalette.length];backgroundWalkerBody.setColorAt(i,shirt);backgroundWalkerHeads.setColorAt(i,skin);backgroundWalkerArms.setColorAt(i*2,shirt);backgroundWalkerArms.setColorAt(i*2+1,shirt);backgroundWalkerLegs.setColorAt(i*2,new THREE.Color('#343b3c'));backgroundWalkerLegs.setColorAt(i*2+1,new THREE.Color('#343b3c'))}scene.add(backgroundWalkerBody,backgroundWalkerHeads,backgroundWalkerArms,backgroundWalkerLegs);
-    const backgroundWalkerPools=walks.map((walk,bin)=>{
-      const pool=bin===0?{body:backgroundWalkerBody,heads:backgroundWalkerHeads,arms:backgroundWalkerArms,legs:backgroundWalkerLegs}:{body:new THREE.InstancedMesh(backgroundWalkerBody.geometry,backgroundWalkerBodyMaterial,backgroundPedestrians.length),heads:new THREE.InstancedMesh(backgroundWalkerHeads.geometry,backgroundWalkerSkinMaterial,backgroundPedestrians.length),arms:new THREE.InstancedMesh(backgroundWalkerArms.geometry,backgroundWalkerBodyMaterial,backgroundPedestrians.length*2),legs:new THREE.InstancedMesh(backgroundWalkerLegs.geometry,backgroundWalkerPantMaterial,backgroundPedestrians.length*2)};
-      const center=new THREE.Vector3(walk.x,terrainHeight(walk.x,walk.z)+1,walk.z);
-      for(const [mesh,part] of [[pool.body,'body'],[pool.heads,'heads'],[pool.arms,'arms'],[pool.legs,'legs']]){mesh.castShadow=mesh.receiveShadow=false;mesh.boundingSphere=new THREE.Sphere(center,walk.span/2+10);if(bin>0)scene.add(mesh);registerWorldFrustumMesh(mesh,`background walkers ${part}`,`sidewalk:${bin}`)}
-      return pool;
-    }),walkerPantColor=new THREE.Color('#343b3c');
     const traffic=[]; const trafficColors=['#557b7a','#d5c98d','#788aa1','#ba6753','#e6e0d0'];
     function trafficBox(w,h,d,x,y,z){const geometry=new THREE.BoxGeometry(w,h,d).toNonIndexed();geometry.translate(x,y,z);return geometry}
     function combineTraffic(parts){const merged=mergeGeometries(parts);for(const part of parts)part.dispose();return merged}
@@ -1902,6 +1884,49 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     const streetLife=createMarkets({scene,person,clear:clearGathering,height:terrainHeight,addBound:indexCollisionBound,
       records,audio:vehicleAudio,pay:(kind,amount)=>creditActivity({kind,amount})});
     const woodland=createWoodlandLife({scene,clear:clearGathering,height:terrainHeight});
+    const pathObstacles=new Map();
+    for(const site of [...citySignalLights,...parkedVehicleSites]){
+      const key=Math.floor(site.x/16)+':'+Math.floor(site.z/16);
+      if(!pathObstacles.has(key))pathObstacles.set(key,[]);
+      pathObstacles.get(key).push({x:site.x,z:site.z,radius:site.control ? .56:2.8});
+    }
+    function clearPathPoint(x,z){
+      for(let i=Math.floor((x-3)/16);i<=Math.floor((x+3)/16);i++){
+        for(let j=Math.floor((z-3)/16);j<=Math.floor((z+3)/16);j++){
+          const sites=pathObstacles.get(i+':'+j);
+          if(sites?.some(s=>(s.x-x)**2+(s.z-z)**2<s.radius**2))return false;
+        }
+      }
+      return true;
+    }
+    const clearWalk = (x,z) => clearPathPoint(x,z)&&clearPedestrianPoint(x,z)
+      && !nearbyTreeBounds(x,z).some(b=>blocksWalking(b,x,z,.35));
+    const signalOffset = createSignalStopOffsets([...westbrookCrosswalks,...cityCrosswalks]);
+    const sidewalks = sidewalkWalks(nearRoadJunction, clearWalk,hasRegionalSidewalkSurfaceAt);
+    const crossings = [...crosswalksByRoadPrefix.values()].flatMap(sites =>
+      planCrossingWalks(sites, ROAD_EDGES, worldToLegacy, roadHalfWidth, clearWalk));
+    for(const w of crossings)connectCrossing(w,(x,z)=>hasRegionalSidewalkSurfaceAt(x,z)&&clearWalk(x,z));
+    const walks = [...sidewalks, ...crossings], neighborhood = createTrafficNeighborhood();
+    const sidewalkCount = sidewalks.length ? 120 : 0;
+    const backgroundPedestrians = Array.from({length:sidewalkCount + crossings.length}, (_,i)=>({
+      bin:i < sidewalkCount ? i % sidewalks.length : sidewalks.length + i - sidewalkCount,
+      slot:i < sidewalkCount ? Math.floor(i / sidewalks.length) : 0, phase:i*.67, active:true,
+    }));
+    sidewalks.forEach((walk,bin)=>populateSidewalk(walk,backgroundPedestrians.filter(p=>p.bin===bin)));
+    const pedestrianBlockers=[];
+    const visitorBlocker={x:0,z:0,radius:1.04,reason:'player'};
+    const parkedBlocker={x:0,z:0,radius:2.8,reason:'car'};
+    const locals=npcs.map(n=>({person:n.p.group.position,x:0,z:0,radius:.82,reason:'local'}));
+    const backgroundWalkerDummy=new THREE.Object3D(),walkerModels=pedestrianModels();
+    const walkerMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});
+    const walkerShirtPalette=['#769d7b','#bd785d','#73899a','#d7a659','#a377ae','#637f74','#b67d67','#7c8d9c','#8fc3b7','#d68371','#576eba'].map(color=>new THREE.Color(color));
+    const walkerSkinPalette=['#c58a67','#9b624c','#deb18a','#744d3f','#d39470'].map(color=>new THREE.Color(color));
+    const backgroundWalkerPools=walks.map((walk,bin)=>{
+      const pool=walkerPool(walkerModels,walkerMaterial,walk.crossing?1:walk.people.length,bin);
+      const center=new THREE.Vector3(walk.x,terrainHeight(walk.x,walk.z)+1,walk.z);
+      for(const [mesh,part] of [[pool.body,'body'],[pool.heads,'heads'],[pool.arms,'arms'],[pool.legs,'legs']]){mesh.castShadow=mesh.receiveShadow=false;mesh.boundingSphere=new THREE.Sphere(center,walk.span/2+10);registerWorldFrustumMesh(mesh,`background walkers ${part}`,`sidewalk:${bin}`)}
+      return pool;
+    }),walkerPants=['#343b3c','#41526a','#735842'].map(color=>new THREE.Color(color));
     const dialogue=new DialogueSystem({npcs:[...npcs,...streetLife.actors],player:avatar.group,prompt:document.querySelector('#npc-prompt'),panel:document.querySelector('#npc-dialogue'),title:document.querySelector('#npc-name'),text:document.querySelector('#npc-line'),onToast:say,onInteract:npc=>npc.market?streetLife.talk(npc):mission.onTalk(npc)});
     const pulse=new PulseSystem({scene,player:avatar.group,npcs,ammoLabel:document.querySelector('#ammo-count'),onToast:say,isBlocked:point=>nearbyBuildingBounds(point.x,point.z).some(b=>Math.abs(point.x-b.x)<b.w/2&&Math.abs(point.z-b.z)<b.d/2)});
     const cityAlert = createCityAlert();
@@ -2341,35 +2366,73 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
         const pool=backgroundWalkerPools[bin],body=backgroundWalkerDummy,walk=walks[bin];
         const slots = walk.crossing ? 1 : Math.ceil((sidewalkCount-bin)/sidewalks.length);
         if (walk.crossing) {
-          const gap = walk.moving || walk.wait > dt || (
+          const gap = walk.curbDir || walk.moving || walk.wait > dt || (
             (!inCar || canEnterCrossing(walk,car.position,car.rotation.y,carSpeed))
             && roadTraffic.every(v=>canEnterCrossing(walk,v.g.position,v.g.rotation.y,v.currentSpeed))
             && traffic.every(v=>canEnterCrossing(walk,v.g.position,v.g.rotation.y,v.currentSpeed)));
           stepCrossing(walk,dt,gap);
         }
         const distant=Math.hypot(target.x-walk.x,target.z-walk.z)>400;
+        if(!walk.crossing){
+          pedestrianBlockers.length=0;
+          if(!distant){
+            if(!inCar&&!inBoat&&!inPlane&&!inInterior){
+              visitorBlocker.x=avatar.group.position.x;
+              visitorBlocker.z=avatar.group.position.z;
+              pedestrianBlockers.push(visitorBlocker);
+            }
+            parkedBlocker.x=car.position.x;
+            parkedBlocker.z=car.position.z;
+            pedestrianBlockers.push(parkedBlocker);
+            for(const local of locals){
+              if(Math.abs(local.person.x-walk.x)>42 || Math.abs(local.person.z-walk.z)>42)continue;
+              local.x=local.person.x;
+              local.z=local.person.z;
+              pedestrianBlockers.push(local);
+            }
+          }
+          stepSidewalk(walk,dt,distant?null:pedestrianBlockers);
+        }
         let count=0;
         for(let slot=0;slot<slots;slot++){
           const i = walk.crossing ? sidewalkCount+bin-sidewalks.length : bin+slot*sidewalks.length;
           const walker=backgroundPedestrians[i];
           if(distant&&!walk.crossing)walker.active=night<.7||walker.slot%3!==0;
           if(!walker.active)continue;
-          const phase=(walker.slot/slots+t*(1.1+.07*(bin%4))/(2*walk.span))%1;
-          const dir=walk.crossing ? walk.dir : phase<.5?1:-1;
-          const along=walk.crossing ? walk.along : (.5-Math.abs(phase*2-1))*walk.span;
-          const lateral=walk.crossing ? 0 : dir*.34*Math.min(1,(walk.span/2-Math.abs(along))*1.5);
-          const x=walk.x+walk.dx*along-walk.dz*lateral;
-          const z=walk.z+walk.dz*along+walk.dx*lateral;
-          const stride=walk.crossing&&!walk.moving ? 0 : 1;
-          const yBob=terrainHeight(x,z)+.1+Math.sin(t*5+walker.phase)*.025*stride;
-          const heading=Math.atan2(-walk.dx*dir,-walk.dz*dir);
+          let x=walker.x,z=walker.z,heading=walker.yawTarget,stride=walk.crossing?0:walker.speed/walker.cruise;
+          if(walk.crossing){
+            x=walk.x+walk.dx*walk.along-walk.dz*walk.lateral;
+            z=walk.z+walk.dz*walk.along+walk.dx*walk.lateral;
+            const side=walk.curbDir*Math.sign(walk.paths[walk.along>0?1:0]);
+            heading=side?Math.atan2(walk.dz*side,-walk.dx*side):Math.atan2(-walk.dx*walk.dir,-walk.dz*walk.dir);
+            stride=walk.moving || (side && !walk.wait)?1:0;
+            walker.gait=(walker.gait??walker.phase)+dt*5*stride;
+            walker.x=x;walker.z=z;
+          }
+          const terrain=terrainHeight(x,z);
+          const ground=walk.crossing&&walk.moving&&!hasRegionalSidewalkSurfaceAt(x,z)
+            ?regionalRoadSurfaceHeight(x,z,terrain):terrain+REGIONAL_SIDEWALK_LIFT;
+          const yBob=ground+Math.sin(walker.gait)*.025*stride;
           walker.yaw ??= heading;
           const turn=heading-walker.yaw;
           walker.yaw+=THREE.MathUtils.clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-dt*6,dt*6);
           const yaw=walker.yaw,shirt=walkerShirtPalette[i%walkerShirtPalette.length];
           body.position.set(x,.96+yBob,z);body.rotation.set(0,yaw,0);body.scale.set(1,1,1);body.updateMatrix();pool.body.setMatrixAt(count,body.matrix);pool.body.setColorAt(count,shirt);
-          body.position.set(x,1.51+yBob,z);body.scale.set(1,1,1);body.updateMatrix();pool.heads.setMatrixAt(count,body.matrix);pool.heads.setColorAt(count,walkerSkinPalette[i%walkerSkinPalette.length]);
-          for(let side=0;side<2;side++){const swing=Math.sin(t*5+walker.phase+side*Math.PI)*.18*stride;body.position.set(x+Math.cos(yaw)*(side?-.26:.26),.91+yBob,z-Math.sin(yaw)*(side?-.26:.26));body.rotation.set(side?swing:-swing,yaw,0,"YXZ");body.scale.set(1,1,1);body.updateMatrix();pool.arms.setMatrixAt(count*2+side,body.matrix);pool.arms.setColorAt(count*2+side,shirt);body.position.set(x+Math.cos(yaw)*(side?-.12:.12),.34+yBob,z-Math.sin(yaw)*(side?-.12:.12));body.rotation.set(side?-swing:swing,yaw,0,"YXZ");body.updateMatrix();pool.legs.setMatrixAt(count*2+side,body.matrix);pool.legs.setColorAt(count*2+side,walkerPantColor)}
+          body.position.set(x,1.57+yBob,z);body.scale.set(1,1,1);body.updateMatrix();pool.heads.setMatrixAt(count,body.matrix);pool.heads.setColorAt(count,walkerSkinPalette[i%walkerSkinPalette.length]);
+          for(let side=0;side<2;side++){
+            const sign=side?-1:1,swing=Math.sin(walker.gait)*.39*stride*sign;
+            const rx=Math.cos(yaw)*sign,rz=-Math.sin(yaw)*sign;
+            body.position.set(x+rx*.266,1.325+yBob,z+rz*.266);
+            body.rotation.set(swing,yaw,0,'YXZ');
+            body.updateMatrix();
+            pool.arms.setMatrixAt(count*2+side,body.matrix);
+            pool.arms.setColorAt(count*2+side,walkerSkinPalette[i%walkerSkinPalette.length]);
+            body.position.set(x+rx*.105,.823+yBob,z+rz*.105);
+            body.rotation.set(-swing,yaw,0,'YXZ');
+            body.updateMatrix();
+            pool.legs.setMatrixAt(count*2+side,body.matrix);
+            pool.legs.setColorAt(count*2+side,walkerPants[i%walkerPants.length]);
+          }
           count++;
         }
         pool.body.count=pool.heads.count=count;pool.arms.count=pool.legs.count=count*2;
@@ -2452,7 +2515,14 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       return {visible:true,center:{x,z},radius,queriedBounds:candidates.length,colliderCount:data.colliderIds.length,
         colliderIds:data.colliderIds,segmentCount:data.segmentCount,invalidCount:data.invalidCount,truncatedCount:data.truncatedCount};
     }
-    if(location.hostname==='localhost'||location.hostname==='127.0.0.1'||new URLSearchParams(location.search).has('debug'))window.__VIBE_DEBUG__={vehicleInputProbe(){return {started,inCar,paused,settingsScreenOpen,planeInputLock,controls:{...currentSettings.controls},keys:{forward:Boolean(keys.KeyW),back:Boolean(keys.KeyS),left:Boolean(keys.KeyA),right:Boolean(keys.KeyD)},carCondition:vehicleHealth.car,bridgeEdgeId:currentCarBridgeEdgeId,frontSteering:carFrontWheelPivots.map(({pivot,side})=>({side,angle:+pivot.rotation.y.toFixed(3)})),speed:carSpeed,position:{x:car.position.x,y:car.position.y,z:car.position.z,pitch:car.rotation.x,roll:car.rotation.z,yaw:car.rotation.y}}},setVehiclePose({x,z,yaw=car.rotation.y,speed=0,bridgeEdgeId=null}={}){if(!started||![x,z,yaw,speed].every(Number.isFinite))return false;for(const key in keys)keys[key]=false;jumpQueued=false;jumpVelocity=0;walkSpeed=0;inCar=true;inPlane=false;inBoat=false;inInterior=false;planeInputLock=false;carSpeed=speed;showDrivingHud();cameraYaw=yaw;currentCarBridgeEdgeId=typeof bridgeEdgeId==='string'?bridgeEdgeId:null;car.position.set(x,terrainHeight(x,z)+ROAD_SURFACE_LIFT,z);car.rotation.set(0,yaw,0);updateCarSurfacePose(1/60);updateTreeVisibility(x,z,true);return true},footInputProbe(){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);return {cameraYaw,cameraRight:{x:right.x,z:right.z},cameraForward:{x:forward.x,z:forward.z},position:{x:avatar.group.position.x,z:avatar.group.position.z,yaw:avatar.group.rotation.y},bridgeEdgeId:currentFootBridgeEdgeId,inCar,inPlane,inBoat,started}},setCameraYaw(value){if(Number.isFinite(value))cameraYaw=value},streetLifeProbe(){return {markets:streetLife.probe(),wildlife:woodland.probe()}},trafficFlowProbe(){
+    if(location.hostname==='localhost'||location.hostname==='127.0.0.1'||new URLSearchParams(location.search).has('debug'))window.__VIBE_DEBUG__={vehicleInputProbe(){return {started,inCar,paused,settingsScreenOpen,planeInputLock,controls:{...currentSettings.controls},keys:{forward:Boolean(keys.KeyW),back:Boolean(keys.KeyS),left:Boolean(keys.KeyA),right:Boolean(keys.KeyD)},carCondition:vehicleHealth.car,bridgeEdgeId:currentCarBridgeEdgeId,frontSteering:carFrontWheelPivots.map(({pivot,side})=>({side,angle:+pivot.rotation.y.toFixed(3)})),speed:carSpeed,position:{x:car.position.x,y:car.position.y,z:car.position.z,pitch:car.rotation.x,roll:car.rotation.z,yaw:car.rotation.y}}},setVehiclePose({x,z,yaw=car.rotation.y,speed=0,bridgeEdgeId=null}={}){if(!started||![x,z,yaw,speed].every(Number.isFinite))return false;for(const key in keys)keys[key]=false;jumpQueued=false;jumpVelocity=0;walkSpeed=0;inCar=true;inPlane=false;inBoat=false;inInterior=false;planeInputLock=false;carSpeed=speed;showDrivingHud();cameraYaw=yaw;currentCarBridgeEdgeId=typeof bridgeEdgeId==='string'?bridgeEdgeId:null;car.position.set(x,terrainHeight(x,z)+ROAD_SURFACE_LIFT,z);car.rotation.set(0,yaw,0);updateCarSurfacePose(1/60);updateTreeVisibility(x,z,true);return true},footInputProbe(){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);return {cameraYaw,cameraRight:{x:right.x,z:right.z},cameraForward:{x:forward.x,z:forward.z},position:{x:avatar.group.position.x,z:avatar.group.position.z,yaw:avatar.group.rotation.y},bridgeEdgeId:currentFootBridgeEdgeId,inCar,inPlane,inBoat,started}},setCameraYaw(value){if(Number.isFinite(value))cameraYaw=value},streetLifeProbe(){return {markets:streetLife.probe(),wildlife:woodland.probe()}},pedestrianProbe(){
+      return walks.map((w,bin)=>({road:w.roadId,region:w.region,x:w.x,z:w.z,span:w.span,
+        paths:w.paths,lateral:w.lateral,trips:w.trips,moving:w.moving,wait:w.wait,
+        people:backgroundPedestrians.filter(p=>p.bin===bin&&p.active).map(p=>({
+          x:p.x,z:p.z,speed:p.speed,yaw:p.yaw,reason:p.waitReason,station:p.station,
+          sidewalk:hasRegionalSidewalkSurfaceAt(p.x,p.z)
+        }))}));
+    },trafficFlowProbe(){
       return {crossings:crossings.map(({roadId,x,z,moving,trips,along,wait})=>({roadId,x,z,moving,trips,along,wait})),
         vehicles:roadTraffic.map(v=>({id:v.route.id,road:v.route.segment.roadId,x:v.g.position.x,y:v.g.position.y,
           z:v.g.position.z,yaw:v.g.rotation.y,speed:v.currentSpeed,reason:v.waitReason}))};

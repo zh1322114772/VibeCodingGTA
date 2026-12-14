@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 354 — December 14, 2026 — Pedestrian routes and appearance
+
+Starting at a36142e, replaced time-based position resets with distance-based walking on paired lanes and semicircular ends. Search tests both lanes and their centre against the rendered sidewalk support and nearby obstacles every half metre. Each walker observes the preceding gap before any positions advance. Paused walkers slow their gait. Crossing walkers now search each curb in both directions, take a short walk when room allows, then wait for a fresh traffic gap before re-entering the road.
+
+The first close-up showed featureless background actors. The new shared heads, shirts, arms and shoes use four instanced meshes per route sized to its assigned population. Opposite limbs swing together. A tangent test caught and corrected reversed headings on turns. Four focused tests cover model dimensions, curved paths, queue release and crossing clearance. Production build and full tests passed. The large bundle warning remains.
+
 ## Cycle 353 — December 14, 2026 — Regional markets and woodland life
 
 Starting from 290d2c2, added one regional market per district. Zoom in on the atlas and look for a gold exclamation mark. Approach the local under the diamond and press F. Follow the next diamond to help with a performance, picnic or missing key. Each site pays $45 once, independently of mission progress. Completed favours persist. Partially finished errands reset on reload. A shared cast and three stall palettes keep the active scene bounded. The drummer uses the existing audio master bus.

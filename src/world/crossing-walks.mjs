@@ -35,7 +35,39 @@ export function canEnterCrossing(walk, position, yaw, speed) {
   return approach <= .1 || Math.abs(across) > 4.8 + approach * 1.6 + approach ** 2 / 16;
 }
 
+// At each end of a painted crossing choose a continuous strip of actual
+// sidewalk. Walk out, pause and return before asking traffic for a gap.
+export function connectCrossing(walk,safe){
+  walk.paths=[-1,1].map(side=>{
+    const x=walk.x+side*walk.dx*walk.span/2,z=walk.z+side*walk.dz*walk.span/2;
+    let best=0;
+    for(const dir of [side,-side]){
+      for(let step=0;step<=18;step++){
+        const offset=step*dir*.5;
+        if(!safe(x-walk.dz*offset,z+walk.dx*offset))break;
+        if(Math.abs(offset)>Math.abs(best))best=offset;
+      }
+    }
+    return Math.abs(best)>=3?best:0;
+  });
+  walk.lateral=0;
+  walk.curbDir=0;
+}
+
 export function stepCrossing(walk, dt, gapAvailable) {
+  if(walk.curbDir){
+    if(walk.wait>0){walk.wait=Math.max(0,walk.wait-dt);return;}
+    const end=walk.paths[walk.along>0?1:0];
+    const goal=walk.curbDir===1?end:0;
+    const delta=goal-walk.lateral;
+    walk.lateral+=Math.sign(delta)*Math.min(Math.abs(delta),1.3*dt);
+    if(Math.abs(delta)<=1.3*dt){
+      walk.lateral=goal;
+      walk.curbDir=goal===0?0:-1;
+      walk.wait=goal===0 ? .6 : 1.5;
+    }
+    return;
+  }
   if (!walk.moving) {
     walk.wait = Math.max(0, walk.wait - dt);
     if (walk.wait || !gapAvailable) return;
@@ -48,4 +80,8 @@ export function stepCrossing(walk, dt, gapAvailable) {
   walk.moving = false;
   walk.trips++;
   walk.wait = 6 + walk.trips % 5;
+  if(walk.paths?.[walk.along>0?1:0]){
+    walk.curbDir=1;
+    walk.wait=.3;
+  }
 }
