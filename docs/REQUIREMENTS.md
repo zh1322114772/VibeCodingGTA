@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 344 evidence (December 13, 2026) adds road clearance tests and repeats the twelve High street views. All ten faces meet the 100 m² gap limit at 1 m sampling after credits. A13 remains partial pending wider visual review. Draw and triangle averages still exceed the suggested budgets.
+
 Cycle 343 evidence (December 13, 2026) covers six High views each along 100 m of Market Avenue and Cinema Street. The ten-face geometry audit passes at 1 m. A13 remains partial due to unclear surface boundaries and obstructed sightlines. Renderer counts remain above the suggested budgets.
 
 Cycle 342 evidence (December 13, 2026) covers two High-quality Lantern Court views and 44 focused tests. A13 remains partial pending the complete visual review. The impact of additional planting on sustained frame times remains unmeasured.

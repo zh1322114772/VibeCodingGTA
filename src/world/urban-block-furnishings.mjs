@@ -489,6 +489,11 @@ function candidateIsClear(face, polygonIndex, feature, roads, parcels, pathIndex
   }
   if (pathQuadIndex?.query(footprintBounds).some(path => polygonsOverlap(footprint, path.polygon))) return false;
   for (const previous of placedClearanceIndex.query(footprintBounds)) {
+    // Multiple filling passes can revisit the same candidate. Keep the
+    // terrain available for mixed planting, but never double a flower site.
+    if (feature.kind === 'flowerCluster' && previous.kind === 'flowerCluster'
+        && previous.feature.position.x === feature.position.x
+        && previous.feature.position.z === feature.position.z) return false;
     // Ground-cover flowers have no collision volume and may layer with beds,
     // trees, or amenities without blocking their placement.
     if (!feature.blocksMovement || !previous.feature.blocksMovement) continue;

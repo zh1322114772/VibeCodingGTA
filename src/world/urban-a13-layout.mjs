@@ -1,5 +1,5 @@
 import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
-import { BUILDING_PARCELS } from './buildings.mjs';
+import { roadHalfWidth } from './road-surface.mjs';
 import { prioritizeA13LandscapeSites } from './urban-a13-gap-sites.mjs';
 import {
   MARQUEE_SQUARE_FACE_ID,
@@ -76,8 +76,8 @@ function createRoadCorridor(a, b, width) {
     [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]];
 }
 
-function downtownReviewLandscapeDetails(face, pathPlan, existingFeatures, groundHeightAt) {
-  const parcelFootprints = BUILDING_PARCELS.filter(parcel => parcel.hub === face.regionId)
+function downtownReviewLandscapeDetails(face, pathPlan, existingFeatures, groundHeightAt, parcels, roadEdges) {
+  const parcelFootprints = parcels.filter(parcel => parcel.hub === face.regionId)
     .map(parcel => rotatedFootprintCorners(...parcel.center, parcel.width, parcel.depth, parcel.rotation ?? 0)
       .map(point => [point.x, point.z]));
   const roadCorridors = face.boundarySegments.flatMap(segment => (segment.roads ?? []).map(road =>
@@ -87,6 +87,20 @@ function downtownReviewLandscapeDetails(face, pathPlan, existingFeatures, ground
   const occupied = existingFeatures.filter(feature => Array.isArray(feature.footprint));
   const additions = [];
   const bounds = polygonBounds(face.polygon);
+  // A through road can bisect a face without being one of its boundary edges.
+  for (const edge of roadEdges) {
+    if (edge.bridge) continue;
+    const radius = roadHalfWidth(edge) + (edge.sidewalk ? edge.sidewalkWidthM ?? 2.5 : 0) + .3;
+    for (let i=1; i<edge.points.length; ++i) {
+      const a=edge.points[i-1], b=edge.points[i];
+      if (Math.max(a[0],b[0])+radius<bounds.minX || Math.min(a[0],b[0])-radius>bounds.maxX
+          || Math.max(a[1],b[1])+radius<bounds.minZ || Math.min(a[1],b[1])-radius>bounds.maxZ) continue;
+      const corridor=createRoadCorridor(a,b,radius*2);
+      if (corridor) roadCorridors.push(corridor);
+      for (const [x,z] of [a,b]) roadCorridors.push([[x-radius,z-radius],[x+radius,z-radius],
+        [x+radius,z+radius],[x-radius,z+radius]]);
+    }
+  }
   const sites = [];
   let row = 0;
   for (let z = bounds.minZ + 2; z <= bounds.maxZ - 2; z += 4.5, row += 1) {
@@ -266,7 +280,7 @@ export function planUrbanA13AccessPaths(faces, {
     reservedFeaturesByFace.set(downtownReviewFace.id, [
       ...reservedFeaturesByFace.get(downtownReviewFace.id),
       ...downtownReviewLandscapeDetails(downtownReviewFace, pathPlan,
-        reservedFeaturesByFace.get(downtownReviewFace.id), groundHeightAt),
+        reservedFeaturesByFace.get(downtownReviewFace.id), groundHeightAt, parcels, roadEdges),
     ]);
   }
   // Finish circulation before furnishing reservation. The furnishing planner

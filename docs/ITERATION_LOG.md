@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 344 — 2026-12-13 — Downtown road clearance
+
+Started at 8c5013e. Through roads crossed the interior of an extracted block. Eight trees and eight flower clusters sat on roads. The planner now considers nearby shared road segments and endpoints, and groundcover placement checks road polygons. The paving clipper subtracts at-grade corridors from path and plaza surfaces while retaining the authored routes and leaving elevated decks alone.
+
+Preserved fixtures were already present in the reservations. Removed their second inclusion from the layout and audit, and prevented identical flower placements. The production layout contains 8,405 unique fixtures. The compressed layout and worker fixture hash agree. Regression tests check fixture centres and corners, paving vertices and a crossing where a road cuts through a quad without touching its corners.
+
 ## Cycle 343 — 2026-12-13 — Twelve street views and render batching
 
 Started at b4ed8cc. The Market Avenue review exposed balconies suspended beyond the City Hall Crescent apartment. Decks now follow each storey's actual width and depth with side rails and a small wall overlap. Urban flowers use stem, leaf and petal geometry with per-instance tint. Opaque props with matching roughness and shadow settings share draws within a cell. Courtyard flowers share a batch across colour variants.

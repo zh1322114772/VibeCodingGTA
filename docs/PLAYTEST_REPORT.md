@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 344 — Through roads at Market Avenue
+
+The twelve Cycle 343 production viewpoints settled with nine active chunks each, empty queues and no page errors. All on-foot probes were clear. At High with shadows the means were 821.5 draws and 2,489,277 triangles. Market Avenue views 1–3 now show uninterrupted lane markings where vegetation and paths crossed the roadway. A nearby trunk still obscures parts of two Cinema Street views. Local contact sheet in `artifacts/playtests/cycle344/after.jpg`.
+
+On-foot centreline probes at 1 m intervals along 100 m of the Downtown–Port truck route returned zero blocked samples out of 101. Vehicle driving remains unverified. The ten-face 1 m gap audit still passes after programming credits. Visual acceptance remains open.
+
 ## Cycle 343 — Market Avenue and Cinema Street
 
 Six first-person views per street spaced 20 m apart, sunny noon, pitch 0.19, 1920×1080 High. The positions use the block-facing sidewalk and yaw values exported by `scripts/urban-review-views.mjs`. Each capture used diagnostic relocation followed by a streaming check. All twelve on-foot probes were clear. The first contact sheet replaced the game DOM after capture, causing null-element errors. The final run assembled thumbnails in a separate page and reported no errors. Local files are in `artifacts/playtests/cycle343/` including overview.jpg, after.jpg, individual views and gaps.json.

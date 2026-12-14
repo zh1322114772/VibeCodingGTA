@@ -154,8 +154,16 @@ export function planUrbanA13FaceLayout(face, pathPlan, initialFaceFeatures) {
   addedFeatures.push(...residualFeatures);
   appendUrbanFeaturesForFace(furnishingFeaturesByFace, face.id, residualFeatures);
   const groundcoverStartedAt = performance.now();
+  // The initial meadow mask samples cell centres. A rotated flower cluster
+  // can still extend across a through road near a cell edge.
+  const xs=face.polygon.map(p=>p[0]), zs=face.polygon.map(p=>p[1]);
+  const minX=Math.min(...xs)-2, maxX=Math.max(...xs)+2;
+  const minZ=Math.min(...zs)-2, maxZ=Math.max(...zs)+2;
+  const nearbyRoads=URBAN_A13_ROAD_SURFACES.filter(poly=>
+    !poly.every(p=>p[0]<minX) && !poly.every(p=>p[0]>maxX)
+    && !poly.every(p=>p[1]<minZ) && !poly.every(p=>p[1]>maxZ));
   const groundcoverSites = planUrbanA13GroundcoverClusters(face.id, initialLandscapeQuads, {
-    existingFeatures: [...faceFeatures, ...residualFeatures, ...connectedPathPlan.quads],
+    existingFeatures: [...faceFeatures, ...residualFeatures, ...connectedPathPlan.quads, ...nearbyRoads],
     maxSites: 400,
     targetAreaPerSite: 80,
     seed: face.id,

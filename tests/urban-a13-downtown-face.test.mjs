@@ -1,3 +1,4 @@
+import { createRoadPavingClipper } from '../src/world/road-paving-clipper.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -155,7 +156,6 @@ test('Downtown review face uses the connected A13 layout pipeline without changi
 
   const reservations = expanded.reservedFeaturesByFace;
   const initialFeatures = [
-    ...(expanded.preservedFeaturesByFace.get(FACE_ID) ?? []),
     ...planUrbanBlockFurnishings([face], sharedOptions(expanded.pathPlansByFace, reservations)),
   ];
   const layout = planUrbanA13FaceLayout(face, pathPlan, initialFeatures);
@@ -194,7 +194,6 @@ test('Downtown A13 paths and planting clear the face roads and building parcels'
   const a13 = stableAccessPlan([face]);
   const pathPlan = a13.pathPlansByFace.get(FACE_ID);
   const initialFeatures = [
-    ...(a13.preservedFeaturesByFace.get(FACE_ID) ?? []),
     ...planUrbanBlockFurnishings([face], sharedOptions(a13.pathPlansByFace, a13.reservedFeaturesByFace)),
   ];
   const layout = planUrbanA13FaceLayout(face, pathPlan, initialFeatures);
@@ -240,4 +239,22 @@ test('Downtown A13 paths and planting clear the face roads and building parcels'
         `${feature.kind} planting clears road and sidewalk geometry on ${road.id}`);
     }
   }
+});
+
+test('through roads remove only the intersecting part of paving, even with all corners clear',()=>{
+  const road={pavedWidthM:4,points:[[-20,0],[20,0]]};
+  const tile=[[-5,-5],[5,-5],[5,5],[-5,5]];
+  const clip=createRoadPavingClipper([road]);
+  const pieces=clip([tile]);
+  assert.equal(pieces.length,2);
+  for(const part of pieces){
+    assert.equal(part.length,4);
+    assert.ok(part.every(([,z])=>z>=2.039)||part.every(([,z])=>z<=-2.039));
+  }
+  const area=pieces.reduce((sum,part)=>sum+Math.abs(part.reduce((n,[x,z],i)=>
+    n+x*part[(i+1)%4][1]-z*part[(i+1)%4][0],0))/2,0);
+  assert.ok(Math.abs(area-59.2)<1e-6);
+  assert.deepEqual(clip([[[-1,-1],[1,-1],[1,1],[-1,1]]]),[]);
+  assert.deepEqual(createRoadPavingClipper([{...road,bridge:true}])([tile]),[tile]);
+  assert.deepEqual(clip([tile]),pieces);
 });

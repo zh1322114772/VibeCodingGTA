@@ -1,8 +1,9 @@
+import { createRoadCorridorIndex, isRoadCorridorClear } from '../src/world/road-surface.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { legacyToWorld, worldToLegacy } from '../src/world/manifest.mjs';
+import { ROAD_EDGES, legacyToWorld, worldToLegacy } from '../src/world/manifest.mjs';
 import { createDowntownCivicPlazaPlan } from '../src/world/downtown-civic-plaza.mjs';
 import { createNeonMileGardenPlan } from '../src/world/urban-courtyard-park.mjs';
 import { createDowntownMarketCommonsPlan } from '../src/world/downtown-market-commons.mjs';
@@ -49,7 +50,24 @@ await onMessage({ data: { courtyardCenters: courtyardWorldCenters } });
 const layout = globalThis.workerResult;
 assert.equal(layout?.error, undefined, layout?.error);
 assert.equal(layout.urbanBlockFaces.length, 67);
-assert.equal(layout.urbanBlockFurnishingPlan.length, 8_542);
+const fixtures = layout.urbanBlockFurnishingPlan;
+const roads = ROAD_EDGES.filter(road => !road.bridge);
+const index = createRoadCorridorIndex(roads);
+const clear = ([x,z]) => isRoadCorridorClear(roads,x,z,0,index);
+assert.equal(new Set(fixtures.map(f=>f.id)).size,fixtures.length,'unique fixture IDs');
+assert.equal(new Set(fixtures.map(f=>[f.kind,f.position.x,f.position.z].join())).size,fixtures.length,
+  'one instance per kind at each location');
+for(const item of fixtures){
+  assert.ok(clear([item.position.x,item.position.z]),item.id);
+  if(item.footprint)assert.ok(item.footprint.every(clear),item.id);
+}
+for(const plan of layout.urbanPublicSurfacePlans){
+  for(const tile of [...plan.tiles,...plan.pathQuads,...plan.landscapeQuads.map(q=>q.points)]){
+    assert.equal(tile.length,4);
+    assert.ok(tile.every(clear),plan.faceId+' covers road pavement');
+  }
+}
+assert.equal(fixtures.length,8_405);
 assert.equal(layout.urbanPublicSurfacePlans.length, 57);
 assert.equal(layout.portYardDetailPlan.length, 212);
 const marqueeFeatures = layout.urbanBlockFurnishingPlan.filter(feature => feature.id.startsWith(`${MARQUEE_SQUARE_FACE_ID}:`));
@@ -62,5 +80,5 @@ assert.ok(marqueeSurfacePlan?.pathRoutes.some(route => route.role === 'interior-
   'the worker surfaces the same connected promenade that the A13 face pass uses');
 
 const hash = createHash('sha256').update(JSON.stringify(canonicalize(layout))).digest('hex');
-assert.equal(hash, 'a84dceddeaff469f86942f2588b459a5b9decf139f8e1313b9330eacef341697');
+assert.equal(hash, 'a94c0ec8278c04354adf2210f7fa9a70191fd909a3b193f8cd115c8cc8344f1e');
 console.log(`urban block worker output matches deterministic baseline (${hash})`);

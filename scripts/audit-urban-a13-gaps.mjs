@@ -202,7 +202,6 @@ for (const face of publicFaceCandidates) {
     pathPlansByFace.set(face.id, planUrbanPublicAccessPaths(face, { parcels: BUILDING_PARCELS }));
 }
 let features = [
-  ...[...a13.preservedFeaturesByFace.values()].flat(),
   ...planUrbanBlockFurnishings(faces, {
   parcels: BUILDING_PARCELS,
   roadEdges: ROAD_EDGES,

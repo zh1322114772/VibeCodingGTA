@@ -1,3 +1,4 @@
+import { createRoadPavingClipper } from './road-paving-clipper.mjs';
 import { extractUrbanBlockFaceVariants, selectFurnishedEmptyBlockFaces } from './urban-block-faces.mjs';
 import { planUrbanBlockFurnishings } from './urban-block-furnishings.mjs';
 import {
@@ -62,8 +63,8 @@ export async function planUrbanBlockLayout(data) {
     for (const [faceId, pathPlan] of a13Layout.pathPlansByFace) pathPlansByFace.set(faceId, pathPlan);
     const pathPlanningMs = performance.now() - pathPlanningStartedAt;
     const furnishingStartedAt = performance.now();
-    const preservedA13Features = [...a13Layout.preservedFeaturesByFace.values()].flat();
-    const urbanBlockFurnishingPlan = [...preservedA13Features, ...planUrbanBlockFurnishings(designedFaces, {
+    // Reserved features already include the preserved Downtown fixtures.
+    const urbanBlockFurnishingPlan = [...planUrbanBlockFurnishings(designedFaces, {
       parcels: BUILDING_PARCELS,
       roadEdges: ROAD_EDGES,
       excludedFaceIds: authoredCourtyardFaceIds,
@@ -140,6 +141,7 @@ export async function planUrbanBlockLayout(data) {
     }
     const urbanBlockFaces = selectFurnishedEmptyBlockFaces(originalFaces, designedFaces, urbanBlockFurnishingPlan);
     const surfacePlanningStartedAt = performance.now();
+    const clipPaving = createRoadPavingClipper(ROAD_EDGES);
     const urbanPublicSurfacePlans = urbanBlockFaces
       .filter(face => !authoredFaceSet.has(face.id)
         && (pavedUses.has(face.use)
@@ -148,12 +150,12 @@ export async function planUrbanBlockLayout(data) {
       .map(face => ({
         faceId: face.id,
         use: face.use,
-        tiles: pavedUses.has(face.use) ? planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS }) : [],
+        tiles: pavedUses.has(face.use) ? clipPaving(planUrbanPublicSurfaceTiles(face, { parcels: BUILDING_PARCELS })) : [],
         pathRoutes: [
           ...(pathPlansByFace.get(face.id)?.routes ?? []),
           ...(pathPlansByFace.get(face.id)?.connectorRoutes ?? []),
         ],
-        pathQuads: pathPlansByFace.get(face.id)?.quads ?? [],
+        pathQuads: clipPaving(pathPlansByFace.get(face.id)?.quads ?? []),
         landscapeQuads: pathPlansByFace.get(face.id)?.landscapeQuads ?? [],
       }));
     const surfacePlanningMs = performance.now() - surfacePlanningStartedAt;
