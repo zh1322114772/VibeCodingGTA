@@ -65,7 +65,19 @@ export function startCityDrive(points, { warmup = 15, seconds = 300, offset } = 
       if (d < offset) { offset = d; station = s.start+t; }
     }
     if (Math.abs(car.speed) > 1) moving = now;
-    if (now-moving > 6000 || offset > 12) return finish('off route or stopped');
+    if (now-moving > 6000 || offset > 12) {
+      finish('off route or stopped');
+      // Query only after the recording closes. Preserve the failure pose
+      // before a mixed endurance run stages the next drive.
+      const forward = game.vehicleContactProbe(x-.5*Math.sin(yaw),z-.5*Math.cos(yaw),yaw);
+      state.failure = {
+        cause:offset>12 ? 'off-route' : 'stopped',
+        x,z,yaw,station,offset,speed:car.speed,secondsBelowOne:(now-moving)/1000,
+        forwardHits:forward.hits.map(({category,id})=>({category,id})),
+        nearbyTraffic:game.trafficFlowProbe().vehicles.filter(q=>Math.hypot(q.x-x,q.z-z)<15),
+      };
+      return;
+    }
     if (start === undefined && now-setup >= warmup*1000) {
       if (!game.startFrameSample('city-drive')) return finish('recorder busy');
       start = now;

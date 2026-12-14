@@ -13,6 +13,7 @@ async function simulate(t, { frozen = false, hide = false } = {}) {
     setHour() {}, setRainy() {},
     setVehiclePose(value) { pose = {...value}; placements++; return true; },
     vehicleContactProbe: () => ({hits:[]}),
+    trafficFlowProbe: () => ({vehicles:[]}),
     vehicleInputProbe: () => ({ inCar:true, position:pose, speed, carCondition:100 }),
     startFrameSample() { starts++; return true; },
     endFrameSample() { stops++; return { done:true }; },
@@ -77,6 +78,8 @@ test('five minute sedan drive completes two laps without resetting position', as
 test('immobilized cars abort before recording', async t => {
   const state = await simulate(t, { frozen:true });
   assert.equal(state.reason, 'off route or stopped');
+  assert.equal(state.failure.cause,'stopped');
+  assert.deepEqual(state.failure.nearbyTraffic,[]);
   assert.equal(state.frames, undefined);
 });
 

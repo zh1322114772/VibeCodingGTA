@@ -1,0 +1,156 @@
+{
+  "route": "local-downtown-city-hall-crescent",
+  "warmupSeconds": 0,
+  "requestedSeconds": 90,
+  "initialOffsetFromEndMetres": 335,
+  "baseline": {
+    "commit": "54c0acd",
+    "reason": "off route or stopped",
+    "distance": 317.34,
+    "maxOffset": 1.96,
+    "stoppedAt": {
+      "x": -36.8,
+      "z": -64.05,
+      "yaw": 2.27,
+      "speed": 0,
+      "forwardHit": "road-traffic-29",
+      "other": {
+        "id": 29,
+        "x": -37.95,
+        "z": -60,
+        "speed": 0,
+        "reason": "player"
+      }
+    }
+  },
+  "after": {
+    "reason": "complete",
+    "distance": 1048.54,
+    "maxOffset": 3.77,
+    "seconds": 90.01,
+    "finalSpeed": 0,
+    "failure": null,
+    "approach": [
+      {
+        "t": 22.46,
+        "x": -29.14,
+        "z": -70.63,
+        "yaw": 2.28,
+        "speed": 13.89,
+        "traffic": [
+          {
+            "id": 29,
+            "road": "local-downtown-city-hall-crescent",
+            "x": -41.12,
+            "y": 0.04,
+            "z": -56.39,
+            "yaw": -0.92,
+            "speed": 2.49,
+            "reason": "player-turn"
+          }
+        ],
+        "forwardHits": []
+      },
+      {
+        "t": 22.97,
+        "x": -34.48,
+        "z": -66.05,
+        "yaw": 2.28,
+        "speed": 13.93,
+        "traffic": [
+          {
+            "id": 29,
+            "road": "local-downtown-city-hall-crescent",
+            "x": -40.39,
+            "y": 0.04,
+            "z": -56.94,
+            "yaw": -0.92,
+            "speed": 1.32,
+            "reason": "player-turn"
+          }
+        ],
+        "forwardHits": []
+      },
+      {
+        "t": 23.46,
+        "x": -39.87,
+        "z": -61.52,
+        "yaw": 2.26,
+        "speed": 13.98,
+        "traffic": [
+          {
+            "id": 29,
+            "road": "local-downtown-city-hall-crescent",
+            "x": -40.01,
+            "y": 0.04,
+            "z": -57.24,
+            "yaw": -0.92,
+            "speed": 0.7,
+            "reason": "player-turn"
+          }
+        ],
+        "forwardHits": []
+      },
+      {
+        "t": 23.96,
+        "x": -45.27,
+        "z": -57.68,
+        "yaw": 2.06,
+        "speed": 10.44,
+        "traffic": [
+          {
+            "id": 29,
+            "road": "local-downtown-city-hall-crescent",
+            "x": -39.58,
+            "y": 0.04,
+            "z": -57.57,
+            "yaw": -0.92,
+            "speed": 1.76,
+            "reason": null
+          }
+        ],
+        "forwardHits": []
+      },
+      {
+        "t": 24.46,
+        "x": -49.57,
+        "z": -56.02,
+        "yaw": 1.82,
+        "speed": 8.22,
+        "traffic": [
+          {
+            "id": 29,
+            "road": "local-downtown-city-hall-crescent",
+            "x": -38.58,
+            "y": 0.04,
+            "z": -58.33,
+            "yaw": -0.92,
+            "speed": 3.26,
+            "reason": null
+          }
+        ],
+        "forwardHits": []
+      },
+      {
+        "t": 24.97,
+        "x": -53.58,
+        "z": -55.53,
+        "yaw": 1.57,
+        "speed": 7.94,
+        "traffic": [
+          {
+            "id": 29,
+            "road": "local-downtown-city-hall-crescent",
+            "x": -36.97,
+            "y": 0.04,
+            "z": -59.56,
+            "yaw": -0.92,
+            "speed": 4.76,
+            "reason": null
+          }
+        ],
+        "forwardHits": []
+      }
+    ]
+  }
+}

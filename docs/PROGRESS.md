@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 350 (December 14, 2026) cleared the reproduced City Hall traffic deadlock. A 90-second keyboard drive covered 1,048.54 m without resets. The original five endurance resets lack individual traces, so the remaining causes are unconfirmed. Future failed drives retain nearby traffic and contact details.
+
 Cycle 349 (December 14, 2026) verified road and building alignment at four locations on both maps. All eight cardinal movement checks passed. Fixed a visible gap at Palm Heights and boardwalk slabs showing through the Downtown bend. Traffic recovery and GPU resource growth remain open.
 
 Cycle 348 (December 14, 2026) completed a 15-minute mixed endurance run covering 5.72 km in a sedan and 25.58 km by plane. Retained JS heap grew 0.61% and all four Downtown measurements had nine active chunks. The controller needed five resets in traffic. GPU resource counts and roundabout conflicts need more work.

@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 350 — December 14, 2026
+
+Fresh 1920 × 1080 production preview, sunny noon, City Hall Crescent at 335 m before the loop closes. Zero warmup, 90 s requested. The baseline stopped at (-36.8, -64.05) with car 29 directly ahead. A straight-line prediction alone also stalled. With turn prediction the sedan maintained 13.98 m/s as car 29 yielded at 0.7 m/s, then car 29 resumed, reaching 4.76 m/s at 24.97 s. The drive finished at 90.01 s with 1,048.54 m covered, maximum centerline offset 3.77 m, zero resets and no page errors. [Sampled traces](CITY_DRIVE_350.json) are rounded to two decimals.
+
+The drive preceded a correction to the staged vehicle HUD. A follow-up at (510, 794) confirmed the staged driving mode, brake hint and hidden entry prompt. E restored the walking controls. The final view also shows a signal pole and paving near the junction around (-88, 448) that warrant a road clearance check.
+
 ## Cycle 349 — December 14, 2026
 
 Production preview, 1920 × 1080 High, sunny noon. Surveyed Bayview Market Link, Ridge View Spur near the city boundary, Cinema Street and Golden Valley field lane 33. Maximum building corner errors stayed below 0.33 CSS pixels on radar and 0.045 on the atlas. Road midpoint errors stayed below 0.00004. Walked and drove from (510, 794) using W in four directions per mode. All eight travel headings agreed with both markers within 0.01 rad. No page errors. [Measurements](MAP_REVIEW_349.json)

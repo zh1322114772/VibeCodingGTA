@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 350 — December 14, 2026 — City Hall turning conflict
+
+Starting from 54c0acd, reproduced a standstill 317 m into the Downtown drive. Predicting crossings from velocity alone still failed. Car 29 approached in the opposite lane, then turned onto the civic roundabout. Traffic now checks the projected player path against a preview of the selected junction exit. The preview leaves route state untouched and skips stateful response plans. The contact guard remains in place. Regression coverage includes an approach on the actual road graph, straight crossings, independent lanes and failure reporting.
+
+The diagnostic drive now records cause, nearby vehicles, forward contact IDs and position after frame capture stops. Mixed runs retain these details across retries. Staging a sedan now uses the normal driving HUD setup. The production build and full test suite passed.
+
 ## Cycle 349 — 2026-12-14 — Map alignment and surface gaps
 
 Starting from 83388d8, compared map drawing commands to the visible pavement edges and the four transformed corners of a nearby rotated building at each site. The [live review](MAP_REVIEW_349.json) records actual errors in CSS pixels and the marker angles during keyboard movement. To repeat, import runMapReview from scripts/live-map-audit.mjs and call it with a fresh Playwright page, production preview URL and existing screenshot folder. The caller owns the page and saves the returned report. The observer runs only in that page.

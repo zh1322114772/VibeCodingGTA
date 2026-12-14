@@ -99,7 +99,8 @@ export async function mixedSoak(drive, points, { cycles = 3, seconds = 150 } = {
       check();
       elapsed += car.elapsed;
       distance += car.distance;
-      state.legs.push({ mode:'drive', seconds:car.elapsed, distance:car.distance, reason:car.reason, frames:car.frames });
+      state.legs.push({ mode:'drive', seconds:car.elapsed, distance:car.distance, reason:car.reason,
+        failure:car.failure, frames:car.frames });
       if (car.reason !== 'complete' && (car.reason !== 'off route or stopped' || ++state.resets>8))
         throw Error('Drive interrupted');
     }

@@ -1,4 +1,25 @@
+import { advanceLocalTraffic, sampleLocalTrafficPose } from './local-traffic.mjs';
+
 const CELL = 48;
+
+// The current heading alone cannot predict an oncoming car turning across
+// the player's lane. Preview the deterministic exit without consuming turns
+// or advancing stateful response plans. Route Z is reflected in local space.
+function turnConflict(car, player, dx, dz) {
+  const route=car.route, remaining=route.segment.length-route.distance;
+  if (remaining>18 || route.responsePlan || !route.to?.edges || route.to.edges.length<3) return false;
+  const future={...route}, here=sampleLocalTrafficPose(route);
+  for(let step=1;step<=4;step++) {
+    advanceLocalTraffic(future,step===1 ? remaining+2 : 2);
+    const pose=sampleLocalTrafficPose(future);
+    const x=pose.x-here.x-dx, z=here.z-pose.z-dz;
+    const time=(x*player.vx+z*player.vz)/(player.speed**2);
+    if (time<=0 || time>2 || Math.abs(x*player.vz-z*player.vx)>player.speed*(player.halfWidth+1.3)) continue;
+    const arrival=(remaining+step*2)/Math.max(car.currentSpeed,Math.min(8,car.speed));
+    if (arrival>=time-.65 && arrival<=time+1.25) return true;
+  }
+  return false;
+}
 const key = (x, z) => x * 65536 + z;
 
 // Reuse buckets and query buffers across fixed steps. All cars decide before any advance.
@@ -69,7 +90,27 @@ export function trafficPace(car, peers, crossings, player, walkers, dt) {
     if (ahead > 0 && ahead < CELL && Math.abs(dx * fz - dz * fx) < width && Math.abs(q.y - p.y) < 3)
       constrain(ahead - clearance, type);
   }
-  if (player) obstacle(player, 2.4, 6, 'player');
+  if (player) {
+    obstacle(player, 2.4, 6, 'player');
+    // Project an approaching driver's path onto this lane. Brake before
+    // entering their swept width if both cars would reach it together.
+    // Keep ordinary following and the final contact guard independent.
+    const dx=player.x-p.x, dz=player.z-p.z;
+    if (player.speed>1 && Math.abs(player.y-p.y)<3 && Math.abs(dx)<CELL && Math.abs(dz)<CELL) {
+      if (turnConflict(car,player,dx,dz)) constrain(car.route.segment.length-car.route.distance-4,'player-turn');
+      const lateral=dx*fz-dz*fx, across=player.vx*fz-player.vz*fx;
+      if (lateral*across<0 && Math.abs(across)>.4*player.speed) {
+        const time=-lateral/across;
+        const parallel=player.vx*fx+player.vz*fz;
+        const station=dx*fx+dz*fz+parallel*time;
+        const clearance=2.5+(player.halfWidth*player.speed+1.2*Math.abs(parallel))/Math.abs(across);
+        if (time<1.8 && station>0 && station<car.currentSpeed*time+clearance+2
+            && station>car.currentSpeed*time-clearance) {
+          constrain(station-clearance,'player-crossing');
+        }
+      }
+    }
+  }
   for (const npc of walkers) obstacle(npc.p.group.position, 1.6, 4, 'pedestrian');
   car.waitReason = reason;
   car.braking = limit < car.currentSpeed - .01 || limit < .1;

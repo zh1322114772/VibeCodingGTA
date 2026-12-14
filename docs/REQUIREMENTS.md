@@ -1,5 +1,9 @@
 # Acceptance requirement traceability
 
+## Cycle 350 — M7 traffic follow-up, December 14, 2026
+
+[City Hall replay](CITY_DRIVE_350.json) passed the previously blocked approach with normal traffic and player collisions enabled. This covers one turning conflict. Repeat the mixed endurance route to measure the remaining reset rate and resource usage.
+
 ## Cycle 349 — U02 live checks, December 14, 2026
 
 [Four locations and eight heading samples](MAP_REVIEW_349.json) meet the one CSS pixel survey tolerance on the minimap and default atlas. Both markers agreed with W travel in each cardinal direction on foot and in a sedan. A and D moved to the expected sides on foot. This review covers zoom 1. It leaves pan, alternate zoom levels and route recalculation outside the measured results.
