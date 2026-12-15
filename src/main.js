@@ -9,7 +9,7 @@ import { activitySummary, recordFinish } from './systems/activity-records.mjs';
 import { authoredCourtyards, courtyardWorldCenters } from './world/authored-courtyards.mjs';
 import { responsePlan } from './systems/response-plan.mjs';
 import { linkedWalks, connectCrossing, planCrossingWalks, canEnterCrossing, stepCrossing } from './world/crossing-walks.mjs';
-import { createTrafficNeighborhood, createSignalStopOffsets, trafficPace } from './world/traffic-pace.mjs';
+import { createTrafficNeighborhood, createSignalStopOffsets, checkSignal, planTrafficSpeed } from './world/traffic-pace.mjs';
 import { sidewalkWalks, sidewalkPose, populateSidewalk, stepSidewalk } from './world/sidewalk-walks.mjs';
 import { routes as regionalActivities } from './systems/regional-activities.mjs';
 import { createCityAlert } from './systems/city-alert.mjs';
@@ -70,12 +70,12 @@ import { cameraRelativeFootMovement, footYawFromDisplacement, resolveFootMovemen
 import { pedestrianObstacleRefreshSeconds } from './world/ai-scheduling.mjs';
 import { isWalkableWorldPoint } from './world/walkability.mjs';
 import { buildRenderedTerrainHeightGrid, findLandSideBoundaryPoint, sampleClippedTriangulatedGridHeight } from './world/terrain-surface.mjs';
-import { planLane, lanePose, chooseClearExit, supportsPassing } from './world/traffic-lanes.mjs';
-import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from './world/local-traffic.mjs';
+import { lanePose, supportsPassing } from './world/traffic-lanes.mjs';
+import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds } from './world/local-traffic.mjs';
 import { createTrafficInstanceBatches } from './world/traffic-instance-batches.mjs';
 import { planTrafficSignalSites } from './world/traffic-signal-sites.mjs';
 import { selectVisibleTrafficSignals } from './world/traffic-signal-culling.mjs';
-import { createTrafficSignalPlan, createRuralStopPlan, createRoundaboutYieldPlan, ruralStopSignPlacement, shouldStopForRuralControl, shouldStopForTrafficSignal, shouldYieldForRoundabout, trafficNodeKey, trafficSignalPhase } from './world/intersection-controls.mjs';
+import { createTrafficSignalPlan, createRuralStopPlan, createRoundaboutYieldPlan, ruralStopSignPlacement, shouldStopForRuralControl, shouldYieldForRoundabout, trafficNodeKey, trafficSignalPhase } from './world/intersection-controls.mjs';
 import { createSanAmaroRoundaboutMarkings, SAN_AMARO_ROUNDABOUT_CENTER, SAN_AMARO_ROUNDABOUT_ID, SAN_AMARO_ROUNDABOUT_ISLAND_POINTS, SAN_AMARO_ROUNDABOUT_ISLAND_RADIUS, SAN_AMARO_ISLAND_LANDSCAPING } from './world/san-amaro-roundabout.mjs';
 import { WESTBROOK_STREETS } from './world/westbrook-roads.mjs';
 import { createEntryPathMask } from './world/entry-path-mask.mjs';
@@ -2545,14 +2545,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       for (const vehicle of roadTraffic) {
         const route = vehicle.route, key = trafficNodeKey(route.to);
         const light = citySignalControls.get(key);
-        const offset = light ? signalOffset(route) : 7;
-        const beforeLine = route.segment.length-route.distance >= offset-.5;
-        const red = light && beforeLine && shouldStopForTrafficSignal(light,route,t,{
-          stopDistance:offset+Math.max(12,vehicle.currentSpeed**2/12+1),
-          yellowCommitDistance:offset+vehicle.currentSpeed**2/16,
-        });
-        vehicle.signalStopOffset = red ? offset : 7;
-        vehicle.stoppingAtSignal = red
+        vehicle.stoppingAtSignal = checkSignal(vehicle,light,signalOffset,t)
           || shouldStopForRuralControl(ruralStopControls.get(key),route,t,vehicle)
           || (roundaboutYieldControls.has(key) && shouldYieldForRoundabout(roundaboutYieldControls.get(key),route,neighborhood.query(vehicle.g.position).peers));
       }
@@ -2562,11 +2555,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
         speed:Math.abs(carSpeed),halfWidth:1.025*activeVehicleClass.widthScale+.35,
       } : avatar.group.position;
       for (const vehicle of roadTraffic) {
-        const {peers,routes,walkers} = neighborhood.query(vehicle.g.position);
-        vehicle.blockedExit=chooseClearExit(vehicle.route,peers);
-        vehicle.yieldingAtJunction = shouldYieldAtJunction(vehicle.route,routes);
-        planLane(vehicle,peers,trafficPlayer,walkers);
-        vehicle.nextSpeed = trafficPace(vehicle,peers,crossings,trafficPlayer,walkers,dt);
+        vehicle.nextSpeed=planTrafficSpeed(vehicle,neighborhood.query(vehicle.g.position),crossings,trafficPlayer,dt);
       }
       for (const vehicle of roadTraffic) {
         vehicle.currentSpeed=vehicle.nextSpeed;

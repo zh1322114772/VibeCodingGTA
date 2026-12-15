@@ -1,6 +1,26 @@
-import { advanceLocalTraffic, sampleLocalTrafficPose } from './local-traffic.mjs';
+import { advanceLocalTraffic, sampleLocalTrafficPose, shouldYieldAtJunction } from './local-traffic.mjs';
+import { shouldStopForTrafficSignal } from './intersection-controls.mjs';
+import { chooseClearExit, planLane } from './traffic-lanes.mjs';
 
 const CELL = 48;
+
+export function checkSignal(car,light,signalOffset,time){
+  const route=car.route,offset=light?signalOffset(route):7;
+  const stop=Boolean(light && route.segment.length-route.distance>=offset-.5 &&
+    shouldStopForTrafficSignal(light,route,time,{
+      stopDistance:offset+Math.max(12,car.currentSpeed**2/12+1),
+      yellowCommitDistance:offset+car.currentSpeed**2/16,
+    }));
+  car.signalStopOffset=stop?offset:7;
+  return stop;
+}
+
+export function planTrafficSpeed(car,{peers,routes,walkers},crossings,player,dt){
+  car.blockedExit=chooseClearExit(car.route,peers);
+  car.yieldingAtJunction=shouldYieldAtJunction(car.route,routes);
+  planLane(car,peers,player,walkers);
+  return trafficPace(car,peers,crossings,player,walkers,dt);
+}
 
 // The current heading alone cannot predict an oncoming car turning across
 // the player's lane. Preview the deterministic exit without consuming turns
@@ -72,7 +92,8 @@ export function trafficPace(car, peers, crossings, player, walkers, dt) {
   if(car.mergeLimit!=null)constrain(car.mergeLimit,'merge');
   if(car.blockedExit)constrain(route.segment.length-route.distance-7,'congestion');
   if (car.stoppingAtSignal || car.yieldingAtJunction) {
-    constrain(car.route.segment.length - car.route.distance - (car.signalStopOffset ?? 7), car.stoppingAtSignal ? 'control' : 'junction');
+    const offset=car.stoppingAtSignal ? (car.signalStopOffset ?? 7) : 11;
+    constrain(car.route.segment.length - car.route.distance - Math.min(offset,car.route.segment.length), car.stoppingAtSignal ? 'control' : 'junction');
   }
   for (const other of peers) {
     if (other === car) continue;
@@ -137,7 +158,8 @@ export function createSignalStopOffsets(sites) {
         const x=site.x-to.x, z=site.z-to.z;
         return Math.abs(x*dx+z*dz-14)<1 && Math.abs(x*dz-z*dx)<2;
       });
-      endpoint.set(to,marked && segment.length >= 19 ? 18.8 : 7);
+      const unmarked=to.edges?.length>=3 ? Math.min(11,segment.length*.5) : 7;
+      endpoint.set(to,marked && segment.length >= 19 ? 18.8 : unmarked);
     }
     return endpoint.get(to);
   };

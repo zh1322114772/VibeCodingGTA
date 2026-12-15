@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 360 — S02 remains partial. [Traffic measurements](TRAFFIC_360.json) cover dense queues at four signalized four-arm intersections, highway passing and a live drive through the revised Westbrook arterial. The controlled simulation removes cars after they travel 20 m beyond the junction. It does not establish sustained citywide throughput or clearance at short or unsignalized approaches.
+
 Cycle 359 — S03 remains partial. [Eight two-street trips](PEDESTRIANS_359.json) reached their second crossing with fresh gap checks. Four walkers arrived at a destination during the observation. The rest were still approaching. Short obstacle detours are covered by automated tests. These routes are local to three districts. Arbitrary citywide route planning and rerouting for the regular sidewalk loops remain open.
 
 Cycle 358 — A05, A09, W10 and U02 remain partial. Four house styles were visited and a steep Pinewood entrance was climbed on foot. [Ten weather observations](WEATHER_358.json) cover Downtown and Neon Mile. A wider shadow and material review is still needed. Museum Steps now displays Downtown at the tested frontage. No claim of citywide label or slope coverage.

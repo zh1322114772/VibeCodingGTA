@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 360 — December 14, 2026 — Dense traffic and junction clearance
+
+Starting from c7811d6, reproduced overlaps at four signalized nodes. On the original Westbrook arterial, two roads intersected at about five degrees. Queued vehicles overlapped before movement. Bent the arterial locally to give each approach separate pavement. Verified unchanged hashes of all 65,578 trees and 3,315 building parcels. The 25 m developed-area grid now classifies two additional points as road within the same total developed area.
+
+Junction priority now considers approaching cars within 28 m and includes followers on the same arm. Yielding cars leave 11 m for turns on long approaches. Marked crossings keep the 18.8 m signal offset. The simulation and game share signal braking and speed planning functions. Added regression tests using oriented vehicle footprints and nine combinations of route IDs, arrival speeds and clock offsets for each tested junction.
+
 ## Cycle 359 — December 14, 2026 — Two-street pedestrian trips
 
 Starting from c3b31a7, searched nearby crosswalk pairs on distinct streets. Each route needs a clear sidewalk path between curbs and at least one reachable building frontage or bench on an outer bank. Keep the original nine crossing walkers and 120 loop walkers. Added three linked trips Downtown, three in Neon Mile and two in Port Azure. The active crossing changes only after the walker reaches the next curb. Car yielding follows the active crossing.

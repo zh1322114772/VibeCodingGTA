@@ -1,0 +1,100 @@
+{
+  "baseRevision": "c7811d6",
+  "cycle": 360,
+  "simulation": {
+    "test": "tests/traffic-density.test.mjs",
+    "hz": 30,
+    "approachesPerNode": 4,
+    "carsPerArm": 3,
+    "runsPerNode": 9,
+    "observedOverlaps": 0,
+    "remainingCars": 0,
+    "junctions": [
+      {
+        "worldKey": "1915,1866",
+        "longestSeconds": 80.76666666666667,
+        "distinctStoppedCarsSummedOverRuns": 82
+      },
+      {
+        "worldKey": "213.714598,1228.449986",
+        "longestSeconds": 63.5,
+        "distinctStoppedCarsSummedOverRuns": 93
+      },
+      {
+        "worldKey": "-1067.213115,1600.819672",
+        "longestSeconds": 68.4,
+        "distinctStoppedCarsSummedOverRuns": 72
+      },
+      {
+        "worldKey": "-1260,1280",
+        "longestSeconds": 58.1,
+        "distinctStoppedCarsSummedOverRuns": 68
+      }
+    ],
+    "highway": {
+      "road": "port-westbrook-access-highway-through-3",
+      "vehicles": 16,
+      "passes": 26,
+      "elapsedSeconds": 115.26666666666667,
+      "overlaps": 0
+    }
+  },
+  "worldChecks": {
+    "before": {
+      "count": 65578,
+      "trees": "1411dcf980b08ee6f8612d7ac914ead937be1036d3a741feee89a16ed44ced87",
+      "area": {
+        "samplingStepMeters": 25,
+        "developedLandKm2": 20.13375,
+        "routableRoadKm2": 1.10625,
+        "nonRoadLandKm2": 19.0275
+      },
+      "parcels": 3315,
+      "buildings": "ce1eec3ec2cfe23410e6126fee92f53b40cc91ae4f397c5180f4c6436937bab4",
+      "outside": 65539,
+      "far": "636f2280695164d51373371fde9a4880cafd036265b69ef701f0c6ad9146f02f"
+    },
+    "after": {
+      "count": 65578,
+      "trees": "1411dcf980b08ee6f8612d7ac914ead937be1036d3a741feee89a16ed44ced87",
+      "area": {
+        "samplingStepMeters": 25,
+        "developedLandKm2": 20.13375,
+        "routableRoadKm2": 1.1075,
+        "nonRoadLandKm2": 19.026249999999997
+      },
+      "parcels": 3315,
+      "buildings": "ce1eec3ec2cfe23410e6126fee92f53b40cc91ae4f397c5180f4c6436937bab4",
+      "outside": 65539,
+      "far": "636f2280695164d51373371fde9a4880cafd036265b69ef701f0c6ad9146f02f"
+    }
+  },
+  "drive": {
+    "routedVehicles": 113,
+    "errors": [],
+    "staged": true,
+    "crossed": true,
+    "positions": [
+      {
+        "x": -810.25,
+        "y": 0.03589793549704945,
+        "z": 92.86
+      },
+      {
+        "x": -804.520125017989,
+        "y": 0.035,
+        "z": 88.26195217492946
+      },
+      {
+        "x": -787.9232457597503,
+        "y": 0.035,
+        "z": 74.94346881955275
+      },
+      {
+        "x": -762.6292967314793,
+        "y": 0.035,
+        "z": 54.64585540180342
+      }
+    ]
+  }
+}

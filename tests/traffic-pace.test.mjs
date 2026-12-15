@@ -141,6 +141,8 @@ test('a red light holds the approach before the painted bar and releases on gree
   v.signalStopOffset=offset(v.route);
   assert.equal(v.signalStopOffset,18.8);
   assert.equal(offset({...v.route,from:v.route.to,to:v.route.from}),7);
+  const unmarked={...v.route,from:v.route.to,to:{...v.route.from,edges:[{},{},{}]}};
+  assert.equal(offset(unmarked),11);
   v.stoppingAtSignal=true;
   for(let i=0;i<420;i++){
     v.route.distance=v.g.position.x;

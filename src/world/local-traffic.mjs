@@ -222,11 +222,12 @@ export function hasLocalTrafficLead(vehicle, peers, forwardX, forwardZ) {
   });
 }
 
-// Yield to a vehicle already leaving this junction, or to the closest approach.
+// Reserve turning space early enough to brake before the intersection.
+// Include followers on the same arm until the lead car clears its turn.
 // IDs break equal-distance ties so two cars never both decide to wait.
 export function shouldYieldAtJunction(state, peers) {
   const junction = state.to, distance = state.segment.length - state.distance;
-  if (junction.edges.length < 3 || distance > 14) return false;
+  if (junction.edges.length < 3 || distance > 28) return false;
   for (const other of peers) {
     if (other === state) continue;
     if (other.from === junction && other.distance < 11) {
@@ -235,9 +236,9 @@ export function shouldYieldAtJunction(state, peers) {
       if(state.diversion && other.segment!==state.diversion && other.distance>=7)continue;
       return true;
     }
-    if (other.to !== junction || other.segment === state.segment) continue;
+    if (other.to !== junction) continue;
     const otherDistance = other.segment.length - other.distance;
-    if (otherDistance > 14) continue;
+    if (otherDistance > 28) continue;
     if (otherDistance < distance - .1 || (Math.abs(otherDistance - distance) <= .1 && other.id < state.id)) return true;
   }
   return false;

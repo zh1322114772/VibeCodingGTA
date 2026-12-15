@@ -95,7 +95,9 @@ const ARTERIAL_ROADS = Object.freeze([
   Object.freeze({ id: 'port-azure-west-cape', from: 'port-azure', to: 'west-cape', points: [[0, 3300], [-850, 3200], [-1900, 3020], [-2700, 2870], [-3300, 2800]] }),
   Object.freeze({ id: 'west-cape-westbrook', from: 'west-cape', to: 'westbrook', points: [[-3300, 2800], [-3200, 2100], [-2700, 1510], [-2150, 1180], [-1600, 1000]] }),
   Object.freeze({ id: 'downtown-port-truck-route', from: 'downtown', to: 'port-azure', points: [DOWNTOWN_CIVIC_EXITS.portAzure, [-800, 1200], [-1200, 1800], [0, 3300]] }),
-  Object.freeze({ id: 'westbrook-downtown-arterial', from: 'westbrook', to: 'downtown', points: [[-1600, 1000], [-900, 1080], [-250, 1170], [400, 1250], DOWNTOWN_CIVIC_EXITS.westbrook] }),
+  // Separate the approaches before crossing the port truck route. The former
+  // five-degree intersection put both queues on the same strip of pavement.
+  Object.freeze({ id: 'westbrook-downtown-arterial', from: 'westbrook', to: 'downtown', points: [[-1600, 1000], [-900, 1080], [-250, 1170], [140, 1218], [182, 1203], [263, 1268], [318, 1270], [400, 1250], DOWNTOWN_CIVIC_EXITS.westbrook] }),
   Object.freeze({ id: 'golden-valley-silver-lake-farm-road', from: 'golden-valley', to: 'silver-lake', postedSpeedLimitKph: 25, points: [
     [-3000, -400], [-2150, -1250], [-2050, -1300], [-2025, -1325], [-1925, -1375],
     [-1925, -1425], [-2250, -2075],

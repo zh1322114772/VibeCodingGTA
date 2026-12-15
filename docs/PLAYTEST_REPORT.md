@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 360 — December 14, 2026 — Dense junctions and highway passing
+
+Ran tests/traffic-density.test.mjs at 30 Hz with three vehicles on each arm of four actual signalized intersections and nine trials each. All 432 vehicle approaches cleared. No sampled footprint overlaps. Maximum clearance time was 80.77 s. On the Port–Westbrook access highway 16 cars completed 26 passes with no contacts before clearing the 1.5 km marker. See [measurements](TRAFFIC_360.json).
+
+Staged a sedan at (-810.25, 92.86) in the 1100 × 640 production preview under clear midday conditions. Held W through the revised arterial intersection to (-762.63, 54.65) with 113 routed cars active. The visible signal facing the approach was green in the initial view. The road was continuous and the condition bar stayed full. No page errors. Local captures in artifacts/playtests are road360.jpg, cross360.jpg and after360.jpg. The dense queues were tested separately in simulation.
+
 ## Cycle 359 — December 14, 2026 — Crossing pairs
 
 Tested the production preview based on c3b31a7 with a 1400 × 788 viewport, V and a midday view of the University Row and Museum Quarter Loop route. Sampled 70 times at least 500 ms apart. All eight new walkers paused at a second curb and completed both crossings. The probe observed eight distinct destination IDs and four arrivals. All 285 sampled positions on connecting or destination paths had sidewalk support. No page errors. [Recorded results](PEDESTRIANS_359.json) and local capture artifacts/playtests/corner359.jpg.
