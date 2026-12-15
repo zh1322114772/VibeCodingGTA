@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 355 — December 14, 2026 — Local pedestrian destinations
+
+Starting from 20c6270, ranked candidate sidewalk stretches on both sides of each road by nearby frontages and benches. The old selection gave two stops on one loop. The new selection gives 29 stops on 16 loops while retaining 120 walkers across eight districts. Walkers keep their place in the queue while stopped.
+
+At each crossing end a bounded sidewalk search checks pavement, land and obstacles, then removes bends only along clear segments. Walkers rotate through available visits, pause facing the destination, retrace the path and check the traffic gap again. Unserved ends keep their short curb walks. Added tests for routing, inaccessible stops, stop selection, rotation and crossing behavior.
+
 ## Cycle 354 — December 14, 2026 — Pedestrian routes and appearance
 
 Starting at a36142e, replaced time-based position resets with distance-based walking on paired lanes and semicircular ends. Search tests both lanes and their centre against the rendered sidewalk support and nearby obstacles every half metre. Each walker observes the preceding gap before any positions advance. Paused walkers slow their gait. Crossing walkers now search each curb in both directions, take a short walk when room allows, then wait for a fresh traffic gap before re-entering the road.

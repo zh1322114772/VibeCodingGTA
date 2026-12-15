@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 355 — December 14, 2026 — Museum Steps
+
+Opened the production preview at 1400 × 788, entered the city and used a collision-clear camera position with V at midday. Observed a walker finish a crossing, travel about 13 m to a storefront, pause facing the entrance at (83.23, 743.08), return and start the next crossing. Local capture in artifacts/playtests/visit355.jpg.
+
+Across 68 samples roughly half a second apart, all 8,160 sidewalk loop positions and 167 positions during crossing visits had sidewalk support. Loop walkers recorded 49 arrivals and were observed pausing at 25 distinct destinations. No page errors. Sampling does not rule out gaps between frames. The HUD showed Palm Heights at the Museum Steps site despite the Downtown road identifier. District labeling needs review.
+
 ## Cycle 354 — December 14, 2026
 
 Production preview at 1400 × 788, sunny noon. Diagnostic placement 3 m ahead of a walker on the 24.5 m Port Azure loop. Across 28 half-second samples, all 3,360 active sidewalk positions matched rendered sidewalk support. Two walkers slowed to 0.00014 and 0.056 m/s near the player. A follower queued. Held D for 1.35 s to clear the lane. After 1.8 s all four walkers were moving at 1.11–1.26 m/s.

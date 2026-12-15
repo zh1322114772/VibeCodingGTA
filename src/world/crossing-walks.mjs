@@ -1,3 +1,5 @@
+import {beginVisit,stepVisit} from './pedestrian-destinations.mjs';
+
 /** Crossing axes are in scene coordinates. Walkers start on the pavement. */
 export function planCrossingWalks(crossings, roads, toScene, halfWidth, clear, limit = 3) {
   const byId = new Map(roads.map(road => [road.id, road]));
@@ -54,7 +56,8 @@ export function connectCrossing(walk,safe){
   walk.curbDir=0;
 }
 
-export function stepCrossing(walk, dt, gapAvailable) {
+export function stepCrossing(walk, dt, gapAvailable, blockers) {
+  if(walk.visit){stepVisit(walk,dt,blockers);return;}
   if(walk.curbDir){
     if(walk.wait>0){walk.wait=Math.max(0,walk.wait-dt);return;}
     const end=walk.paths[walk.along>0?1:0];
@@ -79,6 +82,7 @@ export function stepCrossing(walk, dt, gapAvailable) {
   walk.dir *= -1;
   walk.moving = false;
   walk.trips++;
+  if(beginVisit(walk))return;
   walk.wait = 6 + walk.trips % 5;
   if(walk.paths?.[walk.along>0?1:0]){
     walk.curbDir=1;

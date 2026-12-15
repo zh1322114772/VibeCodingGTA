@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 355 — Pedestrian navigation remains partial. Local visits now use connected pavement from painted crossings and nearby stops along existing loops. Half the loops and all three Port Azure crossings lack eligible destinations. Independent trips across multiple streets and districts remain open.
+
 ## Cycle 354 — S01, S03 and S04, December 14, 2026
 
 The live daytime sample had 120 sidewalk walkers across 32 routes in Neon Mile, Downtown, Port Azure, Palm Heights, Redstone, Starfish Key, West Cape and Westbrook, plus nine crossing walkers. These are region-wide totals. They do not establish dense local population targets. Sidewalk walkers yield within their route. Full destination-based navigation across the city, dynamic rerouting around persistent obstacles and region-wide crowd acceptance remain open.

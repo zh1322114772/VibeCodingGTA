@@ -1,6 +1,8 @@
 import { ROAD_EDGES, worldToLegacy, isWorldLand } from './manifest.mjs';
 import { roadHalfWidth } from './road-surface.mjs';
 
+import { corridorScore } from './pedestrian-destinations.mjs';
+
 const radius = .43;
 const arc = Math.PI*radius;
 
@@ -46,11 +48,28 @@ export function stepSidewalk(walk,dt,obstacles){
     // Inactive slots still follow the same queue so returning walkers
     // cannot reappear inside an active walker.
     p.speed=Math.min(speed,p.speed+dt*2);
+    if(p.dwell>0){
+      p.dwell=Math.max(0,p.dwell-dt);
+      p.speed=0;
+      p.waitReason='visit';
+    }
   }
   for(const p of people){
-    p.station=(p.station+p.speed*dt)%length;
+    const stop=walk.stops?.[p.stopIndex];
+    const remaining=stop ? (stop.station-p.station+length)%length : Infinity;
+    if(p.speed>0 && remaining>1e-8 && remaining<=p.speed*dt){
+      p.station=stop.station;
+      p.dwell=1.8+(p.slot%4)*.55;
+      p.speed=0;
+      p.waitReason='visit';
+      p.arrivals++;
+    }else p.station=(p.station+p.speed*dt)%length;
     sidewalkPose(walk,p.station,p);
     p.gait+=p.speed*dt*4.3;
+    if(p.waitReason==='visit'){
+      p.yawTarget=stop.yaw;
+      if(!p.dwell)p.stopIndex=(p.stopIndex+1)%walk.stops.length;
+    }
   }
 }
 
@@ -62,11 +81,15 @@ export function populateSidewalk(walk,people){
     p.speed=p.cruise=1.12+.07*((p.bin+i)%5);
     p.gait=p.phase;
     p.ahead={};
+    p.arrivals=0;
+    p.dwell=0;
+    p.stopIndex=0;
     sidewalkPose(walk,p.station,p);
   });
 }
 
-export function sidewalkWalks(nearJunction, clear, supported=()=>true) {
+export function sidewalkWalks(nearJunction, clear, supported=()=>true, targets=[]) {
+  const score=corridorScore(targets);
   const walks = [];
   for (const region of ['neon-mile','downtown','port-azure','palm-heights','redstone','starfish-key','west-cape','westbrook']) {
     const segments = [];
@@ -75,20 +98,24 @@ export function sidewalkWalks(nearJunction, clear, supported=()=>true) {
       for (let i=1;i<road.points.length;i++) {
         const [x,z]=road.points[i-1], [bx,bz]=road.points[i];
         const length=Math.hypot(bx-x,bz-z);
-        if (length<42) continue;
-        segments.push({road,x,z,length,dx:(bx-x)/length,dz:(bz-z)/length});
+        if (length<26) continue;
+        const dx=(bx-x)/length,dz=(bz-z)/length;
+        const end=Math.floor(Math.min(72,length-6));
+        for(const sign of [-1,1]){
+          const side=(roadHalfWidth(road)+1.15)*sign;
+          const cx=x+dx*length/2-dz*side,cz=z+dz*length/2+dx*side;
+          const center=worldToLegacy(cx,cz);
+          segments.push({road,cx,cz,center,end,dx,dz,length,score:score(center,dx,-dz,end/2-2)});
+        }
       }
     }
     let count=0;
-    for (const {road,x,z,length,dx,dz} of segments.sort((a,b)=>b.length-a.length)) {
-      const side=(roadHalfWidth(road)+1.15)*(count%2?1:-1);
-      const cx=x+dx*length/2-dz*side, cz=z+dz*length/2+dx*side;
-      const center=worldToLegacy(cx,cz);
+    segments.sort((a,b)=>b.score-a.score||b.length-a.length);
+    for (const {road,cx,cz,center,end,dx,dz} of segments) {
       if (walks.some(w=>Math.hypot(w.x-center.x,w.z-center.z)<65)) continue;
       // Keep the longest clear run. Checking only the centre line misses
       // trees, cut sidewalk corners and poles in a walking lane.
       let start=null,best=0,mid=0;
-      const end=Math.floor(Math.min(72,length-18));
       for(let i=0;i<=end*2;i++){
         const offset=(i-end)*.5;
         const wx=cx+dx*offset,wz=cz+dz*offset;
