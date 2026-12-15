@@ -1,13 +1,70 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planVisits,frontageTargets,attachVisits,sidewalkStops,corridorScore,beginVisit} from '../src/world/pedestrian-destinations.mjs';
-import {stepCrossing} from '../src/world/crossing-walks.mjs';
+import {stepCrossing,linkedWalks} from '../src/world/crossing-walks.mjs';
 import {stepSidewalk,populateSidewalk,sidewalkPose} from '../src/world/sidewalk-walks.mjs';
 
 const start={x:0,z:0};
 const target={id:'tea-room',x:9,z:9,dx:-1,dz:0};
 const corner=(x,z)=>(x>=0&&x<=7&&Math.abs(z)<1)||(x>=5&&x<=7&&z<=10&&z>=0);
 const dt=1/60;
+test('a linked trip stops at both curbs, visits a shop and retraces the same corner',()=>{
+  const a={x:0,z:-5,dx:0,dz:1,span:10,roadId:'a',trips:0,moving:false};
+  const b={...a,x:15,z:0,dx:1,dz:0,roadId:'b'};
+  const safe=(x,z)=>Math.abs(z)<=1 && ((x>=0&&x<=10)||(x>=20&&x<=29))
+    ||Math.abs(x)<1&&Math.abs(z+10)<1;
+  const shop={id:'shop',x:28,z:2,dx:0,dz:-1};
+  const [w]=linkedWalks([a,b],[],[shop],safe,()=>true);
+  function run(seconds,gap){
+    for(let i=0;i<seconds*60;i++)stepCrossing(w,dt,gap,[]);
+  }
+  run(2,false);
+  assert.equal(w.trips,0);
+  run(8,true);
+  run(10,false);
+  assert.equal(w.transfers,1);
+  assert.equal(w.roadId,'b');
+  assert.equal(w.along,-5);
+  assert.equal(w.moving,false);
+  run(8,true);
+  run(20,false);
+  assert.equal(w.arrivals,1);
+  assert.equal(w.along,5);
+  run(8,true);
+  run(12,false);
+  assert.equal(w.transfers,2);
+  assert.equal(w.roadId,'a');
+  assert.equal(w.along,5);
+  assert.deepEqual(linkedWalks([a,b],[],[shop],(x,z)=>safe(x,z)&&Math.abs(x-5)>.25,()=>true),[]);
+});
+
+test('persistent obstacles trigger a safe sidewalk detour without changing the return path',()=>{
+  const route={points:[start,{x:10,z:0}],yaw:0};
+  const w={safe:(x,z)=>Math.abs(z)<2,visit:{...start,route,next:1,dir:1},arrivals:0,wait:0};
+  for(let i=0;i<900&&!w.arrivals;i++){
+    stepCrossing(w,dt,false,[{x:4,z:0,radius:1}]);
+    assert.ok(Math.hypot(w.visit.x-4,w.visit.z)>=1);
+  }
+  assert.equal(w.arrivals,1);
+  assert.equal(w.detours,1);
+  assert.equal(route.points.length,2);
+});
+
+test('an occupied bend is bypassed both ways but the final curb cannot be skipped',()=>{
+  const route={points:[start,{x:4,z:0},{x:9,z:0}],yaw:0};
+  const w={safe:(x,z)=>Math.abs(z)<2,visit:{...start,route,next:1,dir:1},arrivals:0,wait:0};
+  const obstacles=[{x:4,z:0,radius:1}];
+  for(let i=0;i<1500;i++){
+    if(w.arrivals && obstacles.length===1)obstacles.push({...start,radius:.8});
+    stepCrossing(w,dt,false,obstacles);
+  }
+  assert.equal(w.arrivals,1);
+  assert.ok(w.visit && w.visit.x>=.8);
+  obstacles.pop();
+  for(let i=0;i<600&&w.visit;i++)stepCrossing(w,dt,false,obstacles);
+  assert.equal(w.visit,null);
+  assert.equal(w.detours,2);
+});
 test('corridor ranking counts nearby stops across cell boundaries and excludes rear walls',()=>{
   const score=corridorScore([
     {x:-49,z:1,bench:true},

@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 359 — December 14, 2026 — Crossing pairs
+
+Tested the production preview based on c3b31a7 with a 1400 × 788 viewport, V and a midday view of the University Row and Museum Quarter Loop route. Sampled 70 times at least 500 ms apart. All eight new walkers paused at a second curb and completed both crossings. The probe observed eight distinct destination IDs and four arrivals. All 285 sampled positions on connecting or destination paths had sidewalk support. No page errors. [Recorded results](PEDESTRIANS_359.json) and local capture artifacts/playtests/corner359.jpg.
+
+The browser run covered normal traffic. After the run, widened the obstacle search to bypass an occupied intermediate waypoint and tested the return trip and final curb in deterministic simulations.
+
 ## Cycle 358 — December 14, 2026 — House approaches and weather
 
 Tested the production build based on 25f9dd1 at 900 × 510 with V and collision-checked staging. Visited Westbrook, Palm Heights, Starfish Key and Pinewood. The first Palm Heights view revealed wing roof panels positioned at the height of the main roof. A repeat view showed both gables covered. On Forest Spine North, the first W walk passed below the foundation. After the terrain and collision fixes, holding W from 12 m out climbed from y 241.85 to 248.44 and stopped at the door. The final two position samples matched. A dark lip was added to each tread after that walk. Houses remain exterior scenery.

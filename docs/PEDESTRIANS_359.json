@@ -1,0 +1,94 @@
+{
+  "baseRevision": "c3b31a7",
+  "cycle": 359,
+  "errors": [],
+  "count": 8,
+  "intervals": 70,
+  "minimumIntervalMs": 500,
+  "sidewalkSamples": 285,
+  "unsupportedSamples": 0,
+  "secondCurbWaitsObserved": 8,
+  "distinctDestinationsObserved": 8,
+  "routes": [
+    {
+      "roads": [
+        "local-downtown-university-row",
+        "local-downtown-museum-quarter-loop"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 1,
+      "activeDestination": null
+    },
+    {
+      "roads": [
+        "local-downtown-market-avenue",
+        "local-downtown-civic-square-link"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 0,
+      "activeDestination": "parcel-v2-local-downtown-market-avenue-22-1"
+    },
+    {
+      "roads": [
+        "local-downtown-museum-quarter-loop",
+        "local-downtown-academy-street"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 1,
+      "activeDestination": "parcel-v2-local-downtown-academy-street-9-1"
+    },
+    {
+      "roads": [
+        "local-neon-mile-lantern-cross-street",
+        "local-neon-mile-lantern-row"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 1,
+      "activeDestination": "parcel-v2-local-neon-mile-lantern-row-2--1"
+    },
+    {
+      "roads": [
+        "local-neon-mile-harbor-approach-east",
+        "local-neon-mile-harbor-backstreet"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 1,
+      "activeDestination": "local-neon-mile-harbor-backstreet-bench-287--1"
+    },
+    {
+      "roads": [
+        "local-neon-mile-night-market-boulevard",
+        "local-neon-mile-lantern-row"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 0,
+      "activeDestination": "parcel-v2-local-neon-mile-lantern-row-14--1"
+    },
+    {
+      "roads": [
+        "local-port-azure-yard-connector-03",
+        "local-port-azure-yard-cross-street"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 0,
+      "activeDestination": "local-port-azure-yard-connector-05-bench-287--1"
+    },
+    {
+      "roads": [
+        "local-port-azure-container-terminal-loop",
+        "local-port-azure-pier-service-road"
+      ],
+      "transfers": 1,
+      "crossings": 2,
+      "arrivals": 0,
+      "activeDestination": "local-port-azure-container-terminal-loop-bench-2309-1"
+    }
+  ]
+}

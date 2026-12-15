@@ -8,7 +8,7 @@ import { urbanBloomGeometry, appendGardenBed, courtBorders, meadowPlants, garden
 import { activitySummary, recordFinish } from './systems/activity-records.mjs';
 import { authoredCourtyards, courtyardWorldCenters } from './world/authored-courtyards.mjs';
 import { responsePlan } from './systems/response-plan.mjs';
-import { connectCrossing, planCrossingWalks, canEnterCrossing, stepCrossing } from './world/crossing-walks.mjs';
+import { linkedWalks, connectCrossing, planCrossingWalks, canEnterCrossing, stepCrossing } from './world/crossing-walks.mjs';
 import { createTrafficNeighborhood, createSignalStopOffsets, trafficPace } from './world/traffic-pace.mjs';
 import { sidewalkWalks, sidewalkPose, populateSidewalk, stepSidewalk } from './world/sidewalk-walks.mjs';
 import { routes as regionalActivities } from './systems/regional-activities.mjs';
@@ -1964,6 +1964,24 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     const sidewalks = sidewalkWalks(nearRoadJunction,clearWalk,hasRegionalSidewalkSurfaceAt,targets);
     const crossings = [...crosswalksByRoadPrefix.values()].flatMap(sites =>
       planCrossingWalks(sites, ROAD_EDGES, worldToLegacy, roadHalfWidth, clearWalk));
+    const safe=(x,z)=>hasRegionalSidewalkSurfaceAt(x,z)&&clearWalk(x,z);
+    const accessible=(a,b)=>{
+      const steps=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z));
+      for(let i=1;i<steps;i++){
+        const world=legacyToWorld(a.x+(b.x-a.x)*i/steps,a.z+(b.z-a.z)*i/steps);
+        if(!roadsideClear(world.x,world.z,.05))return false;
+      }
+      return true;
+    };
+    for(const w of crossings){
+      w.safe=safe;
+      connectCrossing(w,safe);
+      attachVisits(w,targets,safe,accessible);
+    }
+    for(const sites of crosswalksByRoadPrefix.values()){
+      const candidates=planCrossingWalks(sites,ROAD_EDGES,worldToLegacy,roadHalfWidth,clearWalk,Infinity,8);
+      crossings.push(...linkedWalks(candidates,crossings,targets,safe,accessible));
+    }
     const walks = [...sidewalks, ...crossings], neighborhood = createTrafficNeighborhood();
     const sidewalkCount = sidewalks.length ? 120 : 0;
     const backgroundPedestrians = Array.from({length:sidewalkCount + crossings.length}, (_,i)=>({
@@ -1971,25 +1989,9 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       slot:i < sidewalkCount ? Math.floor(i / sidewalks.length) : 0, phase:i*.67, active:true,
     }));
     sidewalks.forEach((walk,bin)=>populateSidewalk(walk,backgroundPedestrians.filter(p=>p.bin===bin)));
-    {
-
-      const safe=(x,z)=>hasRegionalSidewalkSurfaceAt(x,z)&&clearWalk(x,z);
-      const accessible=(a,b)=>{
-        const steps=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z));
-        for(let i=1;i<steps;i++){
-          const world=legacyToWorld(a.x+(b.x-a.x)*i/steps,a.z+(b.z-a.z)*i/steps);
-          if(!roadsideClear(world.x,world.z,.05))return false;
-        }
-        return true;
-      };
-      for(const w of crossings){
-        connectCrossing(w,safe);
-        attachVisits(w,targets,safe,accessible);
-      }
-      for(const w of sidewalks){
-        w.stops=sidewalkStops(w,targets,sidewalkPose,accessible);
-        if(w.stops.length)for(const p of w.people)p.stopIndex=p.slot%w.stops.length;
-      }
+    for(const w of sidewalks){
+      w.stops=sidewalkStops(w,targets,sidewalkPose,accessible);
+      if(w.stops.length)for(const p of w.people)p.stopIndex=p.slot%w.stops.length;
     }
     const pedestrianBlockers=[];
     const visitorBlocker={x:0,z:0,radius:1.04,reason:'player'};
@@ -2002,7 +2004,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     const backgroundWalkerPools=walks.map((walk,bin)=>{
       const pool=walkerPool(walkerModels,walkerMaterial,walk.crossing?1:walk.people.length,bin);
       const center=new THREE.Vector3(walk.x,terrainHeight(walk.x,walk.z)+1,walk.z);
-      for(const [mesh,part] of [[pool.body,'body'],[pool.heads,'heads'],[pool.arms,'arms'],[pool.legs,'legs']]){mesh.castShadow=mesh.receiveShadow=false;mesh.boundingSphere=new THREE.Sphere(center,walk.span/2+(walk.crossing?60:10));registerWorldFrustumMesh(mesh,`background walkers ${part}`,`sidewalk:${bin}`)}
+      for(const [mesh,part] of [[pool.body,'body'],[pool.heads,'heads'],[pool.arms,'arms'],[pool.legs,'legs']]){mesh.castShadow=mesh.receiveShadow=false;mesh.boundingSphere=new THREE.Sphere(center,walk.span/2+(walk.links?120:walk.crossing?60:10));registerWorldFrustumMesh(mesh,`background walkers ${part}`,`sidewalk:${bin}`)}
       return pool;
     }),walkerPants=['#343b3c','#41526a','#735842'].map(color=>new THREE.Color(color));
     const dialogue=new DialogueSystem({npcs:[...npcs,...streetLife.actors],player:avatar.group,prompt:document.querySelector('#npc-prompt'),panel:document.querySelector('#npc-dialogue'),title:document.querySelector('#npc-name'),text:document.querySelector('#npc-line'),onToast:say,onInteract:npc=>npc.market?streetLife.talk(npc):mission.onTalk(npc)});
@@ -2609,6 +2611,7 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     }
     if(location.hostname==='localhost'||location.hostname==='127.0.0.1'||new URLSearchParams(location.search).has('debug'))window.__VIBE_DEBUG__={vehicleInputProbe(){return {started,inCar,paused,settingsScreenOpen,planeInputLock,controls:{...currentSettings.controls},keys:{forward:Boolean(keys.KeyW),back:Boolean(keys.KeyS),left:Boolean(keys.KeyA),right:Boolean(keys.KeyD)},carCondition:vehicleHealth.car,bridgeEdgeId:currentCarBridgeEdgeId,frontSteering:carFrontWheelPivots.map(({pivot,side})=>({side,angle:+pivot.rotation.y.toFixed(3)})),speed:carSpeed,position:{x:car.position.x,y:car.position.y,z:car.position.z,pitch:car.rotation.x,roll:car.rotation.z,yaw:car.rotation.y}}},setVehiclePose({x,z,yaw=car.rotation.y,speed=0,bridgeEdgeId=null}={}){if(!started||![x,z,yaw,speed].every(Number.isFinite))return false;for(const key in keys)keys[key]=false;jumpQueued=false;jumpVelocity=0;walkSpeed=0;inCar=true;inPlane=false;inBoat=false;inInterior=false;planeInputLock=false;carSpeed=speed;showDrivingHud();cameraYaw=yaw;currentCarBridgeEdgeId=typeof bridgeEdgeId==='string'?bridgeEdgeId:null;car.position.set(x,terrainHeight(x,z)+ROAD_SURFACE_LIFT,z);car.rotation.set(0,yaw,0);updateCarSurfacePose(1/60);updateTreeVisibility(x,z,true);return true},footInputProbe(){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);return {cameraYaw,cameraRight:{x:right.x,z:right.z},cameraForward:{x:forward.x,z:forward.z},position:{x:avatar.group.position.x,z:avatar.group.position.z,yaw:avatar.group.rotation.y},bridgeEdgeId:currentFootBridgeEdgeId,inCar,inPlane,inBoat,started}},setCameraYaw(value){if(Number.isFinite(value))cameraYaw=value},streetLifeProbe(){return {markets:streetLife.probe(),wildlife:woodland.probe()}},pedestrianProbe(){
       return walks.map((w,bin)=>({road:w.roadId,region:w.region,x:w.x,z:w.z,span:w.span,
+        transfers:w.transfers,leg:w.leg,linkedRoads:w.legs?.map(l=>l.roadId),detours:w.detours,transfer:w.visit?.route.transfer,
         arrivals:w.arrivals,destination:w.visit?.route.id,returning:w.visit?.dir===-1,stops:w.stops,
         visits:w.visits?.map(end=>end.map(v=>({id:v.id,length:v.length,points:v.points}))),
         paths:w.paths,lateral:w.lateral,trips:w.trips,moving:w.moving,wait:w.wait,

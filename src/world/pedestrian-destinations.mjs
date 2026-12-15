@@ -1,3 +1,5 @@
+import {sidewalkPath} from './sidewalk-path.mjs';
+
 const directions=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
 const step=.75;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -136,7 +138,7 @@ export function attachVisits(walk,targets,safe,accessible){
 export function beginVisit(walk){
   const options=walk.visits?.[walk.along>0?1:0];
   if(!options?.length)return false;
-  const route=options[Math.floor((walk.trips-1)/2)%options.length];
+  const route=options[Math.floor((walk.trips-1)/(walk.links?4:2))%options.length];
   const {x,z}=route.points[0];
   walk.visit={route,x,z,next:1,dir:1,yaw:Math.atan2(walk.dx*walk.dir,walk.dz*walk.dir),walking:false};
   walk.wait=.3;
@@ -147,14 +149,36 @@ export function stepVisit(walk,dt,blockers){
   const v=walk.visit;
   v.walking=false;
   if(walk.wait>0){walk.wait=Math.max(0,walk.wait-dt);return;}
-  const goal=v.route.points[v.next];
+  const goal=v.detour?.[0]??v.route.points[v.next];
   const remaining=distance(v,goal),fraction=Math.min(1,dt*1.3/remaining);
   const x=v.x+(goal.x-v.x)*fraction,z=v.z+(goal.z-v.z)*fraction;
   v.yaw=Math.atan2(v.x-goal.x,v.z-goal.z);
-  if(blockers?.some(b=>Math.hypot(b.x-x,b.z-z)<b.radius && Math.hypot(b.x-x,b.z-z)<distance(v,b)))return;
+  if(blockers?.some(b=>Math.hypot(b.x-x,b.z-z)<b.radius && Math.hypot(b.x-x,b.z-z)<distance(v,b))){
+    v.blocked=(v.blocked??0)+dt;
+    if(walk.safe && v.blocked>=1){
+      v.blocked=0;
+      const safe=(x,z)=>walk.safe(x,z)&&blockers.every(b=>Math.hypot(b.x-x,b.z-z)>=b.radius);
+      // A blocked bend may itself be the waypoint. Rejoin one bend later
+      // only if the entire replacement path is on clear pavement.
+      for(const index of [v.next,v.next+v.dir]){
+        const waypoint=v.route.points[index];
+        if(!waypoint)break;
+        const path=sidewalkPath(v,waypoint,safe,150);
+        if(!path || path.length<2)continue;
+        v.next=index;
+        v.detour=path.slice(1,-1);
+        walk.detours=(walk.detours??0)+1;
+        break;
+      }
+    }
+    return;
+  }
+  v.blocked=0;
   v.walking=true;
   v.x=x;v.z=z;
   if(fraction<1)return;
+  if(v.detour?.length){v.detour.shift();return;}
+  if(v.route.transfer && v.next===v.route.points.length-1){v.atCurb=true;return;}
   if(v.next===0){
     walk.visit=null;
     walk.wait=.6;

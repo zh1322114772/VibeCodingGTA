@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 359 — S03 remains partial. [Eight two-street trips](PEDESTRIANS_359.json) reached their second crossing with fresh gap checks. Four walkers arrived at a destination during the observation. The rest were still approaching. Short obstacle detours are covered by automated tests. These routes are local to three districts. Arbitrary citywide route planning and rerouting for the regular sidewalk loops remain open.
+
 Cycle 358 — A05, A09, W10 and U02 remain partial. Four house styles were visited and a steep Pinewood entrance was climbed on foot. [Ten weather observations](WEATHER_358.json) cover Downtown and Neon Mile. A wider shadow and material review is still needed. Museum Steps now displays Downtown at the tested frontage. No claim of citywide label or slope coverage.
 
 Cycle 357 — Architectural variety remains partial. District-specific shop and industrial frontages now cover 819 commercial and 192 industrial buildings. These are exterior visual details. Door interactions, interiors and additional residential variation are separate work.

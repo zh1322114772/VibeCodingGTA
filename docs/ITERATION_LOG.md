@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 359 — December 14, 2026 — Two-street pedestrian trips
+
+Starting from c3b31a7, searched nearby crosswalk pairs on distinct streets. Each route needs a clear sidewalk path between curbs and at least one reachable building frontage or bench on an outer bank. Keep the original nine crossing walkers and 120 loop walkers. Added three linked trips Downtown, three in Neon Mile and two in Port Azure. The active crossing changes only after the walker reaches the next curb. Car yielding follows the active crossing.
+
+After one second of blockage on a destination or connecting path, a bounded path search can rejoin at the next clear waypoint. Preserve the original route for the return. Tests cover a disconnected corner, an obstacle on the path, an occupied bend on both legs and a blocked final curb.
+
 ## Cycle 358 — December 14, 2026 — Residential grounding, district labels and weather
 
 Starting from 25f9dd1, placed house windows on the actual main or wing wall. Added Craftsman post bases, courtyard rails, ranch garage panels, coastal screens and distinct doors. Collision includes the enclosed entry and screen. Fixed gabled wing panels that inherited the taller main roof height. A live Pinewood walk went under a raised pad. The stair planner now runs after the rendered terrain grid has populated house heights. It samples clear approaches, limits rises to 0.23 m and shares tread heights with on-foot movement. Solid residential walls extend down to the sloped terrain for collision.
