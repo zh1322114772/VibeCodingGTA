@@ -20,7 +20,9 @@ test('residential districts use four deterministic house massing forms', () => {
   for (const form of forms) {
     const house = houseOfForm(form), layout = residentialHouseLayout(house);
     const volumes = buildingCollisionVolumes(house);
-    assert.equal(volumes.length, layout.wings.length + 1 + 4 + Number(layout.bayWindow));
+    // One bay or enclosed entry, plus the coastal sun screen.
+    assert.equal(volumes.length, layout.wings.length + 1 + 4 + 1 + Number(form==='coastal-modern'));
+    assert.ok(blocksWalking(house,0,house.depth/2-.15,.1));
     assert.equal(blocksWalking(house, layout.main.x, layout.main.z), true, `${form} main shell should block walking`);
     for (const wing of layout.wings) {
       assert.equal(blocksWalking(house, wing.x, wing.z), true, `${form} wing should block walking`);

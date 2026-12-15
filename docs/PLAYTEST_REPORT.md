@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 358 — December 14, 2026 — House approaches and weather
+
+Tested the production build based on 25f9dd1 at 900 × 510 with V and collision-checked staging. Visited Westbrook, Palm Heights, Starfish Key and Pinewood. The first Palm Heights view revealed wing roof panels positioned at the height of the main roof. A repeat view showed both gables covered. On Forest Spine North, the first W walk passed below the foundation. After the terrain and collision fixes, holding W from 12 m out climbed from y 241.85 to 248.44 and stopped at the door. The final two position samples matched. A dark lip was added to each tread after that walk. Houses remain exterior scenery.
+
+At Museum Steps the HUD read Downtown. At Theatre Boulevard it read Neon Mile. Both sites were sampled at noon, 07:00, 18:30, 20:30 and midnight. Morning ground fog began at 19.58 m and ended at 169.6 m, compared with 217.6 and 320 m at noon. At 20:30 both rain streaks and wet road state were active. Both cleared at midnight. No page errors. See [weather measurements](WEATHER_358.json). Local captures in artifacts/playtests use house358- and sky358- prefixes.
+
 ## Cycle 357 — December 14, 2026 — Commercial and industrial entrances
 
 Used V in the production preview at 920 × 540 with a collision-clear street viewpoint for each design. Visited City Hall Crescent, Museum Steps, Theatre Boulevard, Container Terminal Loop (two sites), West Arroyo Road and Airport Access Loop. Checked the shop signs, doors and canopies in daylight. The first pass showed a gap beneath a Redstone entrance. Added terrain-sampled supports under the threshold and entrance wall, then varied the pane layouts. Follow-up views at West Arroyo Road and Theatre Boulevard showed the supported step and updated windows. No page errors occurred. Local captures use the entry357- prefix in artifacts/playtests.

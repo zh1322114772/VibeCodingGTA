@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 358 — December 14, 2026 — Residential grounding, district labels and weather
+
+Starting from 25f9dd1, placed house windows on the actual main or wing wall. Added Craftsman post bases, courtyard rails, ranch garage panels, coastal screens and distinct doors. Collision includes the enclosed entry and screen. Fixed gabled wing panels that inherited the taller main roof height. A live Pinewood walk went under a raised pad. The stair planner now runs after the rendered terrain grid has populated house heights. It samples clear approaches, limits rises to 0.23 m and shares tread heights with on-foot movement. Solid residential walls extend down to the sloped terrain for collision.
+
+The HUD and custom pin region assignment prefer nearby local streets within 32 m. Away from local streets each keeps its prior fallback. The daily weather cycle adds early morning mist and a cloud layer around the evening rain. Directional light and fog respond to cloud cover. Low fog thins at altitude without changing the camera range or the streaming radius. Interior rooms suppress rain streaks.
+
 ## Cycle 357 — December 14, 2026 — District entrances
 
 Starting from 30d36ee, replaced generic commercial door and awning boxes with street-facing arcades and striped awnings Downtown, stepped marquees in Neon Mile, ribbed canopies and freight shutters in Port Azure, pergolas in Redstone and hangar doors at San Amaro Airfield. Ground-floor windows inside the new entrances are suppressed. The wall reaches back to the stepped shell and stays inside the original frontage width. Existing thresholds, signage positions and parcel collision footprints are retained. Details use the existing instanced geometry and yield during construction.

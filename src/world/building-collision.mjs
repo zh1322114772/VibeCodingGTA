@@ -106,6 +106,10 @@ export function buildingCollisionVolumes(building) {
       volume(layout.porchWidth * .42, front + 1.06, .16, .16, 3),
       volume(-layout.porchWidth * .52, front + .12, .12, .12, 2.1),
       volume(layout.porchWidth * .52, front + .12, .12, .12, 2.1)];
+    const recess=front-main.z-main.depth/2;
+    if(!layout.bayWindow)volumes.push(volume(0,front-recess/2,2.52,recess+.04,3.12));
+    if(layout.form==='coastal-modern')
+      volumes.push(volume(-layout.porchWidth*.39+.285,front+.76,.66,.65,2.94));
     if (layout.bayWindow) {
       const bayX = (building.palette % 2 ? 1 : -1) * building.width * .16;
       volumes.push(volume(bayX, building.depth / 2 + .28, 2.8, .56, 2.8));

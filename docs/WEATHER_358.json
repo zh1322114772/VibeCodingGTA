@@ -1,0 +1,163 @@
+{
+  "baseRevision": "25f9dd1",
+  "cycle": 358,
+  "viewport": [
+    900,
+    510
+  ],
+  "errors": [],
+  "locations": [
+    {
+      "site": "ranch",
+      "offsetMetres": 2,
+      "label": "WESTBROOK SUBURBS"
+    },
+    {
+      "site": "courtyard",
+      "offsetMetres": 2,
+      "label": "PALM HEIGHTS"
+    },
+    {
+      "site": "coastal-modern",
+      "offsetMetres": 2,
+      "label": "STARFISH KEY"
+    },
+    {
+      "site": "craftsman",
+      "offsetMetres": 2,
+      "label": "PINEWOOD FOREST"
+    },
+    {
+      "site": "museum",
+      "offsetMetres": 2,
+      "label": "DOWNTOWN"
+    },
+    {
+      "site": "neon",
+      "offsetMetres": 2,
+      "label": "NEON MILE"
+    }
+  ],
+  "samples": [
+    {
+      "site": "museum",
+      "hour": 12,
+      "label": "SUNNY · 24°C",
+      "rainy": false,
+      "cover": 0,
+      "fogNear": 217.60000000000002,
+      "fogFar": 320,
+      "sun": 2.87,
+      "rainVisible": false,
+      "wet": false
+    },
+    {
+      "site": "museum",
+      "hour": 7,
+      "label": "MORNING FOG · 19°C",
+      "rainy": false,
+      "cover": 0.72,
+      "fogNear": 19.583999999999996,
+      "fogFar": 169.60000000000002,
+      "sun": 0.611381863090682,
+      "rainVisible": false,
+      "wet": false
+    },
+    {
+      "site": "museum",
+      "hour": 18.5,
+      "label": "OVERCAST · 22°C",
+      "rainy": false,
+      "cover": 0.759375,
+      "fogNear": 179.17252000000002,
+      "fogFar": 290.813,
+      "sun": 0.22710078125000002,
+      "rainVisible": false,
+      "wet": false
+    },
+    {
+      "site": "museum",
+      "hour": 20.5,
+      "label": "COASTAL RAIN · 21°C",
+      "rainy": true,
+      "cover": 0.9,
+      "fogNear": 102.75072000000003,
+      "fogFar": 232.76800000000003,
+      "sun": 0.16642500000000002,
+      "rainVisible": true,
+      "wet": true
+    },
+    {
+      "site": "museum",
+      "hour": 0,
+      "label": "CLEAR NIGHT · 23°C",
+      "rainy": false,
+      "cover": 0,
+      "fogNear": 217.60000000000002,
+      "fogFar": 320,
+      "sun": 0.55475,
+      "rainVisible": false,
+      "wet": false
+    },
+    {
+      "site": "neon",
+      "hour": 12,
+      "label": "SUNNY · 24°C",
+      "rainy": false,
+      "cover": 0,
+      "fogNear": 217.60000000000002,
+      "fogFar": 320,
+      "sun": 2.87,
+      "rainVisible": false,
+      "wet": false
+    },
+    {
+      "site": "neon",
+      "hour": 7,
+      "label": "MORNING FOG · 19°C",
+      "rainy": false,
+      "cover": 0.72,
+      "fogNear": 19.583999999999996,
+      "fogFar": 169.60000000000002,
+      "sun": 0.611381863090682,
+      "rainVisible": false,
+      "wet": false
+    },
+    {
+      "site": "neon",
+      "hour": 18.5,
+      "label": "OVERCAST · 22°C",
+      "rainy": false,
+      "cover": 0.759375,
+      "fogNear": 179.17252000000002,
+      "fogFar": 290.813,
+      "sun": 0.22710078125000002,
+      "rainVisible": false,
+      "wet": false
+    },
+    {
+      "site": "neon",
+      "hour": 20.5,
+      "label": "COASTAL RAIN · 21°C",
+      "rainy": true,
+      "cover": 0.9,
+      "fogNear": 102.75072000000003,
+      "fogFar": 232.76800000000003,
+      "sun": 0.16642500000000002,
+      "rainVisible": true,
+      "wet": true
+    },
+    {
+      "site": "neon",
+      "hour": 0,
+      "label": "CLEAR NIGHT · 23°C",
+      "rainy": false,
+      "cover": 0,
+      "fogNear": 217.60000000000002,
+      "fogFar": 320,
+      "sun": 0.55475,
+      "rainVisible": false,
+      "wet": false
+    }
+  ]
+}

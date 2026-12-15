@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 358 (December 14, 2026) fixes a Pinewood under-house collision gap, floating wing roofs and the Museum Steps district label. All 854 detached houses use wall-aligned window and entrance details. Daylight, morning fog, overcast, coastal rain and clear night were sampled Downtown and in Neon Mile. Wider visual review, citywide pedestrian navigation and dense traffic testing remain open.
+
 Cycle 357 (December 14, 2026) gives 1,011 existing buildings seven street entrance designs across five districts. The changes affect exterior details and shop lettering. Building interiors, additional residential styles, broader navigation and dense traffic testing remain open.
 
 Cycle 356 (December 14, 2026) adds same-direction overtaking on wide four-lane roads and local diversions around stopped exits. Eight arterial drivers bring the regular routed fleet to 113. Four completed passes in the production preview. Broader congestion testing, citywide pedestrian trips and building variety remain open.

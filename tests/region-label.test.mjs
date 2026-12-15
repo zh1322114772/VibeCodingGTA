@@ -3,6 +3,11 @@ import test from 'node:test';
 import { worldToLegacy } from '../src/world/manifest.mjs';
 import { getRegionLabelAtLegacyPosition } from '../src/world/region-label.mjs';
 
+test('Museum Steps keeps its authored Downtown label along the crossing and storefront',()=>{
+  for(const [x,z] of [[71,750],[83,743],[87,750]])
+    assert.equal(getRegionLabelAtLegacyPosition(x,z),'DOWNTOWN');
+});
+
 test('legacy coordinates use the shared mapped region rather than obsolete local cutoffs', () => {
   assert.equal(getRegionLabelAtLegacyPosition(0, 0), 'DOWNTOWN');
   assert.equal(getRegionLabelAtLegacyPosition(180, -600), 'DOWNTOWN');
