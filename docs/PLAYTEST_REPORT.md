@@ -1,5 +1,11 @@
 # Playtest report
 
+## Cycle 356 — December 14, 2026 — Arterial traffic
+
+Entered the production preview at 1400 × 788. Used V and a roadside camera on the Port–Westbrook access highway at 13:00 in clear weather. The traffic probe returned 113 routed cars. Across 65 samples about 250 ms apart, vehicle 105 moved from 1.6 m to 5.2 m off the centerline, passed 106 and returned. Their closest sampled center separation was 3.63 m. All four faster arterial drivers recorded a completed pass. No page errors. Local capture in artifacts/playtests/pass356.jpg.
+
+The live check covered free-flow passing. Blocked returns, queued junctions, diversion priority and release after clearance were checked in deterministic tests. The final change to junction priority was made after the live run.
+
 ## Cycle 355 — December 14, 2026 — Museum Steps
 
 Opened the production preview at 1400 × 788, entered the city and used a collision-clear camera position with V at midday. Observed a walker finish a crossing, travel about 13 m to a storefront, pause facing the entrance at (83.23, 743.08), return and start the next crossing. Local capture in artifacts/playtests/visit355.jpg.

@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 356 — December 14, 2026 — Passing and blocked junctions
+
+Starting from 24f2d25, preserved paved width in the traffic graph. Drivers on long four-lane approaches check speed difference, lead distance, available roadway and adjacent traffic before changing lanes. Each shift follows a 24 m smooth curve. The offset changes from 1.6 to 5.2 m, with steering aligned to the curve. Drivers wait for space before returning. Bridges, roundabouts, patrol response routes and narrow roads are excluded from new passes.
+
+Drivers approaching a junction can select an open legal exit when the intended exit has a stopped queue. They brake when all eligible exits are blocked. A diversion still yields to traffic inside the intersection and on the chosen exit. A review after the live pass test expanded the braking horizon to 34 m and corrected priority for diversions. The graph copies paved width only when authored so rural controls retain their width fallback. The production build and full suite passed. Tests exercise both cases, including a 20 m/s approach to a full junction.
+
 ## Cycle 355 — December 14, 2026 — Local pedestrian destinations
 
 Starting from 20c6270, ranked candidate sidewalk stretches on both sides of each road by nearby frontages and benches. The old selection gave two stops on one loop. The new selection gives 29 stops on 16 loops while retaining 120 walkers across eight districts. Walkers keep their place in the queue while stopped.

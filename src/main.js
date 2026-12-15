@@ -67,6 +67,7 @@ import { cameraRelativeFootMovement, footYawFromDisplacement, resolveFootMovemen
 import { pedestrianObstacleRefreshSeconds } from './world/ai-scheduling.mjs';
 import { isWalkableWorldPoint } from './world/walkability.mjs';
 import { buildRenderedTerrainHeightGrid, findLandSideBoundaryPoint, sampleClippedTriangulatedGridHeight } from './world/terrain-surface.mjs';
+import { planLane, lanePose, chooseClearExit, supportsPassing } from './world/traffic-lanes.mjs';
 import { createLocalTrafficGraph, createLocalTrafficState, createRegionalTrafficAssignments, advanceLocalTraffic, sampleLocalTrafficPose, selectRoadsBySourceIds, shouldYieldAtJunction } from './world/local-traffic.mjs';
 import { createTrafficInstanceBatches } from './world/traffic-instance-batches.mjs';
 import { planTrafficSignalSites } from './world/traffic-signal-sites.mjs';
@@ -1721,6 +1722,18 @@ for(const bed of park.beds){
     function trafficCar(x,z,dir,i,axis='x',register=true){const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=axis==='x'?(dir>0?-Math.PI/2:Math.PI/2):(dir>0?Math.PI:0);const shapes=[[1,1,1],[1.12,.92,.88],[.9,1.3,1.25],[1.08,1.06,1.18]];g.scale.set(...shapes[i%shapes.length]);const col=mat(trafficColors[i%trafficColors.length],.42);block(g,trafficBodyGeometry,col,[0,0,0],[1,1,1]);block(g,trafficCabinGeometry,glass,[0,0,0],[1,1,1],false);block(g,trafficTrimGeometry,trafficTrimMaterial,[0,0,0],[1,1,1],false);const lights=new THREE.MeshStandardMaterial({color:'#fff0bc',emissive:'#ffe09a',emissiveIntensity:.08}),brakes=new THREE.MeshStandardMaterial({color:'#b64d3b',emissive:'#e84e38',emissiveIntensity:.08});trafficHeadlights.push(lights);block(g,trafficFrontLightsGeometry,lights,[0,0,0],[1,1,1],false);block(g,trafficRearLightsGeometry,brakes,[0,0,0],[1,1,1],false);const wheels=[];for(const xx of [-1,1])for(const zz of [-1.15,1.15]){const wheel=block(g,trafficWheelGeometry,tire,[xx*.95,.31,zz],[1,1,1]);wheel.rotation.z=Math.PI/2;wheels.push(wheel);const hub=block(g,trafficHubGeometry,trafficHubMaterial,[xx*1.075,.31,zz],[1,1,1],false);hub.rotation.z=Math.PI/2;}const speed=5+i%4*1.2;const vehicle={id:(register?'npc-traffic-':'road-traffic-')+i,classId:VEHICLE_CLASSES[i%VEHICLE_CLASSES.length].id,g,dir,speed,currentSpeed:speed,axis,brakes,wheels,stopped:false,braking:false};if(register)traffic.push(vehicle);return vehicle;}
     const westbrookArterialIds=['ring-westbrook-golden-valley','west-cape-westbrook','westbrook-downtown-arterial','downtown-port-truck-route'],westbrookTrafficGraph=createLocalTrafficGraph([...WESTBROOK_STREETS,...selectRoadsBySourceIds(ROAD_EDGES,westbrookArterialIds)]),westbrookLocalSegments=westbrookTrafficGraph.segments.filter(segment=>segment.roadId.startsWith('local-westbrook-')),westbrookTraffic=Array.from({length:24},(_,i)=>{const local=i<20,segment=local?westbrookLocalSegments[Math.floor(i*westbrookLocalSegments.length/20)]:westbrookTrafficGraph.segments.find(segment=>(segment.sourceRoadId??segment.roadId)===westbrookArterialIds[i-20]&&segment.length>40),state=createLocalTrafficState(segment,.3+(i%2)*.35,i),vehicle=trafficCar(0,0,1,i,'x',false);state.localOnly=local;vehicle.route=state;vehicle.trafficRegion='westbrook';vehicle.speed=30+(i%4)*8;vehicle.currentSpeed=Math.min(vehicle.speed,segment.speedLimitKph*.72/3.6);return vehicle});
     const cityTrafficRegions=['downtown','neon-mile','port-azure'],urbanSignalRegions=[...cityTrafficRegions,'westbrook'],citySignalRoads=ROAD_EDGES.filter(edge=>urbanSignalRegions.includes(edge.from)),citySignalPlan=createTrafficSignalPlan(ROAD_EDGES,{regionIds:urbanSignalRegions}),citySignalControls=new Map(citySignalPlan.map(control=>[control.key,control])),cityTrafficGraph=createLocalTrafficGraph(citySignalRoads),cityTrafficByRegion=new Map(cityTrafficRegions.map(region=>[region,cityTrafficGraph.segments.filter(segment=>segment.roadId.startsWith('local-'+region+'-')&&segment.length>30)])),cityTrafficPerRegion=27,cityTrafficAssignments=createRegionalTrafficAssignments(cityTrafficByRegion,cityTrafficPerRegion,24),cityTraffic=cityTrafficAssignments.map(({segment,fraction,id,regionId})=>{const state=createLocalTrafficState(segment,fraction,id),vehicle=trafficCar(0,0,1,id,'x',false);state.localOnly=true;vehicle.route=state;vehicle.trafficRegion=regionId;vehicle.speed=20+(id%4)*3;vehicle.currentSpeed=Math.min(vehicle.speed,segment.speedLimitKph*.72/3.6);return vehicle}),roadTraffic=[...westbrookTraffic,...cityTraffic];
+    // Seed a faster and a slower driver on each of four long arterial stretches.
+    const arterialSpans=cityTrafficGraph.segments.filter(s=>supportsPassing(s)&&s.length>400)
+      .sort((a,b)=>b.length-a.length).slice(0,4);
+    for(const segment of arterialSpans){
+      for(const slow of [false,true]){
+        const id=roadTraffic.length,vehicle=trafficCar(0,0,1,id,'x',false);
+        vehicle.route=createLocalTrafficState(segment,.3+(slow?65/segment.length:0),id);
+        vehicle.trafficRegion='arterial';
+        vehicle.speed=vehicle.currentSpeed=segment.speedLimitKph*(slow ? .13 : .2);
+        roadTraffic.push(vehicle);
+      }
+    }
     const stopSignRegions=['golden-valley','redstone','silver-lake','pinewood','northern-range','west-cape','palm-heights','san-amaro-airfield','starfish-key'];
     const roundaboutYieldPlan=createRoundaboutYieldPlan(ROAD_EDGES),roundaboutYieldControls=new Map(roundaboutYieldPlan.map(control=>[control.key,control]));
     const ruralStopRoads=ROAD_EDGES.filter(edge=>stopSignRegions.includes(edge.from)||stopSignRegions.includes(edge.to));
@@ -1800,12 +1813,13 @@ for(const bed of park.beds){
       vehicle.braking=true;
     }
     function positionWestbrookTraffic(vehicle){
-      const p=sampleLocalTrafficPose(vehicle.route), local=worldToLegacy(p.x,p.z);
+      const lane=vehicle.route.lane && lanePose(vehicle.route);
+      const p=sampleLocalTrafficPose(vehicle.route,lane?.offset), local=worldToLegacy(p.x,p.z);
       const edge=vehicle.route.segment;
       const deck=edge.bridge ? bridgeDeckSampler.forEdge(edge.roadId,p.x,p.z,null,deckLimits.get(edge.roadId)) : null;
       vehicle.onDeck=Boolean(deck);
       vehicle.g.position.set(local.x,deck?.y ?? regionalRoadSurfaceHeight(local.x,local.z,terrainHeight(local.x,local.z)),local.z);
-      vehicle.g.rotation.y=Math.atan2(-p.dx,p.dz);
+      vehicle.g.rotation.y=Math.atan2(-p.dx,p.dz)-(lane?.angle??0);
     }
     for(const segment of westbrookTrafficGraph.segments)segment.inWestbrook=[segment.a,segment.b].every(p=>p.x>=-2800&&p.x<=-400&&p.z>=-200&&p.z<=2200);for(const vehicle of roadTraffic)positionWestbrookTraffic(vehicle);
     const patrols=Array.from({length:4},(_,index)=>{
@@ -2500,7 +2514,9 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
       } : avatar.group.position;
       for (const vehicle of roadTraffic) {
         const {peers,routes,walkers} = neighborhood.query(vehicle.g.position);
+        vehicle.blockedExit=chooseClearExit(vehicle.route,peers);
         vehicle.yieldingAtJunction = shouldYieldAtJunction(vehicle.route,routes);
+        planLane(vehicle,peers,trafficPlayer,walkers);
         vehicle.nextSpeed = trafficPace(vehicle,peers,crossings,trafficPlayer,walkers,dt);
       }
       for (const vehicle of roadTraffic) {
@@ -2557,7 +2573,8 @@ window.__parkedVehicleProbe=()=>({total:parkedVehicleSites.length,regions:[...ne
     },trafficFlowProbe(){
       return {crossings:crossings.map(({roadId,x,z,moving,trips,along,wait})=>({roadId,x,z,moving,trips,along,wait})),
         vehicles:roadTraffic.map(v=>({id:v.route.id,road:v.route.segment.roadId,x:v.g.position.x,y:v.g.position.y,
-          z:v.g.position.z,yaw:v.g.rotation.y,speed:v.currentSpeed,reason:v.waitReason}))};
+          z:v.g.position.z,yaw:v.g.rotation.y,speed:v.currentSpeed,reason:v.waitReason,
+          lane:lanePose(v.route).offset,passes:v.route.passes??0,diversions:v.route.diversions??0}))};
     },trafficSignalProbe(){return {junctions:citySignalPlan.length,roadPavementPatches:roadJunctionPavementPatches.length,approaches:citySignalLights.length,ruralStopJunctions:ruralStopPlan.length,ruralStopApproaches:ruralStopPlan.reduce((sum,control)=>sum+control.approaches.length,0),states:citySignalLights.reduce((counts,light)=>{counts[light.state]=(counts[light.state]||0)+1;return counts},{})}},collisionProbe(x,z,mode='onFoot'){
       const vehicleProfile=mode==='car'?activeVehicleClass:null,yaw=mode==='car'?car.rotation.y:null,halfExtents=vehicleProfile?{x:1.025*vehicleProfile.widthScale,z:2.05*vehicleProfile.lengthScale}:null;
       const y=vehicleProfile?resolveCollisionProbeActorY({x,z,carPosition:car.position,carYaw:yaw,bridgeEdgeId:currentCarBridgeEdgeId,vehicleSurfaceHeightAt:vehicleSurfaceHeight,terrainHeightAt:terrainHeight}):terrainHeight(x,z);

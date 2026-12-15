@@ -1,5 +1,7 @@
 # VibeCodingGTA progress
 
+Cycle 356 (December 14, 2026) adds same-direction overtaking on wide four-lane roads and local diversions around stopped exits. Eight arterial drivers bring the regular routed fleet to 113. Four completed passes in the production preview. Broader congestion testing, citywide pedestrian trips and building variety remain open.
+
 Cycle 355 (December 14, 2026) adds local pedestrian destinations. The rebuilt city has 29 stops on 16 of 32 loops and eight paths from six of nine crossings. Walkers can pause at a frontage or bench and return to the curb before crossing again. Citywide pedestrian routing, traffic lane changes, congestion recovery and building variety remain open.
 
 Cycle 354 (December 14, 2026) adds 32 two-way sidewalk loops in eight districts and sidewalk excursions at nine crosswalks. The 120 sidewalk walkers now slow for the player, nearby locals and the player car. In Port Azure all four walkers resumed after the player stepped away. Broader route choice and traffic density testing remain open.

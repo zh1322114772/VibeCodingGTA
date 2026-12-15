@@ -81,6 +81,7 @@ export function createLocalTrafficGraph(roads) {
         sourceRoadId: line.road.sourceRoadId ?? line.road.id,
         roadClass: line.road.roadClass ?? 'local',
         speedLimitKph: Number.isFinite(line.road.speedLimitKph) ? line.road.speedLimitKph : 30,
+        ...(Object.hasOwn(line.road,'pavedWidthM') ? {pavedWidthM:line.road.pavedWidthM} : {}),
         laneCount: Number.isInteger(line.road.laneCount) ? line.road.laneCount : 2,
         bridge: Boolean(line.road.bridge),
         roundaboutId: typeof line.road.roundaboutId === 'string' ? line.road.roundaboutId : null,
@@ -167,6 +168,12 @@ export function advanceLocalTraffic(state, distance) {
     let candidates = legalTrafficExits(state.segment, junction, state.localOnly);
     const planned = state.responsePlan?.next(state.segment, junction);
     if (planned && candidates.includes(planned)) candidates = [planned];
+    if(!state.responsePlan && state.diversion && candidates.includes(state.diversion)){
+      candidates=[state.diversion];
+      state.diversions=(state.diversions??0)+1;
+    }
+    state.diversion=null;
+    state.lane=null;
     const next = candidates.length ? candidates[(state.id + state.turns++) % candidates.length] : state.segment;
     state.from = junction;
     state.to = next.a === junction ? next.b : next.a;
@@ -222,7 +229,12 @@ export function shouldYieldAtJunction(state, peers) {
   if (junction.edges.length < 3 || distance > 14) return false;
   for (const other of peers) {
     if (other === state) continue;
-    if (other.from === junction && other.distance < 11) return true;
+    if (other.from === junction && other.distance < 11) {
+      // A diversion can pass a queue beyond the intersection. Still yield
+      // to any car inside the junction or on the selected exit.
+      if(state.diversion && other.segment!==state.diversion && other.distance>=7)continue;
+      return true;
+    }
     if (other.to !== junction || other.segment === state.segment) continue;
     const otherDistance = other.segment.length - other.distance;
     if (otherDistance > 14) continue;

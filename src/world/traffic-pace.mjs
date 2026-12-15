@@ -59,7 +59,8 @@ export function createTrafficNeighborhood() {
 }
 
 export function trafficPace(car, peers, crossings, player, walkers, dt) {
-  const p = car.g.position, yaw = car.g.rotation.y;
+  const p = car.g.position, route=car.route;
+  const yaw = route.lane ? Math.atan2(route.from.x-route.to.x,route.to.z-route.from.z) : car.g.rotation.y;
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   const cruise = Math.min(car.speed, car.route.segment.speedLimitKph * .2);
   let limit = cruise, reason = null;
@@ -68,6 +69,8 @@ export function trafficPace(car, peers, crossings, player, walkers, dt) {
     const safe = Math.min(Math.sqrt(12 * free + leadSpeed ** 2), free * 1.25 + leadSpeed);
     if (safe < limit) { limit = safe; reason = type; }
   }
+  if(car.mergeLimit!=null)constrain(car.mergeLimit,'merge');
+  if(car.blockedExit)constrain(route.segment.length-route.distance-7,'congestion');
   if (car.stoppingAtSignal || car.yieldingAtJunction) {
     constrain(car.route.segment.length - car.route.distance - (car.signalStopOffset ?? 7), car.stoppingAtSignal ? 'control' : 'junction');
   }
