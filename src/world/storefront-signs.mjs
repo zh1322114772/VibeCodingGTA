@@ -118,18 +118,15 @@ export function createStorefrontSignAtlas(context, cellSize = 256) {
     context.strokeStyle = borderColors[index % borderColors.length];
     context.lineWidth = Math.max(2, Math.round(cellSize * .018));
     context.strokeRect(x + inset * 1.6, y + inset * 1.6, cellSize - inset * 3.2, cellSize - inset * 3.2);
-    let fontSize = Math.round(cellSize * .17);
+    // The square atlas tile becomes a wide panel in world space. Fit to
+    // panel height and let fillText compress only the horizontal axis.
+    context.font = `700 ${Math.round(cellSize*.54)}px Arial, sans-serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    do {
-      context.font = `700 ${fontSize}px Arial, sans-serif`;
-      if (context.measureText(label).width <= cellSize - inset * 3.8) break;
-      fontSize -= 2;
-    } while (fontSize > 16);
     context.fillStyle = '#f4e6c4';
     context.fillText(label, x + cellSize / 2, y + cellSize * .5, cellSize - inset * 3.8);
     context.fillStyle = borderColors[index % borderColors.length];
-    context.fillRect(x + cellSize * .36, y + cellSize * .69, cellSize * .28, Math.max(2, cellSize * .014));
+    context.fillRect(x + cellSize * .36, y + cellSize * .77, cellSize * .28, Math.max(2, cellSize * .014));
   });
   return context.canvas;
 }

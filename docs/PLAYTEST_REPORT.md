@@ -1,5 +1,9 @@
 # Playtest report
 
+## Cycle 357 — December 14, 2026 — Commercial and industrial entrances
+
+Used V in the production preview at 920 × 540 with a collision-clear street viewpoint for each design. Visited City Hall Crescent, Museum Steps, Theatre Boulevard, Container Terminal Loop (two sites), West Arroyo Road and Airport Access Loop. Checked the shop signs, doors and canopies in daylight. The first pass showed a gap beneath a Redstone entrance. Added terrain-sampled supports under the threshold and entrance wall, then varied the pane layouts. Follow-up views at West Arroyo Road and Theatre Boulevard showed the supported step and updated windows. No page errors occurred. Local captures use the entry357- prefix in artifacts/playtests.
+
 ## Cycle 356 — December 14, 2026 — Arterial traffic
 
 Entered the production preview at 1400 × 788. Used V and a roadside camera on the Port–Westbrook access highway at 13:00 in clear weather. The traffic probe returned 113 routed cars. Across 65 samples about 250 ms apart, vehicle 105 moved from 1.6 m to 5.2 m off the centerline, passed 106 and returned. Their closest sampled center separation was 3.63 m. All four faster arterial drivers recorded a completed pass. No page errors. Local capture in artifacts/playtests/pass356.jpg.

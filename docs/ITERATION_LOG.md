@@ -1,5 +1,11 @@
 # Playtest Iteration Log
 
+## Cycle 357 — December 14, 2026 — District entrances
+
+Starting from 30d36ee, replaced generic commercial door and awning boxes with street-facing arcades and striped awnings Downtown, stepped marquees in Neon Mile, ribbed canopies and freight shutters in Port Azure, pergolas in Redstone and hangar doors at San Amaro Airfield. Ground-floor windows inside the new entrances are suppressed. The wall reaches back to the stepped shell and stays inside the original frontage width. Existing thresholds, signage positions and parcel collision footprints are retained. Details use the existing instanced geometry and yield during construction.
+
+Shop lettering now uses the panel height and compresses horizontally to fit the wide sign. Production parcel tests check stable designs, door count, geometry bounds, sign clearance and a part budget. A slope test checks the underside of raised thresholds.
+
 ## Cycle 356 — December 14, 2026 — Passing and blocked junctions
 
 Starting from 24f2d25, preserved paved width in the traffic graph. Drivers on long four-lane approaches check speed difference, lead distance, available roadway and adjacent traffic before changing lanes. Each shift follows a 24 m smooth curve. The offset changes from 1.6 to 5.2 m, with steering aligned to the curve. Drivers wait for space before returning. Bridges, roundabouts, patrol response routes and narrow roads are excluded from new passes.

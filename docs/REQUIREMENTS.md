@@ -1,5 +1,7 @@
 # Acceptance requirement traceability
 
+Cycle 357 — Architectural variety remains partial. District-specific shop and industrial frontages now cover 819 commercial and 192 industrial buildings. These are exterior visual details. Door interactions, interiors and additional residential variation are separate work.
+
 Cycle 356 — Traffic behavior remains partial. Passing is active on eligible four-lane stretches. Drivers can avoid blocked exits at the next junction and wait for the queue to clear. Network-wide congestion management, sustained dense traffic and unexpected obstructions during lane changes need further testing.
 
 Cycle 355 — Pedestrian navigation remains partial. Local visits now use connected pavement from painted crossings and nearby stops along existing loops. Half the loops and all three Port Azure crossings lack eligible destinations. Independent trips across multiple streets and districts remain open.
